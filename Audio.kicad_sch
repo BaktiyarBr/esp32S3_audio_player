@@ -5660,7 +5660,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C26978"
+		(property "LCSC Part" ""
 			(at 64.77 93.98 90)
 			(hide yes)
 			(show_name no)
@@ -8371,7 +8371,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C26978"
+		(property "LCSC Part" ""
 			(at 64.77 86.36 90)
 			(hide yes)
 			(show_name no)
@@ -9935,7 +9935,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C26978"
+		(property "LCSC Part" ""
 			(at 64.77 90.17 90)
 			(hide yes)
 			(show_name no)

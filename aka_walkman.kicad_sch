@@ -18337,7 +18337,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C26978"
+		(property "LCSC Part" ""
 			(at 322.58 190.5 90)
 			(hide yes)
 			(show_name no)
@@ -19992,7 +19992,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C26978"
+		(property "LCSC Part" ""
 			(at 196.85 152.4 90)
 			(hide yes)
 			(show_name no)
