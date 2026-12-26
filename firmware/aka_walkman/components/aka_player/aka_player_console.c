@@ -17,6 +17,7 @@ static esp_err_t fail(esp_err_t err)
     switch (err) {
     case ESP_OK: return ESP_OK;
     case ESP_ERR_INVALID_STATE: return aka_console_fail("not playing");
+    case ESP_ERR_NOT_ALLOWED: return aka_console_fail("audio is busy");
     default: return aka_console_fail("%s", aka_codec_err_name(err));
     }
 }

@@ -525,10 +525,31 @@ static void test_shutdown_pauses(void)
     logged("play: event paused (shutdown)\n");
 }
 
+// `dsd` and `tone` open the engine themselves: playing must not take it over.
+static void test_play_is_refused_while_another_stream_is_open(void)
+{
+    const char *path = fake_wav("a.wav", 2, RATE, SHORT_FRAMES);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_audio_open(192000, 24, AKA_AUDIO_CHANNELS,
+                                                 AKA_AUDIO_BITPERFECT));
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_ALLOWED, aka_player_play(path));
+    logged("play: audio is busy\n");
+    TEST_ASSERT_TRUE(fake_audio.open); // the other stream is left alone
+    TEST_ASSERT_EQUAL_INT(192000, fake_audio.rate);
+    TEST_ASSERT_EQUAL_INT(1, fake_audio.opens);
+    TEST_ASSERT_EQUAL_INT(0, fake_audio.flushes);
+    TEST_ASSERT_EQUAL_INT(0, fake_audio.closes);
+    TEST_ASSERT_EQUAL_INT(AKA_SESSION_STOPPED, now_playing().state);
+
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_audio_close()); // the other one is done
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play(path));
+    TEST_ASSERT_EQUAL_INT(AKA_SESSION_PLAYING, now_playing().state);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_play_a_file);
+    RUN_TEST(test_play_is_refused_while_another_stream_is_open);
     RUN_TEST(test_a_file_that_is_not_there);
     RUN_TEST(test_mono_is_doubled);
     RUN_TEST(test_the_queue_plays_through_to_its_end);
