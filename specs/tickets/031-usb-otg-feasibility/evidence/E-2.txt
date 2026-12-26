@@ -1,0 +1,8 @@
+round 2
+verdict line count: 6
+16:| USB device audio (player is a sound card) | **possible** as built | isochronous: 1023 bytes per 1 ms frame = 8.18 Mbit/s; with today's released TinyUSB this chip reaches only 48 kHz/24-bit or 96 kHz/16-bit |
+17:| USB mass storage (PC sees the SD card) | **possible** as built | bulk: at most 19 × 64 bytes per frame = 1.22 MB/s; Espressif measures up to 0.93 MB/s on ESP32-S3 |
+18:| USB host with a USB-C earphone (digital, with its own DAC) | **possible with a rework** (large, not recommended) | isochronous out: about 596 bytes per frame on this chip = 96 kHz/24-bit stereo |
+96:### USB device audio: possible
+132:### USB mass storage: possible
+144:### USB host with a USB-C earphone: possible with a rework
