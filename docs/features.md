@@ -17,7 +17,7 @@ These affect what "supported" can mean:
 - **MQA** is proprietary and licensed; no open decoder. Best effort = play the file as its
   underlying lossless stream (core decode only, no unfold/render).
 - **USB audio:** per the netlist the S3 USB pins (IO19/IO20) go to USB-C port J2, and the CP2102N has its own
-  port J5. J2 is wired for the device role only and has no 5 V output, so USB host needs a board rework.
+  port J5. J2 is wired for the device role only and has no 5 V output, so USB host (playing to USB earphones or a USB DAC) is out of scope.
 
 ## 1. Audio playback
 
@@ -400,8 +400,7 @@ free heap (internal and PSRAM), CPU load and flash size per mode on the real boa
 | AirPlay / network sink | AirPlay 2 + AirPlay 1 + DLNA + mDNS + multi-room PTP | AirPlay and DLNA are light enough to run together |
 | Network client (pick one) | Spotify Connect, Squeezelite/Lyrion, Snapcast, MPD or Internet radio | Selected in settings; only one loaded at once |
 | USB DAC | USB Audio Class 2 device to PC / iPhone 15+ | OTG is one role at a time |
-| USB storage | Mass storage of the SD card | Same OTG port; mutually exclusive with USB DAC and host |
-| USB host | Play to wired USB earphones / DAC | Same OTG port; mutually exclusive with the two above |
+| USB storage | Mass storage of the SD card | Same OTG port; mutually exclusive with USB DAC |
 | Setup / update | AP-mode captive portal, web UI, OTA, SMB/WebDAV upload | Wi-Fi on, playback paused |
 
 Always available in any mode: BLE remote (AMS/ANCS, DFU) if enabled, UI, power, battery.
@@ -448,5 +447,5 @@ A full build with every optional stack is estimated at 3-4 MB, so 6 MB slots lea
 - Classic Bluetooth A2DP: not in baseline; only via an optional external module
 - Multiple network clients at the same time: replaced by "pick one"
 - Spotify Connect: optional build flag (TLS plus Vorbis decode is heavy)
-- USB DAC, mass storage and host: one at a time
+- USB DAC and mass storage: one at a time
 - Companion app and web UI run on the phone/PC, not on the device

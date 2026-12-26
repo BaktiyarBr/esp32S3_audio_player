@@ -1,7 +1,7 @@
 | # | Title | Status | Mode | Runs |
 |---|---|---|---|---|
 | 001 | ESP-IDF project skeleton, board pins and hardware log tool | ready | solo | alongside |
-| 002 | SD test fixture pack generator | ready | solo | alongside |
+| 002 | SD test fixture pack generator | ready | solo | waits for 001: needs the skeleton for its build and test checks |
 | 003 | SD card driver and FAT/exFAT mount | ready | solo | waits for 001, 002: needs skeleton, pins, core services, fixture pack |
 | 004 | Serial command console | ready | solo | waits for 001: needs skeleton, pins, core services |
 | 005 | CS43131 DAC driver | ready | solo | waits for 004: needs console |
@@ -30,10 +30,9 @@
 | 028 | Boot self-test, system info, crash log and fault recovery | ready | solo | waits for 026: needs event, progress and error screens |
 | 029 | OTA update, recovery app and SD card update | ready | solo | waits for 026: needs event, progress and error screens |
 | 030 | BLE core, pairing manager and BLE DFU | ready | solo | waits for 025, 029: needs settings registry, OTA |
-| 031 | USB OTG wiring feasibility report | ready | solo | alongside |
+| 031 | USB OTG wiring feasibility report | ready | solo | waits for 001: needs the skeleton for its build and test checks |
 | 032 | USB mass storage of the SD card | ready | solo | waits for 018, 031, 035: needs library, USB verdict, mode manager |
 | 033 | USB audio device (DAC mode) for iPhone 15+ and computers | ready | solo | waits for 031, 035: needs USB verdict, mode manager |
-| 034 | USB host: play to USB earphones or a USB DAC | draft | solo | waits for 031, 035: parked until a board rework adds 5 V output and CC role control |
 | 035 | Runtime mode manager | ready | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
 | 036 | Wi-Fi manager, setup portal, mDNS and time | ready | solo | waits for 035: needs mode manager |
 | 037 | Web UI, file upload, OTA over Wi-Fi and WebDAV share | ready | solo | waits for 029, 036: needs OTA, Wi-Fi |

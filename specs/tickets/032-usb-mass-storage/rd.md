@@ -25,7 +25,7 @@ Copying music over USB is the simplest way to fill the card.
 - Not a supported mode (no wiring): `usb: msc unavailable` with the reason from `docs/usb-feasibility.md`.
 
 ## Out of scope
-- Audio over USB (033, 034)
+- Audio over USB (033)
 - File system repair beyond the dirty flag
 
 ## Affected areas

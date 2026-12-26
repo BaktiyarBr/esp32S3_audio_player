@@ -45,7 +45,7 @@ Workers cannot hear audio or bring their own music. Known test files with known 
 - `firmware/aka_walkman/main/`, `firmware/aka_walkman/components/`
 
 ## Dependencies
-- None (host-only; `firmware/aka_walkman/tools/` is created if it does not exist yet)
+- 001 (skeleton: the build and host-test checks need `firmware/aka_walkman/`)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`; A ticket generates the SD fixture pack; the user copies it to the card

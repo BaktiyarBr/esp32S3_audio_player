@@ -69,7 +69,7 @@ The checks run after every merge, in order. Keep them to what a first-time build
 - Shared pieces from ticket 001 are used, not re-invented: `AKA_MODULE`, `AKA_SHUTDOWN`, event ids in `aka_events.h`, per-component `sdkconfig.defaults`, `assets/<component>/`.
 - No closed codec (`esp_audio_codec`) and no library whose licence is not GPL-3.0 compatible.
 - Optional features sit behind Kconfig flags named `CONFIG_AKA_<FEATURE>` so a build can drop them (flash and RAM budget, `docs/features.md` section 16).
-- Only one USB-OTG role (device audio, mass storage, host) is active at a time.
+- Only one USB-OTG role (device audio, mass storage) is active at a time.
 - Every driver call checks its `esp_err_t` and logs the failure; no silent `ESP_ERROR_CHECK` abort on recoverable errors.
 - Immutable data where practical: pass const structs, no shared mutable globals across tasks without a mutex or queue.
 - The `.ino` sketches in `firmware/player_250ohm` and `firmware/kill_test` stay untouched.

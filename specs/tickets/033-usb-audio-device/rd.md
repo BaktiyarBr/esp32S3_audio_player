@@ -26,7 +26,7 @@ A planned iPhone route and the desktop DAC mode.
 - No host (cable unplugged or a plain charger, no USB start-of-frame for 5 s): mode idles, `usb: no host`. VBUS cannot be sensed on this board, so the device descriptor says self-powered.
 
 ## Out of scope
-- Host mode (034)
+- Host mode (playing to USB earphones or a USB DAC)
 - Microphone / capture
 
 ## Affected areas
