@@ -1,0 +1,36 @@
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 49
+    Start 49: aka_player.test_playlist
+
+49: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build/aka_player__test_playlist
+49: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build
+49: Test timeout computed to be: 30
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_playlist.c:140:test_pack_m3u8:PASS
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_playlist.c:141:test_pack_pls:PASS
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_playlist.c:142:test_pack_cue:PASS
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_playlist.c:143:test_cue_with_two_files_and_frames:PASS
+49: W play: missing file=gone.wav
+49: W play: missing file=http://example.com/radio.mp3
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_playlist.c:144:test_missing_entries_are_logged_and_skipped:PASS
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_playlist.c:145:test_relative_paths_with_folders_and_backslashes:PASS
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_playlist.c:146:test_bad_playlists:PASS
+49: 
+49: -----------------------
+49: 7 Tests 0 Failures 0 Ignored 
+49: OK
+1/1 Test #49: aka_player.test_playlist .........   Passed    0.00 sec
+
+The following tests passed:
+	aka_player.test_playlist
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec
+exit code: 0

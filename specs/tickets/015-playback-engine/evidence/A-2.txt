@@ -1,0 +1,1085 @@
+-- The C compiler identification is GNU 16.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python3.14 (found version "3.14.10") found components: Interpreter
+-- Configuring done (0.6s)
+-- Generating done (0.2s)
+-- Build files have been written to: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build
+[  0%] Building C object CMakeFiles/unity.dir/home/n2749/lib/esp-idf/components/unity/unity/src/unity.c.o
+[  1%] Linking C static library libunity.a
+[  1%] Built target unity
+[  1%] Building C object CMakeFiles/aka_core_host.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/aka_registry.c.o
+[  1%] Building C object CMakeFiles/aka_core_host.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/aka_shutdown.c.o
+[  2%] Building C object CMakeFiles/aka_core_host.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/aka_events.c.o
+[  2%] Building C object CMakeFiles/aka_core_host.dir/stubs/host_log.c.o
+[  2%] Building C object CMakeFiles/aka_core_host.dir/stubs/shutdown_port_host.c.o
+[  2%] Linking C static library libaka_core_host.a
+[  2%] Built target aka_core_host
+[  3%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c.o
+[  3%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_control.c.o
+[  3%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_crc.c.o
+[  3%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_feed.c.o
+[  3%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_hooks.c.o
+[  3%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_i2s.c.o
+[  3%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_monitor.c.o
+[  3%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_ring.c.o
+[  3%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_tone.c.o
+[  4%] Building C object CMakeFiles/aka_audio__test_hooks.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/fake/fake_port.c.o
+[  4%] Linking C executable aka_audio__test_hooks
+[  4%] Built target aka_audio__test_hooks
+[  4%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/test_invalid.c.o
+[  4%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_control.c.o
+[  4%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_crc.c.o
+[  4%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_feed.c.o
+[  4%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_hooks.c.o
+[  4%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_i2s.c.o
+[  5%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_monitor.c.o
+[  5%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_ring.c.o
+[  5%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_tone.c.o
+[  5%] Building C object CMakeFiles/aka_audio__test_invalid.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/fake/fake_port.c.o
+[  5%] Linking C executable aka_audio__test_invalid
+[  5%] Built target aka_audio__test_invalid
+[  5%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/test_locks_fault.c.o
+[  5%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_control.c.o
+[  5%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_crc.c.o
+[  5%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_feed.c.o
+[  6%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_hooks.c.o
+[  6%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_i2s.c.o
+[  6%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_monitor.c.o
+[  6%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_ring.c.o
+[  6%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_tone.c.o
+[  6%] Building C object CMakeFiles/aka_audio__test_locks_fault.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/fake/fake_port.c.o
+[  6%] Linking C executable aka_audio__test_locks_fault
+[  6%] Built target aka_audio__test_locks_fault
+[  6%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/test_tone.c.o
+[  7%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_control.c.o
+[  7%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_crc.c.o
+[  7%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_feed.c.o
+[  7%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_hooks.c.o
+[  7%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_i2s.c.o
+[  7%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_monitor.c.o
+[  7%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_ring.c.o
+[  7%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_tone.c.o
+[  7%] Building C object CMakeFiles/aka_audio__test_tone.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/fake/fake_port.c.o
+[  8%] Linking C executable aka_audio__test_tone
+[  8%] Built target aka_audio__test_tone
+[  8%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c.o
+[  8%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_control.c.o
+[  8%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_crc.c.o
+[  8%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_feed.c.o
+[  8%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_hooks.c.o
+[  8%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_i2s.c.o
+[  8%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_monitor.c.o
+[  9%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_ring.c.o
+[  9%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/aka_audio_tone.c.o
+[  9%] Building C object CMakeFiles/aka_audio__test_underrun.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_audio/host_tests/fake/fake_port.c.o
+[  9%] Linking C executable aka_audio__test_underrun
+[  9%] Built target aka_audio__test_underrun
+[  9%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/test_aiff.c.o
+[  9%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[  9%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[  9%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[  9%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 10%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 10%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 10%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 10%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 10%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 10%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 10%] Building C object CMakeFiles/aka_codec__test_aiff.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 10%] Linking C executable aka_codec__test_aiff
+[ 10%] Built target aka_codec__test_aiff
+[ 11%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c.o
+[ 11%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 11%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 11%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 11%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 11%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 11%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 11%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 11%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 12%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 12%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 12%] Building C object CMakeFiles/aka_codec__test_codec.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 12%] Linking C executable aka_codec__test_codec
+[ 12%] Built target aka_codec__test_codec
+[ 12%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/test_decode.c.o
+[ 12%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 12%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 12%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 13%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 13%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 13%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 13%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 13%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 13%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 13%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 13%] Building C object CMakeFiles/aka_codec__test_decode.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 13%] Linking C executable aka_codec__test_decode
+[ 13%] Built target aka_codec__test_decode
+[ 14%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/test_wav.c.o
+[ 14%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 14%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 14%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 14%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 14%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 14%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 14%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 15%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 15%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 15%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 15%] Building C object CMakeFiles/aka_codec__test_wav.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 15%] Linking C executable aka_codec__test_wav
+[ 15%] Built target aka_codec__test_wav
+[ 15%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/bits.c.o
+[ 15%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/cfft.c.o
+[ 15%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/common.c.o
+[ 15%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/decoder.c.o
+[ 15%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/drc.c.o
+[ 15%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/drm_dec.c.o
+[ 15%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/error.c.o
+[ 15%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/filtbank.c.o
+[ 16%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/hcr.c.o
+[ 16%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/huffman.c.o
+[ 16%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/ic_predict.c.o
+[ 16%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/is.c.o
+[ 16%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/lt_predict.c.o
+[ 16%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/mdct.c.o
+[ 16%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/mp4.c.o
+[ 16%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/ms.c.o
+[ 16%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/output.c.o
+[ 17%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/pns.c.o
+[ 17%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/ps_dec.c.o
+[ 17%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/ps_syntax.c.o
+[ 17%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/pulse.c.o
+[ 17%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/rvlc.c.o
+[ 17%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_dct.c.o
+[ 17%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_dec.c.o
+[ 17%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_e_nf.c.o
+[ 18%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_fbt.c.o
+[ 18%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_hfadj.c.o
+[ 18%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_hfgen.c.o
+[ 18%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_huff.c.o
+[ 18%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_qmf.c.o
+[ 18%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_syntax.c.o
+[ 18%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/sbr_tf_grid.c.o
+[ 18%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/specrec.c.o
+[ 18%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/ssr.c.o
+[ 19%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/ssr_fb.c.o
+[ 19%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/ssr_ipqf.c.o
+[ 19%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/syntax.c.o
+[ 19%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/faad2/libfaad/tns.c.o
+[ 19%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/alac/ag_dec.c.o
+[ 19%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/alac/ALACBitUtilities.c.o
+[ 19%] Building C object CMakeFiles/aka_aac_vendor.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/alac/dp_dec.c.o
+[ 19%] Linking C static library libaka_aac_vendor.a
+[ 19%] Built target aka_aac_vendor
+[ 19%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/host_tests/test_damaged.c.o
+[ 19%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 19%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 19%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 20%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 20%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 20%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_aac_decoder.c.o
+[ 20%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_adts.c.o
+[ 20%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_alac.c.o
+[ 20%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_faad.c.o
+[ 20%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_faad_mem.c.o
+[ 20%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_mp4.c.o
+[ 21%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_mp4_packets.c.o
+[ 21%] Building C object CMakeFiles/aka_codec_aac__test_damaged.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/host_tests/support/aka_stack_host.c.o
+[ 21%] Linking C executable aka_codec_aac__test_damaged
+[ 21%] Built target aka_codec_aac__test_damaged
+[ 21%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/host_tests/test_decoder.c.o
+[ 21%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 21%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 21%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 21%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 21%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 22%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_aac_decoder.c.o
+[ 22%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_adts.c.o
+[ 22%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_alac.c.o
+[ 22%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_faad.c.o
+[ 22%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_faad_mem.c.o
+[ 22%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_mp4.c.o
+[ 22%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_mp4_packets.c.o
+[ 22%] Building C object CMakeFiles/aka_codec_aac__test_decoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/host_tests/support/aka_stack_host.c.o
+[ 23%] Linking C executable aka_codec_aac__test_decoder
+[ 23%] Built target aka_codec_aac__test_decoder
+[ 23%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/host_tests/test_mp4.c.o
+[ 23%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 23%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 23%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 23%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 23%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 23%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_aac_decoder.c.o
+[ 23%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_adts.c.o
+[ 24%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_alac.c.o
+[ 24%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_faad.c.o
+[ 24%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_faad_mem.c.o
+[ 24%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_mp4.c.o
+[ 24%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/aka_mp4_packets.c.o
+[ 24%] Building C object CMakeFiles/aka_codec_aac__test_mp4.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_aac/host_tests/support/aka_stack_host.c.o
+[ 24%] Linking C executable aka_codec_aac__test_mp4
+[ 24%] Built target aka_codec_aac__test_mp4
+[ 24%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c.o
+[ 25%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 25%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 25%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 25%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 25%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 25%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 25%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 25%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 25%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 26%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 26%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 26%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/aka_ape.c.o
+[ 26%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/aka_ape_header.c.o
+[ 26%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/demac/decoder.c.o
+[ 26%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/demac/entropy.c.o
+[ 26%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/demac/predictor.c.o
+[ 26%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/demac/filter_1280_15.c.o
+[ 27%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/demac/filter_16_11.c.o
+[ 27%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/demac/filter_256_13.c.o
+[ 27%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/demac/filter_32_10.c.o
+[ 27%] Building C object CMakeFiles/aka_codec_ape__test_ape.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_ape/demac/filter_64_11.c.o
+[ 27%] Linking C executable aka_codec_ape__test_ape
+[ 27%] Built target aka_codec_ape__test_ape
+[ 27%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c.o
+[ 27%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac/flac_writer.c.o
+[ 27%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 27%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 28%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 28%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 28%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 28%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 28%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 28%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 28%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 28%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 29%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 29%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_flac/aka_flac_core.c.o
+[ 29%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_flac/aka_flac_decoder.c.o
+[ 29%] Building C object CMakeFiles/aka_codec_flac__test_flac.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_flac/aka_flac_frames.c.o
+[ 29%] Linking C executable aka_codec_flac__test_flac
+[ 29%] Built target aka_codec_flac__test_flac
+[ 29%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c.o
+[ 29%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_mp3/aka_codec_mp3.c.o
+[ 29%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_mp3/aka_mp3_frame.c.o
+[ 29%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_mp3/aka_mp3_stream.c.o
+[ 30%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_mp3/minimp3_impl.c.o
+[ 30%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 30%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 30%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 30%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 30%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 30%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 30%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 31%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 31%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 31%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 31%] Building C object CMakeFiles/aka_codec_mp3__test_mp3.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 31%] Linking C executable aka_codec_mp3__test_mp3
+[ 31%] Built target aka_codec_mp3__test_mp3
+[ 31%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c.o
+[ 31%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 31%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 31%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 32%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 32%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 32%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 32%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 32%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 32%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 32%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 32%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 33%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/aka_wv.c.o
+[ 33%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/libwavpack/common_utils.c.o
+[ 33%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/libwavpack/decorr_utils.c.o
+[ 33%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/libwavpack/entropy_utils.c.o
+[ 33%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/libwavpack/open_utils.c.o
+[ 33%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/libwavpack/read_words.c.o
+[ 33%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/libwavpack/unpack.c.o
+[ 33%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/libwavpack/unpack_floats.c.o
+[ 33%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/libwavpack/unpack_seek.c.o
+[ 34%] Building C object CMakeFiles/aka_codec_wavpack__test_wavpack.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wavpack/libwavpack/unpack_utils.c.o
+[ 34%] Linking C executable aka_codec_wavpack__test_wavpack
+[ 34%] Built target aka_codec_wavpack__test_wavpack
+[ 34%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c.o
+[ 34%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 34%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 34%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 34%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 34%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 35%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 35%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 35%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 35%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 35%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 35%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 35%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wma/aka_wma.c.o
+[ 35%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wma/aka_asf.c.o
+[ 35%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wma/rockbox/fft-ffmpeg.c.o
+[ 36%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wma/rockbox/ffmpeg_bitstream.c.o
+[ 36%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wma/rockbox/mdct.c.o
+[ 36%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wma/rockbox/mdct_lookup.c.o
+[ 36%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wma/rockbox/wmadeci.c.o
+[ 36%] Building C object CMakeFiles/aka_codec_wma__test_wma.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec_wma/rockbox/wmafixed.c.o
+[ 36%] Linking C executable aka_codec_wma__test_wma
+[ 36%] Built target aka_codec_wma__test_wma
+[ 36%] Building C object CMakeFiles/aka_console__test_execute.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/host_tests/test_execute.c.o
+[ 36%] Building C object CMakeFiles/aka_console__test_execute.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_exec.c.o
+[ 37%] Building C object CMakeFiles/aka_console__test_execute.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 37%] Linking C executable aka_console__test_execute
+[ 37%] Built target aka_console__test_execute
+[ 37%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/host_tests/test_files.c.o
+[ 37%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/host_tests/test_files/out_host.c.o
+[ 37%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_exec.c.o
+[ 37%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_files.c.o
+[ 37%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 37%] Linking C executable aka_console__test_files
+[ 37%] Built target aka_console__test_files
+[ 37%] Building C object CMakeFiles/aka_console__test_line.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/host_tests/test_line.c.o
+[ 38%] Building C object CMakeFiles/aka_console__test_line.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_line.c.o
+[ 38%] Linking C executable aka_console__test_line
+[ 38%] Built target aka_console__test_line
+[ 38%] Building C object CMakeFiles/aka_console__test_log.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/host_tests/test_log.c.o
+[ 38%] Building C object CMakeFiles/aka_console__test_log.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_log.c.o
+[ 38%] Linking C executable aka_console__test_log
+[ 38%] Built target aka_console__test_log
+[ 38%] Building C object CMakeFiles/aka_console__test_split.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/host_tests/test_split.c.o
+[ 38%] Building C object CMakeFiles/aka_console__test_split.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 38%] Linking C executable aka_console__test_split
+[ 38%] Built target aka_console__test_split
+[ 39%] Building C object CMakeFiles/aka_console__test_task_config.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/host_tests/test_task_config.c.o
+[ 39%] Linking C executable aka_console__test_task_config
+[ 39%] Built target aka_console__test_task_config
+[ 39%] Building C object CMakeFiles/aka_core__test_events.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/host_tests/test_events.c.o
+[ 39%] Linking C executable aka_core__test_events
+[ 39%] Built target aka_core__test_events
+[ 39%] Building C object CMakeFiles/aka_core__test_module_failure.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/host_tests/test_module_failure.c.o
+[ 39%] Linking C executable aka_core__test_module_failure
+[ 39%] Built target aka_core__test_module_failure
+[ 39%] Building C object CMakeFiles/aka_core__test_module_order.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/host_tests/test_module_order.c.o
+[ 39%] Building C object CMakeFiles/aka_core__test_module_order.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/host_tests/test_module_order/mod_early.c.o
+[ 39%] Building C object CMakeFiles/aka_core__test_module_order.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/host_tests/test_module_order/mod_late.c.o
+[ 40%] Building C object CMakeFiles/aka_core__test_module_order.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/host_tests/test_module_order/mod_middle.c.o
+[ 40%] Linking C executable aka_core__test_module_order
+[ 40%] Built target aka_core__test_module_order
+[ 40%] Building C object CMakeFiles/aka_core__test_shutdown.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/host_tests/test_shutdown.c.o
+[ 40%] Linking C executable aka_core__test_shutdown
+[ 40%] Built target aka_core__test_shutdown
+[ 40%] Building C object CMakeFiles/aka_core__test_shutdown_overlap.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_core/host_tests/test_shutdown_overlap.c.o
+[ 40%] Linking C executable aka_core__test_shutdown_overlap
+[ 40%] Built target aka_core__test_shutdown_overlap
+[ 40%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/test_console.c.o
+[ 40%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131.c.o
+[ 40%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_control.c.o
+[ 40%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_format.c.o
+[ 40%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_hp.c.o
+[ 41%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_regs.c.o
+[ 41%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/fake/fake_dac.c.o
+[ 41%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_console.c.o
+[ 41%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_exec.c.o
+[ 41%] Building C object CMakeFiles/aka_cs43131__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 41%] Linking C executable aka_cs43131__test_console
+[ 41%] Built target aka_cs43131__test_console
+[ 41%] Building C object CMakeFiles/aka_cs43131__test_control.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/test_control.c.o
+[ 41%] Building C object CMakeFiles/aka_cs43131__test_control.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131.c.o
+[ 42%] Building C object CMakeFiles/aka_cs43131__test_control.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_control.c.o
+[ 42%] Building C object CMakeFiles/aka_cs43131__test_control.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_format.c.o
+[ 42%] Building C object CMakeFiles/aka_cs43131__test_control.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_hp.c.o
+[ 42%] Building C object CMakeFiles/aka_cs43131__test_control.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_regs.c.o
+[ 42%] Building C object CMakeFiles/aka_cs43131__test_control.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/fake/fake_dac.c.o
+[ 42%] Linking C executable aka_cs43131__test_control
+[ 42%] Built target aka_cs43131__test_control
+[ 42%] Building C object CMakeFiles/aka_cs43131__test_format.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/test_format.c.o
+[ 42%] Building C object CMakeFiles/aka_cs43131__test_format.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131.c.o
+[ 42%] Building C object CMakeFiles/aka_cs43131__test_format.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_control.c.o
+[ 43%] Building C object CMakeFiles/aka_cs43131__test_format.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_format.c.o
+[ 43%] Building C object CMakeFiles/aka_cs43131__test_format.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_hp.c.o
+[ 43%] Building C object CMakeFiles/aka_cs43131__test_format.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_regs.c.o
+[ 43%] Building C object CMakeFiles/aka_cs43131__test_format.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/fake/fake_dac.c.o
+[ 43%] Linking C executable aka_cs43131__test_format
+[ 43%] Built target aka_cs43131__test_format
+[ 43%] Building C object CMakeFiles/aka_cs43131__test_load.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/test_load.c.o
+[ 43%] Building C object CMakeFiles/aka_cs43131__test_load.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131.c.o
+[ 43%] Building C object CMakeFiles/aka_cs43131__test_load.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_control.c.o
+[ 44%] Building C object CMakeFiles/aka_cs43131__test_load.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_format.c.o
+[ 44%] Building C object CMakeFiles/aka_cs43131__test_load.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_hp.c.o
+[ 44%] Building C object CMakeFiles/aka_cs43131__test_load.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_regs.c.o
+[ 44%] Building C object CMakeFiles/aka_cs43131__test_load.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/fake/fake_dac.c.o
+[ 44%] Linking C executable aka_cs43131__test_load
+[ 44%] Built target aka_cs43131__test_load
+[ 44%] Building C object CMakeFiles/aka_cs43131__test_power.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/test_power.c.o
+[ 44%] Building C object CMakeFiles/aka_cs43131__test_power.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131.c.o
+[ 44%] Building C object CMakeFiles/aka_cs43131__test_power.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_control.c.o
+[ 44%] Building C object CMakeFiles/aka_cs43131__test_power.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_format.c.o
+[ 45%] Building C object CMakeFiles/aka_cs43131__test_power.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_hp.c.o
+[ 45%] Building C object CMakeFiles/aka_cs43131__test_power.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/aka_cs43131_regs.c.o
+[ 45%] Building C object CMakeFiles/aka_cs43131__test_power.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_cs43131/host_tests/fake/fake_dac.c.o
+[ 45%] Linking C executable aka_cs43131__test_power
+[ 45%] Built target aka_cs43131__test_power
+[ 45%] Building C object CMakeFiles/aka_input__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/test_console.c.o
+[ 45%] Building C object CMakeFiles/aka_input__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_encoder.c.o
+[ 45%] Building C object CMakeFiles/aka_input__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_engine.c.o
+[ 45%] Building C object CMakeFiles/aka_input__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_keys.c.o
+[ 46%] Building C object CMakeFiles/aka_input__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_lock.c.o
+[ 46%] Building C object CMakeFiles/aka_input__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/fake/fake_port.c.o
+[ 46%] Building C object CMakeFiles/aka_input__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_console.c.o
+[ 46%] Building C object CMakeFiles/aka_input__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_exec.c.o
+[ 46%] Building C object CMakeFiles/aka_input__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 46%] Linking C executable aka_input__test_console
+[ 46%] Built target aka_input__test_console
+[ 46%] Building C object CMakeFiles/aka_input__test_encoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/test_encoder.c.o
+[ 46%] Building C object CMakeFiles/aka_input__test_encoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_encoder.c.o
+[ 46%] Building C object CMakeFiles/aka_input__test_encoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_engine.c.o
+[ 47%] Building C object CMakeFiles/aka_input__test_encoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_keys.c.o
+[ 47%] Building C object CMakeFiles/aka_input__test_encoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_lock.c.o
+[ 47%] Building C object CMakeFiles/aka_input__test_encoder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/fake/fake_port.c.o
+[ 47%] Linking C executable aka_input__test_encoder
+[ 47%] Built target aka_input__test_encoder
+[ 47%] Building C object CMakeFiles/aka_input__test_key_map.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/test_key_map.c.o
+[ 47%] Building C object CMakeFiles/aka_input__test_key_map.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_encoder.c.o
+[ 47%] Building C object CMakeFiles/aka_input__test_key_map.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_engine.c.o
+[ 47%] Building C object CMakeFiles/aka_input__test_key_map.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_keys.c.o
+[ 48%] Building C object CMakeFiles/aka_input__test_key_map.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_lock.c.o
+[ 48%] Building C object CMakeFiles/aka_input__test_key_map.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/fake/fake_port.c.o
+[ 48%] Linking C executable aka_input__test_key_map
+[ 48%] Built target aka_input__test_key_map
+[ 48%] Building C object CMakeFiles/aka_input__test_ladder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/test_ladder.c.o
+[ 48%] Building C object CMakeFiles/aka_input__test_ladder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_encoder.c.o
+[ 48%] Building C object CMakeFiles/aka_input__test_ladder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_engine.c.o
+[ 48%] Building C object CMakeFiles/aka_input__test_ladder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_keys.c.o
+[ 48%] Building C object CMakeFiles/aka_input__test_ladder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_lock.c.o
+[ 48%] Building C object CMakeFiles/aka_input__test_ladder.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/fake/fake_port.c.o
+[ 49%] Linking C executable aka_input__test_ladder
+[ 49%] Built target aka_input__test_ladder
+[ 49%] Building C object CMakeFiles/aka_input__test_latency.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/test_latency.c.o
+[ 49%] Building C object CMakeFiles/aka_input__test_latency.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_encoder.c.o
+[ 49%] Building C object CMakeFiles/aka_input__test_latency.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_engine.c.o
+[ 49%] Building C object CMakeFiles/aka_input__test_latency.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_keys.c.o
+[ 49%] Building C object CMakeFiles/aka_input__test_latency.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_lock.c.o
+[ 49%] Building C object CMakeFiles/aka_input__test_latency.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/fake/fake_port.c.o
+[ 49%] Linking C executable aka_input__test_latency
+[ 49%] Built target aka_input__test_latency
+[ 50%] Building C object CMakeFiles/aka_input__test_lock.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/test_lock.c.o
+[ 50%] Building C object CMakeFiles/aka_input__test_lock.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_encoder.c.o
+[ 50%] Building C object CMakeFiles/aka_input__test_lock.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_engine.c.o
+[ 50%] Building C object CMakeFiles/aka_input__test_lock.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_keys.c.o
+[ 50%] Building C object CMakeFiles/aka_input__test_lock.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_lock.c.o
+[ 50%] Building C object CMakeFiles/aka_input__test_lock.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/fake/fake_port.c.o
+[ 50%] Linking C executable aka_input__test_lock
+[ 50%] Built target aka_input__test_lock
+[ 50%] Building C object CMakeFiles/aka_input__test_timing.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/test_timing.c.o
+[ 50%] Building C object CMakeFiles/aka_input__test_timing.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_encoder.c.o
+[ 51%] Building C object CMakeFiles/aka_input__test_timing.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_engine.c.o
+[ 51%] Building C object CMakeFiles/aka_input__test_timing.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_keys.c.o
+[ 51%] Building C object CMakeFiles/aka_input__test_timing.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/aka_input_lock.c.o
+[ 51%] Building C object CMakeFiles/aka_input__test_timing.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_input/host_tests/fake/fake_port.c.o
+[ 51%] Linking C executable aka_input__test_timing
+[ 51%] Built target aka_input__test_timing
+[ 51%] Building C object CMakeFiles/aka_lcd__test_clip.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c.o
+[ 51%] Building C object CMakeFiles/aka_lcd__test_clip.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 51%] Building C object CMakeFiles/aka_lcd__test_clip.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 51%] Building C object CMakeFiles/aka_lcd__test_clip.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 52%] Linking C executable aka_lcd__test_clip
+[ 52%] Built target aka_lcd__test_clip
+[ 52%] Building C object CMakeFiles/aka_lcd__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/test_console.c.o
+[ 52%] Building C object CMakeFiles/aka_lcd__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 52%] Building C object CMakeFiles/aka_lcd__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 52%] Building C object CMakeFiles/aka_lcd__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 52%] Building C object CMakeFiles/aka_lcd__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 52%] Building C object CMakeFiles/aka_lcd__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 52%] Building C object CMakeFiles/aka_lcd__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_console.c.o
+[ 53%] Building C object CMakeFiles/aka_lcd__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_exec.c.o
+[ 53%] Building C object CMakeFiles/aka_lcd__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 53%] Linking C executable aka_lcd__test_console
+[ 53%] Built target aka_lcd__test_console
+[ 53%] Building C object CMakeFiles/aka_lcd__test_flush.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/test_flush.c.o
+[ 53%] Building C object CMakeFiles/aka_lcd__test_flush.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 53%] Building C object CMakeFiles/aka_lcd__test_flush.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 53%] Building C object CMakeFiles/aka_lcd__test_flush.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 53%] Building C object CMakeFiles/aka_lcd__test_flush.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 53%] Building C object CMakeFiles/aka_lcd__test_flush.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 54%] Linking C executable aka_lcd__test_flush
+[ 54%] Built target aka_lcd__test_flush
+[ 54%] Building C object CMakeFiles/aka_lcd__test_nonblocking.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/test_nonblocking.c.o
+[ 54%] Building C object CMakeFiles/aka_lcd__test_nonblocking.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 54%] Building C object CMakeFiles/aka_lcd__test_nonblocking.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 54%] Building C object CMakeFiles/aka_lcd__test_nonblocking.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 54%] Building C object CMakeFiles/aka_lcd__test_nonblocking.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 54%] Building C object CMakeFiles/aka_lcd__test_nonblocking.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 54%] Linking C executable aka_lcd__test_nonblocking
+[ 54%] Built target aka_lcd__test_nonblocking
+[ 55%] Building C object CMakeFiles/aka_lcd__test_primitives.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/test_primitives.c.o
+[ 55%] Building C object CMakeFiles/aka_lcd__test_primitives.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 55%] Building C object CMakeFiles/aka_lcd__test_primitives.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 55%] Building C object CMakeFiles/aka_lcd__test_primitives.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 55%] Linking C executable aka_lcd__test_primitives
+[ 55%] Built target aka_lcd__test_primitives
+[ 55%] Building C object CMakeFiles/aka_lcd__test_spi_error.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/test_spi_error.c.o
+[ 55%] Building C object CMakeFiles/aka_lcd__test_spi_error.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 55%] Building C object CMakeFiles/aka_lcd__test_spi_error.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 55%] Building C object CMakeFiles/aka_lcd__test_spi_error.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 56%] Building C object CMakeFiles/aka_lcd__test_spi_error.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 56%] Building C object CMakeFiles/aka_lcd__test_spi_error.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 56%] Linking C executable aka_lcd__test_spi_error
+[ 56%] Built target aka_lcd__test_spi_error
+[ 56%] Building C object CMakeFiles/aka_lcd__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/test_text.c.o
+[ 56%] Building C object CMakeFiles/aka_lcd__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 56%] Building C object CMakeFiles/aka_lcd__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 56%] Building C object CMakeFiles/aka_lcd__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 56%] Linking C executable aka_lcd__test_text
+[ 56%] Built target aka_lcd__test_text
+[ 57%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c.o
+[ 57%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 57%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 57%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 57%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 57%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 57%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 57%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 57%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 58%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 58%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 58%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 58%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_api.c.o
+[ 58%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_engine.c.o
+[ 58%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_report.c.o
+[ 58%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_stream.c.o
+[ 58%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_track.c.o
+[ 59%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_playlist.c.o
+[ 59%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_queue.c.o
+[ 59%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_session.c.o
+[ 59%] Building C object CMakeFiles/aka_player__test_player.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/support/fake_player.c.o
+[ 59%] Linking C executable aka_player__test_player
+[ 59%] Built target aka_player__test_player
+[ 59%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_playlist.c.o
+[ 59%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 59%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 59%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 60%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 60%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 60%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 60%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 60%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 60%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 60%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 60%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 61%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_api.c.o
+[ 61%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_engine.c.o
+[ 61%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_report.c.o
+[ 61%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_stream.c.o
+[ 61%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_track.c.o
+[ 61%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_playlist.c.o
+[ 61%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_queue.c.o
+[ 61%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_session.c.o
+[ 61%] Building C object CMakeFiles/aka_player__test_playlist.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/support/fake_player.c.o
+[ 62%] Linking C executable aka_player__test_playlist
+[ 62%] Built target aka_player__test_playlist
+[ 62%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c.o
+[ 62%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 62%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 62%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 62%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_decode_run.c.o
+[ 62%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 62%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 63%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 63%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 63%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 63%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 63%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 63%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_api.c.o
+[ 63%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_engine.c.o
+[ 63%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_report.c.o
+[ 63%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_stream.c.o
+[ 64%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_player_track.c.o
+[ 64%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_playlist.c.o
+[ 64%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_queue.c.o
+[ 64%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/aka_session.c.o
+[ 64%] Building C object CMakeFiles/aka_player__test_queue.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/support/fake_player.c.o
+[ 64%] Linking C executable aka_player__test_queue
+[ 64%] Built target aka_player__test_queue
+[ 64%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c.o
+[ 64%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/aka_power_battery.c.o
+[ 65%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/aka_power_gauge.c.o
+[ 65%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/aka_power_monitor.c.o
+[ 65%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/host_tests/fake/fake_gauge.c.o
+[ 65%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/host_tests/fake/fake_port.c.o
+[ 65%] Linking C executable aka_power__test_battery
+[ 65%] Built target aka_power__test_battery
+[ 65%] Building C object CMakeFiles/aka_power__test_key.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/host_tests/test_key.c.o
+[ 65%] Building C object CMakeFiles/aka_power__test_key.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/aka_power_key.c.o
+[ 65%] Building C object CMakeFiles/aka_power__test_key.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/aka_power_off.c.o
+[ 65%] Building C object CMakeFiles/aka_power__test_key.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_power/host_tests/fake/fake_port.c.o
+[ 66%] Linking C executable aka_power__test_key
+[ 66%] Built target aka_power__test_key
+[ 66%] Building C object CMakeFiles/aka_sd__test_exfat.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/test_exfat.c.o
+[ 66%] Building C object CMakeFiles/aka_sd__test_exfat.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/test_exfat/ram_disk.c.o
+[ 66%] Building C object CMakeFiles/aka_sd__test_exfat.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/fatfs/src/ff.c.o
+[ 66%] Building C object CMakeFiles/aka_sd__test_exfat.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/fatfs/src/ffunicode.c.o
+[ 66%] Linking C executable aka_sd__test_exfat
+[ 66%] Built target aka_sd__test_exfat
+[ 66%] Building C object CMakeFiles/aka_sd__test_mount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/test_mount.c.o
+[ 66%] Building C object CMakeFiles/aka_sd__test_mount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/aka_sd.c.o
+[ 67%] Building C object CMakeFiles/aka_sd__test_mount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/aka_sd_read.c.o
+[ 67%] Building C object CMakeFiles/aka_sd__test_mount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/aka_sd_events.c.o
+[ 67%] Building C object CMakeFiles/aka_sd__test_mount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/stubs/fake_events.c.o
+[ 67%] Building C object CMakeFiles/aka_sd__test_mount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/stubs/fake_port.c.o
+[ 67%] Linking C executable aka_sd__test_mount
+[ 67%] Built target aka_sd__test_mount
+[ 67%] Building C object CMakeFiles/aka_sd__test_path.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/test_path.c.o
+[ 67%] Building C object CMakeFiles/aka_sd__test_path.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/aka_sd_path.c.o
+[ 67%] Linking C executable aka_sd__test_path
+[ 67%] Built target aka_sd__test_path
+[ 67%] Building C object CMakeFiles/aka_sd__test_read_retry.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/test_read_retry.c.o
+[ 68%] Building C object CMakeFiles/aka_sd__test_read_retry.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/aka_sd_read.c.o
+[ 68%] Building C object CMakeFiles/aka_sd__test_read_retry.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/aka_sd_events.c.o
+[ 68%] Building C object CMakeFiles/aka_sd__test_read_retry.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/stubs/fake_events.c.o
+[ 68%] Linking C executable aka_sd__test_read_retry
+[ 68%] Built target aka_sd__test_read_retry
+[ 68%] Building C object CMakeFiles/aka_sd__test_shutdown_unmount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/test_shutdown_unmount.c.o
+[ 68%] Building C object CMakeFiles/aka_sd__test_shutdown_unmount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/aka_sd.c.o
+[ 68%] Building C object CMakeFiles/aka_sd__test_shutdown_unmount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/aka_sd_read.c.o
+[ 68%] Building C object CMakeFiles/aka_sd__test_shutdown_unmount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/aka_sd_events.c.o
+[ 69%] Building C object CMakeFiles/aka_sd__test_shutdown_unmount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/stubs/fake_events.c.o
+[ 69%] Building C object CMakeFiles/aka_sd__test_shutdown_unmount.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_sd/host_tests/stubs/fake_port.c.o
+[ 69%] Linking C executable aka_sd__test_shutdown_unmount
+[ 69%] Built target aka_sd__test_shutdown_unmount
+[ 69%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/test_corrupt.c.o
+[ 69%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg.c.o
+[ 69%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_huff.c.o
+[ 69%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_idct.c.o
+[ 69%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_scan.c.o
+[ 69%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_png.c.o
+[ 70%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags.c.o
+[ 70%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_ape.c.o
+[ 70%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_cover.c.o
+[ 70%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_fields.c.o
+[ 70%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_id3v1.c.o
+[ 70%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_id3v2.c.o
+[ 70%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_io.c.o
+[ 70%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_mp4.c.o
+[ 71%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_ogg.c.o
+[ 71%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_report.c.o
+[ 71%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_text.c.o
+[ 71%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_vorbis.c.o
+[ 71%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_thumb.c.o
+[ 71%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 71%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 71%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 71%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 72%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 72%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 72%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 72%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 72%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 72%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/host_port.c.o
+[ 72%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/tag_files.c.o
+[ 72%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/inflate_zlib.c.o
+[ 73%] Building C object CMakeFiles/aka_tags__test_corrupt.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 73%] Linking C executable aka_tags__test_corrupt
+[ 73%] Built target aka_tags__test_corrupt
+[ 73%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/test_cover.c.o
+[ 73%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg.c.o
+[ 73%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_huff.c.o
+[ 73%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_idct.c.o
+[ 73%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_scan.c.o
+[ 73%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_png.c.o
+[ 73%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags.c.o
+[ 74%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_ape.c.o
+[ 74%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_cover.c.o
+[ 74%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_fields.c.o
+[ 74%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_id3v1.c.o
+[ 74%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_id3v2.c.o
+[ 74%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_io.c.o
+[ 74%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_mp4.c.o
+[ 74%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_ogg.c.o
+[ 75%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_report.c.o
+[ 75%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_text.c.o
+[ 75%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_vorbis.c.o
+[ 75%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_thumb.c.o
+[ 75%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 75%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 75%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 75%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 75%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 76%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 76%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 76%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 76%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 76%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/host_port.c.o
+[ 76%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/tag_files.c.o
+[ 76%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/inflate_zlib.c.o
+[ 76%] Building C object CMakeFiles/aka_tags__test_cover.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 77%] Linking C executable aka_tags__test_cover
+[ 77%] Built target aka_tags__test_cover
+[ 77%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/test_formats.c.o
+[ 77%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg.c.o
+[ 77%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_huff.c.o
+[ 77%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_idct.c.o
+[ 77%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_scan.c.o
+[ 77%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_png.c.o
+[ 77%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags.c.o
+[ 77%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_ape.c.o
+[ 78%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_cover.c.o
+[ 78%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_fields.c.o
+[ 78%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_id3v1.c.o
+[ 78%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_id3v2.c.o
+[ 78%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_io.c.o
+[ 78%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_mp4.c.o
+[ 78%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_ogg.c.o
+[ 78%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_report.c.o
+[ 79%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_text.c.o
+[ 79%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_vorbis.c.o
+[ 79%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_thumb.c.o
+[ 79%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 79%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 79%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 79%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 79%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 79%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 80%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 80%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 80%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 80%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/host_port.c.o
+[ 80%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/tag_files.c.o
+[ 80%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/inflate_zlib.c.o
+[ 80%] Building C object CMakeFiles/aka_tags__test_formats.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 80%] Linking C executable aka_tags__test_formats
+[ 80%] Built target aka_tags__test_formats
+[ 81%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/test_text.c.o
+[ 81%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg.c.o
+[ 81%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_huff.c.o
+[ 81%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_idct.c.o
+[ 81%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_jpeg_scan.c.o
+[ 81%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_png.c.o
+[ 81%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags.c.o
+[ 81%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_ape.c.o
+[ 81%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_cover.c.o
+[ 82%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_fields.c.o
+[ 82%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_id3v1.c.o
+[ 82%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_id3v2.c.o
+[ 82%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_io.c.o
+[ 82%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_mp4.c.o
+[ 82%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_ogg.c.o
+[ 82%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_report.c.o
+[ 82%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_text.c.o
+[ 83%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_tags_vorbis.c.o
+[ 83%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/aka_thumb.c.o
+[ 83%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_aiff.c.o
+[ 83%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec.c.o
+[ 83%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_codec_registry.c.o
+[ 83%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_chunks.c.o
+[ 83%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_convert.c.o
+[ 83%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_pcm_stream.c.o
+[ 83%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src.c.o
+[ 84%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_src_file.c.o
+[ 84%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/aka_wav.c.o
+[ 84%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/host_port.c.o
+[ 84%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/tag_files.c.o
+[ 84%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_tags/host_tests/support/inflate_zlib.c.o
+[ 84%] Building C object CMakeFiles/aka_tags__test_text.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_codec/host_tests/support/audio_files.c.o
+[ 84%] Linking C executable aka_tags__test_text
+[ 84%] Built target aka_tags__test_text
+[ 84%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/test_console.c.o
+[ 85%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_api.c.o
+[ 85%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_core.c.o
+[ 85%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_icons.c.o
+[ 85%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_list.c.o
+[ 85%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_marquee.c.o
+[ 85%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_overlay.c.o
+[ 85%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_registry.c.o
+[ 85%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_status.c.o
+[ 85%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_text.c.o
+[ 86%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/demo.c.o
+[ 86%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/menu.c.o
+[ 86%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/fake/fake_ui.c.o
+[ 86%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 86%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 86%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 86%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 86%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 87%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_console.c.o
+[ 87%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_exec.c.o
+[ 87%] Building C object CMakeFiles/aka_ui__test_console.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 87%] Linking C executable aka_ui__test_console
+[ 87%] Built target aka_ui__test_console
+[ 87%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/test_icons.c.o
+[ 87%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_api.c.o
+[ 87%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_core.c.o
+[ 87%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_icons.c.o
+[ 87%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_list.c.o
+[ 88%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_marquee.c.o
+[ 88%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_overlay.c.o
+[ 88%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_registry.c.o
+[ 88%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_status.c.o
+[ 88%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_text.c.o
+[ 88%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/demo.c.o
+[ 88%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/menu.c.o
+[ 88%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/fake/fake_ui.c.o
+[ 89%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 89%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 89%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 89%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 89%] Building C object CMakeFiles/aka_ui__test_icons.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 89%] Linking C executable aka_ui__test_icons
+[ 89%] Built target aka_ui__test_icons
+[ 89%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/test_list.c.o
+[ 89%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_api.c.o
+[ 89%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_core.c.o
+[ 90%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_icons.c.o
+[ 90%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_list.c.o
+[ 90%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_marquee.c.o
+[ 90%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_overlay.c.o
+[ 90%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_registry.c.o
+[ 90%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_status.c.o
+[ 90%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_text.c.o
+[ 90%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/demo.c.o
+[ 91%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/menu.c.o
+[ 91%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/fake/fake_ui.c.o
+[ 91%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 91%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 91%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 91%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 91%] Building C object CMakeFiles/aka_ui__test_list.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 91%] Linking C executable aka_ui__test_list
+[ 91%] Built target aka_ui__test_list
+[ 91%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/test_marquee.c.o
+[ 92%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_api.c.o
+[ 92%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_core.c.o
+[ 92%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_icons.c.o
+[ 92%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_list.c.o
+[ 92%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_marquee.c.o
+[ 92%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_overlay.c.o
+[ 92%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_registry.c.o
+[ 92%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_status.c.o
+[ 93%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_text.c.o
+[ 93%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/demo.c.o
+[ 93%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/menu.c.o
+[ 93%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/fake/fake_ui.c.o
+[ 93%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 93%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 93%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 93%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 93%] Building C object CMakeFiles/aka_ui__test_marquee.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 94%] Linking C executable aka_ui__test_marquee
+[ 94%] Built target aka_ui__test_marquee
+[ 94%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/test_menu.c.o
+[ 94%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_api.c.o
+[ 94%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_core.c.o
+[ 94%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_icons.c.o
+[ 94%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_list.c.o
+[ 94%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_marquee.c.o
+[ 94%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_overlay.c.o
+[ 95%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_registry.c.o
+[ 95%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_status.c.o
+[ 95%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_text.c.o
+[ 95%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/demo.c.o
+[ 95%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/menu.c.o
+[ 95%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/fake/fake_ui.c.o
+[ 95%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 95%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 95%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 96%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 96%] Building C object CMakeFiles/aka_ui__test_menu.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 96%] Linking C executable aka_ui__test_menu
+[ 96%] Built target aka_ui__test_menu
+[ 96%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/test_overlay.c.o
+[ 96%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_api.c.o
+[ 96%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_core.c.o
+[ 96%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_icons.c.o
+[ 96%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_list.c.o
+[ 97%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_marquee.c.o
+[ 97%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_overlay.c.o
+[ 97%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_registry.c.o
+[ 97%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_status.c.o
+[ 97%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_text.c.o
+[ 97%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/demo.c.o
+[ 97%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/menu.c.o
+[ 97%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/fake/fake_ui.c.o
+[ 97%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[ 98%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[ 98%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[ 98%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[ 98%] Building C object CMakeFiles/aka_ui__test_overlay.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[ 98%] Linking C executable aka_ui__test_overlay
+[ 98%] Built target aka_ui__test_overlay
+[ 98%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/test_screens.c.o
+[ 98%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_api.c.o
+[ 98%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_core.c.o
+[ 99%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_icons.c.o
+[ 99%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_list.c.o
+[ 99%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_marquee.c.o
+[ 99%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_overlay.c.o
+[ 99%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_registry.c.o
+[ 99%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_status.c.o
+[ 99%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/aka_ui_text.c.o
+[ 99%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/demo.c.o
+[ 99%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/screens/menu.c.o
+[100%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_ui/host_tests/fake/fake_ui.c.o
+[100%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd.c.o
+[100%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_fb.c.o
+[100%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_text.c.o
+[100%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/aka_lcd_font_data.c.o
+[100%] Building C object CMakeFiles/aka_ui__test_screens.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_lcd/host_tests/fake/fake_port.c.o
+[100%] Linking C executable aka_ui__test_screens
+[100%] Built target aka_ui__test_screens
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build
+      Start  1: aka_audio.test_hooks
+ 1/72 Test  #1: aka_audio.test_hooks .............   Passed    0.01 sec
+      Start  2: aka_audio.test_invalid
+ 2/72 Test  #2: aka_audio.test_invalid ...........   Passed    0.00 sec
+      Start  3: aka_audio.test_locks_fault
+ 3/72 Test  #3: aka_audio.test_locks_fault .......   Passed    0.02 sec
+      Start  4: aka_audio.test_tone
+ 4/72 Test  #4: aka_audio.test_tone ..............   Passed    0.05 sec
+      Start  5: aka_audio.test_underrun
+ 5/72 Test  #5: aka_audio.test_underrun ..........   Passed    0.02 sec
+      Start  6: aka_codec.test_aiff
+ 6/72 Test  #6: aka_codec.test_aiff ..............   Passed    0.01 sec
+      Start  7: aka_codec.test_codec
+ 7/72 Test  #7: aka_codec.test_codec .............   Passed    0.00 sec
+      Start  8: aka_codec.test_decode
+ 8/72 Test  #8: aka_codec.test_decode ............   Passed    0.00 sec
+      Start  9: aka_codec.test_wav
+ 9/72 Test  #9: aka_codec.test_wav ...............   Passed    0.01 sec
+      Start 10: aka_codec_aac.test_damaged
+10/72 Test #10: aka_codec_aac.test_damaged .......   Passed    3.09 sec
+      Start 11: aka_codec_aac.test_decoder
+11/72 Test #11: aka_codec_aac.test_decoder .......   Passed    0.01 sec
+      Start 12: aka_codec_aac.test_mp4
+12/72 Test #12: aka_codec_aac.test_mp4 ...........   Passed    0.00 sec
+      Start 13: aka_codec_ape.test_ape
+13/72 Test #13: aka_codec_ape.test_ape ...........   Passed    0.33 sec
+      Start 14: aka_codec_flac.test_flac
+14/72 Test #14: aka_codec_flac.test_flac .........   Passed    0.64 sec
+      Start 15: aka_codec_mp3.test_mp3
+15/72 Test #15: aka_codec_mp3.test_mp3 ...........   Passed    0.03 sec
+      Start 16: aka_codec_wavpack.test_wavpack
+16/72 Test #16: aka_codec_wavpack.test_wavpack ...   Passed    0.15 sec
+      Start 17: aka_codec_wma.test_wma
+17/72 Test #17: aka_codec_wma.test_wma ...........   Passed    0.83 sec
+      Start 18: aka_console.test_execute
+18/72 Test #18: aka_console.test_execute .........   Passed    0.00 sec
+      Start 19: aka_console.test_files
+19/72 Test #19: aka_console.test_files ...........   Passed    0.00 sec
+      Start 20: aka_console.test_line
+20/72 Test #20: aka_console.test_line ............   Passed    0.00 sec
+      Start 21: aka_console.test_log
+21/72 Test #21: aka_console.test_log .............   Passed    0.00 sec
+      Start 22: aka_console.test_split
+22/72 Test #22: aka_console.test_split ...........   Passed    0.00 sec
+      Start 23: aka_console.test_task_config
+23/72 Test #23: aka_console.test_task_config .....   Passed    0.00 sec
+      Start 24: aka_core.test_events
+24/72 Test #24: aka_core.test_events .............   Passed    0.00 sec
+      Start 25: aka_core.test_module_failure
+25/72 Test #25: aka_core.test_module_failure .....   Passed    0.00 sec
+      Start 26: aka_core.test_module_order
+26/72 Test #26: aka_core.test_module_order .......   Passed    0.00 sec
+      Start 27: aka_core.test_shutdown
+27/72 Test #27: aka_core.test_shutdown ...........   Passed    0.20 sec
+      Start 28: aka_core.test_shutdown_overlap
+28/72 Test #28: aka_core.test_shutdown_overlap ...   Passed    0.20 sec
+      Start 29: aka_cs43131.test_console
+29/72 Test #29: aka_cs43131.test_console .........   Passed    0.00 sec
+      Start 30: aka_cs43131.test_control
+30/72 Test #30: aka_cs43131.test_control .........   Passed    0.00 sec
+      Start 31: aka_cs43131.test_format
+31/72 Test #31: aka_cs43131.test_format ..........   Passed    0.00 sec
+      Start 32: aka_cs43131.test_load
+32/72 Test #32: aka_cs43131.test_load ............   Passed    0.00 sec
+      Start 33: aka_cs43131.test_power
+33/72 Test #33: aka_cs43131.test_power ...........   Passed    0.00 sec
+      Start 34: aka_input.test_console
+34/72 Test #34: aka_input.test_console ...........   Passed    0.00 sec
+      Start 35: aka_input.test_encoder
+35/72 Test #35: aka_input.test_encoder ...........   Passed    0.00 sec
+      Start 36: aka_input.test_key_map
+36/72 Test #36: aka_input.test_key_map ...........   Passed    0.00 sec
+      Start 37: aka_input.test_ladder
+37/72 Test #37: aka_input.test_ladder ............   Passed    0.00 sec
+      Start 38: aka_input.test_latency
+38/72 Test #38: aka_input.test_latency ...........   Passed    0.00 sec
+      Start 39: aka_input.test_lock
+39/72 Test #39: aka_input.test_lock ..............   Passed    0.00 sec
+      Start 40: aka_input.test_timing
+40/72 Test #40: aka_input.test_timing ............   Passed    0.00 sec
+      Start 41: aka_lcd.test_clip
+41/72 Test #41: aka_lcd.test_clip ................   Passed    0.00 sec
+      Start 42: aka_lcd.test_console
+42/72 Test #42: aka_lcd.test_console .............   Passed    0.00 sec
+      Start 43: aka_lcd.test_flush
+43/72 Test #43: aka_lcd.test_flush ...............   Passed    0.00 sec
+      Start 44: aka_lcd.test_nonblocking
+44/72 Test #44: aka_lcd.test_nonblocking .........   Passed    0.01 sec
+      Start 45: aka_lcd.test_primitives
+45/72 Test #45: aka_lcd.test_primitives ..........   Passed    0.00 sec
+      Start 46: aka_lcd.test_spi_error
+46/72 Test #46: aka_lcd.test_spi_error ...........   Passed    0.00 sec
+      Start 47: aka_lcd.test_text
+47/72 Test #47: aka_lcd.test_text ................   Passed    0.00 sec
+      Start 48: aka_player.test_player
+48/72 Test #48: aka_player.test_player ...........   Passed    0.15 sec
+      Start 49: aka_player.test_playlist
+49/72 Test #49: aka_player.test_playlist .........   Passed    0.00 sec
+      Start 50: aka_player.test_queue
+50/72 Test #50: aka_player.test_queue ............   Passed    0.00 sec
+      Start 51: aka_power.test_battery
+51/72 Test #51: aka_power.test_battery ...........   Passed    0.00 sec
+      Start 52: aka_power.test_key
+52/72 Test #52: aka_power.test_key ...............   Passed    0.00 sec
+      Start 53: aka_sd.test_exfat
+53/72 Test #53: aka_sd.test_exfat ................   Passed    0.02 sec
+      Start 54: aka_sd.test_mount
+54/72 Test #54: aka_sd.test_mount ................   Passed    0.00 sec
+      Start 55: aka_sd.test_path
+55/72 Test #55: aka_sd.test_path .................   Passed    0.00 sec
+      Start 56: aka_sd.test_read_retry
+56/72 Test #56: aka_sd.test_read_retry ...........   Passed    0.00 sec
+      Start 57: aka_sd.test_shutdown_unmount
+57/72 Test #57: aka_sd.test_shutdown_unmount .....   Passed    0.00 sec
+      Start 58: aka_tags.test_corrupt
+58/72 Test #58: aka_tags.test_corrupt ............   Passed    0.26 sec
+      Start 59: aka_tags.test_cover
+59/72 Test #59: aka_tags.test_cover ..............   Passed    0.02 sec
+      Start 60: aka_tags.test_formats
+60/72 Test #60: aka_tags.test_formats ............   Passed    0.01 sec
+      Start 61: aka_tags.test_text
+61/72 Test #61: aka_tags.test_text ...............   Passed    0.00 sec
+      Start 62: aka_ui.test_console
+62/72 Test #62: aka_ui.test_console ..............   Passed    0.01 sec
+      Start 63: aka_ui.test_icons
+63/72 Test #63: aka_ui.test_icons ................   Passed    0.00 sec
+      Start 64: aka_ui.test_list
+64/72 Test #64: aka_ui.test_list .................   Passed    0.00 sec
+      Start 65: aka_ui.test_marquee
+65/72 Test #65: aka_ui.test_marquee ..............   Passed    0.00 sec
+      Start 66: aka_ui.test_menu
+66/72 Test #66: aka_ui.test_menu .................   Passed    0.00 sec
+      Start 67: aka_ui.test_overlay
+67/72 Test #67: aka_ui.test_overlay ..............   Passed    0.00 sec
+      Start 68: aka_ui.test_screens
+68/72 Test #68: aka_ui.test_screens ..............   Passed    0.00 sec
+      Start 69: fixtures.tools
+69/72 Test #69: fixtures.tools ...................   Passed   30.53 sec
+      Start 70: check_pins.board_pins
+70/72 Test #70: check_pins.board_pins ............   Passed    0.03 sec
+      Start 71: check_pins.bad_pins
+71/72 Test #71: check_pins.bad_pins ..............   Passed    0.04 sec
+      Start 72: check_pins.alias_pins
+72/72 Test #72: check_pins.alias_pins ............   Passed    0.04 sec
+
+100% tests passed out of 72
+
+Total Test time (real) =  36.85 sec
+exit code: 0

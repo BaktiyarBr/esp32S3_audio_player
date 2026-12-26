@@ -1,0 +1,286 @@
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 48
+    Start 48: aka_player.test_player
+
+48: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build/aka_player__test_player
+48: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build
+48: Test timeout computed to be: 30
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: end file=player_a.wav
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:531:test_play_a_file:PASS
+48: E codec: open errno=2
+48: E play: error file=player_none.wav
+48: I play: event error
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:532:test_a_file_that_is_not_there:PASS
+48: I play: start file=player_m.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: end file=player_m.wav
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:533:test_mono_is_doubled:PASS
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: end file=player_a.wav
+48: I play: start file=player_b.wav rate=48000 bits=16
+48: I play: event track changed
+48: I play: end file=player_b.wav
+48: I play: queue end
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:534:test_the_queue_plays_through_to_its_end:PASS
+48: I play: next
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:535:test_an_empty_queue_does_not_play:PASS
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: next
+48: I play: start file=player_b.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: prev
+48: I play: prev
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: next
+48: I play: start file=player_b.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: next
+48: I play: queue end
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:536:test_next_and_prev:PASS
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: event paused
+48: I play: event started
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:537:test_pause_and_resume:PASS
+48: I play: event stopped
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: event paused
+48: I play: next
+48: I play: start file=player_b.wav rate=44100 bits=16
+48: I play: event track changed
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:538:test_skipping_while_paused_stays_paused:PASS
+48: I play: event stopped
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:539:test_stop:PASS
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: seek ms=5000
+48: I play: seek ms=60000
+48: I play: end file=player_a.wav
+48: I play: start file=player_b.wav rate=44100 bits=16
+48: I play: event track changed
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:540:test_seek:PASS
+48: I play: event stopped
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: pos_ms=9972 underruns=0
+48: I play: pos_ms=19949 underruns=0
+48: I play: end file=player_a.wav
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:541:test_position_is_logged_every_ten_seconds:PASS
+48: I play: start file=player_c.wav#2 rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: end file=player_c.wav#2
+48: I play: queue end
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:542:test_a_cue_entry_plays_its_part:PASS
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: end file=player_a.wav
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: end file=player_a.wav
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: end file=player_a.wav
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: end file=player_a.wav
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: end file=player_a.wav
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:543:test_repeat_one_on_a_single_file:PASS
+48: E play: error file=./bad.flac
+48: I play: event error
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:544:test_a_bad_track_is_skipped:PASS
+48: I play: event stopped
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: giving up
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:545:test_five_bad_tracks_in_a_row_give_up:PASS
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: giving up
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: error file=./bad.flac
+48: I play: event error
+48: E play: giving up
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:546:test_play_pause_after_giving_up_tries_five_again:PASS
+48: E play: error file=player_a.wav
+48: I play: event error
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:547:test_an_output_that_does_not_start_is_an_error:PASS
+48: I play: start file=./cut.aiff rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: E play: error file=./cut.aiff
+48: I play: event error
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: end file=player_a.wav
+48: I play: queue end
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:548:test_a_damaged_track_plays_its_good_part_and_moves_on:PASS
+48: I play: start file=./x.noseek rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: seek ms=5000
+48: I play: prev
+48: I play: start file=./x.noseek rate=44100 bits=16
+48: I play: event track changed
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:549:test_a_file_that_cannot_seek_plays_on_and_prev_reopens_it:PASS
+48: I play: start file=./y.noseek rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: prev
+48: E codec: open errno=2
+48: E play: error file=./y.noseek
+48: I play: event error
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:550:test_prev_that_cannot_reopen_goes_on_with_the_queue:PASS
+48: I play: event stopped
+48: I play: start file=./cut.aiff rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: seek ms=0
+48: I play: seek ms=0
+48: I play: seek ms=0
+48: I play: seek ms=0
+48: I play: seek ms=0
+48: I play: seek ms=0
+48: E play: error file=./cut.aiff
+48: I play: event error
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: end file=player_a.wav
+48: I play: queue end
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:551:test_seeking_in_a_damaged_track_counts_it_once:PASS
+48: I play: start file=radio rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: end file=radio
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:552:test_a_byte_source_of_another_component:PASS
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: end file=player_a.wav
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:553:test_a_transform_changes_the_number_of_frames:PASS
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: next
+48: I play: start file=player_b.wav rate=44100 bits=16
+48: I play: event track changed
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:554:test_commands_reach_only_the_active_session:PASS
+48: I play: event stopped
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:555:test_published_information_is_read_back:PASS
+48: I play: start file=player_a.wav rate=44100 bits=16
+48: I play: event track changed
+48: I play: event started
+48: I play: event paused (shutdown)
+48: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_player.c:556:test_shutdown_pauses:PASS
+48: 
+48: -----------------------
+48: 26 Tests 0 Failures 0 Ignored 
+48: OK
+1/2 Test #48: aka_player.test_player ...........   Passed    2.11 sec
+test 50
+    Start 50: aka_player.test_queue
+
+50: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build/aka_player__test_queue
+50: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build
+50: Test timeout computed to be: 30
+50: I play: shuffle seed=7
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:229:test_same_seed_gives_the_same_order:PASS
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:230:test_every_entry_plays_once_per_round:PASS
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:231:test_shuffle_while_playing_keeps_the_current_entry_first:PASS
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:232:test_shuffle_off_goes_on_in_list_order:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:233:test_repeat_one_repeats_until_next_is_asked_for:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:234:test_repeat_all_wraps_both_ways:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:235:test_insert_next_and_remove:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:236:test_removing_the_current_entry_goes_on_with_the_following:PASS
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:237:test_insert_next_under_shuffle_plays_next:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:238:test_the_queue_is_bounded:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:239:test_clear_and_label:PASS
+50: 
+50: -----------------------
+50: 11 Tests 0 Failures 0 Ignored 
+50: OK
+2/2 Test #50: aka_player.test_queue ............   Passed    0.00 sec
+
+The following tests passed:
+	aka_player.test_player
+	aka_player.test_queue
+
+100% tests passed out of 2
+
+Total Test time (real) =   2.12 sec
+exit code: 0
