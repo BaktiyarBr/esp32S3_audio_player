@@ -21,8 +21,8 @@
 #define SLACK_PER_SECOND 10
 // How far one may be from the counted position, where there is no number: half
 // of the shortest packet seen, so that a lost one shows and a muxer's uneven
-// times do not; but one and a half steps of the timestamps, for rounding, and
-// 2 ms at the least.
+// times do not; but what rounding alone does at the least, which is one and a
+// half steps of the timestamps and no less than 2 ms.
 #define JITTER_PER_SECOND 500
 
 typedef struct {
@@ -114,13 +114,18 @@ static void learn_clock(decoder_t *decoder, int64_t timestamp)
     }
 }
 
-static int64_t clock_slack(const decoder_t *decoder)
+static int64_t clock_rounding(const decoder_t *decoder)
 {
-    int64_t slack = decoder->shortest / 2;
     const int64_t least = decoder->track->codec->sample_rate / JITTER_PER_SECOND;
     const int64_t ticks = (int64_t)decoder->track->tick * 3 / 2;
-    slack = slack > least ? slack : least;
-    return slack > ticks ? slack : ticks;
+    return ticks > least ? ticks : least;
+}
+
+static int64_t clock_slack(const decoder_t *decoder)
+{
+    const int64_t half = decoder->shortest / 2;
+    const int64_t least = clock_rounding(decoder);
+    return half > least ? half : least;
 }
 
 // How far a timestamp is from saying that its packet starts at `position`.
@@ -149,7 +154,8 @@ static esp_err_t place_timed(decoder_t *decoder, const aka_vbs_packet_t *packet)
         decoder->discarded = 0;
         const int64_t without = apart(decoder, packet->position, decoder->position);
         const int64_t with = apart(decoder, packet->position, decoder->position + dropped);
-        if (with < without && with <= slack) {
+        // Only an exact fit: a packet lost behind a trimmed one is nearly one.
+        if (with < without && with <= clock_rounding(decoder)) {
             // Counted: positions follow the timestamps, as they do after a seek.
             decoder->position += dropped;
             return ESP_OK;

@@ -336,9 +336,11 @@ static void test_padding_in_the_middle(void)
 {
     static const size_t sizes[] = {30};
     static const uint8_t ten_ms[] = {0x00, 0x98, 0x96, 0x80};
-    for (unsigned variant = 0; variant < 4; variant++) {
+    // A block missing as well: none, a later one, or the one right behind.
+    static const unsigned missing[] = {0, 20, 4};
+    for (unsigned variant = 0; variant < 6; variant++) {
         const unsigned left_out = variant % 2;
-        const bool lost = variant >= 2; // a later block is missing as well
+        const unsigned lost = missing[variant / 2];
         const size_t segment = start(&plain);
         size_t body = 0;
         for (unsigned c = 0; c < 40; c++) {
@@ -351,7 +353,7 @@ static void test_padding_in_the_middle(void)
                 element(0x75a2, ten_ms, sizeof(ten_ms));
                 close_element(group);
                 due_ms -= left_out ? 10 : 0;
-            } else if (lost && c == 20) {
+            } else if (lost != 0 && c == lost) {
                 due_ms += 20;
             } else {
                 simple_block(1, LACING_NONE, 1, sizes);
@@ -399,6 +401,26 @@ static void test_uneven_timestamps_are_not_damage(void)
     close_element(body);
     close_element(segment);
     TEST_ASSERT_EQUAL_UINT(30 * PACKET_FRAMES, frames_of(ESP_OK, true));
+}
+
+// With steps of 20 ms a missing packet of 20 ms would look like rounding.
+static void test_coarse_timestamps_are_unsupported(void)
+{
+    static const size_t sizes[] = {30};
+    static const uint8_t one_ms[] = {0x00, 0x0f, 0x42, 0x40}; // in nanoseconds
+    static const uint8_t twenty_ms[] = {0x01, 0x31, 0x2d, 0x00};
+    for (unsigned coarse = 0; coarse < 2; coarse++) {
+        const size_t segment = start(&plain);
+        const size_t info = open_element(0x1549a966);
+        element(0x2ad7b1, coarse ? twenty_ms : one_ms, sizeof(one_ms));
+        close_element(info);
+        const size_t body = cluster(0);
+        simple_block(1, LACING_NONE, 1, sizes);
+        close_element(body);
+        close_element(segment);
+        TEST_ASSERT_EQUAL_UINT(coarse ? 0 : PACKET_FRAMES,
+                               frames_of(coarse ? ESP_ERR_NOT_SUPPORTED : ESP_OK, true));
+    }
 }
 
 // As a live muxer may write it: neither the segment nor a cluster has a size,
@@ -456,6 +478,7 @@ int main(void)
     RUN_TEST(test_padding_of_another_track_is_not_taken_from_ours);
     RUN_TEST(test_padding_in_the_middle);
     RUN_TEST(test_uneven_timestamps_are_not_damage);
+    RUN_TEST(test_coarse_timestamps_are_unsupported);
     RUN_TEST(test_clusters_without_a_size);
     RUN_TEST(test_broken_structure_is_an_error);
     return UNITY_END();
