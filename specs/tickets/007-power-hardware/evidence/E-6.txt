@@ -1,0 +1,21 @@
+$ $TMPDIR/host-build/aka_power__test_battery
+TMPDIR=/tmp/claude-1000/s/536754707146/scratchpad/t007-r1.kgWwnY
+started: 2026-12-26T18:00:37+05:00
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c:157:test_registers_are_decoded:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c:158:test_soc_is_capped_at_100:PASS
+W power: fuel gauge missing
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c:159:test_charge_states_with_one_event_per_change:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c:160:test_one_rising_read_is_not_charging:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c:161:test_charging_near_full_is_not_full_yet:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c:162:test_low_and_critical_fire_once_per_crossing:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c:163:test_first_reading_of_a_flat_battery_posts_both:PASS
+W power: fuel gauge missing
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c:164:test_missing_gauge:PASS
+W power: fuel gauge missing
+W power: fuel gauge missing
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c:165:test_gauge_lost_again_is_logged_again_and_does_not_rearm:PASS
+
+-----------------------
+9 Tests 0 Failures 0 Ignored 
+OK
+exit=0

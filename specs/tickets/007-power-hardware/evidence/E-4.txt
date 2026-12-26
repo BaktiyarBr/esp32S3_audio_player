@@ -1,0 +1,34 @@
+$ $TMPDIR/host-build/aka_power__test_key
+TMPDIR=/tmp/claude-1000/s/536754707146/scratchpad/t007-r1.kgWwnY
+started: 2026-12-26T18:00:37+05:00
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:164:test_boot_press_is_ignored_until_release:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:165:test_press_after_the_boot_press_counts:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:166:test_short_press_posts_down_and_up:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:167:test_just_under_3_s_does_not_power_off:PASS
+I power: hold 3000 ms, powering off
+I core: shutdown count rc=ESP_OK
+I power: KILL asserted
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:168:test_3_s_hold_powers_off_once:PASS
+I power: hold 3000 ms, powering off
+I core: shutdown count rc=ESP_OK
+I power: KILL asserted
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:169:test_release_seen_late_still_powers_off:PASS
+I power: hold 3000 ms, powering off
+I core: shutdown count rc=ESP_OK
+I power: KILL asserted
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:170:test_hold_survives_the_clock_wrapping:PASS
+I power: hold 3000 ms, powering off
+I core: shutdown count rc=ESP_OK
+I power: KILL asserted
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:171:test_wait_ends_at_the_hold_deadline:PASS
+I core: shutdown count rc=ESP_OK
+I power: shutdown sequence done (dry)
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:172:test_dry_run_runs_handlers_and_leaves_kill_alone:PASS
+I core: shutdown count rc=ESP_OK
+I power: KILL asserted
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c:173:test_real_power_off_cuts_after_the_handlers:PASS
+
+-----------------------
+10 Tests 0 Failures 0 Ignored 
+OK
+exit=0

@@ -1,0 +1,3 @@
+E-9: Type human. NOT RUN (round 3). Left to the user.
+Steps: press the knob briefly, then hold it for 3 s; switch on again, plug a charger into the battery port, wait 2 minutes, run `batt`.
+Expected: the first press only logs; the hold powers off; state=charging.
