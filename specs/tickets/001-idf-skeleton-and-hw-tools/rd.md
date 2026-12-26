@@ -1,6 +1,6 @@
 # 001: ESP-IDF project skeleton, board pins and hardware log tool
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Create the ESP-IDF v6.1 project `firmware/aka_walkman/` for the ESP32-S3-WROOM-2 N32R16V: build config, pin map, partition table, a module registry so features add themselves without editing `app_main`, a shared I2C bus, a host-test harness and `tools/hwlog.sh` that every later ticket uses to check the real board.
