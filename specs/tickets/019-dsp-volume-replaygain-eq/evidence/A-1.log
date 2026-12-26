@@ -1,0 +1,48 @@
+idf.py -B build-a1 build (fresh): exit 0
+lines with 'warning:' in the whole log: 0
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  Policy CMP0225 is not set: ExternalProject sets CMAKE_INSTALL_PREFIX to
+  <INSTALL_DIR> in the default configure command.  Run "cmake --help-policy
+  CMP0225" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+
+  ExternalProject_Add(bootloader) uses the default configure command without
+  a CMAKE_INSTALL_PREFIX.  The OLD behavior leaves the external project's
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '~/lib/esp-idf/components/esp_wifi/wifi_apps/roaming_app/include'
+  belongs to component esp_wifi but is being used by component
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '~/lib/esp-idf/components/esp_wifi/wifi_apps/roaming_app/src'
+  belongs to component esp_wifi but is being used by component
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '~/lib/esp-idf/components/esp_wifi/wifi_apps/include/apps_private'
+  belongs to component esp_wifi but is being used by component
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '~/lib/esp-idf/components/wpa_supplicant/src' belongs to
+  component wpa_supplicant but is being used by component esp_wifi.  It is
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+--- end of log ---
+  - Part 'recovery' 0/0 @ 0x20000 size 0x100000 (overflow 0x29160)
+Executing action: all (aliases: build)
+Running cmake in directory <worktree>/.job/tmp/build-a1
+Executing "cmake -G Ninja -B <worktree>/.job/tmp/build-a1 -DPYTHON_DEPS_CHECKED=1 -DPYTHON=~/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python -DESP_PLATFORM=1 -DCCACHE_ENABLE=False <worktree>/firmware/aka_walkman"...
+Running ninja in directory <worktree>/.job/tmp/build-a1
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 ../../.job/tmp/build-a1/bootloader/bootloader.bin 0x8000 ../../.job/tmp/build-a1/partition_table/partition-table.bin 0xf000 ../../.job/tmp/build-a1/otadata_ota0.bin 0x120000 ../../.job/tmp/build-a1/aka_walkman.bin 0xd20000 ../../.job/tmp/build-a1/assets.bin
+or from the "<worktree>/.job/tmp/build-a1" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"

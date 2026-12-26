@@ -1,0 +1,37 @@
+UpdateCTestConfiguration  from :<worktree>/.job/tmp/host-build/DartConfiguration.tcl
+Test project <worktree>/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 42
+    Start 42: aka_dsp.test_eq
+
+42: Test command: <worktree>/.job/tmp/host-build/aka_dsp__test_eq
+42: Working Directory: <worktree>/.job/tmp/host-build
+42: Test timeout computed to be: 30
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:261:test_peak_at_1k:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:262:test_same_gain_at_the_centre_for_two_rates:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:263:test_every_band_at_every_rate:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:264:test_both_channels:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:265:test_presets:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:266:test_not_running_leaves_every_bit:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:267:test_switching_off_ends_bit_exact:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:268:test_changes_do_not_click:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:269:test_a_change_without_a_ramp_would_click:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:270:test_dither_only_below_32_bits:PASS
+42: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_eq.c:271:test_boost_of_full_scale_clips_without_wrapping:PASS
+42: 
+42: -----------------------
+42: 11 Tests 0 Failures 0 Ignored 
+42: OK
+1/1 Test #42: aka_dsp.test_eq ..................   Passed    0.81 sec
+
+The following tests passed:
+	aka_dsp.test_eq
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.81 sec
