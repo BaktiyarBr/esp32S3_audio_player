@@ -236,9 +236,26 @@ static void charger_does_not_cover_an_update_under_the_battery_warning(void)
     TEST_ASSERT_EQUAL_STRING("progress", top());
 }
 
-static void charging_screen_opens_again_after_back_from_an_error(void)
+static void charger_does_not_cover_an_error_under_the_lock_notice(void)
 {
     console("ui error E03");
+    set_lock(true);
+    locked_press(AKA_KEY_MX1, AKA_KEY_PRESS);
+
+    const aka_event_charge_t charge = {.state = AKA_CHARGE_CHARGING};
+    event(AKA_EVENT_CHARGE_CHANGED, &charge);
+    run(1500);
+
+    TEST_ASSERT_EQUAL_STRING("error", top());
+}
+
+// An update retried over its error, then left with "back": nothing blocks.
+static void charging_screen_opens_after_a_retried_update_is_left(void)
+{
+    console("ui progress 40 Updating");
+    console("ui error E03");
+    console("ui progress 10 Again");
+    run(300);
     short_press(AKA_KEY_MX4);
     fake_ui_pump();
 
@@ -709,7 +726,8 @@ int main(void)
     RUN_TEST(reports_after_a_closed_warning_open_one_progress_screen);
     RUN_TEST(charging_screen_does_not_cover_an_update_or_an_error);
     RUN_TEST(charger_does_not_cover_an_update_under_the_battery_warning);
-    RUN_TEST(charging_screen_opens_again_after_back_from_an_error);
+    RUN_TEST(charger_does_not_cover_an_error_under_the_lock_notice);
+    RUN_TEST(charging_screen_opens_after_a_retried_update_is_left);
     RUN_TEST(progress_bar_is_filled_to_the_percentage);
     RUN_TEST(progress_outside_0_to_100_is_refused);
     RUN_TEST(closing_an_error_leaves_no_progress_screen_behind);
