@@ -1,6 +1,6 @@
 # 004: Serial command console
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_console` adds a line-based command console on UART0 (115200) with a registration macro so every feature can add commands, plus built-in `help`, `version`, `status` and `reboot`.
