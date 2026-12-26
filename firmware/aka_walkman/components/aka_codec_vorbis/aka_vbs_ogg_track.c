@@ -25,6 +25,7 @@ typedef struct {
     uint8_t head[HEAD_BYTES_MAX];
     size_t head_len;
     bool chain_checked;
+    aka_vbs_ogg_walk_t walk; // how far the stream is known to be one
 } ogg_track_t;
 
 // Whether this first packet of a stream is one we decode.
@@ -195,9 +196,10 @@ static esp_err_t measure_length(ogg_track_t *track)
     if (err != ESP_OK && err != ESP_ERR_NOT_FOUND) {
         return err;
     }
+    // Not exact: behind a chained stream that numbers its pages like ours, this
+    // is the length of the other one.
     if (granule > track->offset) {
         track->base.total_frames = (uint64_t)(granule - track->offset);
-        track->base.total_exact = true;
     }
     return aka_vbs_ogg_return(&track->ogg, &track->data);
 }
@@ -241,7 +243,8 @@ static esp_err_t bisect(ogg_track_t *track, int64_t limit, aka_vbs_ogg_found_t *
 {
     aka_src_t *src = track->ogg.src;
     uint64_t low = track->data.offset;
-    uint64_t high = (uint64_t)src->size(src);
+    const uint64_t size = (uint64_t)src->size(src);
+    uint64_t high = track->walk.end < size ? track->walk.end : size;
     *have = false;
     while (low < high) {
         const uint64_t middle = low + (high - low) / 2;
@@ -259,6 +262,30 @@ static esp_err_t bisect(ogg_track_t *track, int64_t limit, aka_vbs_ogg_found_t *
         }
     }
     return ESP_OK;
+}
+
+// The last page of our stream before granule position `limit`. Halving can land
+// in a stream chained behind it; walking there from the start tells.
+static esp_err_t find_page(ogg_track_t *track, int64_t limit, aka_vbs_ogg_found_t *found,
+                           bool *have)
+{
+    for (;;) {
+        const uint64_t end = track->walk.end;
+        esp_err_t err = bisect(track, limit, found, have);
+        if (err != ESP_OK || !*have) {
+            return err;
+        }
+        err = aka_vbs_ogg_walk(&track->ogg, &track->walk, found->after.offset);
+        if (err != ESP_OK || found->after.offset <= track->walk.end) {
+            return err;
+        }
+        if (track->walk.end == end) {
+            return ESP_FAIL; // cannot happen: the halving stays before the end
+        }
+        track->base.total_frames = track->walk.granule > track->offset
+                                       ? (uint64_t)(track->walk.granule - track->offset)
+                                       : 0;
+    }
 }
 
 // Decodes nothing, but reads on from a page to the next granule position: what
@@ -292,7 +319,7 @@ static esp_err_t ogg_track_seek(aka_vbs_track_t *base, int64_t aim, int64_t *pos
     while (aim > 0) {
         aka_vbs_ogg_found_t found;
         bool have = false;
-        esp_err_t err = bisect(track, limit, &found, &have);
+        esp_err_t err = find_page(track, limit, &found, &have);
         if (err != ESP_OK) {
             return err;
         }
@@ -345,6 +372,8 @@ esp_err_t aka_vbs_ogg_track_open(aka_src_t *src, aka_vbs_track_t **out)
         err = find_start(track);
     }
     if (err == ESP_OK) {
+        track->walk = (aka_vbs_ogg_walk_t){
+            .at = track->data.offset, .end = UINT64_MAX, .sequence = -1};
         err = measure_length(track);
     }
     if (err != ESP_OK) {

@@ -86,3 +86,17 @@ void aka_vbs_ogg_page_packets(const aka_vbs_ogg_t *ogg,
 // ESP_ERR_NOT_FOUND if there is none. Leaves no page loaded.
 esp_err_t aka_vbs_ogg_find(aka_vbs_ogg_t *ogg, uint64_t from, uint64_t limit,
                            aka_vbs_ogg_found_t *found);
+
+// How far the pages of the stream have been followed from header to header.
+typedef struct {
+    uint64_t at;      // the next page
+    uint64_t end;     // where the stream is over, once seen; else UINT64_MAX
+    int64_t sequence; // of the last page of the stream; -1 before the first
+    int64_t granule;  // the last one
+} aka_vbs_ogg_walk_t;
+
+// Follows the pages from walk->at until `upto`, reading their headers only. A
+// file of chained streams may number them all alike, and then nothing on a page
+// says which one it is of: they are told apart by what lies between. Sets
+// walk->end at the last page of the stream, or where another one begins.
+esp_err_t aka_vbs_ogg_walk(aka_vbs_ogg_t *ogg, aka_vbs_ogg_walk_t *walk, uint64_t upto);

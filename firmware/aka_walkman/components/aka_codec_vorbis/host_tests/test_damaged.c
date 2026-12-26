@@ -253,6 +253,85 @@ static void opus_audio(ogg_writer_t *ogg, unsigned pages, int64_t first_granule)
     }
 }
 
+// One stream of `pages` audio pages, appended to what `built` holds.
+static size_t opus_link(size_t at, unsigned pages, uint8_t serial_flags)
+{
+    static const uint8_t tags[16] = "OpusTags";
+    ogg_writer_t ogg = {.data = built, .len = at, .serial = 7};
+    opus_head(&ogg, 2, 0);
+    ogg_packet_pages(&ogg, tags, sizeof(tags), 0, 0);
+    if (serial_flags == OGG_EOS) {
+        opus_audio(&ogg, pages, 2 * PACKET_FRAMES);
+    } else { // cut off before the page that ends it
+        static const uint8_t lacing[2] = {1, 1};
+        static const uint8_t body[2] = {TOC_20_MS, TOC_20_MS};
+        for (unsigned i = 0; i < pages; i++) {
+            ogg_page(&ogg, 0, 2 * PACKET_FRAMES * (i + 1), lacing, 2, body, 2);
+        }
+    }
+    return ogg.len;
+}
+
+// Chained streams that number their pages alike: every seek stays in the first,
+// whatever the last page of the file says about lengths.
+static void test_seeks_stay_in_the_first_of_streams_chained_under_one_serial(void)
+{
+    const unsigned lengths[][2] = {{20, 5}, {5, 40}, {20, 20}, {18, 3}};
+    for (size_t c = 0; c < sizeof(lengths) / sizeof(lengths[0]); c++) {
+        const size_t len = opus_link(opus_link(0, lengths[c][0], OGG_EOS), lengths[c][1], OGG_EOS);
+        const uint64_t first = 2 * PACKET_FRAMES * lengths[c][0];
+        aka_codec_t *codec = opened(built, len, "opus");
+        const uint64_t targets[] = {first - 1, 0, first / 2, first, first + 5000, UINT32_MAX,
+                                    1000, first - 3000};
+        for (size_t t = 0; t < sizeof(targets) / sizeof(targets[0]); t++) {
+            uint64_t got = 0;
+            const uint64_t expected = targets[t] < first ? targets[t] : first;
+            TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_seek(codec, targets[t], &got));
+            TEST_ASSERT_EQUAL_UINT64(expected, got);
+            esp_err_t err = ESP_OK;
+            TEST_ASSERT_EQUAL_UINT64(first - expected, drain(codec, out, 1000, &err));
+            TEST_ASSERT_EQUAL_INT(ESP_OK, err);
+        }
+        aka_codec_close(codec);
+    }
+}
+
+// The first stream has lost the page that ends it: still no seek into the second.
+static void test_a_chain_without_an_end_page_is_not_seeked_across(void)
+{
+    const size_t len = opus_link(opus_link(0, 20, 0), 30, OGG_EOS);
+    const uint64_t first = 2 * PACKET_FRAMES * 20;
+    aka_codec_t *codec = opened(built, len, "opus");
+    uint64_t got = 0;
+    TEST_ASSERT_EQUAL_INT(ESP_FAIL, aka_codec_seek(codec, first + 5000, &got));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_seek(codec, first / 2, &got));
+    TEST_ASSERT_EQUAL_UINT64(first / 2, got);
+    aka_codec_close(codec);
+}
+
+// The same with real audio: what comes out is what is at that place.
+static void test_seeks_in_a_file_appended_to_itself_give_its_audio(void)
+{
+    memcpy(built, vorbis_ogg, sizeof(vorbis_ogg));
+    memcpy(built + sizeof(vorbis_ogg), vorbis_ogg, sizeof(vorbis_ogg));
+    size_t frames = 0;
+    TEST_ASSERT_EQUAL_INT(ESP_OK, decode(vorbis_ogg, sizeof(vorbis_ogg), "ogg", &frames, NULL));
+    memcpy(again, out, frames * 2 * sizeof(*out));
+    aka_codec_t *codec = opened(built, 2 * sizeof(vorbis_ogg), "ogg");
+    for (uint64_t target = 0; target < 2 * VORBIS_FRAMES; target += 977) {
+        uint64_t got = 0;
+        TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_seek(codec, target, &got));
+        TEST_ASSERT_EQUAL_UINT64(target < VORBIS_FRAMES ? target : VORBIS_FRAMES, got);
+        esp_err_t err = ESP_OK;
+        const size_t left = drain(codec, out, 1000, &err);
+        TEST_ASSERT_EQUAL_UINT64(VORBIS_FRAMES - got, left);
+        if (left > 0) {
+            TEST_ASSERT_EQUAL_INT32_ARRAY(again + 2 * got, out, left * 2);
+        }
+    }
+    aka_codec_close(codec);
+}
+
 // Comments with pictures run to many pages; they are passed over.
 static void test_large_comments_and_packets_over_pages(void)
 {
@@ -367,6 +446,9 @@ int main(void)
     RUN_TEST(test_seeking_past_a_cut_is_truncated);
     RUN_TEST(test_damaged_or_missing_flac_frames_are_errors);
     RUN_TEST(test_only_the_first_of_chained_streams_plays);
+    RUN_TEST(test_seeks_stay_in_the_first_of_streams_chained_under_one_serial);
+    RUN_TEST(test_a_chain_without_an_end_page_is_not_seeked_across);
+    RUN_TEST(test_seeks_in_a_file_appended_to_itself_give_its_audio);
     RUN_TEST(test_large_comments_and_packets_over_pages);
     RUN_TEST(test_granule_positions_say_where_a_stream_starts_and_ends);
     RUN_TEST(test_other_streams_are_passed_over);

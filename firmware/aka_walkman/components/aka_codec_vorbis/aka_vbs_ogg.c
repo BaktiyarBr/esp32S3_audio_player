@@ -383,3 +383,70 @@ esp_err_t aka_vbs_ogg_find(aka_vbs_ogg_t *ogg, uint64_t from, uint64_t limit,
         from = err == ESP_OK ? ogg->src->tell(ogg->src) : at + 1;
     }
 }
+
+// Takes the header at walk->at into account. *length is that of its page.
+static esp_err_t walk_page(aka_vbs_ogg_t *ogg, aka_vbs_ogg_walk_t *walk, uint64_t *length)
+{
+    uint8_t *page = ogg->page;
+    esp_err_t err = aka_src_seek_to(ogg->src, walk->at);
+    size_t got = 0;
+    if (err == ESP_OK) {
+        err = aka_src_read_full(ogg->src, page, HEADER_BYTES, &got);
+    }
+    if (err != ESP_OK) {
+        return err;
+    }
+    if (got < HEADER_BYTES || memcmp(page, AKA_VBS_OGG_MAGIC, MAGIC_BYTES) != 0 || page[4] != 0) {
+        return ESP_ERR_NOT_FOUND;
+    }
+    const unsigned segments = page[26];
+    err = read_exact(ogg->src, page + HEADER_BYTES, segments);
+    if (err != ESP_OK) {
+        return err == ESP_ERR_INVALID_SIZE ? ESP_ERR_NOT_FOUND : err;
+    }
+    *length = HEADER_BYTES + segments;
+    for (unsigned i = 0; i < segments; i++) {
+        *length += page[HEADER_BYTES + i];
+    }
+    if (aka_vbs_le32(page + 14) != ogg->stream) {
+        return ESP_OK;
+    }
+    const int64_t sequence = aka_vbs_le32(page + 18);
+    const int64_t granule = (int64_t)aka_vbs_le64(page + 6);
+    // Numbers or positions that start again are another stream's.
+    if ((page[5] & AKA_VBS_OGG_BOS) != 0 || sequence <= walk->sequence
+        || (granule >= 0 && granule < walk->granule)) {
+        walk->end = walk->at;
+        return ESP_OK;
+    }
+    walk->sequence = sequence;
+    walk->granule = granule >= 0 ? granule : walk->granule;
+    if ((page[5] & FLAG_EOS) != 0) {
+        walk->end = walk->at + *length;
+    }
+    return ESP_OK;
+}
+
+esp_err_t aka_vbs_ogg_walk(aka_vbs_ogg_t *ogg, aka_vbs_ogg_walk_t *walk, uint64_t upto)
+{
+    ogg->loaded = false;
+    while (walk->at < upto && walk->at < walk->end) {
+        uint64_t length = 0;
+        esp_err_t err = walk_page(ogg, walk, &length);
+        if (err == ESP_OK) {
+            walk->at += length;
+            continue;
+        }
+        if (err != ESP_ERR_NOT_FOUND) {
+            return err;
+        }
+        // Damage, or the end of the file: on to what looks like a page.
+        err = scan(ogg, walk->at + 1, upto, &walk->at);
+        if (err == ESP_ERR_NOT_FOUND) {
+            walk->at = upto;
+        } else if (err != ESP_OK) {
+            return err;
+        }
+    }
+    return ESP_OK;
+}
