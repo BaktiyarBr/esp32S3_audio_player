@@ -1,7 +1,6 @@
 // The tags and cover of the local file that plays. The player says which file it
 // is (aka_np_port.c); a task of this component reads the card, so that neither
 // the player nor the UI waits for it. Plain C, tested on the host.
-#include <stdio.h>
 #include <string.h>
 
 #include "aka_np_priv.h"
@@ -26,7 +25,7 @@ void aka_np_media_playing(const char *path, uint16_t cue_track)
     aka_np_port_lock();
     request.id = request.id + 1 != 0 ? request.id + 1 : 1;
     request.cue_track = cue_track;
-    snprintf(request.path, sizeof(request.path), "%s", path != NULL ? path : "");
+    strlcpy(request.path, path != NULL ? path : "", sizeof(request.path));
     aka_np_port_unlock();
     aka_np_port_wake();
 }
@@ -56,7 +55,7 @@ static bool still_wanted(uint32_t id)
 static void publish(const char *path, const aka_np_media_t *media)
 {
     aka_np_port_lock();
-    snprintf(result.path, sizeof(result.path), "%s", path);
+    strlcpy(result.path, path, sizeof(result.path));
     result.media = *media;
     aka_np_port_unlock();
     aka_ui_redraw();
@@ -84,7 +83,7 @@ void aka_np_media_serve(void)
 
     aka_np_port_lock();
     const uint32_t id = request.id;
-    snprintf(path, sizeof(path), "%s", request.path);
+    strlcpy(path, request.path, sizeof(path));
     aka_np_port_unlock();
     if (id == served) {
         return;
@@ -98,9 +97,9 @@ void aka_np_media_serve(void)
     // A file whose tags cannot be read counts as one without.
     const bool read = aka_tags_read(path, &tags) == ESP_OK;
     if (read) {
-        snprintf(media.title, sizeof(media.title), "%s", tags.title);
-        snprintf(media.artist, sizeof(media.artist), "%s", tags.artist);
-        snprintf(media.album, sizeof(media.album), "%s", tags.album);
+        strlcpy(media.title, tags.title, sizeof(media.title));
+        strlcpy(media.artist, tags.artist, sizeof(media.artist));
+        strlcpy(media.album, tags.album, sizeof(media.album));
     }
     keep_cover(path, &media);
     publish(path, &media); // the text first: the cover takes longer
