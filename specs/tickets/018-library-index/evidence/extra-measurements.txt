@@ -1,0 +1,41 @@
+Worker's own measurements on the board (temporary instrumented builds, never committed).
+They are extra evidence for the BLOCKED checks, not a substitute for them.
+
+== 20000 synthetic tracks built in PSRAM (nothing written to the card); 1600 albums, 400 artists, 200 folders.
+== Search code as in the final commit (16c51c8 only adds a length cap when loading). 'open' is CRC + checks + search data; card_read is 2 MB of /sdcard/test.flac, the size of this index.
+bench: card_read bytes=2097152 ms=159
+bench: add ms=1334
+bench: finish rc=0 ms=789 image_bytes=1966272
+bench: open rc=0 ms=258
+bench: memory_bytes=2905116 psram_used=2939288 tracks=20000 albums=1600 artists=400
+bench: query kind=0 text=- rc=0 results=50 total=400 us=1106
+bench: query kind=1 text=- rc=0 results=50 total=1600 us=1674
+bench: query kind=1 text=some artist 7 rc=0 results=4 total=4 us=16052
+bench: query kind=3 text=- rc=0 results=1 total=1 us=8
+bench: query kind=5 text=a rc=0 results=50 total=20000 us=24343
+bench: query kind=5 text=zzz rc=0 results=0 total=0 us=33986
+bench: query kind=5 text=length 19999 rc=0 results=1 total=1 us=27384
+bench: query kind=4 text= rc=0 results=1 total=1 us=264
+bench: query kind=4 text=Music rc=0 results=50 total=200 us=1833
+bench: query kind=4 text=Music/folder 100 rc=0 results=50 total=100 us=2019
+bench: query kind=2 text=- rc=0 results=13 total=13 us=504
+bench: psram_leak=0 console_stack_free=5588
+
+== Same benchmark before the search change (kind 5 = search):
+bench: query kind=5 text=a rc=0 results=50 total=20000 us=29384
+bench: query kind=5 text=zzz rc=0 results=0 total=0 us=50133
+bench: query kind=5 text=length 19999 rc=0 results=1 total=1 us=77429
+
+== Stack, branch build, first scan of the 33 tracks on the card (bytes never used):
+I (1514) lib: main_stack_free=6416
+I (2939) lib: library_stack_free=6368
+(task stacks then: main 8192, library 12288)
+
+== Stack and scan, main (c210d13) plus this component, first scan, FLAC and AAC decoders built in:
+I (1586) lib: main_stack_free=6416
+I (3100) lib: scan done tracks=33 albums=2 artists=2 scan_ms=435
+I (3100) lib: library_stack_free=3572
+(task stacks then: main 8192, library 12288; committed now: main 8192, library 16384)
+
+== Main task at the default 3584 bytes:
+I (1514) lib: main_stack_free=1776

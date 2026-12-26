@@ -1,0 +1,5 @@
+Main (3612919) with components/aka_library from 16c51c8 copied in, scratch export, nothing merged.
+aka_walkman.bin binary size 0xf3c90 bytes. Smallest app partition is 0x100000 bytes. 0xc370 bytes (5%) free.
+firmware build: no warnings, no link errors
+host tests (without fixtures.tools): 71/71 passed
+34 exported symbols, types, console command and module names: no match elsewhere on main (git grep)
