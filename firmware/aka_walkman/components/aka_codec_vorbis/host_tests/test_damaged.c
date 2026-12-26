@@ -384,6 +384,23 @@ static void test_granule_positions_say_where_a_stream_starts_and_ends(void)
     }
 }
 
+// Every "OggS" here announces a page of 64 KB that its checksum then refutes.
+static void test_a_file_full_of_false_pages_is_given_up_on(void)
+{
+    static uint8_t header[27 + 255] = "OggS";
+    header[26] = 255;
+    memset(header + 27, 255, 255);
+    // No page ends the stream, so its length is looked for behind the audio.
+    size_t len = opus_link(0, 20, 0);
+    for (unsigned i = 0; i < 450; i++) {
+        memcpy(built + len, header, sizeof(header));
+        len += sizeof(header);
+    }
+    aka_codec_t *codec = NULL;
+    TEST_ASSERT_EQUAL_INT(ESP_FAIL,
+                          aka_codec_open_src(memory(built, len, true), "opus", &codec));
+}
+
 // libopus decodes each stream into one buffer, which has to hold 120 ms.
 static void test_long_packets_of_several_streams(void)
 {
@@ -470,6 +487,7 @@ int main(void)
     RUN_TEST(test_seeks_in_a_file_appended_to_itself_give_its_audio);
     RUN_TEST(test_large_comments_and_packets_over_pages);
     RUN_TEST(test_granule_positions_say_where_a_stream_starts_and_ends);
+    RUN_TEST(test_a_file_full_of_false_pages_is_given_up_on);
     RUN_TEST(test_long_packets_of_several_streams);
     RUN_TEST(test_other_streams_are_passed_over);
     RUN_TEST(test_setup_headers_that_would_crash_are_refused);

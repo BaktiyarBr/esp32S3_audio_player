@@ -316,6 +316,7 @@ static esp_err_t ogg_track_seek(aka_vbs_track_t *base, int64_t aim, int64_t *pos
 {
     ogg_track_t *track = (ogg_track_t *)base;
     int64_t limit = aim + track->offset;
+    track->ogg.wasted = 0;
     while (aim > 0) {
         aka_vbs_ogg_found_t found;
         bool have = false;

@@ -31,6 +31,7 @@ typedef struct {
     uint32_t stream;
     bool counting; // next_sequence says which page comes next
     uint32_t next_sequence;
+    size_t wasted; // bytes read at what turned out to be no page, since 0 was put here
 } aka_vbs_ogg_t;
 
 typedef struct {

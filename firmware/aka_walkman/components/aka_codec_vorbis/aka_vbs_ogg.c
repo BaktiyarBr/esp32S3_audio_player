@@ -10,6 +10,9 @@
 #define PAGE_BYTES_MAX (HEADER_BYTES + SEGMENTS_MAX + SEGMENTS_MAX * SEGMENT_FULL)
 #define ASSEMBLY_BYTES (128 * 1024) // far beyond any audio or setup packet
 #define SCAN_BYTES 4096
+// What a search may spend on "OggS" that starts no page. Damage has none or a
+// few; a file made of them would be read and checksummed for minutes.
+#define WASTE_BYTES_MAX (4 * 1024 * 1024)
 #define MAGIC_BYTES 4
 #define FLAG_CONTINUED 0x01
 #define FLAG_EOS 0x04
@@ -356,6 +359,14 @@ static esp_err_t scan(aka_vbs_ogg_t *ogg, uint64_t from, uint64_t limit, uint64_
     return ESP_ERR_NOT_FOUND;
 }
 
+// Counts one false start of a page at `at`; false once there are too many.
+static bool waste(aka_vbs_ogg_t *ogg, uint64_t at)
+{
+    const uint64_t end = ogg->src->tell(ogg->src);
+    ogg->wasted += SCAN_BYTES + (end > at ? (size_t)(end - at) : 0);
+    return ogg->wasted <= WASTE_BYTES_MAX;
+}
+
 esp_err_t aka_vbs_ogg_find(aka_vbs_ogg_t *ogg, uint64_t from, uint64_t limit,
                            aka_vbs_ogg_found_t *found)
 {
@@ -369,6 +380,9 @@ esp_err_t aka_vbs_ogg_find(aka_vbs_ogg_t *ogg, uint64_t from, uint64_t limit,
         err = aka_vbs_ogg_load(ogg);
         if (err == ESP_FAIL && ogg->src->tell(ogg->src) <= at) {
             return ESP_FAIL; // the source failed, not the page
+        }
+        if (err != ESP_OK && !waste(ogg, at)) {
+            return ESP_FAIL;
         }
         if (err == ESP_OK && ogg->serial == ogg->stream && ogg->granule >= 0) {
             *found = (aka_vbs_ogg_found_t){
@@ -441,6 +455,9 @@ esp_err_t aka_vbs_ogg_walk(aka_vbs_ogg_t *ogg, aka_vbs_ogg_walk_t *walk, uint64_
             return err;
         }
         // Damage, or the end of the file: on to what looks like a page.
+        if (!waste(ogg, walk->at)) {
+            return ESP_FAIL;
+        }
         err = scan(ogg, walk->at + 1, upto, &walk->at);
         if (err == ESP_ERR_NOT_FOUND) {
             walk->at = upto;
