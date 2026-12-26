@@ -202,6 +202,8 @@ static void worker(void *arg)
             give();
             break;
         }
+        // From here on, a clear or a card event stops these jobs.
+        atomic_store(&abort_scan, false);
         give();
         if ((jobs & JOB_LOAD) != 0 && load_index()) {
             jobs |= JOB_SCAN;
@@ -209,10 +211,15 @@ static void worker(void *arg)
         if ((jobs & JOB_SCAN) != 0) {
             take();
             pending &= ~JOB_SCAN; // asked for again during the load: this is it
-            scanning = true;
-            atomic_store(&abort_scan, false);
+            scanning = !atomic_load(&abort_scan); // stopped during the load
+            if (!scanning) {
+                last_scan = ESP_ERR_INVALID_STATE;
+            }
+            const bool start = scanning;
             give();
-            run_scan();
+            if (start) {
+                run_scan();
+            }
         }
     }
     vTaskDelete(NULL);
@@ -360,15 +367,16 @@ static void on_card(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)base;
     (void)data;
     take();
+    // Whatever is loaded or running belongs to the card from before. A new mount
+    // counts too: aka_sd_unmount() posts no event, so the card may be another.
+    if ((pending & JOB_SCAN) != 0) {
+        last_scan = ESP_ERR_INVALID_STATE; // for who waits for it
+    }
+    pending = 0;
+    atomic_store(&abort_scan, true);
+    install_locked(NULL);
     if (id == AKA_EVENT_SD_MOUNTED) {
         (void)request_locked(JOB_LOAD); // logs its own failure
-    } else {
-        if ((pending & JOB_SCAN) != 0) {
-            last_scan = ESP_ERR_INVALID_STATE; // for who waits for it
-        }
-        pending = 0;
-        atomic_store(&abort_scan, true);
-        install_locked(NULL);
     }
     give();
 }

@@ -88,7 +88,8 @@ static bool is_audio(const char *name)
 // itself: deleted files are no part of a library.
 static bool is_skipped(const char *name)
 {
-    return name[0] == '.' || name[0] == '$' || strcasecmp(name, "System Volume Information") == 0;
+    return name[0] == '.' || strcasecmp(name, "$RECYCLE.BIN") == 0
+           || strcasecmp(name, "System Volume Information") == 0;
 }
 
 static const char *or_else(const char *text, const char *fallback)
@@ -96,16 +97,25 @@ static const char *or_else(const char *text, const char *fallback)
     return text[0] != '\0' ? text : fallback;
 }
 
+// The file name without its extension, cut to fit a title. The extension goes
+// first: cutting a long name first would leave an earlier dot to be taken for it.
+static void title_of(const char *name, char title[AKA_LIBRARY_NAME_BYTES])
+{
+    char stem[FULL_PATH_BYTES];
+    aka_lib_copy_text(stem, sizeof(stem), name);
+    char *dot = strrchr(stem, '.');
+    if (dot != NULL && dot != stem) {
+        *dot = '\0';
+    }
+    aka_lib_copy_text(title, AKA_LIBRARY_NAME_BYTES, stem);
+}
+
 // The entry for a file from its tags: title from the file name and Unknown
 // where there is none.
 static void entry_from_tags(aka_lib_entry_t *entry, const aka_tags_t *tags, const char *name,
                             char title[AKA_LIBRARY_NAME_BYTES])
 {
-    aka_lib_copy_text(title, AKA_LIBRARY_NAME_BYTES, name);
-    char *dot = strrchr(title, '.');
-    if (dot != NULL && dot != title) {
-        *dot = '\0';
-    }
+    title_of(name, title);
     entry->title = or_else(tags->title, title);
     entry->artist = or_else(tags->artist, UNKNOWN);
     entry->album = or_else(tags->album, UNKNOWN);

@@ -166,6 +166,31 @@ static void test_other_and_hidden_files_are_left_out(void)
     assert_log("scan done tracks=4 ");
 }
 
+static void test_names_with_a_dollar_are_music_too(void)
+{
+    make_folder(ROOT "/$uicideboy$");
+    write_bytes(ROOT "/$uicideboy$/$ave Me.mp3", "x");
+    TEST_ASSERT_EQUAL_INT(ESP_OK, scan());
+    search("$ave");
+    TEST_ASSERT_EQUAL_size_t(1, result.total);
+    TEST_ASSERT_EQUAL_STRING("$ave Me", items[0].name);
+}
+
+static void test_a_long_name_loses_its_extension_before_it_is_cut(void)
+{
+    char name[200] = "01. ";
+    char path[256];
+    memset(name + 4, 'a', 150);
+    name[154] = '\0';
+    snprintf(path, sizeof(path), ROOT "/%s.flac", name);
+    write_bytes(path, "no tags");
+    TEST_ASSERT_EQUAL_INT(ESP_OK, scan());
+    search("aaa");
+    TEST_ASSERT_EQUAL_size_t(1, result.total);
+    name[AKA_LIBRARY_NAME_BYTES - 1] = '\0';
+    TEST_ASSERT_EQUAL_STRING(name, items[0].name);
+}
+
 static void test_rescan_reads_only_what_changed(void)
 {
     TEST_ASSERT_EQUAL_INT(ESP_OK, scan());
@@ -241,6 +266,8 @@ int main(void)
     RUN_TEST(test_first_scan_reads_tags_and_writes_the_index);
     RUN_TEST(test_a_file_without_tags_gets_its_name_and_unknown);
     RUN_TEST(test_other_and_hidden_files_are_left_out);
+    RUN_TEST(test_names_with_a_dollar_are_music_too);
+    RUN_TEST(test_a_long_name_loses_its_extension_before_it_is_cut);
     RUN_TEST(test_rescan_reads_only_what_changed);
     RUN_TEST(test_a_new_modification_time_is_a_change);
     RUN_TEST(test_an_aborted_scan_leaves_the_index_as_it_was);
