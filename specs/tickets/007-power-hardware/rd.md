@@ -1,6 +1,6 @@
 # 007: Power hardware: KILL line, charger and fuel gauge
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_power` handles the LTC2954 power controller (power key interrupt and the KILL line), reads the MAX17048 fuel gauge and BQ25185 charger status over I2C, and runs a safe shutdown sequence.

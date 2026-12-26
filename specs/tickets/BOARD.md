@@ -6,7 +6,7 @@
 | 004 | Serial command console | done | solo | waits for 001: needs skeleton, pins, core services |
 | 005 | CS43131 DAC driver | ready | solo | waits for 004: needs console |
 | 006 | Audio output engine (I2S, buffers, click-free switching) | ready | solo | waits for 005: needs DAC driver |
-| 007 | Power hardware: KILL line, charger and fuel gauge | ready | solo | waits for 004: needs console |
+| 007 | Power hardware: KILL line, charger and fuel gauge | done | solo | waits for 004: needs console |
 | 008 | Decoder framework with WAV and AIFF | ready | solo | waits for 003, 004: needs SD mount, console |
 | 009 | FLAC decoder | ready | solo | waits for 008: needs decoder framework |
 | 010 | MP3 decoder | ready | solo | waits for 008: needs decoder framework |
