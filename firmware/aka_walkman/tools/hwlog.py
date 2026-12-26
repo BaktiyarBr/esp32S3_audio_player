@@ -103,7 +103,8 @@ def capture(port: str, seconds: float, sends: tuple[Send, ...]) -> None:
                     print("hwlog: no 'boot ok' within 10 s", file=sys.stderr)
                     ready_at = now
             if ready_at is not None and sent < len(sends) and now >= ready_at + sends[sent].after_s:
-                link.write(sends[sent].line.encode() + b"\n")
+                # surrogateescape: send non-UTF-8 argument bytes as they were given.
+                link.write(sends[sent].line.encode(errors="surrogateescape") + b"\n")
                 sent += 1
             if now >= deadline:
                 break

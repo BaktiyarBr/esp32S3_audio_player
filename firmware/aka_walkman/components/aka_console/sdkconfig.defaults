@@ -1,0 +1,3 @@
+# A command that writes flash stalls a flash-resident interrupt long enough for
+# the 128-byte UART FIFO to overflow and lose queued lines.
+CONFIG_UART_ISR_IN_IRAM=y

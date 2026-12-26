@@ -1,0 +1,46 @@
+$ cd firmware/aka_walkman && idf.py build    (worktree build dir, incremental)
+exit=0
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0xf000 build/otadata_ota0.bin 0x120000 build/aka_walkman.bin 0xd20000 build/assets.bin
+or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/build" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"
+
+$ idf.py -B <scratchpad>/cleanbuild build    (from scratch, to expose compiler warnings)
+exit=0
+--- compiler warnings (lines matching "warning:"):
+0
+--- all other lines mentioning warning (CMake / partition table, not compiler):
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author to suppress it.
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+--- aka_* and main/ objects compiled:
+[958/1110] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_events.c.obj
+[961/1110] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_core_modules.c.obj
+[962/1110] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_assets.c.obj
+[967/1110] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_registry.c.obj
+[969/1110] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_i2c.c.obj
+[970/1110] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_shutdown.c.obj
+[974/1110] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_shutdown_port.c.obj
+[1060/1110] Building C object esp-idf/aka_console/CMakeFiles/__idf_aka_console.dir/aka_console_exec.c.obj
+[1064/1110] Building C object esp-idf/aka_console/CMakeFiles/__idf_aka_console.dir/aka_console_line.c.obj
+[1065/1110] Building C object esp-idf/aka_console/CMakeFiles/__idf_aka_console.dir/aka_console_files.c.obj
+[1066/1110] Building C object esp-idf/aka_console/CMakeFiles/__idf_aka_console.dir/aka_console_log.c.obj
+[1067/1110] Building C object esp-idf/aka_console/CMakeFiles/__idf_aka_console.dir/aka_console_builtins.c.obj
+[1070/1110] Building C object esp-idf/aka_console/CMakeFiles/__idf_aka_console.dir/aka_console_split.c.obj
+[1076/1110] Building C object esp-idf/aka_console/CMakeFiles/__idf_aka_console.dir/aka_console_out.c.obj
+[1085/1110] Building C object esp-idf/aka_console/CMakeFiles/__idf_aka_console.dir/aka_console_task.c.obj
+[1097/1110] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/app_main.c.obj
+[138/158] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+aka_walkman.bin binary size 0x3d500 bytes. Smallest app partition is 0x100000 bytes. 0xc2b00 bytes (76%) free.
