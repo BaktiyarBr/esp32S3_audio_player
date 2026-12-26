@@ -24,3 +24,14 @@ Thumbs.db
 desktop.ini
 .DS_Store
 .vscode/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# ---- agent setup / ESP-IDF build output ----
+.job/
+.claude/worktrees/
+firmware/aka_walkman/build/
+firmware/aka_walkman/managed_components/
+firmware/aka_walkman/sdkconfig
+firmware/aka_walkman/sdkconfig.old
