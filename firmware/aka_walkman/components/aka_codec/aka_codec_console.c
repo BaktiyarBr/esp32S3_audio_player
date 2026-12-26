@@ -10,6 +10,7 @@
 #include "aka_decode_run.h"
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
@@ -42,7 +43,14 @@ static void decode_task(void *arg)
     job->err = aka_decode_run(job->path, job->seek_frame, job->buffer, pause_one_tick,
                               &job->result);
     xSemaphoreGive(job->done);
-    vTaskDelete(NULL);
+    vTaskSuspend(NULL); // run_job() deletes the task and frees its stack
+}
+
+static bool start_task(job_t *job, UBaseType_t stack_caps, TaskHandle_t *task)
+{
+    return xTaskCreatePinnedToCoreWithCaps(decode_task, "decode", DECODE_STACK_BYTES, job,
+                                           DECODE_PRIORITY, task, DECODE_CORE,
+                                           stack_caps) == pdPASS;
 }
 
 // Runs the job in its own task and waits for it.
@@ -53,9 +61,14 @@ static esp_err_t run_job(job_t *job)
         return ESP_ERR_NO_MEM;
     }
     esp_err_t err = ESP_ERR_NO_MEM;
-    if (xTaskCreatePinnedToCore(decode_task, "decode", DECODE_STACK_BYTES, job, DECODE_PRIORITY,
-                                NULL, DECODE_CORE) == pdPASS) {
+    TaskHandle_t task = NULL;
+    // An internal stack decodes faster; PSRAM will do. While something plays,
+    // there is often no internal block left that is big enough. The decoder
+    // never writes flash, which a task with its stack in PSRAM must not do.
+    if (start_task(job, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT, &task)
+        || start_task(job, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, &task)) {
         xSemaphoreTake(job->done, portMAX_DELAY);
+        vTaskDeleteWithCaps(task);
         err = job->err;
     }
     vSemaphoreDelete(job->done);
