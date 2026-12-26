@@ -245,7 +245,7 @@ static bool queue_changed(const aka_list_t *list)
     if (!browser.loaded || aka_queue_length() != (size_t)list->count) {
         return true;
     }
-    aka_queue_entry_t entry;
+    static aka_queue_entry_t entry; // UI task only; off its small stack
     for (size_t i = 0; i < browser.count; i++) {
         const aka_library_item_t *row = &browser.rows[i];
         if (aka_queue_get(browser.offset + i, &entry) != ESP_OK

@@ -20,6 +20,12 @@
 #define ENTRY_PATH_BYTES 600 // before "." and ".." are taken out
 #define NO_LINE SIZE_MAX
 
+// Paths are too long for the UI task's stack, which is small. These are used
+// only with the lock held.
+static char list_path[FILE_PATH_BYTES];
+static char other_path[FILE_PATH_BYTES];
+static char leftover_path[FILE_PATH_BYTES + sizeof(TEMP_SUFFIX)];
+
 static void folder_path(char *out, size_t size)
 {
     snprintf(out, size, "%s/" FOLDER, aka_browse_port_root());
@@ -62,16 +68,14 @@ static bool is_playlist(const char *path)
 // What a cut write left behind must not bring back a playlist that is gone.
 static void drop_leftover(const char *path)
 {
-    char temp[FILE_PATH_BYTES + sizeof(TEMP_SUFFIX)];
-    snprintf(temp, sizeof(temp), "%s" TEMP_SUFFIX, path);
-    (void)unlink(temp); // there is none, as a rule
+    snprintf(leftover_path, sizeof(leftover_path), "%s" TEMP_SUFFIX, path);
+    (void)unlink(leftover_path); // there is none, as a rule
 }
 
 static esp_err_t create_locked(const char *path)
 {
-    char folder[FILE_PATH_BYTES];
-    folder_path(folder, sizeof(folder));
-    if (mkdir(folder, 0755) != 0 && errno != EEXIST) {
+    folder_path(other_path, sizeof(other_path));
+    if (mkdir(other_path, 0755) != 0 && errno != EEXIST) {
         return ESP_FAIL;
     }
     if (is_playlist(path)) {
@@ -82,12 +86,10 @@ static esp_err_t create_locked(const char *path)
 
 esp_err_t aka_browse_pl_create(const char *name)
 {
-    char path[FILE_PATH_BYTES];
-    if (!file_path(path, sizeof(path), name)) {
-        return ESP_ERR_INVALID_ARG;
-    }
     aka_browse_port_lock();
-    const esp_err_t err = create_locked(path);
+    const esp_err_t err = file_path(list_path, sizeof(list_path), name)
+                              ? create_locked(list_path)
+                              : ESP_ERR_INVALID_ARG;
     aka_browse_port_unlock();
     return err;
 }
@@ -107,11 +109,10 @@ static void relative(const char *path, char *out, size_t size)
     }
 }
 
-esp_err_t aka_browse_pl_add(const char *name, const char *path)
+static esp_err_t add_locked(const char *name, const char *path)
 {
-    char list[FILE_PATH_BYTES];
-    char entry[AKA_BROWSE_PATH_BYTES + 4];
-    if (!file_path(list, sizeof(list), name)) {
+    static char entry[AKA_BROWSE_PATH_BYTES + 4]; // the lock guards it
+    if (!file_path(list_path, sizeof(list_path), name)) {
         return ESP_ERR_INVALID_ARG;
     }
     const esp_err_t valid = aka_browse_check_file(path);
@@ -119,9 +120,14 @@ esp_err_t aka_browse_pl_add(const char *name, const char *path)
         return valid;
     }
     relative(path, entry, sizeof(entry));
+    return is_playlist(list_path) ? aka_browse_lines_rewrite(list_path, NULL, NULL, entry)
+                                  : ESP_ERR_NOT_FOUND;
+}
+
+esp_err_t aka_browse_pl_add(const char *name, const char *path)
+{
     aka_browse_port_lock();
-    const esp_err_t err = is_playlist(list) ? aka_browse_lines_rewrite(list, NULL, NULL, entry)
-                                        : ESP_ERR_NOT_FOUND;
+    const esp_err_t err = add_locked(name, path);
     aka_browse_port_unlock();
     return err;
 }
@@ -186,12 +192,11 @@ static esp_err_t remove_locked(const char *list, size_t index)
 
 esp_err_t aka_browse_pl_remove(const char *name, size_t index)
 {
-    char list[FILE_PATH_BYTES];
-    if (!file_path(list, sizeof(list), name)) {
-        return ESP_ERR_INVALID_ARG;
-    }
     aka_browse_port_lock();
-    const esp_err_t err = is_playlist(list) ? remove_locked(list, index) : ESP_ERR_NOT_FOUND;
+    esp_err_t err = ESP_ERR_INVALID_ARG;
+    if (file_path(list_path, sizeof(list_path), name)) {
+        err = is_playlist(list_path) ? remove_locked(list_path, index) : ESP_ERR_NOT_FOUND;
+    }
     aka_browse_port_unlock();
     return err;
 }
@@ -215,32 +220,32 @@ static esp_err_t rename_locked(const char *from, const char *to, bool same_file)
 
 esp_err_t aka_browse_pl_rename(const char *from, const char *to)
 {
-    char old_path[FILE_PATH_BYTES];
-    char new_path[FILE_PATH_BYTES];
-    if (!file_path(old_path, sizeof(old_path), from)
-        || !file_path(new_path, sizeof(new_path), to)) {
-        return ESP_ERR_INVALID_ARG;
-    }
     aka_browse_port_lock();
-    const esp_err_t err = rename_locked(old_path, new_path, strcasecmp(from, to) == 0);
+    esp_err_t err = ESP_ERR_INVALID_ARG;
+    if (file_path(list_path, sizeof(list_path), from)
+        && file_path(other_path, sizeof(other_path), to)) {
+        err = rename_locked(list_path, other_path, strcasecmp(from, to) == 0);
+    }
     aka_browse_port_unlock();
     return err;
 }
 
-esp_err_t aka_browse_pl_delete(const char *name)
+static esp_err_t delete_locked(const char *path)
 {
-    char path[FILE_PATH_BYTES];
-    if (!file_path(path, sizeof(path), name)) {
-        return ESP_ERR_INVALID_ARG;
-    }
-    aka_browse_port_lock();
-    esp_err_t err = ESP_OK;
     aka_browse_lines_recover(path);
     if (unlink(path) != 0) {
-        err = errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
-    } else {
-        drop_leftover(path);
+        return errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
     }
+    drop_leftover(path);
+    return ESP_OK;
+}
+
+esp_err_t aka_browse_pl_delete(const char *name)
+{
+    aka_browse_port_lock();
+    const esp_err_t err = file_path(list_path, sizeof(list_path), name)
+                              ? delete_locked(list_path)
+                              : ESP_ERR_INVALID_ARG;
     aka_browse_port_unlock();
     return err;
 }
@@ -316,10 +321,6 @@ static void each_entry(void *ctx, const char *line)
 
 esp_err_t aka_browse_pl_each(const char *name, aka_browse_line_fn fn, void *ctx)
 {
-    char list[FILE_PATH_BYTES];
-    if (!file_path(list, sizeof(list), name)) {
-        return ESP_ERR_INVALID_ARG;
-    }
     entries_t *entries = aka_browse_port_alloc(sizeof(*entries));
     if (entries == NULL) {
         return ESP_ERR_NO_MEM;
@@ -327,8 +328,12 @@ esp_err_t aka_browse_pl_each(const char *name, aka_browse_line_fn fn, void *ctx)
     entries->fn = fn;
     entries->ctx = ctx;
     aka_browse_port_lock();
-    const esp_err_t err =
-        is_playlist(list) ? aka_browse_lines_read(list, each_entry, entries) : ESP_ERR_NOT_FOUND;
+    esp_err_t err = ESP_ERR_INVALID_ARG;
+    if (file_path(list_path, sizeof(list_path), name)) {
+        err = is_playlist(list_path)
+                  ? aka_browse_lines_read(list_path, each_entry, entries)
+                  : ESP_ERR_NOT_FOUND;
+    }
     aka_browse_port_unlock();
     aka_browse_port_free(entries);
     return err;
@@ -336,14 +341,13 @@ esp_err_t aka_browse_pl_each(const char *name, aka_browse_line_fn fn, void *ctx)
 
 void aka_browse_pl_default_name(char *out, size_t size)
 {
-    char path[FILE_PATH_BYTES];
     // Looking for one may finish a cut rename, so it needs the lock. The limit
     // is only there to end the loop if the card answers oddly.
     aka_browse_port_lock();
     bool taken = true;
     for (int n = 1; taken && n <= AKA_BROWSE_PLAYLISTS_MAX + 1; n++) {
         snprintf(out, size, "Playlist %d", n);
-        taken = file_path(path, sizeof(path), out) && is_playlist(path);
+        taken = file_path(list_path, sizeof(list_path), out) && is_playlist(list_path);
     }
     aka_browse_port_unlock();
 }
@@ -370,8 +374,7 @@ static void take_name(aka_browse_names_t *names, const char *file)
     char *name = names->names[names->count];
     memcpy(name, file, length);
     name[length] = '\0';
-    char path[FILE_PATH_BYTES];
-    if (!cut || (file_path(path, sizeof(path), name) && !is_file(path))) {
+    if (!cut || (file_path(list_path, sizeof(list_path), name) && !is_file(list_path))) {
         names->count++;
     }
 }
@@ -388,10 +391,9 @@ esp_err_t aka_browse_pl_list(aka_browse_names_t *out)
     if (out->names == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    char folder[FILE_PATH_BYTES];
-    folder_path(folder, sizeof(folder));
     aka_browse_port_lock();
-    DIR *dir = opendir(folder);
+    folder_path(other_path, sizeof(other_path));
+    DIR *dir = opendir(other_path);
     // No folder yet: no playlists.
     for (const struct dirent *entry = dir != NULL ? readdir(dir) : NULL; entry != NULL;
          entry = readdir(dir)) {

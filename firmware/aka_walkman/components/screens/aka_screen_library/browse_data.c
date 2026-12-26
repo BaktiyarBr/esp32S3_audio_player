@@ -49,7 +49,7 @@ static void take_line(void *ctx, const char *path)
 static esp_err_t fetch_queue(page_t *page)
 {
     page->result->total = aka_queue_length();
-    aka_queue_entry_t entry;
+    static aka_queue_entry_t entry; // UI task only; off its small stack
     while (page->result->count < page->max
            && aka_queue_get(page->offset + page->result->count, &entry) == ESP_OK) {
         aka_library_item_t *item = &page->items[page->result->count++];

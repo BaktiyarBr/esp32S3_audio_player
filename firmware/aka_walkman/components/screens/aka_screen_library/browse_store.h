@@ -20,6 +20,8 @@ void aka_browse_copy(char *out, size_t size, const char *text);
 
 // ---- lines of a text file (browse_lines.c) ----
 
+// Call these three with the store's lock held (aka_browse_port_lock()).
+
 // A line without its line end and byte order mark.
 typedef void (*aka_browse_line_fn)(void *ctx, const char *line);
 typedef bool (*aka_browse_keep_fn)(void *ctx, const char *line);

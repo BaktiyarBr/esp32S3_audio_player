@@ -17,6 +17,10 @@ typedef struct {
     bool found;
 } search_t;
 
+// Off the stack, which is small in the UI task; used only with the lock held.
+static char fav_path[FILE_PATH_BYTES];
+static char folder_path[FILE_PATH_BYTES];
+
 static void file_path(char *out, size_t size, const char *name)
 {
     snprintf(out, size, "%s/%s", aka_browse_port_root(), name);
@@ -49,15 +53,13 @@ esp_err_t aka_browse_fav_add(const char *path)
     if (valid != ESP_OK) {
         return valid;
     }
-    char folder[FILE_PATH_BYTES];
-    char fav[FILE_PATH_BYTES];
-    file_path(folder, sizeof(folder), FAV_FOLDER);
-    file_path(fav, sizeof(fav), FAV_FILE);
     aka_browse_port_lock();
+    file_path(folder_path, sizeof(folder_path), FAV_FOLDER);
+    file_path(fav_path, sizeof(fav_path), FAV_FILE);
     esp_err_t err = ESP_OK;
-    if (!has_locked(fav, path)) {
-        err = mkdir(folder, 0755) == 0 || errno == EEXIST
-                  ? aka_browse_lines_rewrite(fav, NULL, NULL, path)
+    if (!has_locked(fav_path, path)) {
+        err = mkdir(folder_path, 0755) == 0 || errno == EEXIST
+                  ? aka_browse_lines_rewrite(fav_path, NULL, NULL, path)
                   : ESP_FAIL;
     }
     aka_browse_port_unlock();
@@ -66,13 +68,12 @@ esp_err_t aka_browse_fav_add(const char *path)
 
 esp_err_t aka_browse_fav_remove(const char *path)
 {
-    char fav[FILE_PATH_BYTES];
-    file_path(fav, sizeof(fav), FAV_FILE);
     search_t search = {.path = path};
     aka_browse_port_lock();
+    file_path(fav_path, sizeof(fav_path), FAV_FILE);
     esp_err_t err = ESP_ERR_NOT_FOUND;
-    if (has_locked(fav, path)) {
-        err = aka_browse_lines_rewrite(fav, other_line, &search, NULL);
+    if (has_locked(fav_path, path)) {
+        err = aka_browse_lines_rewrite(fav_path, other_line, &search, NULL);
     }
     aka_browse_port_unlock();
     return err;
@@ -80,10 +81,9 @@ esp_err_t aka_browse_fav_remove(const char *path)
 
 bool aka_browse_fav_has(const char *path)
 {
-    char fav[FILE_PATH_BYTES];
-    file_path(fav, sizeof(fav), FAV_FILE);
     aka_browse_port_lock();
-    const bool found = has_locked(fav, path);
+    file_path(fav_path, sizeof(fav_path), FAV_FILE);
+    const bool found = has_locked(fav_path, path);
     aka_browse_port_unlock();
     return found;
 }
@@ -103,11 +103,10 @@ static void each_line(void *ctx, const char *line)
 
 esp_err_t aka_browse_fav_each(aka_browse_line_fn fn, void *ctx)
 {
-    char fav[FILE_PATH_BYTES];
-    file_path(fav, sizeof(fav), FAV_FILE);
     each_t each = {.fn = fn, .ctx = ctx};
     aka_browse_port_lock();
-    const esp_err_t err = aka_browse_lines_read(fav, each_line, &each);
+    file_path(fav_path, sizeof(fav_path), FAV_FILE);
+    const esp_err_t err = aka_browse_lines_read(fav_path, each_line, &each);
     aka_browse_port_unlock();
     return err;
 }

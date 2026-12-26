@@ -61,6 +61,11 @@ esp_err_t aka_browse_check_file(const char *path)
     return stat(path, &info) == 0 && S_ISREG(info.st_mode) ? ESP_OK : ESP_ERR_NOT_FOUND;
 }
 
+// Paths are too long for the UI task's stack, which is small. These are used
+// only with the store's lock held.
+static char recovery_temp[FILE_PATH_BYTES];
+static char rewrite_temp[FILE_PATH_BYTES];
+
 static bool temp_path(const char *path, char *out, size_t size)
 {
     return (size_t)snprintf(out, size, "%s" TEMP_SUFFIX, path) < size;
@@ -68,9 +73,8 @@ static bool temp_path(const char *path, char *out, size_t size)
 
 void aka_browse_lines_recover(const char *path)
 {
-    char temp[FILE_PATH_BYTES];
-    if (!exists(path) && temp_path(path, temp, sizeof(temp)) && exists(temp)
-        && rename(temp, path) != 0) {
+    if (!exists(path) && temp_path(path, recovery_temp, sizeof(recovery_temp))
+        && exists(recovery_temp) && rename(recovery_temp, path) != 0) {
         ESP_LOGW(TAG, "recover errno=%d", errno);
     }
 }
@@ -173,8 +177,8 @@ static esp_err_t write_temp(const char *path, const char *temp, aka_browse_keep_
 esp_err_t aka_browse_lines_rewrite(const char *path, aka_browse_keep_fn keep, void *ctx,
                                    const char *add)
 {
-    char temp[FILE_PATH_BYTES];
-    if (!temp_path(path, temp, sizeof(temp))) {
+    char *const temp = rewrite_temp;
+    if (!temp_path(path, temp, sizeof(rewrite_temp))) {
         return ESP_ERR_INVALID_SIZE;
     }
     aka_browse_lines_recover(path);

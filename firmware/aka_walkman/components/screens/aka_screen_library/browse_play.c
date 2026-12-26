@@ -6,6 +6,9 @@
 #include "aka_player.h"
 #include "browse_play.h"
 #include "browse_port.h"
+#include "esp_log.h"
+
+static const char *const TAG = "browse";
 
 static bool is_file(const char *path)
 {
@@ -28,7 +31,7 @@ esp_err_t aka_browse_queue_track(const char *path, bool next)
     if (!is_file(path)) {
         return ESP_ERR_NOT_FOUND;
     }
-    aka_queue_entry_t entry;
+    static aka_queue_entry_t entry; // UI task only; off its small stack
     const esp_err_t err = entry_for(path, &entry);
     if (err != ESP_OK) {
         return err;
@@ -41,9 +44,15 @@ esp_err_t aka_browse_queue_track(const char *path, bool next)
 static bool append_rows(const aka_library_item_t *items, size_t count, bool check)
 {
     for (size_t i = 0; i < count; i++) {
-        aka_queue_entry_t entry;
-        if (items[i].kind != AKA_LIBRARY_ITEM_TRACK || entry_for(items[i].path, &entry) != ESP_OK
-            || (check && !is_file(entry.path))) {
+        static aka_queue_entry_t entry;
+        if (items[i].kind != AKA_LIBRARY_ITEM_TRACK) {
+            continue;
+        }
+        if (entry_for(items[i].path, &entry) != ESP_OK) {
+            ESP_LOGW(TAG, "not queued, path too long: %u bytes", (unsigned)strlen(items[i].path));
+            continue;
+        }
+        if (check && !is_file(entry.path)) {
             continue;
         }
         if (aka_queue_append(&entry) != ESP_OK) {
@@ -80,7 +89,7 @@ static esp_err_t play_from(const aka_browse_query_t *query, size_t index,
     if (result.count == 0 || items[0].kind != AKA_LIBRARY_ITEM_TRACK || !is_file(items[0].path)) {
         return ESP_ERR_NOT_FOUND;
     }
-    aka_queue_entry_t first;
+    static aka_queue_entry_t first;
     err = entry_for(items[0].path, &first);
     if (err != ESP_OK) {
         return err;
