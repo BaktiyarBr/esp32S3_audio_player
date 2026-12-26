@@ -1,0 +1,4 @@
+round 2
+IO19/GPIO19/IO20/GPIO20 count: 2
+CP2102/VBUS count: 23
+kicad_sch/netlist count: 6

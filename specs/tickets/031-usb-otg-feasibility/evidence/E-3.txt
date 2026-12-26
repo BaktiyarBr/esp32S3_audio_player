@@ -1,0 +1,5 @@
+round 2
+cmd: git diff --stat HEAD -- '*.kicad_*' production | tail -1
+output (between markers):
+---
+---
