@@ -239,15 +239,33 @@ static bool path_rows(aka_browse_kind_t kind)
            || kind == AKA_BROWSE_QUEUE;
 }
 
+// Others change the queue: whether the rows at hand are no longer its entries.
+static bool queue_changed(const aka_list_t *list)
+{
+    if (!browser.loaded || aka_queue_length() != (size_t)list->count) {
+        return true;
+    }
+    aka_queue_entry_t entry;
+    for (size_t i = 0; i < browser.count; i++) {
+        const aka_library_item_t *row = &browser.rows[i];
+        if (aka_queue_get(browser.offset + i, &entry) != ESP_OK
+            || entry.cue_track != row->track || strcmp(entry.path, row->path) != 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void aka_browse_sync(void)
 {
     aka_browse_level_t *level = aka_browse_top();
     if (level == NULL || level->type != AKA_BROWSE_LIST) {
         return;
     }
-    // Others change the queue, and an empty list may only have been early: the
-    // library may still have been loading.
-    if (level->kind == AKA_BROWSE_QUEUE || level->list.count == 0) {
+    // An empty list may only have been early: the library may still have been
+    // loading.
+    if (level->list.count == 0
+        || (level->kind == AKA_BROWSE_QUEUE && queue_changed(&level->list))) {
         browser.loaded = false;
     }
     if (!at_hand(&level->list)) {

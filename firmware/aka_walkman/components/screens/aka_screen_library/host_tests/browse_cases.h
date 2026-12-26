@@ -226,6 +226,20 @@ static void test_queue_is_read_again_at_a_key(void)
     ASSERT_HEADER("QUEUE      0/0");
 }
 
+static void test_turning_an_unchanged_queue_asks_the_library_once(void)
+{
+    small_library();
+    queue_file("Music/a1.flac");
+    queue_file("Music/a2.flac");
+    command("ui show queue");
+    const int asked = queries.calls;
+    turn(1);
+    turn(-1);
+
+    TEST_ASSERT_EQUAL_INT(asked, queries.calls);
+    ASSERT_ROW(1, " Teardrop");
+}
+
 static void test_a_list_opened_before_the_library_loaded_fills_at_a_key(void)
 {
     command("ui show albums");
@@ -501,6 +515,7 @@ static void test_no_card(void)
         RUN_TEST(test_queue_long_press_deletes_after_the_popup);      \
         RUN_TEST(test_queue_marks_nothing_it_cannot_know);            \
         RUN_TEST(test_queue_is_read_again_at_a_key);                  \
+        RUN_TEST(test_turning_an_unchanged_queue_asks_the_library_once); \
         RUN_TEST(test_a_list_opened_before_the_library_loaded_fills_at_a_key); \
         RUN_TEST(test_empty_queue);                                   \
         RUN_TEST(test_queue_delete_is_refused_when_the_queue_changed); \

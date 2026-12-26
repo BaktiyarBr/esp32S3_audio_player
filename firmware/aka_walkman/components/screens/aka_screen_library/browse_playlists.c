@@ -337,13 +337,15 @@ esp_err_t aka_browse_pl_each(const char *name, aka_browse_line_fn fn, void *ctx)
 void aka_browse_pl_default_name(char *out, size_t size)
 {
     char path[FILE_PATH_BYTES];
-    // The limit is only there to end the loop if the card answers oddly.
-    for (int n = 1; n <= AKA_BROWSE_PLAYLISTS_MAX + 1; n++) {
+    // Looking for one may finish a cut rename, so it needs the lock. The limit
+    // is only there to end the loop if the card answers oddly.
+    aka_browse_port_lock();
+    bool taken = true;
+    for (int n = 1; taken && n <= AKA_BROWSE_PLAYLISTS_MAX + 1; n++) {
         snprintf(out, size, "Playlist %d", n);
-        if (!file_path(path, sizeof(path), out) || !is_playlist(path)) {
-            return;
-        }
+        taken = file_path(path, sizeof(path), out) && is_playlist(path);
     }
+    aka_browse_port_unlock();
 }
 
 static bool ends_in(const char *text, size_t length, const char *end)
