@@ -48,11 +48,24 @@
   1. Plug headphones in, power-cycle, listen at the moment of boot
 - **Expected**: no click or pop at boot; init time below 500 ms from log timestamps.
 
-### E-8: DoP switch, load measurement, shutdown (covers FR-6, FR-7)
+### E-8: DoP switch and shutdown (covers FR-6, FR-7)
 - **Type**: automated
 - **Steps**:
-  1. Host test with a fake I2C bus: `set_dop(true)`, `set_dop(false)`, `measure_load` while playing and while idle, shutdown registry run
-- **Expected**: mute is written before and unmute after each DoP switch; measuring while playing returns invalid-state; idle returns the fake value; shutdown ends with reset asserted and the 1.8 V rail off.
+  1. Host test with a fake I2C bus: `set_dop(true)`, `set_dop(false)`, shutdown registry run
+- **Expected**: mute is written before and unmute after each DoP switch; shutdown ends with reset asserted and the 1.8 V rail off.
+
+### E-9: Detect and load logic (covers FR-3, FR-8, FR-9)
+- **Type**: automated
+- **Steps**:
+  1. Host test with a fake I2C bus: init; status `0x40`, `0x20` and `0x00`; each gain profile; load measurement with 33/31 Ω, while playing, unplugged, with the out-of-range flag set, and with 0.5/5.0 Ω and no error flag
+- **Expected**: 0xD0000 is written with 0xEA; present is 1, 0, 0; OUT_FS is 00, 01, 10 and HV mode is never set; results are 31 Ω, invalid-state, not-found, invalid-response, invalid-response; the measurement block is off after every case.
+
+### E-10: Detect and load on the board (covers FR-8, FR-9)
+- **Type**: human
+- **Steps**:
+  1. Unplugged: run `dac hp`
+  2. Plug in headphones of known impedance: run `dac hp`, then `dac load`
+- **Expected**: first `present=0`; then `present=1` and both values within ±15 % of the DC resistance measured with a multimeter (it can differ from the printed nominal impedance).
 
 ## Edge case checks
 
@@ -71,15 +84,17 @@
 |-------------|-------|
 | FR-1 | E-1 |
 | FR-2 | E-2 |
-| FR-3 | E-3 |
+| FR-3 | E-3, E-9 |
 | FR-4 | E-4 |
 | FR-5 | E-5 |
 | FR-6 | E-8 |
 | FR-7 | E-8 |
+| FR-8 | E-9, E-10 |
+| FR-9 | E-9, E-10 |
 | NFR-1 | E-6 |
 | edge:noack | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-10 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built
