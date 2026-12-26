@@ -22,6 +22,8 @@
 #define AKA_OTA_DIGEST_BYTES 32
 // Flash is erased in pieces of this size, so that progress can be shown.
 #define AKA_OTA_ERASE_STEP (64 * 1024)
+// Progress up to here is checking only: nothing has been erased or refused yet.
+#define AKA_OTA_PERCENT_CHECKED 15
 
 typedef enum {
     AKA_OTA_OK,

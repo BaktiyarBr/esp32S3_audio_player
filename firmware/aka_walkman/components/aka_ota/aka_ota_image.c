@@ -188,7 +188,8 @@ static aka_ota_result_t check(const aka_ota_install_t *job, const aka_ota_sig_t 
     if (sig->image_bytes > job->target->slot_bytes) {
         return AKA_OTA_TOO_LARGE;
     }
-    const aka_ota_result_t hashed = hash_pass(job, sig, FROM_CARD, false, 0, 15, digest);
+    const aka_ota_result_t hashed = hash_pass(job, sig, FROM_CARD, false, 0,
+                                              AKA_OTA_PERCENT_CHECKED, digest);
     if (hashed != AKA_OTA_OK) {
         return hashed;
     }
@@ -225,7 +226,7 @@ aka_ota_result_t aka_ota_install(const aka_ota_install_t *job, const uint8_t *si
     report(job, 0);
     result = check(job, &sig, checked);
     if (result == AKA_OTA_OK) {
-        result = erase_slot(job, sig.image_bytes, 15, 45);
+        result = erase_slot(job, sig.image_bytes, AKA_OTA_PERCENT_CHECKED, 45);
     }
     if (result == AKA_OTA_OK) {
         result = hash_pass(job, &sig, FROM_CARD, true, 45, 85, written);

@@ -51,6 +51,7 @@ typedef enum {
 static QueueHandle_t queue;
 static SemaphoreHandle_t console_done;
 static atomic_int last_result = AKA_OTA_NO_FILE;
+static atomic_bool installing;
 
 static esp_err_t post(request_t request)
 {
@@ -68,11 +69,12 @@ static void restart(void)
     esp_restart();
 }
 
-// The progress screen is only told about a new percentage.
+// The progress screen is only told about a new percentage, and only once the
+// image has passed every check: a refused file leaves no screen behind.
 static void show_progress(void *ctx, int percent)
 {
     int *shown = ctx;
-    if (percent != *shown) {
+    if (percent != *shown && percent > AKA_OTA_PERCENT_CHECKED) {
         *shown = percent;
         (void)aka_ui_progress(percent, percent < 100 ? "Installing" : "Restarting");
     }
@@ -96,7 +98,9 @@ static aka_ota_result_t update(aka_ota_from_t from)
         (void)aka_player_stop();
     }
     int shown = -1;
+    atomic_store(&installing, true);
     const aka_ota_result_t result = aka_ota_run(true, show_progress, &shown);
+    atomic_store(&installing, false);
     atomic_store(&last_result, result);
     if (result != AKA_OTA_OK) {
         show_failure(from, result);
@@ -184,6 +188,10 @@ aka_ota_result_t aka_ota_app_last_result(void)
 
 esp_err_t aka_ota_app_recovery(void)
 {
+    // Both write otadata.
+    if (atomic_load(&installing)) {
+        return ESP_ERR_INVALID_STATE;
+    }
     const esp_err_t err = aka_ota_flash_select_recovery();
     return err != ESP_OK ? err : post(REQUEST_RESTART);
 }

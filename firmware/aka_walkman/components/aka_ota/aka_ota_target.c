@@ -77,13 +77,13 @@ static esp_err_t verify(void *ctx, const uint8_t digest[AKA_OTA_DIGEST_BYTES],
     return status == PSA_SUCCESS ? ESP_OK : ESP_ERR_INVALID_CRC;
 }
 
-static esp_err_t erase(void *ctx, uint32_t offset, uint32_t len)
+static esp_err_t erase_slot(void *ctx, uint32_t offset, uint32_t len)
 {
     (void)ctx;
     return logged(esp_partition_erase_range(slot_partition, offset, len), "erase");
 }
 
-static esp_err_t write(void *ctx, uint32_t offset, const void *data, size_t len)
+static esp_err_t write_slot(void *ctx, uint32_t offset, const void *data, size_t len)
 {
     (void)ctx;
     return logged(esp_partition_write(slot_partition, offset, data, len), "write");
@@ -126,8 +126,8 @@ aka_ota_target_t aka_ota_flash_target(int slot)
         .hash_finish = hash_finish,
         .verify = verify,
         .slot_bytes = slot_partition != NULL ? slot_partition->size : 0,
-        .erase = erase,
-        .write = write,
+        .erase = erase_slot,
+        .write = write_slot,
         .read = read_back,
         .check_image = check_image,
         .activate = activate,
