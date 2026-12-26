@@ -1,0 +1,28 @@
+$ ctest --test-dir $TMPDIR/host-build -R '^aka_ui.test_marquee$' -V   (commit 3ec57ba)
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+test 51
+    Start 51: aka_ui.test_marquee
+
+51: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build/aka_ui__test_marquee
+51: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build
+51: Test timeout computed to be: 30
+51: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_marquee.c:119:test_offset_holds_then_advances_then_holds_and_restarts:PASS
+51: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_marquee.c:120:test_next_change_is_when_the_offset_changes:PASS
+51: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_marquee.c:121:test_text_that_fits_never_moves:PASS
+51: I ui: screen=marquee_test
+51: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_marquee.c:122:test_screen_scrolls_1px_per_100ms_after_1s:PASS
+51: 
+51: -----------------------
+51: 4 Tests 0 Failures 0 Ignored 
+51: OK
+1/1 Test #51: aka_ui.test_marquee ..............   Passed    0.01 sec
+
+The following tests passed:
+	aka_ui.test_marquee
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec
+exit 0

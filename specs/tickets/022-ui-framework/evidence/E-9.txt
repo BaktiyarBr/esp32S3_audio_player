@@ -1,0 +1,43 @@
+$ ctest --test-dir $TMPDIR/host-build -R '^aka_ui.test_menu$' -V   (commit 3ec57ba)
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+test 52
+    Start 52: aka_ui.test_menu
+
+52: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build/aka_ui__test_menu
+52: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build
+52: Test timeout computed to be: 30
+52: I ui: screen=menu
+52: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_menu.c:163:test_entries_are_listed_by_order:PASS
+52: I ui: screen=menu
+52: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_menu.c:164:test_the_menu_shows_order_10_above_order_20:PASS
+52: I ui: screen=menu
+52: I ui: screen=later
+52: I ui: screen=menu
+52: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_menu.c:165:test_select_opens_the_entry_and_mx4_returns_to_it:PASS
+52: I ui: screen=menu
+52: E ui: menu screen=nowhere rc=ESP_ERR_NOT_FOUND
+52: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_menu.c:166:test_an_entry_without_its_screen_stays_in_the_menu:PASS
+52: I ui: screen=menu
+52: I ui: screen=sooner
+52: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_menu.c:167:test_status_icons_appear_and_disappear:PASS
+52: I ui: screen=menu
+52: I ui: screen=sooner
+52: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_menu.c:168:test_every_icon_on_leaves_the_battery_readable:PASS
+52: I ui: screen=menu
+52: I ui: screen=sooner
+52: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_menu.c:169:test_the_source_icon_and_an_unknown_battery:PASS
+52: 
+52: -----------------------
+52: 7 Tests 0 Failures 0 Ignored 
+52: OK
+1/1 Test #52: aka_ui.test_menu .................   Passed    0.00 sec
+
+The following tests passed:
+	aka_ui.test_menu
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec
+exit 0

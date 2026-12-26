@@ -1,0 +1,108 @@
+$ firmware/aka_walkman/tools/hwlog.sh -f 12   (commit 3ec57ba) -> exit 0
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 26 2026 22:18:24
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c050020 size=1c068h (114792) map
+I (156) esp_image: segment 1: paddr=0013c090 vaddr=3fc97300 size=03f88h ( 16264) load
+I (161) esp_image: segment 2: paddr=00140020 vaddr=42000020 size=4b7fch (309244) map
+I (238) esp_image: segment 3: paddr=0018b824 vaddr=3fc9b288 size=00028h (    40) load
+I (238) esp_image: segment 4: paddr=0018b854 vaddr=40374000 size=13298h ( 78488) load
+I (264) esp_image: segment 5: paddr=0019eaf4 vaddr=50000000 size=00024h (    36) load
+I (273) boot: Loaded app from partition at offset 0x120000
+I (273) boot: Disabling RNG early entropy source...
+I (283) MSPI Timing: Enter flash timing tuning
+I (284) octal_psram: vendor id    : 0x0d (AP)
+I (285) octal_psram: dev id       : 0x03 (generation 4)
+I (285) octal_psram: density      : 0x05 (128 Mbit)
+I (290) octal_psram: good-die     : 0x01 (Pass)
+I (294) octal_psram: Latency      : 0x01 (Fixed)
+I (299) octal_psram: VCC          : 0x00 (1.8V)
+I (303) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (308) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (313) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (317) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (322) octal_psram: DriveStrength: 0x00 (1/1)
+I (327) MSPI Timing: Enter psram timing tuning
+I (331) esp_psram: Found 16MB PSRAM device
+I (334) esp_psram: Speed: 80MHz
+I (337) cpu_start: Multicore app
+I (1192) esp_psram: SPI SRAM memory test OK
+I (1201) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1201) cpu_start: Pro cpu start user code
+I (1201) cpu_start: cpu freq: 240000000 Hz
+I (1203) app_init: Application information:
+I (1207) app_init: Project name:     aka_walkman
+I (1211) app_init: App version:      3ec57ba
+I (1215) app_init: Compile time:     Dec 26 2026 22:18:29
+I (1221) app_init: ELF file SHA256:  a6b659dd7...
+I (1225) app_init: ESP-IDF:          v6.1
+I (1229) efuse_init: Min chip rev:     v0.0
+I (1233) efuse_init: Max chip rev:     v0.99 
+I (1237) efuse_init: Chip rev:         v0.2
+I (1241) heap_init: Initializing. RAM available for dynamic allocation:
+I (1247) heap_init: At 3FC9FF70 len 000497A0 (293 KiB): RAM
+I (1252) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1257) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1263) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (1268) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1275) spi_flash: detected chip: mxic (opi)
+I (1279) spi_flash: flash io: opi_dtr
+I (1283) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1289) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1307) main_task: Started on CPU0
+I (1307) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1308) main_task: Calling app_main()
+I (1311) core: module events init rc=ESP_OK
+I (1319) core: assets mounted files=1
+I (1319) core: module assets init rc=ESP_OK
+I (1322) core: module aka_sd init rc=ESP_OK
+I (1326) SD_HOST: src_freq_hz: 160000000
+W (1371) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1373) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1375) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1378) core: module aka_sd_mount init rc=ESP_OK
+I (1395) core: module lcd init rc=ESP_OK
+I (1396) core: module power init rc=ESP_OK
+I (1397) core: module input init rc=ESP_OK
+I (1440) cs43131: id=0x43131 rev=A1
+I (1457) core: module cs43131 init rc=ESP_OK
+I (1457) audio: ring_kb=4096 psram=1 feed core=1
+I (1457) core: module audio init rc=ESP_OK
+I (1458) core: module ui init rc=ESP_OK
+I (1462) core: module power_monitor init rc=ESP_OK
+I (1466) core: module console init rc=ESP_OK
+I (1466) aka_walkman: fw=3ec57ba idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1467) aka_walkman: boot ok
+I (1467) main_task: Returned from app_main()
+aka> --- 'aka_walkman: boot ok' lines: 1
+--- 'Guru Meditation' / 'abort()' lines: 0
+--- rst:0x lines (the one from the reset that hwlog itself does):
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
