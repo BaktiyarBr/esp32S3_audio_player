@@ -1,0 +1,38 @@
+$ ctest --test-dir $TMPDIR/host-build -R task_config -V   (host test reads the aka_console task constants)
+UpdateCTestConfiguration  from :/tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build/DartConfiguration.tcl
+Test project /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 6
+    Start 6: aka_console.test_task_config
+
+6: Test command: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build/aka_console__test_task_config
+6: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+6: Test timeout computed to be: 30
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_task_config.c:30:test_console_task_priority_is_low:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_task_config.c:31:test_console_task_is_pinned_to_core_0:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_task_config.c:32:test_receive_buffer_queues_the_required_lines:PASS
+6: 
+6: -----------------------
+6: 3 Tests 0 Failures 0 Ignored 
+6: OK
+1/1 Test #6: aka_console.test_task_config .....   Passed    0.00 sec
+
+The following tests passed:
+	aka_console.test_task_config
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec
+exit=0
+--- constants and use
+11:#define AKA_CONSOLE_TASK_PRIORITY 2
+12:#define AKA_CONSOLE_TASK_CORE 0
+122:    BaseType_t created = xTaskCreatePinnedToCore(
+123-        console_task, "console", AKA_CONSOLE_TASK_STACK_BYTES, NULL,
+124-        AKA_CONSOLE_TASK_PRIORITY, NULL, AKA_CONSOLE_TASK_CORE);
+125-    return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
