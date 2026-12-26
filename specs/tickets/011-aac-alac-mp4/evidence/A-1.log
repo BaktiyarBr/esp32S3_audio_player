@@ -1,40 +1,7 @@
-A-1: cd firmware/aka_walkman && idf.py build : exit 0
-Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
-aka_walkman.bin binary size 0xa52f0 bytes. Smallest app partition is 0x100000 bytes. 0x5ad10 bytes (35%) free.
-Project build complete. To flash, run:
-incremental build, compiler 'warning:' lines: 0
-
-clean build in a scratch folder (idf.py -B .job/tmp/tester-clean-build-r3 build) : exit 0
+A-1: cd firmware/aka_walkman && idf.py reconfigure && idf.py build : exit 0
+Code: 826c59d (main d7663c8 merged, after the aka_aac_mp4_ rename). Built with build/ and sdkconfig deleted first.
 compiler 'warning:' lines: 0
-aka_codec_aac objects compiled: 49
-CMake (not compiler) warnings, all from ESP-IDF itself:
-CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
-  Policy CMP0225 is not set: ExternalProject sets CMAKE_INSTALL_PREFIX to
-CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
-  '/home/n2749/lib/esp-idf/components/esp_wifi/wifi_apps/roaming_app/include'
-  belongs to component esp_wifi but is being used by component
-  wpa_supplicant.  It is recommended to define the component dependency for
-  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
-CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
-  '/home/n2749/lib/esp-idf/components/esp_wifi/wifi_apps/roaming_app/src'
-  belongs to component esp_wifi but is being used by component
-  wpa_supplicant.  It is recommended to define the component dependency for
-  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
-CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
-  '/home/n2749/lib/esp-idf/components/esp_wifi/wifi_apps/include/apps_private'
-  belongs to component esp_wifi but is being used by component
-  wpa_supplicant.  It is recommended to define the component dependency for
-  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
-CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
-  '/home/n2749/lib/esp-idf/components/wpa_supplicant/src' belongs to
-  component wpa_supplicant but is being used by component esp_wifi.  It is
-  recommended to define the component dependency for esp_wifi on the
-  component wpa_supplicant, i.e.  'idf_component_register(...  PRIV_REQUIRES
-CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
-  '/home/n2749/lib/esp-idf/components/wpa_supplicant/esp_supplicant/src'
-  belongs to component wpa_supplicant but is being used by component
-  esp_wifi.  It is recommended to define the component dependency for
-  esp_wifi on the component wpa_supplicant, i.e.  'idf_component_register(...
 Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
-aka_walkman.bin binary size 0xa52f0 bytes. Smallest app partition is 0x100000 bytes. 0x5ad10 bytes (35%) free.
+aka_walkman.bin binary size 0xdf3e0 bytes. Smallest app partition is 0x100000 bytes. 0x20c20 bytes (13%) free.
 Project build complete. To flash, run:
+global symbols defined in more than one libaka_*.a or libmain.a (xtensa nm): none

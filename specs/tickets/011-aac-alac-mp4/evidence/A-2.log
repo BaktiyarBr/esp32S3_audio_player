@@ -1,51 +1,129 @@
-A-2: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure : exit 0
- 1/48 Test  #1: aka_codec.test_aiff ..............   Passed    2.02 sec
- 2/48 Test  #2: aka_codec.test_codec .............   Passed    0.24 sec
- 3/48 Test  #3: aka_codec.test_decode ............   Passed    0.01 sec
- 4/48 Test  #4: aka_codec.test_wav ...............   Passed    0.64 sec
- 5/48 Test  #5: aka_codec_aac.test_damaged .......   Passed    3.97 sec
- 6/48 Test  #6: aka_codec_aac.test_decoder .......   Passed    0.05 sec
- 7/48 Test  #7: aka_codec_aac.test_mp4 ...........   Passed    0.01 sec
- 8/48 Test  #8: aka_console.test_execute .........   Passed    0.00 sec
- 9/48 Test  #9: aka_console.test_files ...........   Passed    0.25 sec
-10/48 Test #10: aka_console.test_line ............   Passed    0.00 sec
-11/48 Test #11: aka_console.test_log .............   Passed    0.00 sec
-12/48 Test #12: aka_console.test_split ...........   Passed    0.00 sec
-13/48 Test #13: aka_console.test_task_config .....   Passed    0.00 sec
-14/48 Test #14: aka_core.test_events .............   Passed    0.00 sec
-15/48 Test #15: aka_core.test_module_failure .....   Passed    0.00 sec
-16/48 Test #16: aka_core.test_module_order .......   Passed    0.00 sec
-17/48 Test #17: aka_core.test_shutdown ...........   Passed    0.20 sec
-18/48 Test #18: aka_core.test_shutdown_overlap ...   Passed    0.50 sec
-19/48 Test #19: aka_cs43131.test_console .........   Passed    0.04 sec
-20/48 Test #20: aka_cs43131.test_control .........   Passed    0.00 sec
-21/48 Test #21: aka_cs43131.test_format ..........   Passed    0.00 sec
-22/48 Test #22: aka_cs43131.test_load ............   Passed    0.00 sec
-23/48 Test #23: aka_cs43131.test_power ...........   Passed    0.00 sec
-24/48 Test #24: aka_input.test_console ...........   Passed    0.00 sec
-25/48 Test #25: aka_input.test_encoder ...........   Passed    0.00 sec
-26/48 Test #26: aka_input.test_key_map ...........   Passed    0.00 sec
-27/48 Test #27: aka_input.test_ladder ............   Passed    0.00 sec
-28/48 Test #28: aka_input.test_latency ...........   Passed    0.00 sec
-29/48 Test #29: aka_input.test_lock ..............   Passed    0.01 sec
-30/48 Test #30: aka_input.test_timing ............   Passed    0.23 sec
-31/48 Test #31: aka_lcd.test_clip ................   Passed    0.00 sec
-32/48 Test #32: aka_lcd.test_console .............   Passed    0.01 sec
-33/48 Test #33: aka_lcd.test_flush ...............   Passed    0.00 sec
-34/48 Test #34: aka_lcd.test_nonblocking .........   Passed    0.01 sec
-35/48 Test #35: aka_lcd.test_primitives ..........   Passed    0.23 sec
-36/48 Test #36: aka_lcd.test_spi_error ...........   Passed    0.00 sec
-37/48 Test #37: aka_lcd.test_text ................   Passed    0.00 sec
-38/48 Test #38: aka_power.test_battery ...........   Passed    0.00 sec
-39/48 Test #39: aka_power.test_key ...............   Passed    0.01 sec
-40/48 Test #40: aka_sd.test_exfat ................   Passed    0.01 sec
-41/48 Test #41: aka_sd.test_mount ................   Passed    0.22 sec
-42/48 Test #42: aka_sd.test_path .................   Passed    0.24 sec
-43/48 Test #43: aka_sd.test_read_retry ...........   Passed    0.00 sec
-44/48 Test #44: aka_sd.test_shutdown_unmount .....   Passed    0.01 sec
-45/48 Test #45: fixtures.tools ...................   Passed   38.44 sec
-46/48 Test #46: check_pins.board_pins ............   Passed    0.47 sec
-47/48 Test #47: check_pins.bad_pins ..............   Passed    0.24 sec
-48/48 Test #48: check_pins.alias_pins ............   Passed    0.22 sec
-100% tests passed out of 48
-Total Test time (real) =  48.98 sec
+A-2: host tests (cmake, cmake --build, ctest) : exit 0
+Code: 826c59d, fresh host build folder.
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a174adc575af9d945/.job/tmp/host-build
+      Start  1: aka_audio.test_hooks
+ 1/61 Test  #1: aka_audio.test_hooks .............   Passed    0.00 sec
+      Start  2: aka_audio.test_invalid
+ 2/61 Test  #2: aka_audio.test_invalid ...........   Passed    0.00 sec
+      Start  3: aka_audio.test_locks_fault
+ 3/61 Test  #3: aka_audio.test_locks_fault .......   Passed    0.01 sec
+      Start  4: aka_audio.test_tone
+ 4/61 Test  #4: aka_audio.test_tone ..............   Passed    0.04 sec
+      Start  5: aka_audio.test_underrun
+ 5/61 Test  #5: aka_audio.test_underrun ..........   Passed    0.02 sec
+      Start  6: aka_codec.test_aiff
+ 6/61 Test  #6: aka_codec.test_aiff ..............   Passed    0.01 sec
+      Start  7: aka_codec.test_codec
+ 7/61 Test  #7: aka_codec.test_codec .............   Passed    0.00 sec
+      Start  8: aka_codec.test_decode
+ 8/61 Test  #8: aka_codec.test_decode ............   Passed    0.00 sec
+      Start  9: aka_codec.test_wav
+ 9/61 Test  #9: aka_codec.test_wav ...............   Passed    0.01 sec
+      Start 10: aka_codec_aac.test_damaged
+10/61 Test #10: aka_codec_aac.test_damaged .......   Passed    3.16 sec
+      Start 11: aka_codec_aac.test_decoder
+11/61 Test #11: aka_codec_aac.test_decoder .......   Passed    0.01 sec
+      Start 12: aka_codec_aac.test_mp4
+12/61 Test #12: aka_codec_aac.test_mp4 ...........   Passed    0.00 sec
+      Start 13: aka_codec_ape.test_ape
+13/61 Test #13: aka_codec_ape.test_ape ...........   Passed    0.33 sec
+      Start 14: aka_codec_mp3.test_mp3
+14/61 Test #14: aka_codec_mp3.test_mp3 ...........   Passed    0.02 sec
+      Start 15: aka_codec_wavpack.test_wavpack
+15/61 Test #15: aka_codec_wavpack.test_wavpack ...   Passed    0.14 sec
+      Start 16: aka_codec_wma.test_wma
+16/61 Test #16: aka_codec_wma.test_wma ...........   Passed    0.82 sec
+      Start 17: aka_console.test_execute
+17/61 Test #17: aka_console.test_execute .........   Passed    0.00 sec
+      Start 18: aka_console.test_files
+18/61 Test #18: aka_console.test_files ...........   Passed    0.00 sec
+      Start 19: aka_console.test_line
+19/61 Test #19: aka_console.test_line ............   Passed    0.00 sec
+      Start 20: aka_console.test_log
+20/61 Test #20: aka_console.test_log .............   Passed    0.00 sec
+      Start 21: aka_console.test_split
+21/61 Test #21: aka_console.test_split ...........   Passed    0.00 sec
+      Start 22: aka_console.test_task_config
+22/61 Test #22: aka_console.test_task_config .....   Passed    0.00 sec
+      Start 23: aka_core.test_events
+23/61 Test #23: aka_core.test_events .............   Passed    0.00 sec
+      Start 24: aka_core.test_module_failure
+24/61 Test #24: aka_core.test_module_failure .....   Passed    0.00 sec
+      Start 25: aka_core.test_module_order
+25/61 Test #25: aka_core.test_module_order .......   Passed    0.00 sec
+      Start 26: aka_core.test_shutdown
+26/61 Test #26: aka_core.test_shutdown ...........   Passed    0.20 sec
+      Start 27: aka_core.test_shutdown_overlap
+27/61 Test #27: aka_core.test_shutdown_overlap ...   Passed    0.20 sec
+      Start 28: aka_cs43131.test_console
+28/61 Test #28: aka_cs43131.test_console .........   Passed    0.00 sec
+      Start 29: aka_cs43131.test_control
+29/61 Test #29: aka_cs43131.test_control .........   Passed    0.00 sec
+      Start 30: aka_cs43131.test_format
+30/61 Test #30: aka_cs43131.test_format ..........   Passed    0.00 sec
+      Start 31: aka_cs43131.test_load
+31/61 Test #31: aka_cs43131.test_load ............   Passed    0.00 sec
+      Start 32: aka_cs43131.test_power
+32/61 Test #32: aka_cs43131.test_power ...........   Passed    0.00 sec
+      Start 33: aka_input.test_console
+33/61 Test #33: aka_input.test_console ...........   Passed    0.00 sec
+      Start 34: aka_input.test_encoder
+34/61 Test #34: aka_input.test_encoder ...........   Passed    0.00 sec
+      Start 35: aka_input.test_key_map
+35/61 Test #35: aka_input.test_key_map ...........   Passed    0.00 sec
+      Start 36: aka_input.test_ladder
+36/61 Test #36: aka_input.test_ladder ............   Passed    0.00 sec
+      Start 37: aka_input.test_latency
+37/61 Test #37: aka_input.test_latency ...........   Passed    0.00 sec
+      Start 38: aka_input.test_lock
+38/61 Test #38: aka_input.test_lock ..............   Passed    0.00 sec
+      Start 39: aka_input.test_timing
+39/61 Test #39: aka_input.test_timing ............   Passed    0.00 sec
+      Start 40: aka_lcd.test_clip
+40/61 Test #40: aka_lcd.test_clip ................   Passed    0.00 sec
+      Start 41: aka_lcd.test_console
+41/61 Test #41: aka_lcd.test_console .............   Passed    0.00 sec
+      Start 42: aka_lcd.test_flush
+42/61 Test #42: aka_lcd.test_flush ...............   Passed    0.00 sec
+      Start 43: aka_lcd.test_nonblocking
+43/61 Test #43: aka_lcd.test_nonblocking .........   Passed    0.01 sec
+      Start 44: aka_lcd.test_primitives
+44/61 Test #44: aka_lcd.test_primitives ..........   Passed    0.00 sec
+      Start 45: aka_lcd.test_spi_error
+45/61 Test #45: aka_lcd.test_spi_error ...........   Passed    0.00 sec
+      Start 46: aka_lcd.test_text
+46/61 Test #46: aka_lcd.test_text ................   Passed    0.00 sec
+      Start 47: aka_power.test_battery
+47/61 Test #47: aka_power.test_battery ...........   Passed    0.00 sec
+      Start 48: aka_power.test_key
+48/61 Test #48: aka_power.test_key ...............   Passed    0.00 sec
+      Start 49: aka_sd.test_exfat
+49/61 Test #49: aka_sd.test_exfat ................   Passed    0.02 sec
+      Start 50: aka_sd.test_mount
+50/61 Test #50: aka_sd.test_mount ................   Passed    0.00 sec
+      Start 51: aka_sd.test_path
+51/61 Test #51: aka_sd.test_path .................   Passed    0.00 sec
+      Start 52: aka_sd.test_read_retry
+52/61 Test #52: aka_sd.test_read_retry ...........   Passed    0.00 sec
+      Start 53: aka_sd.test_shutdown_unmount
+53/61 Test #53: aka_sd.test_shutdown_unmount .....   Passed    0.00 sec
+      Start 54: aka_tags.test_corrupt
+54/61 Test #54: aka_tags.test_corrupt ............   Passed    0.24 sec
+      Start 55: aka_tags.test_cover
+55/61 Test #55: aka_tags.test_cover ..............   Passed    0.01 sec
+      Start 56: aka_tags.test_formats
+56/61 Test #56: aka_tags.test_formats ............   Passed    0.00 sec
+      Start 57: aka_tags.test_text
+57/61 Test #57: aka_tags.test_text ...............   Passed    0.00 sec
+      Start 58: fixtures.tools
+58/61 Test #58: fixtures.tools ...................   Passed   32.61 sec
+      Start 59: check_pins.board_pins
+59/61 Test #59: check_pins.board_pins ............   Passed    0.03 sec
+      Start 60: check_pins.bad_pins
+60/61 Test #60: check_pins.bad_pins ..............   Passed    0.03 sec
+      Start 61: check_pins.alias_pins
+61/61 Test #61: check_pins.alias_pins ............   Passed    0.04 sec
+
+100% tests passed out of 61
+
+Total Test time (real) =  38.05 sec
