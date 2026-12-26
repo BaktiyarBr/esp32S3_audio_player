@@ -40,11 +40,12 @@ static bool built(int source)
     return (aka_extra_port_sources() & (1u << source)) != 0;
 }
 
-// Every other pixel off: grey, as far as one bit goes.
+// Every fourth pixel off, staggered: faded, as far as one bit goes, and the
+// thin strokes of the font can still be read.
 static void grey_row(int y)
 {
     for (int row = y; row < y + AKA_UI_ROW_PIXELS; row++) {
-        for (int x = row % 2; x < AKA_LCD_WIDTH; x += 2) {
+        for (int x = (row % 2) * 2; x < AKA_LCD_WIDTH; x += 4) {
             aka_lcd_pixel(x, row, false);
         }
     }
