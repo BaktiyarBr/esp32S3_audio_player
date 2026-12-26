@@ -1,6 +1,6 @@
 # 005: CS43131 DAC driver
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_cs43131` powers, resets and configures the CS43131 headphone DAC over the shared I2C bus: rails, clocking for the 24.576 MHz crystal and the 44.1 kHz family, volume, mute, gain/class-H and power-down.
