@@ -1,6 +1,6 @@
 # 012: Ogg Vorbis, Opus and Matroska audio decoder
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Ogg container with Vorbis and Opus decoders (Opus output at 48 kHz), plus a minimal Matroska/MKA demuxer for FLAC, Vorbis and Opus tracks.
