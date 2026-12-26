@@ -1,0 +1,27 @@
+$ . ~/lib/esp-idf/export.sh; cd firmware/aka_walkman && idf.py build   (round 2, existing build/)
+exit=0
+lines matching ': warning:' : 0
+aka_walkman.bin binary size 0x4aed0 bytes. Smallest app partition is 0x100000 bytes. 0xb5130 bytes (71%) free.
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+Project build complete. To flash, run:
+
+$ idf.py -B <scratchpad>/t020r2/fresh-build build   (supplementary full recompile to surface warnings)
+exit=0
+lines matching ': warning:' (compiler warnings): 0
+[1071/1117] Building C object esp-idf/aka_lcd/CMakeFiles/__idf_aka_lcd.dir/aka_lcd_font_data.c.obj
+[1072/1117] Building C object esp-idf/aka_lcd/CMakeFiles/__idf_aka_lcd.dir/aka_lcd_console.c.obj
+[1074/1117] Building C object esp-idf/aka_lcd/CMakeFiles/__idf_aka_lcd.dir/aka_lcd.c.obj
+[1076/1117] Building C object esp-idf/aka_lcd/CMakeFiles/__idf_aka_lcd.dir/aka_lcd_fb.c.obj
+[1078/1117] Building C object esp-idf/aka_lcd/CMakeFiles/__idf_aka_lcd.dir/aka_lcd_text.c.obj
+[1088/1117] Building C object esp-idf/aka_lcd/CMakeFiles/__idf_aka_lcd.dir/aka_lcd_port.c.obj
+Other warning lines are CMake/IDF configure and partition-table notices, none from a compiler on main/ or components/aka_*:
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author to suppress it.
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
