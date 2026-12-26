@@ -1,6 +1,6 @@
 # 006: Audio output engine (I2S, buffers, click-free switching)
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_audio` streams PCM from a decoder-side API to the CS43131 over I2S: a PSRAM ring buffer, a high-priority feed task on core 1, sample-rate and bit-depth switching, underrun counting, and click/pop-free start, stop and format change. A built-in tone generator allows checks without files.

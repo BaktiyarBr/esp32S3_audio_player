@@ -5,7 +5,7 @@
 | 003 | SD card driver and FAT/exFAT mount | done | solo | waits for 001, 002: needs skeleton, pins, core services, fixture pack |
 | 004 | Serial command console | done | solo | waits for 001: needs skeleton, pins, core services |
 | 005 | CS43131 DAC driver | done | solo | waits for 004: needs console |
-| 006 | Audio output engine (I2S, buffers, click-free switching) | ready | solo | waits for 005: needs DAC driver |
+| 006 | Audio output engine (I2S, buffers, click-free switching) | done | solo | waits for 005: needs DAC driver |
 | 007 | Power hardware: KILL line, charger and fuel gauge | done | solo | waits for 004: needs console |
 | 008 | Decoder framework with WAV and AIFF | done | solo | waits for 003, 004: needs SD mount, console |
 | 009 | FLAC decoder | ready | solo | waits for 008: needs decoder framework |
