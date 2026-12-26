@@ -1,6 +1,6 @@
 # 019: DSP: volume curve, ReplayGain and parametric EQ
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_dsp` sits between the player and the output engine: a perceptual volume curve mapped to the DAC's volume, ReplayGain (track/album/off), and a 10-band parametric/preset equaliser.
