@@ -1,0 +1,7 @@
+PASS
+HEAD 5bcd6a1. cd firmware/aka_walkman && idf.py build : exit 0
+Full recompile (idf.py -B .job/tester/clean-build build) : exit 0, 1285 'Building C' steps, 0 lines with 'warning:' or 'error:'
+CMake warnings are ESP-IDF's own (ExternalProject CMP, component_validation for esp_wifi/wpa_supplicant), none from main/ or components/aka_*
+aka_walkman.bin binary size 0xfd3f0 bytes. Smallest app partition is 0x100000 bytes. 0x2c10 bytes (1%) free.
+Warning: The smallest app partition is nearly full (1% free space left)!
+aka_screen_extra objects compiled: 10

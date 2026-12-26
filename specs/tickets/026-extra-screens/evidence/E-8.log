@@ -1,0 +1,10 @@
+HUMAN
+Not run (Type: human). Commands for the user, from the repo root, board on /dev/ttyUSB0 with /sdcard/test.flac:
+  . ~/lib/esp-idf/export.sh
+  1. Splash (flashes, watch the LCD right after reset):
+     firmware/aka_walkman/tools/hwlog.sh -f 10
+  2. Spectrum and VU during playback (quiet):
+     firmware/aka_walkman/tools/hwlog.sh -f 70 "dac vol -35" "play /sdcard/test.flac" "ui show spectrum" "@wait 25" "ui back" "ui show vu" "@wait 25" "stop"
+  3. Charging animation:
+     firmware/aka_walkman/tools/hwlog.sh -f 30 "@wait 3" "ui event discharging" "ui event charging" "@wait 20" "ui back"
+Expected: animations smooth and legible.

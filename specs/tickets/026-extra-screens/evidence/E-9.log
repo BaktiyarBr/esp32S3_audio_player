@@ -1,0 +1,5 @@
+PASS
+host test aka_screen_extra__test_meter, silence cases: exit 0
+218:silence_gives_empty_bars_and_no_nan:PASS
+219:all_zero_frames_leave_the_bars_at_zero:PASS
+asserts read: all-zero buffer -> every band dB isfinite (no NaN), rms isfinite, bars 0, peaks 0, VU 0 0
