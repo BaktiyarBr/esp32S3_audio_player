@@ -33,9 +33,9 @@ void aka_settings_builtin_reset(void);
 
 // ---------------- the track that plays (aka_settings_state.c) ----------------
 
-// Called for every track that the player starts. `from_file` is false for a
-// byte source of another component, which cannot be resumed.
-void aka_settings_track_started(const aka_queue_entry_t *entry, bool from_file);
+// A file outside the queue was started; NULL: something that is no file, which
+// cannot be resumed. Queue entries are read from the queue itself.
+void aka_settings_file_started(const char *path);
 
 // ---------------- saved playback (aka_settings_state.c) ----------------
 
@@ -65,8 +65,3 @@ esp_err_t aka_settings_queue_write(const char *dir, size_t first);
 // Appends the saved entries to the queue. ESP_ERR_NOT_FOUND: no file.
 esp_err_t aka_settings_queue_read(const char *dir);
 esp_err_t aka_settings_queue_remove(const char *dir);
-
-// ---------------- strings ----------------
-
-// Reads another language. Returns the number of texts, -1 without the file.
-int aka_str_load(const char *path);

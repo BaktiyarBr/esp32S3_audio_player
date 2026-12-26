@@ -4,26 +4,30 @@
 
 #include "aka_cs43131.h"
 #include "aka_player.h"
-#include "aka_player_report.h"
 #include "aka_settings_builtin.h"
 #include "aka_settings_priv.h"
 
-// ---------------- the track that starts ----------------
+// ---------------- a file that starts outside the queue ----------------
 
-// The player calls this once for every track it starts.
-void __real_aka_player_report_describe(aka_session_info_t *info, const aka_queue_entry_t *entry,
-                                       const aka_session_info_t *given, const char *hint,
-                                       const aka_codec_info_t *codec);
-void __wrap_aka_player_report_describe(aka_session_info_t *info, const aka_queue_entry_t *entry,
-                                       const aka_session_info_t *given, const char *hint,
-                                       const aka_codec_info_t *codec);
+esp_err_t __real_aka_player_play(const char *path);
+esp_err_t __wrap_aka_player_play(const char *path);
+esp_err_t __real_aka_player_play_src(aka_src_t *src, const char *hint,
+                                     const aka_session_info_t *info);
+esp_err_t __wrap_aka_player_play_src(aka_src_t *src, const char *hint,
+                                     const aka_session_info_t *info);
 
-void __wrap_aka_player_report_describe(aka_session_info_t *info, const aka_queue_entry_t *entry,
-                                       const aka_session_info_t *given, const char *hint,
-                                       const aka_codec_info_t *codec)
+esp_err_t __wrap_aka_player_play(const char *path)
 {
-    __real_aka_player_report_describe(info, entry, given, hint, codec);
-    aka_settings_track_started(entry, given == NULL);
+    const esp_err_t err = __real_aka_player_play(path);
+    aka_settings_file_started(err == ESP_OK ? path : NULL);
+    return err;
+}
+
+esp_err_t __wrap_aka_player_play_src(aka_src_t *src, const char *hint,
+                                     const aka_session_info_t *info)
+{
+    aka_settings_file_started(NULL);
+    return __real_aka_player_play_src(src, hint, info);
 }
 
 // ---------------- gapless ----------------

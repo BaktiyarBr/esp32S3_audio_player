@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "aka_settings_priv.h"
 #include "aka_str.h"
 
 #define LOADED_MAX 96

@@ -2,7 +2,6 @@
 // it. Plain C, tested on the host.
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
 
 #include "aka_session.h"
 #include "aka_settings_port.h"
@@ -12,6 +11,7 @@
 #define TAG AKA_SETTINGS_TAG
 #define SAVE_EVERY_MS 10000
 #define LOCAL_SOURCE "local"
+#define NO_TRACK (-2)
 
 AKA_SETTING(path, STRING, "", 0, AKA_SETTING_STRING_MAX, 0); // of the track
 AKA_SETTING(track, INT, -1, -1, AKA_SETTINGS_QUEUE_SAVED_MAX - 1, 0); // in queue.txt
@@ -20,54 +20,69 @@ AKA_SETTING(cue, INT, 0, 0, UINT16_MAX, 0); // of a CUE entry: number, start, en
 AKA_SETTING(start_ms, INT, 0, 0, INT32_MAX, 0);
 AKA_SETTING(end_ms, INT, 0, 0, INT32_MAX, 0);
 
-// The track that was started last. Behind the PLAYING lock.
-static struct {
-    aka_queue_entry_t entry;
-    unsigned serial; // counts the tracks that were started
-    bool from_file;
-} started;
+// What tells one entry from another.
+typedef struct {
+    char path[AKA_QUEUE_PATH_MAX];
+    uint16_t cue_track;
+    uint32_t start_ms;
+} identity_t;
+
+// The file outside the queue that was started last, empty if there is none.
+// Behind the PLAYING lock.
+static char file_path[AKA_QUEUE_PATH_MAX];
 
 // Behind the STATE lock.
 static struct {
-    unsigned serial;     // of the track that was saved last
-    bool was_playing;    // at the last tick
-    bool queue_seen;     // the queue had entries since boot
-    bool queue_written;  // and `queue_hash` is what the file holds
+    identity_t saved; // the track that was saved last,
+    identity_t seen;  // and the one at the last tick
+    aka_session_state_t last_state;
+    bool queue_seen;    // the queue had entries since boot
+    bool queue_written; // and `queue_hash` is what the file holds
     uint32_t queue_hash;
-    size_t queue_first;  // of the part that is saved
+    size_t queue_first; // of the part that is saved
     uint32_t saved_ms;
-    bool stopped;        // after a factory reset
+    bool stopped;       // after a factory reset
 } state;
 
-static aka_queue_entry_t playing;  // scratch of save_position(), not on the stack
-static aka_queue_entry_t queued;   // likewise, of matches()
+static aka_queue_entry_t playing;  // scratch of the state lock, not on the stack
 static aka_session_info_t session; // likewise
 
-void aka_settings_track_started(const aka_queue_entry_t *entry, bool from_file)
+void aka_settings_file_started(const char *path)
 {
     aka_settings_port_lock(AKA_SETTINGS_LOCK_PLAYING);
-    started.entry = *entry;
-    started.from_file = from_file;
-    started.serial++;
+    const bool fits = path != NULL && strlen(path) < sizeof(file_path);
+    snprintf(file_path, sizeof(file_path), "%s", fits ? path : "");
     aka_settings_port_unlock(AKA_SETTINGS_LOCK_PLAYING);
 }
 
-static unsigned read_started(aka_queue_entry_t *entry, bool *from_file)
+// The loaded track into `playing`: the queue's current entry, else the file
+// that was started outside it. Returns its index in the queue, -1 for a file,
+// NO_TRACK if there is neither.
+static int read_playing(void)
 {
+    const int current = aka_queue_current();
+    if (current >= 0 && aka_queue_get((size_t)current, &playing) == ESP_OK) {
+        aka_settings_file_started(NULL); // the queue has taken over
+        return current;
+    }
+    playing = (aka_queue_entry_t){0};
     aka_settings_port_lock(AKA_SETTINGS_LOCK_PLAYING);
-    *entry = started.entry;
-    *from_file = started.from_file;
-    const unsigned serial = started.serial;
+    memcpy(playing.path, file_path, sizeof(playing.path));
     aka_settings_port_unlock(AKA_SETTINGS_LOCK_PLAYING);
-    return serial;
+    return playing.path[0] != '\0' ? -1 : NO_TRACK;
 }
 
-// Whether the queue's entry `index` is this track.
-static bool matches(int index, const char *path, int32_t cue, int32_t start_ms)
+static identity_t identity_of(const aka_queue_entry_t *entry)
 {
-    return index >= 0 && aka_queue_get((size_t)index, &queued) == ESP_OK
-           && strcmp(queued.path, path) == 0 && queued.cue_track == cue
-           && queued.start_ms == (uint32_t)start_ms;
+    identity_t identity = {.cue_track = entry->cue_track, .start_ms = entry->start_ms};
+    memcpy(identity.path, entry->path, sizeof(identity.path));
+    return identity;
+}
+
+static bool same(const identity_t *a, const identity_t *b)
+{
+    return a->cue_track == b->cue_track && a->start_ms == b->start_ms
+           && strncmp(a->path, b->path, sizeof(a->path)) == 0;
 }
 
 // Writes queue.txt if what belongs in it has changed. An empty queue replaces
@@ -93,21 +108,18 @@ static void save_queue(void)
 // file and another session leave what was saved before.
 static void save_position(void)
 {
-    bool from_file = false;
-    state.serial = read_started(&playing, &from_file);
-    if (state.serial == 0 || !from_file || aka_session_info(&session) != ESP_OK
+    const int current = read_playing();
+    if (current == NO_TRACK || aka_session_info(&session) != ESP_OK
         || strcmp(session.source, LOCAL_SOURCE) != 0 || session.state == AKA_SESSION_STOPPED) {
         return;
     }
-    const int current = aka_queue_current();
-    int index = -1;
-    if (matches(current, playing.path, playing.cue_track, (int32_t)playing.start_ms)
-        && (size_t)current >= state.queue_first
-        && (size_t)current - state.queue_first < AKA_SETTINGS_QUEUE_SAVED_MAX) {
-        index = current - (int)state.queue_first;
-    }
+    const bool saved_in_queue = current >= 0 && (size_t)current >= state.queue_first
+                                && (size_t)current - state.queue_first
+                                       < AKA_SETTINGS_QUEUE_SAVED_MAX;
+    const int index = saved_in_queue ? current - (int)state.queue_first : -1;
     const uint32_t position =
         session.position_ms < INT32_MAX ? session.position_ms : (uint32_t)INT32_MAX;
+    state.saved = identity_of(&playing);
     // A failure is logged by the store; the next save tries again.
     (void)aka_settings_record_str("path", playing.path);
     (void)aka_settings_record_int("cue", playing.cue_track);
@@ -133,17 +145,29 @@ void aka_settings_state_save(void)
     aka_settings_port_unlock(AKA_SETTINGS_LOCK_STATE);
 }
 
+// A track counts as new once it was there at two ticks: the queue moves on
+// before the player has opened the file and published its position.
+static bool new_track(void)
+{
+    if (read_playing() == NO_TRACK) {
+        return false;
+    }
+    const identity_t now = identity_of(&playing);
+    const bool stable = same(&now, &state.seen);
+    state.seen = now;
+    return stable && !same(&now, &state.saved);
+}
+
 void aka_settings_state_tick(uint32_t now_ms)
 {
     aka_settings_port_lock(AKA_SETTINGS_LOCK_STATE);
-    bool from_file = false;
-    const bool new_track = read_started(&playing, &from_file) != state.serial;
-    const bool known = aka_session_info(&session) == ESP_OK;
-    const bool is_playing = known && session.state == AKA_SESSION_PLAYING;
+    const bool is_new = new_track();
+    const aka_session_state_t current =
+        aka_session_info(&session) == ESP_OK ? session.state : AKA_SESSION_STOPPED;
     const bool paused_now =
-        known && state.was_playing && session.state == AKA_SESSION_PAUSED;
-    state.was_playing = is_playing;
-    if (new_track || paused_now || now_ms - state.saved_ms >= SAVE_EVERY_MS) {
+        current == AKA_SESSION_PAUSED && state.last_state != AKA_SESSION_PAUSED;
+    state.last_state = current;
+    if (is_new || paused_now || now_ms - state.saved_ms >= SAVE_EVERY_MS) {
         state.saved_ms = now_ms;
         save();
     }
@@ -171,5 +195,5 @@ esp_err_t aka_settings_state_erase(void)
 void aka_settings_state_reset(void)
 {
     memset(&state, 0, sizeof(state));
-    memset(&started, 0, sizeof(started));
+    file_path[0] = '\0';
 }

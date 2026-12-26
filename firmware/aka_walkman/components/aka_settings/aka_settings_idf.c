@@ -9,6 +9,7 @@
 #include "aka_settings_port.h"
 #include "aka_settings_priv.h"
 #include "aka_shutdown.h"
+#include "aka_str.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_random.h"
