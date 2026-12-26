@@ -262,6 +262,14 @@ const char *aka_dsp_preset_name(aka_dsp_preset_t preset)
 
 // ---------------- start ----------------
 
+// AKA_SESSION_CMD_VOLUME. A value outside 0..100 is refused, not clamped: a
+// wrong one must not turn the volume all the way up.
+static esp_err_t on_volume(void *ctx, int percent)
+{
+    (void)ctx;
+    return aka_dsp_set_volume(percent);
+}
+
 void aka_dsp_start(void)
 {
     aka_dsp_hooks_reset(); // before anything can call them
@@ -273,7 +281,11 @@ void aka_dsp_start(void)
     if (err != ESP_OK) {
         ESP_LOGE(AKA_DSP_TAG, "no equaliser rc=%s", esp_err_to_name(err));
     }
-    err = aka_player_set_transform(aka_dsp_transform, NULL);
+    aka_player_set_volume_handler(on_volume, NULL);
+    err = aka_dsp_port_lookup_start();
+    if (err == ESP_OK) {
+        err = aka_player_set_transform(aka_dsp_transform, NULL);
+    }
     if (err != ESP_OK) {
         ESP_LOGE(AKA_DSP_TAG, "no replaygain rc=%s", esp_err_to_name(err));
     }

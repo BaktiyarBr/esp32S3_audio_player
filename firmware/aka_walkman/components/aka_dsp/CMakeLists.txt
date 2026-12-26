@@ -3,6 +3,7 @@ idf_component_register(SRCS
         aka_dsp_console.c
         aka_dsp_eq.c
         aka_dsp_hooks.c
+        aka_dsp_lookup.c
         aka_dsp_port_idf.c
         aka_dsp_rg.c
         aka_dsp_volume.c

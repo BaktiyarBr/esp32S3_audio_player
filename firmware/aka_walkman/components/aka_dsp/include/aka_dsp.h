@@ -2,8 +2,8 @@
 // ReplayGain and a 10-band equaliser.
 //
 // ReplayGain runs in the player's transform (ticket 015), so that it changes
-// exactly at a track boundary; a new setting is heard once what was decoded
-// before it has been played. The equaliser runs in the engine's process hook
+// exactly at a track boundary, a gapless join included; a new setting is heard
+// once what was decoded before it has been played. The equaliser runs in the engine's process hook
 // (ticket 006) and is heard at once. Every call may come from any task except
 // the audio feed task and the transform.
 #pragma once

@@ -7,6 +7,7 @@
 
 #include "aka_dsp.h"
 #include "aka_dsp_eq.h"
+#include "aka_tags.h"
 
 #define AKA_DSP_TAG "dsp"
 #define AKA_DSP_RAMP_PER_S 100 // a change ramps over 1/100 s
@@ -25,6 +26,21 @@ typedef struct {
     bool eq_active;
     aka_dsp_coef_t coefs[AKA_DSP_BANDS];
 } aka_dsp_shared_t;
+
+// ---------------- the tags of a track ----------------
+
+typedef struct {
+    aka_tags_gain_t track;
+    aka_tags_gain_t album;
+} aka_dsp_tags_t;
+
+// For the transform. ask() returns the number of the request, never 0; take()
+// waits up to `wait_ms` for its answer. Neither reads the card.
+uint32_t aka_dsp_lookup_ask(const char *path);
+bool aka_dsp_lookup_take(uint32_t id, uint32_t wait_ms, aka_dsp_tags_t *out);
+// For the lookup task, once after each aka_dsp_port_lookup_post.
+void aka_dsp_lookup_serve(void);
+void aka_dsp_lookup_reset(void);
 
 // ---------------- control side ----------------
 

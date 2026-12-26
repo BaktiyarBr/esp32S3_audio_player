@@ -1,9 +1,10 @@
 // The two places where the samples are changed. Plain C, tested on the host.
 //
-// ReplayGain is the player's transform: it runs in the player task, so it may
-// read the tags, and it sees every track from its first frame.
+// ReplayGain is the player's transform: it runs in the player task and sees
+// every track from its first frame.
 // The equaliser is the engine's process hook: it runs in the feed task on core
 // 1 and never allocates, blocks or logs.
+#include <math.h>
 #include <stdatomic.h>
 #include <string.h>
 
@@ -11,84 +12,44 @@
 #include "aka_dsp_port.h"
 #include "aka_dsp_priv.h"
 #include "aka_dsp_rg.h"
-#include "aka_queue.h"
-#include "aka_tags.h"
+#include "aka_player.h"
 #include "esp_log.h"
 
 #define US_PER_S 1000000u
-#define QUEUE_ATTEMPTS 3
+#define LOOKUP_WAIT_MS 250 // less than what is buffered at a gapless join
+#define WAITING_DB (-20.0f)
+#define LATE_RAMP_PER_S 10 // tags that come late ramp in over 1/10 s
 
 // ---------------- ReplayGain ----------------
 
 // Used by the player task only.
 static struct {
-    uint32_t streams; // the last one seen
-    char path[AKA_QUEUE_PATH_MAX]; // of the track; "": not known
-    bool tags_read;
-    aka_tags_gain_t track;
-    aka_tags_gain_t album;
+    uint32_t track; // the player's number of the last one seen, 0: none
+    uint32_t asked; // the lookup of its tags, 0: not asked for
+    bool known;     // and whether `tags` holds them
+    aka_dsp_tags_t tags;
     aka_dsp_rg_mode_t mode; // what `gain` is set for
     float preamp_db;
     aka_dsp_gain_t gain;
 } rg;
 
-// The queue's current entry. Index and entry are read one after the other, so a
-// queue that changes in between is read again: it must not hand out a neighbour.
-static bool current_entry(aka_queue_entry_t *entry)
+// The gain while the tags are still being read: low enough for any track.
+static float waiting_gain(float preamp_db)
 {
-    for (int attempt = 0; attempt < QUEUE_ATTEMPTS; attempt++) {
-        const int index = aka_queue_current();
-        if (index < 0) {
-            return false;
-        }
-        if (aka_queue_get((size_t)index, entry) == ESP_OK && aka_queue_current() == index) {
-            return true;
-        }
-    }
-    return false;
+    ESP_LOGW(AKA_DSP_TAG, "rg late");
+    return powf(10.0f, (WAITING_DB + fminf(preamp_db, 0.0f)) / 20.0f);
 }
 
-// Takes note of the track that is being decoded. True if it is a new one.
-//
-// The player gives the transform no name. A track from the queue is the current
-// entry. A file played by its own path cannot be told: it gets no gain. A
-// current entry removed from the queue plays on with the gain it has.
-static bool follow_track(uint32_t streams)
+static float wanted_gain(const aka_dsp_shared_t *now, const char *path)
 {
-    aka_queue_entry_t entry;
-    const bool queued = current_entry(&entry);
-    const bool reopened = streams != rg.streams;
-    if (!reopened && (!queued || strcmp(entry.path, rg.path) == 0)) {
-        return false;
+    if (now->rg_mode == AKA_DSP_RG_OFF || path == NULL) {
+        return 1.0f; // a byte source has no tags to go by
     }
-    rg.streams = streams;
-    strlcpy(rg.path, queued ? entry.path : "", sizeof(rg.path));
-    rg.tags_read = false;
-    return true;
-}
-
-// A file whose tags cannot be read counts as one without.
-static void read_tags(void)
-{
-    aka_tags_t tags;
-    const esp_err_t err = aka_tags_read(rg.path, &tags);
-    rg.track = err == ESP_OK ? tags.track_gain : (aka_tags_gain_t){0};
-    rg.album = err == ESP_OK ? tags.album_gain : (aka_tags_gain_t){0};
-    rg.tags_read = true;
-}
-
-static float wanted_gain(const aka_dsp_shared_t *now)
-{
-    if (now->rg_mode == AKA_DSP_RG_OFF) {
-        return 1.0f;
+    if (!rg.known) {
+        return waiting_gain(now->rg_preamp_db);
     }
-    if (rg.path[0] != '\0' && !rg.tags_read) {
-        read_tags();
-    }
-    const bool known = rg.path[0] != '\0';
     const aka_dsp_rg_t result =
-        aka_dsp_rg_gain(now->rg_mode, now->rg_preamp_db, known ? &rg.track : NULL,
-                        known ? &rg.album : NULL);
+        aka_dsp_rg_gain(now->rg_mode, now->rg_preamp_db, &rg.tags.track, &rg.tags.album);
     static const char *const SOURCES[] = {
         [AKA_DSP_RG_FROM_NONE] = "none",
         [AKA_DSP_RG_FROM_TRACK] = "track",
@@ -100,6 +61,44 @@ static float wanted_gain(const aka_dsp_shared_t *now)
         ESP_LOGI(AKA_DSP_TAG, "rg limited");
     }
     return result.gain;
+}
+
+// Asks for the tags of the track at `path`, or looks whether they are there.
+// True if they arrived after the track had begun without them.
+static bool fetch_tags(const char *path)
+{
+    const bool first = rg.asked == 0;
+    if (first) {
+        rg.asked = aka_dsp_lookup_ask(path);
+    }
+    rg.known = aka_dsp_lookup_take(rg.asked, first ? LOOKUP_WAIT_MS : 0, &rg.tags);
+    return rg.known && !first;
+}
+
+// Sets the gain for the frames of this call, if anything it depends on is new.
+static void follow_track(const aka_dsp_shared_t *now)
+{
+    uint32_t track = 0;
+    const char *path = aka_player_transform_path(&track);
+    const bool new_track = track != rg.track;
+    if (new_track) {
+        rg.track = track;
+        rg.asked = 0;
+        rg.known = false;
+    }
+    bool late = false;
+    if (now->rg_mode != AKA_DSP_RG_OFF && path != NULL && !rg.known) {
+        late = fetch_tags(path);
+    }
+    if (!new_track && !late && now->rg_mode == rg.mode && now->rg_preamp_db == rg.preamp_db) {
+        return;
+    }
+    rg.mode = now->rg_mode;
+    rg.preamp_db = now->rg_preamp_db;
+    // A new track starts at its own gain, to the frame; anything else ramps.
+    uint32_t ramp = new_track ? 0 : now->rate / AKA_DSP_RAMP_PER_S;
+    ramp = late ? now->rate / LATE_RAMP_PER_S : ramp;
+    aka_dsp_gain_set(&rg.gain, wanted_gain(now, path), ramp);
 }
 
 size_t aka_dsp_transform(void *ctx, const int32_t *in, size_t n, int32_t *out, size_t out_max)
@@ -115,14 +114,7 @@ size_t aka_dsp_transform(void *ctx, const int32_t *in, size_t n, int32_t *out, s
         memcpy(out, in, n * AKA_AUDIO_CHANNELS * sizeof(*out));
         return n;
     }
-    const bool new_track = follow_track(now.streams);
-    if (new_track || now.rg_mode != rg.mode || now.rg_preamp_db != rg.preamp_db) {
-        rg.mode = now.rg_mode;
-        rg.preamp_db = now.rg_preamp_db;
-        // A new track starts at its own gain; a new setting ramps.
-        const uint32_t ramp = new_track ? 0 : now.rate / AKA_DSP_RAMP_PER_S;
-        aka_dsp_gain_set(&rg.gain, wanted_gain(&now), ramp);
-    }
+    follow_track(&now);
     aka_dsp_gain_apply(&rg.gain, in, out, n, now.bits);
     return n;
 }
@@ -195,6 +187,7 @@ void aka_dsp_hooks_reset(void)
 {
     memset(&rg, 0, sizeof(rg));
     aka_dsp_gain_init(&rg.gain);
+    aka_dsp_lookup_reset();
     memset(&eq, 0, sizeof(eq));
     aka_dsp_eq_init(&eq.filters);
     atomic_store(&cpu_pct, 0);

@@ -8,12 +8,20 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "freertos/task.h"
 
 #define MODULE_PRIORITY 220 // services: after the player, whose transform it sets
+
+// The tag lookup: on the player's core, below the player, which waits for it.
+#define LOOKUP_CORE 1
+#define LOOKUP_PRIORITY 5
+#define LOOKUP_STACK_BYTES (16 * 1024) // as for the library, which reads tags too
 
 static SemaphoreHandle_t settings_lock;
 static StaticSemaphore_t settings_lock_memory;
 static portMUX_TYPE shared_lock = portMUX_INITIALIZER_UNLOCKED;
+static SemaphoreHandle_t lookup_wanted;
+static SemaphoreHandle_t lookup_answered;
 
 __attribute__((constructor)) static void create_lock(void)
 {
@@ -43,6 +51,43 @@ void aka_dsp_port_shared_unlock(void)
 int64_t aka_dsp_port_now_us(void)
 {
     return esp_timer_get_time();
+}
+
+static void lookup_task(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        xSemaphoreTake(lookup_wanted, portMAX_DELAY);
+        aka_dsp_lookup_serve();
+    }
+}
+
+esp_err_t aka_dsp_port_lookup_start(void)
+{
+    lookup_wanted = xSemaphoreCreateBinary();
+    lookup_answered = xSemaphoreCreateBinary();
+    if (lookup_wanted == NULL || lookup_answered == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    return xTaskCreatePinnedToCore(lookup_task, "dsp_tags", LOOKUP_STACK_BYTES, NULL,
+                                   LOOKUP_PRIORITY, NULL, LOOKUP_CORE) == pdPASS
+               ? ESP_OK
+               : ESP_ERR_NO_MEM;
+}
+
+void aka_dsp_port_lookup_post(void)
+{
+    xSemaphoreGive(lookup_wanted);
+}
+
+void aka_dsp_port_lookup_done(void)
+{
+    xSemaphoreGive(lookup_answered);
+}
+
+bool aka_dsp_port_lookup_wait(uint32_t ms)
+{
+    return xSemaphoreTake(lookup_answered, pdMS_TO_TICKS(ms)) == pdTRUE;
 }
 
 // The engine does not say what format its stream has, and the filters need the
