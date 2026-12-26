@@ -1,6 +1,6 @@
 # 003: SD card driver and FAT/exFAT mount
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_sd` mounts the SD card at `/sdcard` over SDMMC with the fastest bus width and clock the board wiring allows, supports FAT32 and exFAT, and reports mount, removal and error events.

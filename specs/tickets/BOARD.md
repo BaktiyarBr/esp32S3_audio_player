@@ -2,7 +2,7 @@
 |---|---|---|---|---|
 | 001 | ESP-IDF project skeleton, board pins and hardware log tool | done | solo | alongside |
 | 002 | SD test fixture pack generator | done | solo | waits for 001: needs the skeleton for its build and test checks |
-| 003 | SD card driver and FAT/exFAT mount | ready | solo | waits for 001, 002: needs skeleton, pins, core services, fixture pack |
+| 003 | SD card driver and FAT/exFAT mount | done | solo | waits for 001, 002: needs skeleton, pins, core services, fixture pack |
 | 004 | Serial command console | done | solo | waits for 001: needs skeleton, pins, core services |
 | 005 | CS43131 DAC driver | ready | solo | waits for 004: needs console |
 | 006 | Audio output engine (I2S, buffers, click-free switching) | ready | solo | waits for 005: needs DAC driver |
