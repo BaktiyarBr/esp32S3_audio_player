@@ -1,6 +1,6 @@
 # 002: SD test fixture pack generator
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 A host-only tool that generates a deterministic set of audio, tag, playlist and corrupt files plus a `manifest.json`, to be copied onto the board's SD card. All later hardware checks refer to these files.
