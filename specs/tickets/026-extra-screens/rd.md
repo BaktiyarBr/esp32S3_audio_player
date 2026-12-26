@@ -1,6 +1,6 @@
 # 026: Extra screens: splash, VU meter, source picker, warnings
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Boot splash, spectrum/VU meter, source picker, low-battery and charging screens, update progress, error screens and the lock indicator.

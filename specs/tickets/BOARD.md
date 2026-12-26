@@ -25,7 +25,7 @@
 | 023 | Now playing screen | ready | solo | waits for 019, 022: needs DSP and volume, UI framework |
 | 024 | Library browse, queue and favourites screens | ready | solo | waits for 015, 018, 022: needs player and session interface, library, UI framework |
 | 025 | Settings menu, persistence and resume | ready | solo | waits for 016, 019, 022: needs gapless option, DSP and volume, UI framework |
-| 026 | Extra screens: splash, VU meter, source picker, warnings | ready | solo | waits for 015, 022: needs player and session interface, UI framework |
+| 026 | Extra screens: splash, VU meter, source picker, warnings | done | solo | waits for 015, 022: needs player and session interface, UI framework |
 | 027 | Power saving and low-battery policy | ready | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
 | 028 | Boot self-test, system info, crash log and fault recovery | ready | solo | waits for 026: needs event, progress and error screens |
 | 029 | OTA update, recovery app and SD card update | ready | solo | waits for 026: needs event, progress and error screens |
