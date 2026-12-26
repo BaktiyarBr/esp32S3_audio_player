@@ -305,6 +305,98 @@ static void test_failed_seek_tells_damage_from_a_cut(void)
     TEST_ASSERT_EQUAL(0, heap_blocks);
 }
 
+// The library's seek steps over a frame with a wrong checksum and would answer
+// with the audio behind it.
+static void test_seek_into_a_damaged_frame_is_an_error(void)
+{
+    // A sample, which only the frame's CRC-16 covers, and the frame number.
+    const size_t places[] = {100, 4};
+    const size_t damaged[] = {1, 8, 14, 15}; // 15 is the last frame
+    flac_spec_t spec = spec_of(2, 16, 16 * 512);
+    for (int declared = 0; declared < 2; declared++) {
+        spec.declared = declared ? spec.samples : 0;
+        for (size_t i = 0; i < sizeof(damaged) / sizeof(damaged[0]); i++) {
+            for (size_t j = 0; j < sizeof(places) / sizeof(places[0]); j++) {
+                flac_write(&file, &spec);
+                file.data[file.frame_at[damaged[i]] + places[j]] ^= 0x5a;
+                const uint64_t target = damaged[i] * spec.block + 88;
+                TEST_ASSERT_EQUAL(ESP_FAIL, seek_in(file.data, file.len, target));
+            }
+        }
+        // Read through, the last frame's wrong checksum is not a cut either.
+        flac_write(&file, &spec);
+        file.data[file.frame_at[15] + 100] ^= 0x5a;
+        size_t frames = 0;
+        TEST_ASSERT_EQUAL(ESP_FAIL, decode_bytes(file.data, file.len, &frames));
+        TEST_ASSERT_EQUAL(15 * spec.block, frames);
+    }
+    TEST_ASSERT_EQUAL(0, heap_blocks);
+}
+
+// A file whose next read can be made to fail once, as a card may.
+typedef struct {
+    aka_src_t base;
+    aka_src_t *file;
+    bool fail_next;
+} flaky_t;
+
+static int flaky_read(aka_src_t *src, void *buffer, size_t len)
+{
+    flaky_t *flaky = (flaky_t *)src;
+    if (flaky->fail_next) {
+        flaky->fail_next = false;
+        return -1;
+    }
+    return flaky->file->read(flaky->file, buffer, len);
+}
+
+static esp_err_t flaky_seek(aka_src_t *src, uint64_t offset)
+{
+    aka_src_t *inner = ((flaky_t *)src)->file;
+    return inner->seek(inner, offset);
+}
+
+static uint64_t flaky_tell(aka_src_t *src)
+{
+    aka_src_t *inner = ((flaky_t *)src)->file;
+    return inner->tell(inner);
+}
+
+static int64_t flaky_size(aka_src_t *src)
+{
+    aka_src_t *inner = ((flaky_t *)src)->file;
+    return inner->size(inner);
+}
+
+static void flaky_close(aka_src_t *src)
+{
+    aka_src_t *inner = ((flaky_t *)src)->file;
+    inner->close(inner);
+}
+
+static void test_a_read_error_is_forgotten_after_a_seek(void)
+{
+    static flaky_t flaky = {.base = {.read = flaky_read, .seek = flaky_seek, .tell = flaky_tell,
+                                     .size = flaky_size, .close = flaky_close, .seekable = true}};
+    flac_spec_t spec = spec_of(2, 16, 16000);
+    spec.declared = 0; // the end is then found by reading
+    flac_write(&file, &spec);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_src_file_open(write_file("flaky.flac", file.data, file.len),
+                                                &flaky.file));
+    aka_codec_t *codec = NULL;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_codec_open_src(&flaky.base, "flac", &codec));
+    flaky.fail_next = true;
+    esp_err_t err = ESP_OK;
+    drain(codec, &err);
+    TEST_ASSERT_EQUAL(ESP_FAIL, err);
+    uint64_t got = 0;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_codec_seek(codec, 0, &got));
+    TEST_ASSERT_EQUAL(spec.samples, drain(codec, &err));
+    TEST_ASSERT_EQUAL(ESP_OK, err);
+    aka_codec_close(codec);
+    TEST_ASSERT_EQUAL(0, heap_blocks);
+}
+
 static void test_stream_that_cannot_seek_decodes(void)
 {
     const flac_spec_t spec = spec_of(2, 16, 3000);
@@ -568,6 +660,8 @@ int main(void)
     RUN_TEST(test_a_tag_behind_the_audio_is_not_damage);
     RUN_TEST(test_stream_of_known_size_with_metadata_decodes);
     RUN_TEST(test_failed_seek_tells_damage_from_a_cut);
+    RUN_TEST(test_seek_into_a_damaged_frame_is_an_error);
+    RUN_TEST(test_a_read_error_is_forgotten_after_a_seek);
     RUN_TEST(test_stream_that_cannot_seek_decodes);
     RUN_TEST(test_nothing_is_allocated_after_open);
     RUN_TEST(test_compressed_file_seeks_with_a_seektable);

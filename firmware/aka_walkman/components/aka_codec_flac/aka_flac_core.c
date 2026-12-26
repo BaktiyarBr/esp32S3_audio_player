@@ -340,6 +340,19 @@ static bool search_without_length(aka_flac_core_t *core, uint64_t frame)
     return found;
 }
 
+// dr_flac's seek steps over a frame that fails its checks without counting it,
+// and then reports success from further on. The frame it stopped in tells.
+static bool landed_on(const aka_flac_core_t *core, uint64_t frame)
+{
+    const drflac_frame_header *header = &core->flac->currentFLACFrame.header;
+    if (header->blockSizeInPCMFrames == 0) { // none is held, as at the start
+        return true;
+    }
+    drflac_uint64 first = 0;
+    drflac__get_pcm_frame_range_of_current_flac_frame(core->flac, &first, NULL);
+    return first + header->blockSizeInPCMFrames - aka_flac_core_pending(core) == frame;
+}
+
 // Goes to `frame` through every frame before it, which tells a cut from damage.
 // Without a declared length the end of the stream is as far as a seek can go.
 static esp_err_t walk_to(aka_flac_core_t *core, uint64_t frame)
@@ -373,11 +386,14 @@ esp_err_t aka_flac_core_seek(aka_flac_core_t *core, uint64_t frame)
     }
     core->ended = false;
     core->short_read = false;
+    core->read_failed = false;
     // The SEEKTABLE if there is one, else a binary search over frame headers.
-    if (search_without_length(core, frame) || drflac_seek_to_pcm_frame(core->flac, frame)) {
+    const bool found = search_without_length(core, frame)
+                       || drflac_seek_to_pcm_frame(core->flac, frame);
+    if (found && landed_on(core, frame)) {
         return ESP_OK;
     }
-    // dr_flac does not say why it failed.
+    // dr_flac does not say why it failed, and walking the frames does.
     return walk_to(core, frame);
 }
 
@@ -386,6 +402,7 @@ void aka_flac_core_restart(aka_flac_core_t *core)
     drflac__reset_cache(&core->flac->bs);
     memset(&core->flac->currentFLACFrame, 0, sizeof(core->flac->currentFLACFrame));
     core->short_read = false;
+    core->read_failed = false;
     core->ended = false;
 }
 
