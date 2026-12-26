@@ -26,6 +26,8 @@ void aka_settings_store_reset(void);
 void aka_settings_builtin_apply(void);
 // Acts on a setting that was just stored. Settings of others are left alone.
 void aka_settings_builtin_changed(const char *key);
+// Whether a text may be set: empty, or one that can take effect.
+bool aka_settings_builtin_accepts(const char *key, const char *value);
 // Stores what was changed elsewhere (console, knob), and retries what failed.
 void aka_settings_builtin_observe(void);
 // Forgets what was seen (host tests).
@@ -45,8 +47,9 @@ void aka_settings_resume(void);
 void aka_settings_state_tick(uint32_t now_ms);
 // Saves now, for the shutdown handler.
 void aka_settings_state_save(void);
-// No more saving: after a factory reset.
+// No more saving, for a factory reset, and saving again after one that failed.
 void aka_settings_state_stop(void);
+void aka_settings_state_allow(void);
 // Removes the saved queue file.
 esp_err_t aka_settings_state_erase(void);
 // Host tests: a fresh boot.

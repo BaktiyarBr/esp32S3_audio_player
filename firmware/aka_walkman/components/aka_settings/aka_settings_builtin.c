@@ -173,6 +173,11 @@ void aka_settings_builtin_apply(void)
     aka_settings_port_unlock(AKA_SETTINGS_LOCK_CONTROL);
 }
 
+bool aka_settings_builtin_accepts(const char *key, const char *value)
+{
+    return strcmp(key, "eq_bands") != 0 || value[0] == '\0' || aka_settings_eq_valid(value);
+}
+
 // The caller holds the control lock.
 void aka_settings_builtin_changed(const char *key)
 {

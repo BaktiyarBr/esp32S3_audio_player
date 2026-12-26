@@ -31,6 +31,12 @@ bool aka_settings_eq_print(char *out, size_t size)
     return true;
 }
 
+static bool within(float value, float min, float max)
+{
+    return value >= min && value <= max;
+}
+
+// Ten bands, each of them one that aka_dsp takes.
 static bool parse(const char *text, aka_dsp_band_t bands[AKA_DSP_BANDS])
 {
     for (size_t i = 0; i < AKA_DSP_BANDS; i++) {
@@ -44,9 +50,20 @@ static bool parse(const char *text, aka_dsp_band_t bands[AKA_DSP_BANDS])
         bands[i] = (aka_dsp_band_t){.hz = (float)hz / HZ_SCALE,
                                     .gain_db = (float)gain / GAIN_SCALE,
                                     .q = (float)q / Q_SCALE};
+        if (!within(bands[i].hz, AKA_DSP_HZ_MIN, AKA_DSP_HZ_MAX)
+            || !within(bands[i].gain_db, -AKA_DSP_GAIN_MAX_DB, AKA_DSP_GAIN_MAX_DB)
+            || !within(bands[i].q, AKA_DSP_Q_MIN, AKA_DSP_Q_MAX)) {
+            return false;
+        }
         text += length;
     }
     return *text == '\0';
+}
+
+bool aka_settings_eq_valid(const char *text)
+{
+    aka_dsp_band_t bands[AKA_DSP_BANDS];
+    return parse(text, bands);
 }
 
 esp_err_t aka_settings_eq_apply(const char *text)

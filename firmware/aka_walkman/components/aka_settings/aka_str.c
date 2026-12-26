@@ -29,6 +29,8 @@ static const entry_t ENGLISH[] = {
     {"settings.reset", "Factory reset"},
     {"settings.confirm", "Factory reset?"},
     {"settings.failed", "Not saved"},
+    {"settings.reset_failed", "Reset failed"},
+    {"settings.menu", "Settings"},
     {"value.on", "On"},
     {"value.off", "Off"},
     {"value.low", "Low"},

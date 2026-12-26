@@ -65,7 +65,7 @@ void aka_screen_settings_value(const char *target, char *out, size_t size)
     if (setting == NULL) {
         return;
     }
-    if (setting->type == AKA_SETTING_STRING) {
+    if (setting->type == AKA_SETTING_STRING || (setting->flags & AKA_SETTING_SECRET)) {
         (void)aka_settings_show(target, out, size); // cut off if it does not fit
         return;
     }

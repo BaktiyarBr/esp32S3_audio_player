@@ -129,27 +129,43 @@ const aka_audio_sink_t *aka_settings_port_silent_sink(void)
 
 // ---------------- restart ----------------
 
+// What the one restart that is under way was asked for.
+static struct {
+    bool reset_first;
+    void (*failed)(void);
+} reboot;
+static atomic_bool rebooting;
+
 static void reboot_task(void *arg)
 {
-    const bool reset_first = arg != NULL;
+    (void)arg;
     vTaskDelay(pdMS_TO_TICKS(REBOOT_DELAY_MS));
-    const esp_err_t err = reset_first ? aka_settings_reset() : ESP_OK;
+    const esp_err_t err = reboot.reset_first ? aka_settings_reset() : ESP_OK;
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "reset failed rc=%s", esp_err_to_name(err));
+        if (reboot.failed != NULL) {
+            reboot.failed();
+        }
+        atomic_store(&rebooting, false);
         vTaskDelete(NULL);
     }
     aka_shutdown_run(SHUTDOWN_BUDGET_MS);
     esp_restart();
 }
 
-esp_err_t aka_settings_port_reboot(bool reset_first)
+esp_err_t aka_settings_port_reboot(bool reset_first, void (*failed)(void))
 {
-    static const char wanted; // any address says "reset first"
-    void *const arg = reset_first ? (void *)&wanted : NULL;
-    return xTaskCreatePinnedToCore(reboot_task, "settings_boot", REBOOT_STACK_BYTES, arg,
-                                   TASK_PRIORITY, NULL, TASK_CORE) == pdPASS
-               ? ESP_OK
-               : ESP_ERR_NO_MEM;
+    if (atomic_exchange(&rebooting, true)) {
+        return ESP_OK; // already on the way
+    }
+    reboot.reset_first = reset_first;
+    reboot.failed = failed;
+    if (xTaskCreatePinnedToCore(reboot_task, "settings_boot", REBOOT_STACK_BYTES, NULL,
+                                TASK_PRIORITY, NULL, TASK_CORE) == pdPASS) {
+        return ESP_OK;
+    }
+    atomic_store(&rebooting, false);
+    return ESP_ERR_NO_MEM;
 }
 
 // ---------------- the task and the modules ----------------

@@ -134,6 +134,33 @@ static void test_bands_that_are_not_ten_bands_are_ignored(void)
     TEST_ASSERT_EQUAL(AKA_DSP_PRESET_FLAT, fake_devices.preset);
 }
 
+static void test_bands_that_cannot_be_set_are_refused_and_change_nothing(void)
+{
+    aka_settings_builtin_apply();
+    const aka_dsp_band_t band = {.hz = 1000.0f, .gain_db = 3.0f, .q = 1.0f};
+    TEST_ASSERT_EQUAL(ESP_OK, aka_dsp_set_eq_band(0, &band));
+    aka_settings_builtin_observe();
+    static char before[AKA_SETTING_TEXT_MAX];
+    static char after[AKA_SETTING_TEXT_MAX];
+    TEST_ASSERT_EQUAL(ESP_OK, aka_settings_get_str("eq_bands", before, sizeof(before)));
+    fake_devices.preset = AKA_DSP_PRESET_FLAT;
+
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG, aka_settings_set_str("eq_bands", "typo"));
+    // Nine good bands and a tenth that is 99 dB.
+    static char one_bad[AKA_SETTING_TEXT_MAX];
+    size_t used = 0;
+    for (int i = 0; i < 9; i++) {
+        used += (size_t)snprintf(one_bad + used, sizeof(one_bad) - used, "5000,10,100;");
+    }
+    snprintf(one_bad + used, sizeof(one_bad) - used, "5000,990,100;");
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG, aka_settings_set_str("eq_bands", one_bad));
+
+    TEST_ASSERT_EQUAL(ESP_OK, aka_settings_get_str("eq_bands", after, sizeof(after)));
+    TEST_ASSERT_EQUAL_STRING(before, after);
+    TEST_ASSERT_EQUAL(AKA_DSP_PRESET_FLAT, fake_devices.preset);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 1000.0f, fake_devices.bands[0].hz);
+}
+
 static void test_set_applies_at_once(void)
 {
     aka_settings_builtin_apply();
@@ -156,6 +183,7 @@ int main(void)
     RUN_TEST(test_changes_made_elsewhere_are_saved);
     RUN_TEST(test_custom_bands_come_back_and_the_chosen_preset_stays);
     RUN_TEST(test_bands_that_are_not_ten_bands_are_ignored);
+    RUN_TEST(test_bands_that_cannot_be_set_are_refused_and_change_nothing);
     RUN_TEST(test_set_applies_at_once);
     return UNITY_END();
 }

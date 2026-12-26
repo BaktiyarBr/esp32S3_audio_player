@@ -21,6 +21,7 @@ typedef struct {
     char last_key[16];         // of the last one
     int reboots;
     bool reboot_reset_first;
+    void (*reboot_failed)(void);
 } fake_store_t;
 
 extern fake_store_t fake_store;

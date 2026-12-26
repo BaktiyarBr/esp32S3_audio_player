@@ -163,9 +163,10 @@ bool aka_settings_port_card_ready(void)
     return fake_store.card_ready;
 }
 
-esp_err_t aka_settings_port_reboot(bool reset_first)
+esp_err_t aka_settings_port_reboot(bool reset_first, void (*failed)(void))
 {
     fake_store.reboots++;
     fake_store.reboot_reset_first = reset_first;
+    fake_store.reboot_failed = failed;
     return ESP_OK;
 }

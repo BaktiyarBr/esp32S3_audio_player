@@ -76,15 +76,21 @@ static void change(const aka_setting_t *setting, int32_t value)
     }
 }
 
+static void reset_failed(void)
+{
+    (void)aka_ui_toast(aka_str("settings.reset_failed")); // a lost one is logged
+}
+
 static void confirmed(bool selected, void *ctx)
 {
     (void)ctx;
     if (!selected) {
         return;
     }
-    const esp_err_t err = aka_settings_request_reset();
+    const esp_err_t err = aka_settings_request_reset(reset_failed);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "reset failed rc=%s", esp_err_to_name(err));
+        reset_failed();
     }
 }
 
@@ -109,8 +115,9 @@ static void select_row(const char *target)
         return;
     }
     int32_t value = 0;
-    if (aka_settings_get_int(target, &value) != ESP_OK) {
-        return; // a text is changed on the console
+    if ((setting->flags & AKA_SETTING_SECRET)
+        || aka_settings_get_int(target, &value) != ESP_OK) {
+        return; // a text or a secret is changed on the console
     }
     if (setting->type == AKA_SETTING_BOOL) {
         change(setting, value == 0);
@@ -250,7 +257,13 @@ static const aka_screen_ops_t SETTINGS_OPS = {
 };
 
 AKA_SCREEN(settings, SETTINGS_OPS);
-AKA_MENU_ITEM("Settings", settings, 80);
+AKA_MENU_ITEM_ID("Settings", settings, 80, settings);
+
+// The entry is registered before the language is read.
+void aka_screen_settings_translate(void)
+{
+    aka_menu_item_node_settings.title = aka_str("settings.menu");
+}
 
 static void draw_about(void)
 {

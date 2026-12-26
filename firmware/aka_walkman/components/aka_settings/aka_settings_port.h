@@ -39,5 +39,6 @@ const aka_audio_sink_t *aka_settings_port_silent_sink(void);
 // The folder of queue.txt, and whether the card it is on can be used.
 const char *aka_settings_port_queue_dir(void);
 bool aka_settings_port_card_ready(void);
-// Runs aka_settings_reboot(), or the reset and then that, in a task of its own.
-esp_err_t aka_settings_port_reboot(bool reset_first);
+// Restarts, after a factory reset with `reset_first`, in a task of its own.
+// `failed` (NULL allowed) is called there if the reset does not work.
+esp_err_t aka_settings_port_reboot(bool reset_first, void (*failed)(void));

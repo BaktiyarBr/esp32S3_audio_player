@@ -181,6 +181,13 @@ void aka_settings_state_stop(void)
     aka_settings_port_unlock(AKA_SETTINGS_LOCK_STATE);
 }
 
+void aka_settings_state_allow(void)
+{
+    aka_settings_port_lock(AKA_SETTINGS_LOCK_STATE);
+    state.stopped = false;
+    aka_settings_port_unlock(AKA_SETTINGS_LOCK_STATE);
+}
+
 esp_err_t aka_settings_state_erase(void)
 {
     aka_settings_port_lock(AKA_SETTINGS_LOCK_STATE);

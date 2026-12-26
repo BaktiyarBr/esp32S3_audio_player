@@ -116,9 +116,11 @@ esp_err_t aka_settings_show(const char *key, char *out, size_t size);
 const char *aka_settings_next_key(const char *after);
 
 // Factory reset: erases every setting and the saved queue. Nothing is saved
-// after this; restart with aka_settings_reboot().
+// after this; restart with aka_settings_reboot(). An error means that the
+// settings are still there; a queue file that would not go is only logged.
 esp_err_t aka_settings_reset(void);
 // Restarts after the shutdown handlers, a moment after this returns.
 esp_err_t aka_settings_reboot(void);
-// Both, from a task of its own: for a caller with little stack.
-esp_err_t aka_settings_request_reset(void);
+// Both, from a task of its own: for a caller with little stack. If the reset
+// fails there is no restart and `failed` (NULL allowed) is called in that task.
+esp_err_t aka_settings_request_reset(void (*failed)(void));

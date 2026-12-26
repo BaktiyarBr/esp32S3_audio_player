@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "aka_console.h"
+#include "aka_player.h"
 #include "aka_settings.h"
 #include "aka_settings_priv.h"
 #include "fake_settings.h"
@@ -151,6 +152,21 @@ static void test_reset_erases_all_and_the_queue_file(void)
     TEST_ASSERT_EQUAL(30, aka_settings_int("volume", -1));
 }
 
+static void test_a_reset_that_cannot_erase_says_so_and_saving_goes_on(void)
+{
+    TEST_ASSERT_EQUAL(ESP_OK, aka_settings_set_int("volume", 20));
+    fake_store.write_error = ESP_FAIL;
+    TEST_ASSERT_EQUAL(ESP_FAIL, run("reset", NULL, NULL));
+    TEST_ASSERT_NOT_NULL(strstr(reason, "reset failed"));
+    TEST_ASSERT_EQUAL(0, fake_store.reboots);
+
+    fake_store.write_error = ESP_OK;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_player_play("/sdcard/a.flac"));
+    fake_play.session.position_ms = 5000;
+    aka_settings_state_save();
+    TEST_ASSERT_EQUAL(5000, aka_settings_int("pos_ms", -1));
+}
+
 static void test_nvs_that_does_not_open_gives_defaults(void)
 {
     fake_nvs_put_int("volume", 90);
@@ -189,6 +205,7 @@ int main(void)
     RUN_TEST(test_get_set_and_unknown_key);
     RUN_TEST(test_values_survive_a_restart);
     RUN_TEST(test_reset_erases_all_and_the_queue_file);
+    RUN_TEST(test_a_reset_that_cannot_erase_says_so_and_saving_goes_on);
     RUN_TEST(test_nvs_that_does_not_open_gives_defaults);
     RUN_TEST(test_nvs_that_cannot_be_read_or_written_gives_defaults);
     return UNITY_END();

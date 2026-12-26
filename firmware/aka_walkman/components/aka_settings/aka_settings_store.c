@@ -242,6 +242,9 @@ esp_err_t aka_settings_set_int(const char *key, int32_t value)
 
 esp_err_t aka_settings_set_str(const char *key, const char *value)
 {
+    if (key != NULL && value != NULL && !aka_settings_builtin_accepts(key, value)) {
+        return ESP_ERR_INVALID_ARG;
+    }
     aka_settings_port_lock(AKA_SETTINGS_LOCK_CONTROL);
     const esp_err_t err = acted_on(key, put_str(key, value, true));
     aka_settings_port_unlock(AKA_SETTINGS_LOCK_CONTROL);
@@ -330,18 +333,26 @@ esp_err_t aka_settings_reset(void)
         err = err == ESP_OK ? err : nvs_failed("erase", "-", err);
     }
     unlock();
-    const esp_err_t removed = aka_settings_state_erase();
-    ESP_LOGI(TAG, "reset rc=%s", esp_err_to_name(err != ESP_OK ? err : removed));
+    // The settings are what a restart goes by: without them a queue file that
+    // stays behind is not resumed.
+    const esp_err_t removed = err == ESP_OK ? aka_settings_state_erase() : ESP_OK;
+    if (removed != ESP_OK) {
+        ESP_LOGW(TAG, "queue not removed rc=%s", esp_err_to_name(removed));
+    }
+    if (err != ESP_OK) {
+        aka_settings_state_allow(); // nothing was lost: go on saving
+    }
+    ESP_LOGI(TAG, "reset rc=%s", esp_err_to_name(err));
     aka_settings_port_unlock(AKA_SETTINGS_LOCK_CONTROL);
-    return err != ESP_OK ? err : removed;
+    return err;
 }
 
 esp_err_t aka_settings_reboot(void)
 {
-    return aka_settings_port_reboot(false);
+    return aka_settings_port_reboot(false, NULL);
 }
 
-esp_err_t aka_settings_request_reset(void)
+esp_err_t aka_settings_request_reset(void (*failed)(void))
 {
-    return aka_settings_port_reboot(true);
+    return aka_settings_port_reboot(true, failed);
 }

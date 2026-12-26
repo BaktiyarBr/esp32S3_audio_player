@@ -50,6 +50,7 @@ static void on_changed(void *arg, esp_event_base_t base, int32_t id, void *data)
 
 static esp_err_t screen_init(void)
 {
+    aka_screen_settings_translate(); // aka_settings read the language at 225
     return esp_event_handler_register(AKA_EVENT, AKA_EVENT_SETTING_CHANGED, on_changed, NULL);
 }
 

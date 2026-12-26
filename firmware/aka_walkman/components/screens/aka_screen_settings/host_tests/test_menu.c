@@ -13,6 +13,8 @@
 // A later ticket's setting and screen row.
 AKA_SETTING(test_flag, BOOL, 0, 0, 1, 0);
 AKA_SETTING_ITEM(test_flag, "Added", 500);
+AKA_SETTING(test_pin, INT, 0, 0, 9999, AKA_SETTING_SECRET);
+AKA_SETTING_ITEM(test_pin, "Pin", 510);
 
 static int stack_logs;
 
@@ -165,6 +167,18 @@ static void test_the_menu_offers_fixed_steps(void)
     TEST_ASSERT_EQUAL(0, value_of("backlight"));
 }
 
+static void test_a_secret_number_is_not_shown_or_changed(void)
+{
+    TEST_ASSERT_EQUAL(ESP_OK, aka_settings_set_int("test_pin", 1234));
+    char value[24];
+    aka_screen_settings_value("test_pin", value, sizeof(value));
+    TEST_ASSERT_EQUAL_STRING("***", value);
+    go_to("test_pin");
+    push_knob();
+    turn(1); // moves the selection: nothing is being changed
+    TEST_ASSERT_EQUAL(1234, value_of("test_pin"));
+}
+
 static void test_about_shows_the_version(void)
 {
     go_to("settings_about");
@@ -185,6 +199,12 @@ static void test_factory_reset_asks_first(void)
     push_knob(); // yes
     TEST_ASSERT_EQUAL(1, fake_store.reboots);
     TEST_ASSERT_TRUE(fake_store.reboot_reset_first);
+
+    TEST_ASSERT_NOT_NULL(fake_store.reboot_failed);
+    aka_host_log_reset();
+    fake_store.reboot_failed(); // as the reset task does
+    fake_ui_pump();
+    TEST_ASSERT_NOT_NULL(strstr(aka_host_log_text(), "toast Reset failed"));
 }
 
 static void test_a_value_that_cannot_be_kept_says_so(void)
@@ -204,6 +224,7 @@ int main(void)
     RUN_TEST(test_back_ends_the_change_before_it_leaves_the_screen);
     RUN_TEST(test_on_off_rows_toggle_on_a_push);
     RUN_TEST(test_the_menu_offers_fixed_steps);
+    RUN_TEST(test_a_secret_number_is_not_shown_or_changed);
     RUN_TEST(test_about_shows_the_version);
     RUN_TEST(test_factory_reset_asks_first);
     RUN_TEST(test_a_value_that_cannot_be_kept_says_so);
