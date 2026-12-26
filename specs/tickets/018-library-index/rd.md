@@ -1,6 +1,6 @@
 # 018: Library index and search
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_library` scans the SD card for audio files, reads their tags, stores a compact index on the card, and answers browse and search queries (artists, albums, genres, tracks, folders) fast, even for 20 000 tracks.
