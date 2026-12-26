@@ -1,0 +1,8 @@
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure   (commit f2e90b9)
+exit 0
+54/80 Test #54: aka_player.test_gapless ..........   Passed    0.22 sec
+55/80 Test #55: aka_player.test_player ...........   Passed    0.14 sec
+56/80 Test #56: aka_player.test_playlist .........   Passed    0.00 sec
+57/80 Test #57: aka_player.test_queue ............   Passed    0.00 sec
+58/80 Test #58: aka_player.test_trim .............   Passed    0.01 sec
+100% tests passed out of 80

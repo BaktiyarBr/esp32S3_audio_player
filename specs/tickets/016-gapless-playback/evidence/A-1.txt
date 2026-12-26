@@ -1,0 +1,21 @@
+$ cd firmware/aka_walkman && idf.py build   (commit f2e90b9)
+exit 0 (incremental)
+Executing action: all (aliases: build)
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a39356997d3475436/firmware/aka_walkman/build
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0xf000 build/otadata_ota0.bin 0x120000 build/aka_walkman.bin 0xd20000 build/assets.bin
+or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a39356997d3475436/firmware/aka_walkman/build" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"
+
+$ idf.py -B $TMPDIR/build-clean build   (extra clean build, to see warnings for every file)
+exit 0
+lines containing 'warning:': 0
+C files compiled from main/ or aka_*: 223
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+aka_walkman.bin binary size 0xfb650 bytes. Smallest app partition is 0x100000 bytes. 0x49b0 bytes (2%) free.

@@ -1,0 +1,18 @@
+$ python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd      (exit 0)
+$ build with CONFIG_AKA_AUDIO_TAP=y      (exit 0)
+$ firmware/aka_walkman/tools/hwlog.sh -f 40 "queue clear" "queue add /sdcard/test/gapless_a.flac" "queue add /sdcard/test/gapless_b.flac" "play-queue"      (exit 0)
+I (1333) app_init: App version:      f2e90b9
+I (1605) aka_walkman: boot ok
+I (4731) play: start file=/sdcard/test/gapless_a.flac rate=44100 bits=16
+I (4731) play: event track changed
+I (4732) play: event started
+I (14721) play: end file=/sdcard/test/gapless_a.flac
+I (14721) play: start file=/sdcard/test/gapless_b.flac rate=44100 bits=16
+I (14721) play: event track changed
+I (24821) audio: tap_crc32=b9872e4a frames=882000
+I (24821) play: end file=/sdcard/test/gapless_b.flac
+I (24822) play: queue end
+I (24822) play: event stopped
+
+$ python3 firmware/aka_walkman/tools/manifest_get.py $TMPDIR/sd/manifest.json - gapless_ab_pcm_crc32_s32
+b9872e4a

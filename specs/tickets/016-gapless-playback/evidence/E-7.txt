@@ -1,0 +1,73 @@
+$ firmware/aka_walkman/tools/hwlog.sh -f 40 "status" "queue clear" "queue add /sdcard/test/gapless_a.flac" "queue add /sdcard/test/corrupt_truncated.flac" "queue add /sdcard/test.flac" "play-queue" "next" "status"      (exit 0, commit f2e90b9; first "status" added for the "before" value)
+I (1612) aka_walkman: boot ok
+aka> status
+status: uptime_s=0 heap_int_free=193511 heap_psram_free=12570420 tasks=13
+aka> queue clear
+aka> queue add /sdcard/test/gapless_a.flac
+aka> queue add /sdcard/test/corrupt_truncated.flac
+aka> queue add /sdcard/test.flac
+aka> play-queue
+I (6725) play: start file=/sdcard/test/gapless_a.flac rate=44100 bits=16
+I (6726) play: event track changed
+I (6726) play: event started
+aka> next
+I (7646) play: next
+I (7794) play: start file=/sdcard/test/corrupt_truncated.flac rate=44100 bits=16
+I (7795) play: event track changed
+E (8079) play: error file=/sdcard/test/corrupt_truncated.flac
+I (8079) play: event error
+aka> status
+status: uptime_s=7 heap_int_free=129451 heap_psram_free=12530792 tasks=13
+I (11719) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (11720) play: event track changed
+I (11720) play: gap_ms=135
+I (21507) play: pos_ms=9795 underruns=0
+I (31508) play: pos_ms=19798 underruns=0
+
+heap_int_free before 193511 (idle, uptime 0), after 129451 (sent 1 s after "next"; printed after play: error and before the start of test.flac)
+difference -64060 bytes, limit 2048 -> FAIL
+
+---- Heap in equal states (worker, commit f2e90b9) ----
+First reading above compares idle before with a status taken while a track was loaded, which includes the I2S DMA buffers and the decoder.
+
+1) One boot, five rounds of: queue clear, add gapless_a, corrupt_truncated, test.flac, play-queue, next, @wait 6, seek 9999999 (runs to 'play: queue end'), @wait 1, status
+status: uptime_s=0 heap_int_free=193511 heap_psram_free=12570420 tasks=13
+E (8125) play: error file=/sdcard/test/corrupt_truncated.flac
+I (14802) play: queue end
+status: uptime_s=15 heap_int_free=193487 heap_psram_free=12569768 tasks=13
+E (23095) play: error file=/sdcard/test/corrupt_truncated.flac
+I (29812) play: queue end
+status: uptime_s=30 heap_int_free=193487 heap_psram_free=12569768 tasks=13
+E (38100) play: error file=/sdcard/test/corrupt_truncated.flac
+I (44807) play: queue end
+status: uptime_s=45 heap_int_free=193487 heap_psram_free=12569768 tasks=13
+E (53090) play: error file=/sdcard/test/corrupt_truncated.flac
+I (59799) play: queue end
+status: uptime_s=60 heap_int_free=193487 heap_psram_free=12569768 tasks=13
+E (68121) play: error file=/sdcard/test/corrupt_truncated.flac
+I (74786) play: queue end
+status: uptime_s=75 heap_int_free=193487 heap_psram_free=12569768 tasks=13
+
+Idle: 193511 at boot, 193487 after each of the five rounds (-24 bytes once, then no change). PSRAM 12569768 after every round.
+
+2) While playing, same state on both sides: test.flac alone before any skip = 129455; test.flac after the skip = 129455:
+status: uptime_s=0 heap_int_free=193511 heap_psram_free=12570420 tasks=13
+aka> play /sdcard/test.flac
+I (2717) play: start file=/sdcard/test.flac rate=44100 bits=16
+status: uptime_s=4 heap_int_free=129455 heap_psram_free=12531440 tasks=13
+aka> stop
+status: uptime_s=6 heap_int_free=193487 heap_psram_free=12570420 tasks=13
+aka> play-queue
+I (12704) play: start file=/sdcard/test/gapless_a.flac rate=44100 bits=16
+aka> next
+I (13828) play: start file=/sdcard/test/corrupt_truncated.flac rate=44100 bits=16
+E (14115) play: error file=/sdcard/test/corrupt_truncated.flac
+status: uptime_s=13 heap_int_free=129451 heap_psram_free=12530792 tasks=13
+I (17752) play: start file=/sdcard/test.flac rate=44100 bits=16
+status: uptime_s=22 heap_int_free=129455 heap_psram_free=12530792 tasks=13
+aka> stop
+status: uptime_s=24 heap_int_free=193487 heap_psram_free=12569768 tasks=13
+aka> play-queue
+I (26675) play: start file=/sdcard/test/gapless_a.flac rate=44100 bits=16
+
+Result: free memory returns to the same level (within 24 bytes, limit 2048) -> no leak, PASS
