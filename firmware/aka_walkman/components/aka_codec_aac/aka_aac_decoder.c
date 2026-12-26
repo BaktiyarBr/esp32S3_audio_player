@@ -160,7 +160,7 @@ static void measure_track(decoder_t *decoder, const aka_mp4_track_t *track)
     const uint32_t dropped = decoder->faad != NULL ? decoder->packet_frames : 0;
     info->total_frames = decoder->faad != NULL
                              ? (uint64_t)(track->sample_count - 1) * decoder->packet_frames
-                             : to_frames(aka_mp4_duration(track), info->sample_rate,
+                             : to_frames(aka_aac_mp4_duration(track), info->sample_rate,
                                          track->media_timescale);
     if (!track->has_edit) {
         return;
@@ -182,7 +182,7 @@ static void measure_track(decoder_t *decoder, const aka_mp4_track_t *track)
 static esp_err_t open_mp4(decoder_t *decoder, aka_src_t *src, const uint8_t *head)
 {
     aka_mp4_track_t track;
-    esp_err_t err = aka_mp4_packets_open(src, head, &decoder->packets, &track);
+    esp_err_t err = aka_aac_mp4_packets_open(src, head, &decoder->packets, &track);
     if (err != ESP_OK) {
         return err;
     }

@@ -118,7 +118,7 @@ static esp_err_t mp4_next(aka_packets_t *packets, uint8_t **data, size_t *len)
     *data = mp4->packet;
     uint64_t offset = 0;
     uint32_t size = 0;
-    esp_err_t err = aka_mp4_cursor_next(&mp4->track, &mp4->cursor, &offset, &size);
+    esp_err_t err = aka_aac_mp4_cursor_next(&mp4->track, &mp4->cursor, &offset, &size);
     if (err != ESP_OK || size == 0) {
         return err;
     }
@@ -144,7 +144,7 @@ static esp_err_t mp4_seek(aka_packets_t *packets, uint64_t index, uint64_t *got)
     if (!mp4->src->seekable) {
         return ESP_ERR_NOT_SUPPORTED;
     }
-    esp_err_t err = aka_mp4_cursor_seek(&mp4->track, &mp4->cursor, index);
+    esp_err_t err = aka_aac_mp4_cursor_seek(&mp4->track, &mp4->cursor, index);
     *got = mp4->cursor.sample;
     return err;
 }
@@ -163,7 +163,7 @@ static esp_err_t alloc_packet(mp4_packets_t *mp4)
     uint32_t largest = mp4->track.sample_size;
     const uint32_t listed = mp4->track.stsz == NULL ? 0 : mp4->track.sample_count;
     for (uint32_t i = 0; i < listed; i++) {
-        const uint32_t size = aka_mp4_sample_size(&mp4->track, i);
+        const uint32_t size = aka_aac_mp4_sample_size(&mp4->track, i);
         largest = size > largest ? size : largest;
     }
     if (largest == 0 || largest > PACKET_BYTES_MAX) {
@@ -179,18 +179,18 @@ static esp_err_t load(mp4_packets_t *mp4, const uint8_t *head)
     size_t moov_len = 0;
     esp_err_t err = load_moov(mp4->src, head, &mp4->moov, &moov_len);
     if (err == ESP_OK) {
-        err = aka_mp4_parse(mp4->moov, moov_len, &mp4->track);
+        err = aka_aac_mp4_parse(mp4->moov, moov_len, &mp4->track);
     }
     if (err == ESP_OK) {
         err = alloc_packet(mp4);
     }
     if (err == ESP_OK) {
-        err = aka_mp4_cursor_seek(&mp4->track, &mp4->cursor, 0);
+        err = aka_aac_mp4_cursor_seek(&mp4->track, &mp4->cursor, 0);
     }
     return err;
 }
 
-esp_err_t aka_mp4_packets_open(aka_src_t *src, const uint8_t *head, aka_packets_t **out,
+esp_err_t aka_aac_mp4_packets_open(aka_src_t *src, const uint8_t *head, aka_packets_t **out,
                                aka_mp4_track_t *track)
 {
     *out = NULL;

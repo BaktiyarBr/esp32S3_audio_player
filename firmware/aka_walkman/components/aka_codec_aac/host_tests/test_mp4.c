@@ -141,7 +141,7 @@ static void test_tables_and_edit_list(void)
     put_mvhd(&moov);
     put_trak(&moov, usual());
     aka_mp4_track_t track;
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_parse(moov.data, moov.len, &track));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_parse(moov.data, moov.len, &track));
     TEST_ASSERT_EQUAL_INT(AKA_MP4_ALAC, track.codec);
     TEST_ASSERT_EQUAL_MEMORY(cookie, track.config, sizeof(cookie));
     TEST_ASSERT_EQUAL_UINT32(1000, track.movie_timescale);
@@ -149,7 +149,7 @@ static void test_tables_and_edit_list(void)
     TEST_ASSERT_TRUE(track.has_edit);
     TEST_ASSERT_EQUAL_UINT64(1024, track.edit_media_time);
     TEST_ASSERT_EQUAL_UINT64(5000, track.edit_duration);
-    TEST_ASSERT_EQUAL_UINT64(6 * 4096 + 100, aka_mp4_duration(&track));
+    TEST_ASSERT_EQUAL_UINT64(6 * 4096 + 100, aka_aac_mp4_duration(&track));
     TEST_ASSERT_EQUAL_UINT32(7, track.sample_count);
 }
 
@@ -158,17 +158,17 @@ static void assert_walk(const aka_mp4_track_t *track, uint64_t base)
     static const uint64_t offsets[] = {1000, 1010, 1021, 2000, 2013, 2027, 3000};
     aka_mp4_cursor_t cursor;
     for (uint32_t from = 0; from <= 7; from++) {
-        TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_cursor_seek(track, &cursor, from));
+        TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_cursor_seek(track, &cursor, from));
         for (uint32_t i = from; i < 7; i++) {
             uint64_t offset = 0;
             uint32_t size = 0;
-            TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_cursor_next(track, &cursor, &offset, &size));
+            TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_cursor_next(track, &cursor, &offset, &size));
             TEST_ASSERT_EQUAL_UINT64(base * (i / 3 + 1) + offsets[i], offset);
             TEST_ASSERT_EQUAL_UINT32(10 + i, size);
         }
         uint64_t offset = 0;
         uint32_t size = 1;
-        TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_cursor_next(track, &cursor, &offset, &size));
+        TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_cursor_next(track, &cursor, &offset, &size));
         TEST_ASSERT_EQUAL_UINT32(0, size);
     }
 }
@@ -177,7 +177,7 @@ static void test_cursor_walks_and_jumps_through_the_chunks(void)
 {
     put_trak(&moov, usual());
     aka_mp4_track_t track;
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_parse(moov.data, moov.len, &track));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_parse(moov.data, moov.len, &track));
     assert_walk(&track, 0);
 }
 
@@ -187,13 +187,13 @@ static void test_64_bit_chunk_offsets(void)
     options.offsets = "co64";
     put_trak(&moov, options);
     aka_mp4_track_t track;
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_parse(moov.data, moov.len, &track));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_parse(moov.data, moov.len, &track));
     // Each offset is 2^32 plus the value of stco's.
     aka_mp4_cursor_t cursor;
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_cursor_seek(&track, &cursor, 3));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_cursor_seek(&track, &cursor, 3));
     uint64_t offset = 0;
     uint32_t size = 0;
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_cursor_next(&track, &cursor, &offset, &size));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_cursor_next(&track, &cursor, &offset, &size));
     TEST_ASSERT_EQUAL_UINT64((1ULL << 32) + 2000, offset);
 }
 
@@ -212,7 +212,7 @@ static void test_a_seek_over_billions_of_samples_of_one_size(void)
         .chunk_count = 1,
     };
     aka_mp4_cursor_t cursor;
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_cursor_seek(&track, &cursor, UINT32_MAX - 1));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_cursor_seek(&track, &cursor, UINT32_MAX - 1));
     TEST_ASSERT_EQUAL_UINT32(UINT32_MAX - 1, cursor.sample);
     TEST_ASSERT_EQUAL_UINT64(100 + (uint64_t)(UINT32_MAX - 1) * 200000, cursor.offset);
 }
@@ -224,7 +224,7 @@ static void test_the_sound_track_is_chosen_over_video(void)
     put_trak(&moov, video);
     put_trak(&moov, usual());
     aka_mp4_track_t track;
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_mp4_parse(moov.data, moov.len, &track));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_aac_mp4_parse(moov.data, moov.len, &track));
 }
 
 static esp_err_t parse_one(track_options_t options)
@@ -232,7 +232,7 @@ static esp_err_t parse_one(track_options_t options)
     moov.len = 0;
     put_trak(&moov, options);
     aka_mp4_track_t track;
-    return aka_mp4_parse(moov.data, moov.len, &track);
+    return aka_aac_mp4_parse(moov.data, moov.len, &track);
 }
 
 static void test_what_is_not_supported_or_does_not_add_up(void)
@@ -255,20 +255,20 @@ static void test_what_is_not_supported_or_does_not_add_up(void)
 static void test_empty_random_and_halved_boxes(void)
 {
     aka_mp4_track_t track;
-    TEST_ASSERT_EQUAL_INT(ESP_FAIL, aka_mp4_parse(moov.data, 0, &track));
+    TEST_ASSERT_EQUAL_INT(ESP_FAIL, aka_aac_mp4_parse(moov.data, 0, &track));
     put_trak(&moov, usual());
     for (size_t len = 1; len < moov.len; len++) {
         // A buffer of exactly this length, so that a read past it shows.
         uint8_t *part = malloc(len);
         memcpy(part, moov.data, len);
-        TEST_ASSERT_NOT_EQUAL(ESP_OK, aka_mp4_parse(part, len, &track));
+        TEST_ASSERT_NOT_EQUAL(ESP_OK, aka_aac_mp4_parse(part, len, &track));
         free(part);
     }
     srand(1);
     for (size_t i = 0; i < BOX_BYTES; i++) {
         moov.data[i] = (uint8_t)rand();
     }
-    TEST_ASSERT_NOT_EQUAL(ESP_OK, aka_mp4_parse(moov.data, BOX_BYTES, &track));
+    TEST_ASSERT_NOT_EQUAL(ESP_OK, aka_aac_mp4_parse(moov.data, BOX_BYTES, &track));
 }
 
 static void test_alac_cookie_is_checked(void)

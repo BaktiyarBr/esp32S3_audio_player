@@ -323,7 +323,7 @@ static esp_err_t parse_trak(span_t trak, aka_mp4_track_t *track)
     return parse_stbl(stbl, track);
 }
 
-esp_err_t aka_mp4_parse(const uint8_t *moov, size_t len, aka_mp4_track_t *track)
+esp_err_t aka_aac_mp4_parse(const uint8_t *moov, size_t len, aka_mp4_track_t *track)
 {
     const span_t root = {moov, len};
     span_t mvhd = {0};
@@ -350,12 +350,12 @@ esp_err_t aka_mp4_parse(const uint8_t *moov, size_t len, aka_mp4_track_t *track)
     return result;
 }
 
-uint32_t aka_mp4_sample_size(const aka_mp4_track_t *track, uint32_t index)
+uint32_t aka_aac_mp4_sample_size(const aka_mp4_track_t *track, uint32_t index)
 {
     return track->stsz == NULL ? track->sample_size : be32(track->stsz + (size_t)index * 4);
 }
 
-uint64_t aka_mp4_duration(const aka_mp4_track_t *track)
+uint64_t aka_aac_mp4_duration(const aka_mp4_track_t *track)
 {
     uint64_t total = 0;
     for (uint32_t i = 0; i < track->stts_count; i++) {
@@ -395,12 +395,12 @@ static uint64_t bytes_between(const aka_mp4_track_t *track, uint32_t from, uint3
     }
     uint64_t bytes = 0;
     for (uint32_t sample = from; sample < to; sample++) {
-        bytes += aka_mp4_sample_size(track, sample);
+        bytes += aka_aac_mp4_sample_size(track, sample);
     }
     return bytes;
 }
 
-esp_err_t aka_mp4_cursor_seek(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
+esp_err_t aka_aac_mp4_cursor_seek(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
                               uint64_t index)
 {
     if (index >= track->sample_count) {
@@ -429,7 +429,7 @@ esp_err_t aka_mp4_cursor_seek(const aka_mp4_track_t *track, aka_mp4_cursor_t *cu
     return ESP_FAIL; // the chunks hold fewer samples than there are
 }
 
-esp_err_t aka_mp4_cursor_next(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
+esp_err_t aka_aac_mp4_cursor_next(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
                               uint64_t *offset, uint32_t *size)
 {
     *size = 0;
@@ -443,7 +443,7 @@ esp_err_t aka_mp4_cursor_next(const aka_mp4_track_t *track, aka_mp4_cursor_t *cu
     if (cursor->in_chunk == 0) {
         cursor->offset = chunk_offset(track, cursor->chunk);
     }
-    const uint32_t bytes = aka_mp4_sample_size(track, cursor->sample);
+    const uint32_t bytes = aka_aac_mp4_sample_size(track, cursor->sample);
     if (bytes == 0) {
         return ESP_FAIL;
     }

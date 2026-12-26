@@ -13,7 +13,7 @@ typedef enum {
     AKA_MP4_ALAC // config: the 24-byte magic cookie
 } aka_mp4_codec_t;
 
-// Every pointer is into the moov box given to aka_mp4_parse(); the tables are
+// Every pointer is into the moov box given to aka_aac_mp4_parse(); the tables are
 // still big-endian.
 typedef struct {
     aka_mp4_codec_t codec;
@@ -47,17 +47,17 @@ typedef struct {
 
 // `moov` is the body of the box. The first sound track with a codec that is
 // known. ESP_ERR_NOT_SUPPORTED if there is none, ESP_FAIL if the box is damaged.
-esp_err_t aka_mp4_parse(const uint8_t *moov, size_t len, aka_mp4_track_t *track);
+esp_err_t aka_aac_mp4_parse(const uint8_t *moov, size_t len, aka_mp4_track_t *track);
 
 // Puts the cursor on sample `index`, or at the end if there are not that many.
-esp_err_t aka_mp4_cursor_seek(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
+esp_err_t aka_aac_mp4_cursor_seek(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
                               uint64_t index);
 
 // The place and size of the cursor's sample; *size is 0 at the end. Moves on.
-esp_err_t aka_mp4_cursor_next(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
+esp_err_t aka_aac_mp4_cursor_next(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
                               uint64_t *offset, uint32_t *size);
 
-uint32_t aka_mp4_sample_size(const aka_mp4_track_t *track, uint32_t index);
+uint32_t aka_aac_mp4_sample_size(const aka_mp4_track_t *track, uint32_t index);
 
 // The duration of all samples, in media units (from stts).
-uint64_t aka_mp4_duration(const aka_mp4_track_t *track);
+uint64_t aka_aac_mp4_duration(const aka_mp4_track_t *track);

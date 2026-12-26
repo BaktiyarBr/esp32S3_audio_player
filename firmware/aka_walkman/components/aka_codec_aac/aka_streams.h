@@ -12,7 +12,7 @@
 // Finds and loads the "moov" box and picks the audio track; `track` points into
 // memory that the packets own. A source that cannot seek needs the moov box
 // before the media data.
-esp_err_t aka_mp4_packets_open(aka_src_t *src, const uint8_t *head, aka_packets_t **out,
+esp_err_t aka_aac_mp4_packets_open(aka_src_t *src, const uint8_t *head, aka_packets_t **out,
                                aka_mp4_track_t *track);
 
 // ADTS frames, headers included.
