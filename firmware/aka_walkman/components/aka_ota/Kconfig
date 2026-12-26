@@ -1,0 +1,16 @@
+menu "aka_ota"
+
+    config AKA_OTA
+        bool "Firmware update from the SD card, rollback and recovery"
+        default y
+
+    config AKA_OTA_TEST_CRASH
+        bool "Test build: crash right after boot"
+        depends on AKA_OTA
+        default n
+        help
+            Makes an image that aborts in its second module, to check that the
+            bootloader goes back to the previous firmware. Never flash it over
+            serial: it would crash at every start.
+
+endmenu

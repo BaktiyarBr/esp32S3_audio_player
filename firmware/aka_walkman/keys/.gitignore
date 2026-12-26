@@ -1,0 +1,4 @@
+# Keys are never committed by accident. To keep your own PUBLIC key in the
+# repository: git add -f keys/update_pub.pem
+*
+!.gitignore

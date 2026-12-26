@@ -1,0 +1,21 @@
+// The player's side of the update, shared by its console command and screen.
+#pragma once
+
+#include "aka_ota_image.h"
+
+// Who asked: it decides how a refusal is shown.
+typedef enum {
+    AKA_OTA_FROM_BOOT,
+    AKA_OTA_FROM_CONSOLE,
+    AKA_OTA_FROM_MENU,
+} aka_ota_from_t;
+
+// Installs in the update task and returns the result; after AKA_OTA_OK the
+// player restarts shortly. For the console task.
+aka_ota_result_t aka_ota_app_install(void);
+// The same without waiting. For the menu.
+void aka_ota_app_start_from_menu(void);
+// The result of the last run for the screen, AKA_OTA_NO_FILE before any.
+aka_ota_result_t aka_ota_app_last_result(void);
+// Switches to the recovery app and restarts shortly.
+esp_err_t aka_ota_app_recovery(void);
