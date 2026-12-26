@@ -1,0 +1,47 @@
+commit: 69bfe8d
+command: cd firmware/aka_walkman && idf.py fullclean && idf.py build
+exit code: 0
+lines matching 'warning:' (compiler): 0
+of those in main/ or components/aka_*: 0
+--- all lines matching 'warning' case-insensitive, excluding file names:
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+This warning is for project developers.  Use -Wno-author to suppress it.
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+Warning: The smallest app partition is nearly full (5% free space left)!
+--- tail of build output:
+NOTE: /home/n2749/lib/esp-idf/components/bt/controller/esp32c3/Kconfig.in:652: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_hw_support/./lowpower/port/esp32p4/Kconfig.p4_rev3_mspi_workaround:6: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_mm/Kconfig:20: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_system/./port/soc/esp32s3/Kconfig.memory:21: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/openthread/Kconfig:106: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+[1307/1311] Building C object CMakeFiles/aka_walkman.elf.dir/project_elf_src_esp32s3.c.obj
+[1308/1311] Linking CXX executable aka_walkman.elf
+[1309/1311] Generating binary image from built executable
+esptool v5.6.0
+Creating ESP32-S3 image...
+Merged 3 ELF sections.
+Successfully created ESP32-S3 image.
+Generated /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/build/aka_walkman.bin
+[1310/1311] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/build && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/build/partition_table/partition-table.bin /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/build/aka_walkman.bin
+aka_walkman.bin binary size 0xf40b0 bytes. Smallest app partition is 0x100000 bytes. 0xbf50 bytes (5%) free.
+Warning: The smallest app partition is nearly full (5% free space left)!
+Executing action: all (aliases: build)
+Running cmake in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/build
+Executing "cmake -G Ninja -B /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/build -DPYTHON_DEPS_CHECKED=1 -DPYTHON=/home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python -DESP_PLATFORM=1 -DCCACHE_ENABLE=False /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman"...
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/build
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0xf000 build/otadata_ota0.bin 0x120000 build/aka_walkman.bin 0xd20000 build/assets.bin
+or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/build" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"
