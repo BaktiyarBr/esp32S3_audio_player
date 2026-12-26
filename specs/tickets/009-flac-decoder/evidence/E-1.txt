@@ -1,6 +1,9 @@
+commit: ae6e023 fix: seeking into a damaged part of a FLAC file reports an error instead of playing the wrong audio (ticket 009)
 $ firmware/aka_walkman/tools/hwlog.sh -f 80 "decode /sdcard/test.flac"
-exit code: 0
-manifest: pcm_crc32_s32=451849ba sample_rate=44100 bit_depth=16 channels=2
+exit 0
+flashed image: ELF SHA256 9cb37733... equals sha256sum of this worktree's build/aka_walkman.elf
+manifest (test.flac): pcm_crc32_s32=451849ba sample_rate=44100 bit_depth=16 channels=2 frames=5292000
+log: crc32=451849ba rate=44100 bits=16 ch=2 frames=5292000 -> match
 --- serial log ---
 ESP-ROM:esp32s3-20210327
 Build:Mar 27 2021
@@ -14,7 +17,7 @@ load:0x403c8700,len:0xee8
 load:0x403cb700,len:0x2ff0
 entry 0x403c8924
 I (33) boot: ESP-IDF v6.1 2nd stage bootloader
-I (33) boot: compile time Dec 26 2026 19:50:30
+I (33) boot: compile time Dec 26 2026 21:55:56
 I (33) boot: Multicore bootloader
 I (33) boot: chip revision: v0.2
 I (36) boot: efuse block revision: v1.4
@@ -33,76 +36,78 @@ I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
 I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
 I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
 I (117) boot: End of partition table
-I (120) esp_image: segment 0: paddr=00120020 vaddr=3c050020 size=1836ch ( 99180) map
-I (152) esp_image: segment 1: paddr=00138394 vaddr=3fc96c00 size=03f20h ( 16160) load
-I (157) esp_image: segment 2: paddr=0013c2bc vaddr=40374000 size=03d5ch ( 15708) load
-I (162) esp_image: segment 3: paddr=00140020 vaddr=42000020 size=4c61ch (312860) map
-I (241) esp_image: segment 4: paddr=0018c644 vaddr=40377d5c size=0ee18h ( 60952) load
-I (259) esp_image: segment 5: paddr=0019b464 vaddr=50000000 size=00024h (    36) load
-I (267) boot: Loaded app from partition at offset 0x120000
-I (267) boot: Disabling RNG early entropy source...
-I (278) MSPI Timing: Enter flash timing tuning
-I (279) octal_psram: vendor id    : 0x0d (AP)
-I (279) octal_psram: dev id       : 0x03 (generation 4)
-I (280) octal_psram: density      : 0x05 (128 Mbit)
-I (284) octal_psram: good-die     : 0x01 (Pass)
-I (289) octal_psram: Latency      : 0x01 (Fixed)
-I (293) octal_psram: VCC          : 0x00 (1.8V)
-I (297) octal_psram: SRF          : 0x01 (Fast Refresh)
-I (302) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
-I (307) octal_psram: BurstLen     : 0x01 (32 Byte)
-I (311) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
-I (317) octal_psram: DriveStrength: 0x00 (1/1)
-I (321) MSPI Timing: Enter psram timing tuning
-I (326) esp_psram: Found 16MB PSRAM device
-I (329) esp_psram: Speed: 80MHz
-I (332) cpu_start: Multicore app
-I (1187) esp_psram: SPI SRAM memory test OK
-I (1195) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
-I (1200) cpu_start: Pro cpu start user code
-I (1200) cpu_start: cpu freq: 240000000 Hz
-I (1203) app_init: Application information:
-I (1206) app_init: Project name:     aka_walkman
-I (1211) app_init: App version:      ad4a8c5
-I (1215) app_init: Compile time:     Dec 26 2026 19:50:19
-I (1220) app_init: ELF file SHA256:  14704c89c...
-I (1224) app_init: ESP-IDF:          v6.1
-I (1228) efuse_init: Min chip rev:     v0.0
-I (1232) efuse_init: Max chip rev:     v0.99 
-I (1236) efuse_init: Chip rev:         v0.2
-I (1240) heap_init: Initializing. RAM available for dynamic allocation:
-I (1246) heap_init: At 3FC9C890 len 0004CE80 (307 KiB): RAM
-I (1252) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
-I (1257) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
-I (1262) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
-I (1268) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
-I (1275) spi_flash: detected chip: mxic (opi)
-I (1278) spi_flash: flash io: opi_dtr
-I (1282) sleep_gpio: Configure to isolate all GPIO pins in sleep state
-I (1288) sleep_gpio: Enable automatic switching of GPIO sleep configuration
-I (1295) main_task: Started on CPU0
-I (1298) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
-I (1306) main_task: Calling app_main()
-I (1309) core: module events init rc=ESP_OK
-I (1318) core: assets mounted files=1
-I (1318) core: module assets init rc=ESP_OK
-I (1321) core: module aka_sd init rc=ESP_OK
-I (1325) SD_HOST: src_freq_hz: 160000000
-W (1370) SD_HOST: input line delay not supported, fallback to 0 delay
-W (1371) SD_HOST: input line delay not supported, fallback to 0 delay
-I (1374) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
-I (1377) core: module aka_sd_mount init rc=ESP_OK
-I (1394) core: module lcd init rc=ESP_OK
-I (1395) core: module power init rc=ESP_OK
-I (1396) core: module input init rc=ESP_OK
-I (1439) cs43131: id=0x43131 rev=A1
-I (1454) core: module cs43131 init rc=ESP_OK
-I (1454) core: module power_monitor init rc=ESP_OK
-I (1455) core: module console init rc=ESP_OK
-I (1455) aka_walkman: fw=ad4a8c5 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
-I (1455) aka_walkman: boot ok
-I (1455) main_task: Returned from app_main()
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c070020 size=30d54h (200020) map
+I (177) esp_image: segment 1: paddr=00150d7c vaddr=3fc97200 size=04040h ( 16448) load
+I (187) esp_image: segment 2: paddr=00154dc4 vaddr=40374000 size=0b254h ( 45652) load
+I (201) esp_image: segment 3: paddr=00160020 vaddr=42000020 size=67ebch (425660) map
+I (306) esp_image: segment 4: paddr=001c7ee4 vaddr=4037f254 size=07f6ch ( 32620) load
+I (321) esp_image: segment 5: paddr=001cfe58 vaddr=50000000 size=00024h (    36) load
+I (329) boot: Loaded app from partition at offset 0x120000
+I (330) boot: Disabling RNG early entropy source...
+I (340) MSPI Timing: Enter flash timing tuning
+I (341) octal_psram: vendor id    : 0x0d (AP)
+I (341) octal_psram: dev id       : 0x03 (generation 4)
+I (342) octal_psram: density      : 0x05 (128 Mbit)
+I (347) octal_psram: good-die     : 0x01 (Pass)
+I (351) octal_psram: Latency      : 0x01 (Fixed)
+I (355) octal_psram: VCC          : 0x00 (1.8V)
+I (359) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (364) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (369) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (374) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (379) octal_psram: DriveStrength: 0x00 (1/1)
+I (383) MSPI Timing: Enter psram timing tuning
+I (388) esp_psram: Found 16MB PSRAM device
+I (391) esp_psram: Speed: 80MHz
+I (394) cpu_start: Multicore app
+I (1249) esp_psram: SPI SRAM memory test OK
+I (1257) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1258) cpu_start: Pro cpu start user code
+I (1258) cpu_start: cpu freq: 240000000 Hz
+I (1260) app_init: Application information:
+I (1264) app_init: Project name:     aka_walkman
+I (1268) app_init: App version:      ae6e023-dirty
+I (1273) app_init: Compile time:     Dec 26 2026 22:26:51
+I (1278) app_init: ELF file SHA256:  9cb37733f...
+I (1282) app_init: ESP-IDF:          v6.1
+I (1286) efuse_init: Min chip rev:     v0.0
+I (1290) efuse_init: Max chip rev:     v0.99 
+I (1294) efuse_init: Chip rev:         v0.2
+I (1298) heap_init: Initializing. RAM available for dynamic allocation:
+I (1304) heap_init: At 3FC9FC20 len 00049AF0 (294 KiB): RAM
+I (1309) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1315) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1320) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (1325) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1332) spi_flash: detected chip: mxic (opi)
+I (1336) spi_flash: flash io: opi_dtr
+I (1340) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1346) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1364) main_task: Started on CPU0
+I (1364) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1365) main_task: Calling app_main()
+I (1368) core: module events init rc=ESP_OK
+I (1376) core: assets mounted files=1
+I (1376) core: module assets init rc=ESP_OK
+I (1379) core: module aka_sd init rc=ESP_OK
+I (1383) SD_HOST: src_freq_hz: 160000000
+W (1428) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1429) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1432) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1435) core: module aka_sd_mount init rc=ESP_OK
+I (1452) core: module lcd init rc=ESP_OK
+I (1453) core: module power init rc=ESP_OK
+I (1454) core: module input init rc=ESP_OK
+I (1497) cs43131: id=0x43131 rev=A1
+I (1514) core: module cs43131 init rc=ESP_OK
+I (1514) audio: ring_kb=4096 psram=1 feed core=1
+I (1514) core: module audio init rc=ESP_OK
+I (1515) core: module power_monitor init rc=ESP_OK
+I (1520) core: module console init rc=ESP_OK
+I (1520) aka_walkman: fw=ae6e023-dirty idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1520) aka_walkman: boot ok
+I (1520) main_task: Returned from app_main()
 aka> decode /sdcard/test.flac
-codec: file=test.flac rate=44100 bits=16 ch=2 frames=5292000 decode_ms=6400 crc32=451849ba rms_l=-9.01 rms_r=-9.01
+codec: file=test.flac rate=44100 bits=16 ch=2 frames=5292000 decode_ms=6410 crc32=451849ba rms_l=-9.01 rms_r=-9.01
 OK
 aka> 
