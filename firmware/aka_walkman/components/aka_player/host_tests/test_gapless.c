@@ -367,6 +367,118 @@ static void test_a_queue_changed_before_the_join_is_obeyed(void)
     TEST_ASSERT_EQUAL_INT(1, fake_audio.opens);
 }
 
+// ---------------- what a transform can know (for ticket 019) ----------------
+
+// Every call of the transform: the track it was told and how many frames.
+#define CALLS_MAX 512
+
+static struct {
+    uint32_t track;
+    size_t frames;
+    int32_t first; // of the frames it was given
+    char path[64];
+} calls[CALLS_MAX];
+static size_t call_count;
+
+static size_t note_track(void *ctx, const int32_t *in, size_t n, int32_t *out, size_t out_max)
+{
+    (void)ctx;
+    (void)out_max;
+    TEST_ASSERT_TRUE(call_count < CALLS_MAX);
+    uint32_t track = 0;
+    const char *path = aka_player_transform_path(&track);
+    calls[call_count].track = track;
+    calls[call_count].frames = n;
+    calls[call_count].first = n > 0 ? in[0] : -1;
+    snprintf(calls[call_count].path, sizeof(calls[0].path), "%s", path != NULL ? path : "-");
+    call_count++;
+    memcpy(out, in, 2 * n * sizeof(*in));
+    return n;
+}
+
+static void test_a_transform_is_told_the_new_track_exactly_at_the_join(void)
+{
+    call_count = 0;
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_set_transform(note_track, NULL));
+    queue(fake_wav("a.wav", 2, RATE, 3 * SECOND));
+    queue(fake_wav("b.wav", 2, RATE, 3 * SECOND));
+    aka_player_play_queue();
+    run_until_written(3 * SECOND);
+    TEST_ASSERT_EQUAL_STRING("player_a", now_playing().title); // still heard,
+    TEST_ASSERT_EQUAL_STRING("player_b.wav", calls[call_count - 1].path); // b is fed
+    fake_run(10000);
+
+    size_t a_frames = 0;
+    size_t i = 0;
+    for (; i < call_count && calls[i].track == calls[0].track; i++) {
+        TEST_ASSERT_EQUAL_STRING("player_a.wav", calls[i].path);
+        a_frames += calls[i].frames;
+    }
+    TEST_ASSERT_EQUAL_UINT32(3 * SECOND, a_frames);
+    TEST_ASSERT_TRUE(i < call_count);
+    TEST_ASSERT_EQUAL_INT32(LEFT(0), calls[i].first);
+    const uint32_t second = calls[i].track;
+    for (; i < call_count; i++) {
+        TEST_ASSERT_EQUAL_UINT32(second, calls[i].track);
+        TEST_ASSERT_EQUAL_STRING("player_b.wav", calls[i].path);
+    }
+}
+
+static void test_a_transform_is_told_a_single_file_and_a_seek_keeps_the_number(void)
+{
+    call_count = 0;
+    aka_player_set_transform(note_track, NULL);
+    aka_player_play(fake_wav("a.wav", 2, RATE, 10 * SECOND));
+    const uint32_t track = calls[0].track;
+    TEST_ASSERT_NOT_EQUAL(0, track);
+    TEST_ASSERT_EQUAL_STRING("player_a.wav", calls[0].path);
+    call_count = 0;
+    aka_player_seek(5000);
+    TEST_ASSERT_TRUE(call_count > 0);
+    TEST_ASSERT_EQUAL_UINT32(track, calls[0].track);
+    call_count = 0;
+    aka_player_play(fake_wav("a.wav", 2, RATE, 10 * SECOND)); // anew
+    TEST_ASSERT_NOT_EQUAL(track, calls[0].track);
+    aka_player_stop();
+}
+
+static void test_a_transform_is_told_no_path_for_a_byte_source(void)
+{
+    static int16_t samples[2 * SHORT_FRAMES];
+    blob.len = 0;
+    make_wav(&blob, 2, RATE, 16, samples, sizeof(samples));
+    call_count = 0;
+    aka_player_set_transform(note_track, NULL);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play_src(stream_of(&blob), "wav", NULL));
+    TEST_ASSERT_EQUAL_STRING("-", calls[0].path);
+    TEST_ASSERT_NOT_EQUAL(0, calls[0].track);
+    aka_player_stop();
+}
+
+// ---------------- the volume of the local session (for ticket 019) ----------------
+
+static int volume_seen;
+
+static esp_err_t take_volume(void *ctx, int percent)
+{
+    *(int *)ctx = percent;
+    return percent <= 100 ? ESP_OK : ESP_ERR_INVALID_ARG;
+}
+
+static void test_volume_goes_to_the_registered_handler(void)
+{
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_SUPPORTED,
+                          aka_session_cmd(AKA_SESSION_CMD_VOLUME, 40));
+    aka_player_set_volume_handler(take_volume, &volume_seen);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_session_cmd(AKA_SESSION_CMD_VOLUME, 40));
+    TEST_ASSERT_EQUAL_INT(40, volume_seen);
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_INVALID_ARG, aka_session_cmd(AKA_SESSION_CMD_VOLUME, 101));
+    aka_player_set_volume_handler(NULL, NULL);
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_SUPPORTED,
+                          aka_session_cmd(AKA_SESSION_CMD_VOLUME, 50));
+    TEST_ASSERT_EQUAL_INT(101, volume_seen);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -388,5 +500,9 @@ int main(void)
     RUN_TEST(test_pause_in_the_join_keeps_it);
     RUN_TEST(test_a_queue_changed_in_the_join_is_obeyed);
     RUN_TEST(test_a_queue_changed_before_the_join_is_obeyed);
+    RUN_TEST(test_a_transform_is_told_the_new_track_exactly_at_the_join);
+    RUN_TEST(test_a_transform_is_told_a_single_file_and_a_seek_keeps_the_number);
+    RUN_TEST(test_a_transform_is_told_no_path_for_a_byte_source);
+    RUN_TEST(test_volume_goes_to_the_registered_handler);
     return UNITY_END();
 }

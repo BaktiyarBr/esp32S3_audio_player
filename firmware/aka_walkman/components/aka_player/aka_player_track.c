@@ -1,5 +1,6 @@
 // Plain C, tested on the host.
 #include <inttypes.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "aka_audio.h"
@@ -35,6 +36,8 @@ static esp_err_t seek_frame(aka_player_track_t *track, uint64_t frame)
 static esp_err_t set_up(aka_player_track_t *track, bool seekable,
                         const aka_queue_entry_t *entry, const char *hint)
 {
+    static uint32_t opened; // the player task's, like every track
+    track->serial = ++opened;
     track->info = *aka_codec_info(track->codec);
     track->seekable = seekable;
     const aka_player_trim_t trim = aka_player_trim(&track->info, hint);
@@ -69,6 +72,7 @@ esp_err_t aka_player_track_open(aka_player_track_t *track, const aka_queue_entry
     if (err != ESP_OK) {
         return err;
     }
+    snprintf(track->path, sizeof(track->path), "%s", entry->path);
     err = set_up(track, true, entry, extension_of(entry->path));
     if (err != ESP_OK) {
         aka_player_track_close(track);

@@ -103,6 +103,16 @@ esp_err_t aka_player_stream_set_transform(aka_player_transform_fn fn, void *ctx)
     return ESP_OK;
 }
 
+// The transform is only ever given frames of the track being decoded.
+const char *aka_player_transform_path(uint32_t *track)
+{
+    const aka_player_track_t *from = stream.track;
+    if (track != NULL) {
+        *track = from != NULL ? from->serial : 0;
+    }
+    return from != NULL && from->path[0] != '\0' ? from->path : NULL;
+}
+
 // Makes `n` decoded frames the pending block.
 static void shape(size_t n)
 {

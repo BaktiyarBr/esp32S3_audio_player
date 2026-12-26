@@ -162,6 +162,7 @@ void fake_reset(void)
     aka_player_engine_init();
     aka_player_set_transform(NULL, NULL);
     aka_player_set_gapless(true);
+    aka_player_set_volume_handler(NULL, NULL);
     aka_player_stop();
     aka_player_queue_reset();
     aka_player_session_reset();

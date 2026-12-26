@@ -13,6 +13,8 @@ typedef struct {
     aka_codec_t *codec; // NULL: none open
     aka_codec_info_t info;
     bool seekable;
+    char path[AKA_QUEUE_PATH_MAX]; // of the file, empty for a byte source
+    uint32_t serial;               // of this opening, never 0
     uint64_t first; // source frames: where the entry starts,
     uint64_t end;   // where it stops (0: with the stream),
     uint64_t next;  // the next one that will be handed out,

@@ -39,11 +39,26 @@ static esp_err_t local_seek(void *ctx, uint32_t ms)
     return aka_player_seek(ms);
 }
 
-// Behind AKA_PLAYER_LOCK_SESSION. Volume is not the player's: ticket 019.
+// Behind AKA_PLAYER_LOCK_SESSION.
+static aka_player_volume_fn volume_fn;
+static void *volume_ctx;
+
+// Volume is not the player's: whoever has it registers a handler (ticket 019).
+static esp_err_t local_set_volume(void *ctx, int percent)
+{
+    (void)ctx;
+    aka_player_port_lock(AKA_PLAYER_LOCK_SESSION);
+    const aka_player_volume_fn fn = volume_fn;
+    void *const fn_ctx = volume_ctx;
+    aka_player_port_unlock(AKA_PLAYER_LOCK_SESSION);
+    return fn != NULL ? fn(fn_ctx, percent) : ESP_ERR_NOT_SUPPORTED;
+}
+
+// Behind AKA_PLAYER_LOCK_SESSION.
 static aka_session_t sessions[AKA_SESSION_MAX] = {
     [LOCAL] = {.used = true,
                .ops = {.play_pause = local_play_pause, .next = local_next, .prev = local_prev,
-                       .seek = local_seek},
+                       .seek = local_seek, .set_volume = local_set_volume},
                .info = {.source = AKA_PLAYER_LOCAL_SOURCE}},
 };
 static size_t active = LOCAL;
@@ -56,6 +71,14 @@ static void lock(void)
 static void unlock(void)
 {
     aka_player_port_unlock(AKA_PLAYER_LOCK_SESSION);
+}
+
+void aka_player_set_volume_handler(aka_player_volume_fn fn, void *ctx)
+{
+    lock();
+    volume_fn = fn;
+    volume_ctx = ctx;
+    unlock();
 }
 
 static bool is_registered(const aka_session_t *session)
