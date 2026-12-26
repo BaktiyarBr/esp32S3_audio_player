@@ -1,6 +1,7 @@
-// aka_dsp on the board: its locks, the clock, how it learns of a new stream,
-// and the module.
+// aka_dsp on the board: its locks, the clock, how it learns of a new stream and
+// of a DAC that has come up, and the module.
 #include "aka_audio.h"
+#include "aka_cs43131.h"
 #include "aka_dsp_port.h"
 #include "aka_dsp_priv.h"
 #include "aka_module.h"
@@ -55,6 +56,20 @@ esp_err_t __wrap_aka_audio_open(int rate, int bits, int channels, uint32_t flags
     const esp_err_t err = __real_aka_audio_open(rate, bits, channels, flags);
     if (err == ESP_OK) {
         aka_dsp_stream_opened(rate, bits, flags);
+    }
+    return err;
+}
+
+// Likewise every aka_cs43131_init (`dac on`, an engine restart), after which the
+// DAC may be far louder than the volume that was set.
+esp_err_t __real_aka_cs43131_init(void);
+esp_err_t __wrap_aka_cs43131_init(void);
+
+esp_err_t __wrap_aka_cs43131_init(void)
+{
+    const esp_err_t err = __real_aka_cs43131_init();
+    if (err == ESP_OK) {
+        aka_dsp_dac_ready();
     }
     return err;
 }

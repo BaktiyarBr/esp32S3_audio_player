@@ -15,6 +15,8 @@ typedef struct {
     aka_audio_process_fn process;
     aka_player_transform_fn transform;
     const char *current; // path of the current queue entry; NULL: none
+    const char *neighbour; // entry 1; NULL: none
+    int moves_on_get;      // reads after which the current index moves to 0
     aka_tags_gain_t track_gain;
     aka_tags_gain_t album_gain;
     esp_err_t tags_err;

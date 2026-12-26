@@ -12,5 +12,7 @@ idf_component_register(SRCS
 # Sample loops; the default debug build is too slow for hi-res.
 target_compile_options(${COMPONENT_LIB} PRIVATE -O2)
 
-# aka_dsp_port_idf.c sees every stream the engine opens, for its sample rate.
-target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=aka_audio_open")
+# aka_dsp_port_idf.c sees every stream the engine opens, for its sample rate, and
+# every start of the DAC, to put the volume back.
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=aka_audio_open"
+                      "-Wl,--wrap=aka_cs43131_init")

@@ -16,6 +16,7 @@
 #include "esp_log.h"
 
 #define US_PER_S 1000000u
+#define QUEUE_ATTEMPTS 3
 
 // ---------------- ReplayGain ----------------
 
@@ -31,6 +32,22 @@ static struct {
     aka_dsp_gain_t gain;
 } rg;
 
+// The queue's current entry. Index and entry are read one after the other, so a
+// queue that changes in between is read again: it must not hand out a neighbour.
+static bool current_entry(aka_queue_entry_t *entry)
+{
+    for (int attempt = 0; attempt < QUEUE_ATTEMPTS; attempt++) {
+        const int index = aka_queue_current();
+        if (index < 0) {
+            return false;
+        }
+        if (aka_queue_get((size_t)index, entry) == ESP_OK && aka_queue_current() == index) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // Takes note of the track that is being decoded. True if it is a new one.
 //
 // The player gives the transform no name. A track from the queue is the current
@@ -39,8 +56,7 @@ static struct {
 static bool follow_track(uint32_t streams)
 {
     aka_queue_entry_t entry;
-    const int index = aka_queue_current();
-    const bool queued = index >= 0 && aka_queue_get((size_t)index, &entry) == ESP_OK;
+    const bool queued = current_entry(&entry);
     const bool reopened = streams != rg.streams;
     if (!reopened && (!queued || strcmp(entry.path, rg.path) == 0)) {
         return false;

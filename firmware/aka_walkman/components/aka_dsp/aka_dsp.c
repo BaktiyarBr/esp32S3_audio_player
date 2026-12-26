@@ -114,6 +114,16 @@ esp_err_t aka_dsp_set_volume(int volume)
     return err;
 }
 
+void aka_dsp_dac_ready(void)
+{
+    aka_dsp_port_lock();
+    const esp_err_t err = aka_cs43131_set_volume_db(aka_dsp_volume_db(settings.volume));
+    aka_dsp_port_unlock();
+    if (err != ESP_OK) {
+        ESP_LOGW(AKA_DSP_TAG, "volume not set rc=%s", esp_err_to_name(err));
+    }
+}
+
 int aka_dsp_volume(void)
 {
     aka_dsp_port_lock();

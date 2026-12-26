@@ -32,6 +32,9 @@ typedef struct {
 void aka_dsp_start(void);
 // After every aka_audio_open that worked: the stream has this format now.
 void aka_dsp_stream_opened(int rate, int bits, uint32_t flags);
+// After every aka_cs43131_init that worked: a DAC that was off has come up at
+// its own default, so the volume is set again.
+void aka_dsp_dac_ready(void);
 void aka_dsp_shared_read(aka_dsp_shared_t *out);
 // Defaults again (host tests).
 void aka_dsp_control_reset(void);

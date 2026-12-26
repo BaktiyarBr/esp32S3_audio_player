@@ -184,6 +184,29 @@ static void test_removing_the_current_entry_keeps_its_gain(void)
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -8.0f, (float)gain_db());
 }
 
+static void test_a_queue_that_changes_while_read_gives_no_neighbour(void)
+{
+    aka_dsp_set_rg_mode(AKA_DSP_RG_TRACK);
+    fake.current = "/sdcard/a.flac";
+    track_tag(-8.0f, 0.5f);
+    aka_dsp_stream_opened(44100, 24, 0);
+    decode();
+    fake.neighbour = "/sdcard/next.flac";
+    fake.moves_on_get = 1;
+    track_tag(-1.0f, 0.5f);
+    decode();
+    TEST_ASSERT_EQUAL_INT(1, fake.tags_reads);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, -8.0f, (float)gain_db());
+}
+
+static void test_a_dac_that_comes_up_gets_the_volume_again(void)
+{
+    aka_dsp_set_volume(5);
+    fake.volume_db = -30.0f; // the driver's default after `dac on`
+    aka_dsp_dac_ready();
+    TEST_ASSERT_EQUAL_FLOAT(aka_dsp_volume_db(5), fake.volume_db);
+}
+
 static void test_switching_replaygain_off_ramps_back(void)
 {
     aka_dsp_set_rg_mode(AKA_DSP_RG_TRACK);
@@ -329,6 +352,8 @@ int main(void)
     RUN_TEST(test_next_entry_gets_its_own_gain_at_once);
     RUN_TEST(test_a_file_played_by_path_gets_no_gain);
     RUN_TEST(test_removing_the_current_entry_keeps_its_gain);
+    RUN_TEST(test_a_queue_that_changes_while_read_gives_no_neighbour);
+    RUN_TEST(test_a_dac_that_comes_up_gets_the_volume_again);
     RUN_TEST(test_switching_replaygain_off_ramps_back);
     RUN_TEST(test_bitperfect_stream_is_left_alone);
     RUN_TEST(test_the_transform_hands_out_nothing_at_the_end);

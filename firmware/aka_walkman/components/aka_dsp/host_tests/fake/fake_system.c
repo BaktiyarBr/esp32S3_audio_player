@@ -36,19 +36,28 @@ esp_err_t aka_player_set_transform(aka_player_transform_fn fn, void *ctx)
     return ESP_OK;
 }
 
+// The current entry is index 0, or index 1 while `moves_on_get` says that an
+// earlier entry is still about to be removed.
 int aka_queue_current(void)
 {
-    return fake.current != NULL ? 0 : -1;
+    if (fake.current == NULL) {
+        return -1;
+    }
+    return fake.moves_on_get > 0 ? 1 : 0;
 }
 
 esp_err_t aka_queue_get(size_t index, aka_queue_entry_t *out)
 {
-    (void)index;
-    if (fake.current == NULL) {
+    const char *path = fake.current;
+    if (fake.moves_on_get > 0) { // removed between the two reads
+        fake.moves_on_get--;
+        path = index == 1 ? fake.neighbour : fake.current;
+    }
+    if (path == NULL) {
         return ESP_ERR_NOT_FOUND;
     }
     *out = (aka_queue_entry_t){0};
-    snprintf(out->path, sizeof(out->path), "%s", fake.current);
+    snprintf(out->path, sizeof(out->path), "%s", path);
     return ESP_OK;
 }
 
