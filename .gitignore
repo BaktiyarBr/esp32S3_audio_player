@@ -35,3 +35,7 @@ firmware/aka_walkman/build/
 firmware/aka_walkman/managed_components/
 firmware/aka_walkman/sdkconfig
 firmware/aka_walkman/sdkconfig.old
+
+# ---- generated SD test fixtures (large) and Python caches ----
+firmware/aka_walkman/tests/fixtures/sd/
+__pycache__/

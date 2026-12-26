@@ -68,6 +68,11 @@ foreach(test_file ${test_files})
     set_tests_properties("${component}.${stem}" PROPERTIES TIMEOUT 30)
 endforeach()
 
+# SD fixture pack tools (tools/make_fixtures.py and friends).
+add_test(NAME fixtures.tools
+         COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/test_fixtures.py")
+set_tests_properties(fixtures.tools PROPERTIES TIMEOUT 600)
+
 # Pin map checks: the real header must pass, the bad fixture must exit 1.
 set(CHECK_PINS "${PROJECT_ROOT}/tools/check_pins.py")
 add_test(NAME check_pins.board_pins

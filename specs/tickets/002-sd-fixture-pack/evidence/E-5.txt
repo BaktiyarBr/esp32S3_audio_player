@@ -1,0 +1,12 @@
+verify_fixtures.py $TMPDIR/sd:
+OK: 38 files match the manifest
+rc=0
+second generation (exit 0):
+MISSING: test/ape_44100_16.ape
+wrote 38 files and manifest.json to /tmp/claude-1000/s/536754707146/scratchpad/t002-tester/sd2
+
+real	0m9.510s
+user	0m8.416s
+sys	0m3.057s
+diff -r sd sd2 && echo SAME:
+SAME
