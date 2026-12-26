@@ -59,6 +59,8 @@ bool aka_extra_visible(aka_extra_screen_t screen);
 // event asks before the UI draws, and then its pop comes before anything else
 // that the same event opens.
 void aka_extra_close(aka_extra_screen_t screen);
+// The user leaves the error or progress screen with the framework's "back".
+void aka_extra_dismissed(aka_extra_screen_t screen);
 // The error screen is up: the progress reports made before that error are out
 // of date.
 void aka_extra_error_on_screen(void);

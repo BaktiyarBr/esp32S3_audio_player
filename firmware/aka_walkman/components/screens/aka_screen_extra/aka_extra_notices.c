@@ -26,6 +26,24 @@
 #define BOX_HEIGHT 16
 #define BOX_ROW_Y (BOX_Y + 4)
 
+// Used by the UI task only: the MX4 press was a long one, the lock gesture.
+static bool mx4_long;
+
+// Notes the MX4 release that the framework turns into "back".
+static void note_back(const aka_event_key_t *key, aka_extra_screen_t screen)
+{
+    if (key->key != AKA_KEY_MX4) {
+        return;
+    }
+    if (key->action == AKA_KEY_PRESS) {
+        mx4_long = false;
+    } else if (key->action == AKA_KEY_LONG) {
+        mx4_long = true;
+    } else if (key->action == AKA_KEY_RELEASE && !mx4_long) {
+        aka_extra_dismissed(screen);
+    }
+}
+
 static void draw_progress(void)
 {
     char text[AKA_EXTRA_PROGRESS_BYTES];
@@ -110,6 +128,12 @@ static void progress_enter(void)
     aka_extra_shown(AKA_EXTRA_PROGRESS, true);
 }
 
+static bool progress_event(const aka_event_key_t *key)
+{
+    note_back(key, AKA_EXTRA_PROGRESS);
+    return false;
+}
+
 static void progress_leave(void)
 {
     aka_extra_shown(AKA_EXTRA_PROGRESS, false);
@@ -123,6 +147,7 @@ static void error_enter(void)
 
 static bool error_event(const aka_event_key_t *key)
 {
+    note_back(key, AKA_EXTRA_ERROR);
     return aka_extra_close_on_select(key, AKA_EXTRA_ERROR);
 }
 
@@ -144,6 +169,7 @@ static void locked_leave(void)
 static const aka_screen_ops_t PROGRESS_OPS = {
     .on_enter = progress_enter,
     .on_leave = progress_leave,
+    .on_event = progress_event,
     .draw = draw_progress,
 };
 

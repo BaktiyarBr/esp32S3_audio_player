@@ -223,6 +223,30 @@ static void charging_screen_does_not_cover_an_update_or_an_error(void)
     TEST_ASSERT_EQUAL_STRING("charging", top());
 }
 
+// The warning covers the update and the error when the charger comes; its
+// close is still queued when the charging screen would open.
+static void charger_does_not_cover_an_update_under_the_battery_warning(void)
+{
+    console("ui progress 40 Updating");
+    inject("batt_critical");
+
+    const aka_event_charge_t charge = {.state = AKA_CHARGE_CHARGING};
+    event(AKA_EVENT_CHARGE_CHANGED, &charge);
+
+    TEST_ASSERT_EQUAL_STRING("progress", top());
+}
+
+static void charging_screen_opens_again_after_back_from_an_error(void)
+{
+    console("ui error E03");
+    short_press(AKA_KEY_MX4);
+    fake_ui_pump();
+
+    inject("charging");
+
+    TEST_ASSERT_EQUAL_STRING("charging", top());
+}
+
 static void progress_bar_is_filled_to_the_percentage(void)
 {
     console("ui progress 40 Updating");
@@ -684,6 +708,8 @@ int main(void)
     RUN_TEST(stale_progress_does_not_take_a_queued_error_with_it);
     RUN_TEST(reports_after_a_closed_warning_open_one_progress_screen);
     RUN_TEST(charging_screen_does_not_cover_an_update_or_an_error);
+    RUN_TEST(charger_does_not_cover_an_update_under_the_battery_warning);
+    RUN_TEST(charging_screen_opens_again_after_back_from_an_error);
     RUN_TEST(progress_bar_is_filled_to_the_percentage);
     RUN_TEST(progress_outside_0_to_100_is_refused);
     RUN_TEST(closing_an_error_leaves_no_progress_screen_behind);

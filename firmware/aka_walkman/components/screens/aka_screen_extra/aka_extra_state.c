@@ -26,6 +26,8 @@ static struct {
     uint32_t error_after;  // reports made before the latest error
     uint32_t stale_up_to;  // reports that an error on screen has replaced
     uint32_t error_ms;     // when the latest error was reported
+    bool error_open;       // an error was raised and has not been closed
+    bool update_open;      // progress was reported and its screen not closed
     bool opening;          // a progress screen is on its way
     uint32_t opening_ms;
     bool warned;           // the critical battery warning has come up
@@ -65,10 +67,24 @@ bool aka_extra_visible(aka_extra_screen_t screen)
     return (atomic_load(&visible) & (1u << screen)) != 0;
 }
 
+static void forget_locked(aka_extra_screen_t screen)
+{
+    state.error_open = state.error_open && screen != AKA_EXTRA_ERROR;
+    state.update_open = state.update_open && screen != AKA_EXTRA_PROGRESS;
+}
+
+void aka_extra_dismissed(aka_extra_screen_t screen)
+{
+    aka_extra_port_lock();
+    forget_locked(screen);
+    aka_extra_port_unlock();
+}
+
 void aka_extra_close(aka_extra_screen_t screen)
 {
     const uint32_t now = aka_extra_port_now_ms();
     aka_extra_port_lock();
+    forget_locked(screen);
     const bool asked =
         state.closing[screen] && now - state.closing_ms[screen] < AKA_EXTRA_CLOSE_RETRY_MS;
     if (!asked) {
@@ -126,13 +142,13 @@ bool aka_extra_charging_idle(void)
 
 // The charging screen opens when "charging and idle" starts to hold. A key
 // closes it, and it stays closed until that stops and starts again. It does not
-// open over an update or an error; the next change asks again.
+// open while an update or an error is up, also not one that something else
+// covers for the moment; the next change asks again.
 static void charging_changed(void)
 {
     const bool wanted = aka_extra_charging_idle();
-    const bool blocked =
-        aka_extra_visible(AKA_EXTRA_PROGRESS) || aka_extra_visible(AKA_EXTRA_ERROR);
     aka_extra_port_lock();
+    const bool blocked = state.error_open || state.update_open;
     const bool starts = wanted && !blocked && !state.charge_wanted;
     state.charge_wanted = wanted && (state.charge_wanted || !blocked);
     aka_extra_port_unlock();
@@ -217,6 +233,7 @@ static void card_is_back(void)
     aka_extra_port_lock();
     state.error_cleared = strcmp(state.error, ERROR_NO_SD) == 0;
     const bool cleared = state.error_cleared;
+    state.error_open = state.error_open && !cleared;
     aka_extra_port_unlock();
     if (cleared) {
         close_if_visible(AKA_EXTRA_ERROR);
@@ -252,6 +269,7 @@ esp_err_t aka_ui_error(const char *code)
     memcpy(state.error, kept, sizeof(state.error));
     state.error_ms = now;
     state.error_cleared = false;
+    state.error_open = true;
     state.error_after = state.reports;
     aka_extra_port_unlock();
     if (aka_extra_visible(AKA_EXTRA_ERROR)) {
@@ -289,6 +307,7 @@ esp_err_t aka_ui_progress(int percent, const char *text)
     state.percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
     memcpy(state.progress_text, kept, sizeof(state.progress_text));
     state.reports++;
+    state.update_open = true;
     const bool warning_may_be_open = state.warned && !state.warning_over;
     aka_extra_port_unlock();
     // The critical battery warning and the lock notice stay up. A progress
