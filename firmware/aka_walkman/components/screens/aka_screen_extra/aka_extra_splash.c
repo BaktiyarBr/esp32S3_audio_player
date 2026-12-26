@@ -89,7 +89,7 @@ static void draw_picture(void)
 static void leave_splash(uint32_t now)
 {
     // The UI may draw again before it has taken the last request.
-    if (splash.asked && now - splash.left_ms < AKA_EXTRA_CLOSE_RETRY_MS) {
+    if (splash.asked && now - splash.left_ms < AKA_EXTRA_ANIMATION_MS) {
         return;
     }
     splash.done = true;

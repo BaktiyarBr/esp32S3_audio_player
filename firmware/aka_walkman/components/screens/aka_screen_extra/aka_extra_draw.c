@@ -55,11 +55,11 @@ void aka_extra_wrap(int y, int rows, const char *text)
     }
 }
 
-bool aka_extra_close_on_select(const aka_event_key_t *key)
+bool aka_extra_close_on_select(const aka_event_key_t *key, aka_extra_screen_t screen)
 {
     if (key->key != AKA_KEY_ENC || key->action != AKA_KEY_PUSH) {
         return false;
     }
-    (void)aka_ui_pop(); // a lost message is logged by the UI
+    aka_extra_close(screen);
     return true;
 }

@@ -114,7 +114,13 @@ static void progress_leave(void)
 
 static void error_enter(void)
 {
+    aka_extra_error_on_screen();
     aka_extra_shown(AKA_EXTRA_ERROR, true);
+}
+
+static bool error_event(const aka_event_key_t *key)
+{
+    return aka_extra_close_on_select(key, AKA_EXTRA_ERROR);
 }
 
 static void error_leave(void)
@@ -141,7 +147,7 @@ static const aka_screen_ops_t PROGRESS_OPS = {
 static const aka_screen_ops_t ERROR_OPS = {
     .on_enter = error_enter,
     .on_leave = error_leave,
-    .on_event = aka_extra_close_on_select,
+    .on_event = error_event,
     .draw = draw_error,
 };
 

@@ -58,7 +58,9 @@ bool aka_extra_visible(aka_extra_screen_t screen);
 // event asks before the UI draws, and then its pop comes before anything else
 // that the same event opens.
 void aka_extra_close(aka_extra_screen_t screen);
-// An error came after the last progress report: that screen is out of date.
+// The error screen is up: the progress reports made before that error are out
+// of date.
+void aka_extra_error_on_screen(void);
 bool aka_extra_progress_over(void);
 // How often the visible screen needs a new picture; 0: only when told.
 uint32_t aka_extra_tick_period_ms(void);
@@ -85,8 +87,9 @@ void aka_extra_center(int y, aka_lcd_font_t font, const char *text);
 // Up to `rows` centred 6x8 rows of 14 characters from `y` down, broken at
 // spaces.
 void aka_extra_wrap(int y, int rows, const char *text);
-// The knob push that the framework calls "select"; closes a message screen.
-bool aka_extra_close_on_select(const aka_event_key_t *key);
+// Closes the message screen `screen` on the knob push that the framework calls
+// "select".
+bool aka_extra_close_on_select(const aka_event_key_t *key, aka_extra_screen_t screen);
 
 // Boot splash (aka_extra_splash.c): replaces the first screen with the splash.
 void aka_extra_splash_start(void);

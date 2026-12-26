@@ -22,7 +22,10 @@ static struct {
     char progress_text[AKA_EXTRA_PROGRESS_BYTES];
     char error[AKA_EXTRA_CODE_BYTES];
     bool error_cleared;
-    bool progress_over; // an error came after the last progress report
+    uint32_t reports;      // progress reports so far
+    uint32_t error_after;  // reports made before the latest error
+    uint32_t stale_up_to;  // reports that an error on screen has replaced
+    bool warned;           // the critical battery warning has come up
     bool closing[AKA_EXTRA_SCREEN_COUNT];
     uint32_t closing_ms[AKA_EXTRA_SCREEN_COUNT];
     bool locked;
@@ -153,6 +156,7 @@ static void critical_battery(void)
 {
     aka_extra_port_lock();
     state.warning_over = false;
+    state.warned = true;
     aka_extra_port_unlock();
     show("battery");
 }
@@ -239,8 +243,11 @@ esp_err_t aka_ui_error(const char *code)
     aka_extra_port_lock();
     memcpy(state.error, kept, sizeof(state.error));
     state.error_cleared = false;
-    state.progress_over = true; // a progress screen underneath closes itself
+    state.error_after = state.reports;
     aka_extra_port_unlock();
+    if (aka_extra_visible(AKA_EXTRA_ERROR)) {
+        aka_extra_error_on_screen(); // it will not be entered again
+    }
     ESP_LOGW(TAG, "error %s", code);
     const esp_err_t err = aka_ui_show("error");
     aka_ui_redraw();
@@ -258,21 +265,39 @@ esp_err_t aka_ui_progress(int percent, const char *text)
     aka_extra_port_lock();
     state.percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
     memcpy(state.progress_text, kept, sizeof(state.progress_text));
-    state.progress_over = false;
+    state.reports++;
+    const bool warning_may_be_open = state.warned && !state.warning_over;
     aka_extra_port_unlock();
-    // The critical battery warning and the lock notice stay up; the screen
-    // shows the newest report once they are gone.
-    const bool covered =
-        aka_extra_visible(AKA_EXTRA_WARNING) || aka_extra_visible(AKA_EXTRA_LOCKED);
-    const esp_err_t err = covered ? ESP_OK : aka_ui_show("progress");
+    // The critical battery warning and the lock notice stay up. A progress
+    // screen underneath shows the newest report once they are gone; without
+    // one, the next report opens it.
+    esp_err_t err = ESP_OK;
+    if (!aka_extra_visible(AKA_EXTRA_WARNING) && !aka_extra_visible(AKA_EXTRA_LOCKED)) {
+        // aka_ui_show() would close what lies over an older progress screen,
+        // the warning included.
+        if (!warning_may_be_open) {
+            err = aka_ui_show("progress");
+        } else if (!aka_extra_visible(AKA_EXTRA_PROGRESS)) {
+            err = aka_ui_push("progress");
+        }
+    }
     aka_ui_redraw();
     return err;
+}
+
+// Not in aka_ui_error(): redraws queued before the error screen opens would
+// close the progress screen first, and their pop would take the error.
+void aka_extra_error_on_screen(void)
+{
+    aka_extra_port_lock();
+    state.stale_up_to = state.error_after;
+    aka_extra_port_unlock();
 }
 
 bool aka_extra_progress_over(void)
 {
     aka_extra_port_lock();
-    const bool over = state.progress_over;
+    const bool over = state.reports != 0 && state.reports <= state.stale_up_to;
     aka_extra_port_unlock();
     return over;
 }

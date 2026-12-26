@@ -101,10 +101,15 @@ static void warning_leave(void)
     aka_extra_shown(AKA_EXTRA_WARNING, false);
 }
 
+static bool warning_event(const aka_event_key_t *key)
+{
+    return aka_extra_close_on_select(key, AKA_EXTRA_WARNING);
+}
+
 static const aka_screen_ops_t WARNING_OPS = {
     .on_enter = warning_enter,
     .on_leave = warning_leave,
-    .on_event = aka_extra_close_on_select,
+    .on_event = warning_event,
     .draw = draw_warning,
 };
 

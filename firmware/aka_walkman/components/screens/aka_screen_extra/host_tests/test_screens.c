@@ -211,6 +211,47 @@ static void covered_progress_screen_does_not_come_back_after_an_error(void)
     TEST_ASSERT_EQUAL(1, fake_ui.ui.depth);
 }
 
+// The card goes during an update while redraws are still queued: the UI draws
+// the progress screen once more before it opens the error.
+static void error_survives_redraws_queued_before_it(void)
+{
+    console("ui progress 40 Updating");
+
+    aka_ui_redraw();
+    aka_extra_event(AKA_EVENT_SD_REMOVED, NULL);
+    fake_ui_pump();
+
+    TEST_ASSERT_EQUAL_STRING("error", top());
+    push_knob();
+    TEST_ASSERT_EQUAL_STRING("home", top());
+}
+
+static void report_right_after_an_error_is_shown(void)
+{
+    console("ui progress 40 Updating");
+
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_error("E03"));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_progress(10, "Again"));
+    fake_ui_pump();
+    run(300);
+
+    TEST_ASSERT_EQUAL_STRING("progress", top());
+}
+
+static void progress_reports_do_not_close_a_covered_battery_warning(void)
+{
+    console("ui progress 40 Updating");
+    inject("batt_critical");
+    show("sources");
+
+    console("ui progress 50 Updating");
+    TEST_ASSERT_EQUAL_STRING("progress", top());
+
+    short_press(AKA_KEY_MX4);
+    short_press(AKA_KEY_MX4);
+    TEST_ASSERT_EQUAL_STRING("battery", top());
+}
+
 static void progress_reports_leave_the_battery_warning_up(void)
 {
     console("ui progress 40 Updating");
@@ -571,6 +612,9 @@ int main(void)
     RUN_TEST(closing_an_error_leaves_no_progress_screen_behind);
     RUN_TEST(covered_progress_screen_does_not_come_back_after_an_error);
     RUN_TEST(progress_reports_leave_the_battery_warning_up);
+    RUN_TEST(error_survives_redraws_queued_before_it);
+    RUN_TEST(report_right_after_an_error_is_shown);
+    RUN_TEST(progress_reports_do_not_close_a_covered_battery_warning);
     RUN_TEST(charger_turns_the_critical_warning_into_the_charging_screen);
     RUN_TEST(queued_redraws_close_one_screen_only);
     RUN_TEST(splash_drawn_twice_before_it_goes_uncovers_only_once);

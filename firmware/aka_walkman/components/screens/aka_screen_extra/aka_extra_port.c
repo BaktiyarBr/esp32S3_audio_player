@@ -122,6 +122,8 @@ const char *aka_extra_port_network_mode(void)
     return "netclient:snapcast";
 #elif CONFIG_AKA_SPOTIFY
     return "netclient:spotify";
+#elif CONFIG_AKA_NET_MPD
+    return "netclient:mpd";
 #else
     return NULL;
 #endif
