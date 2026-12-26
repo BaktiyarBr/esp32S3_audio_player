@@ -354,6 +354,40 @@ static void test_seeks_in_appended_flac_land_where_they_say(void)
     aka_codec_close(codec);
 }
 
+// The declared length is that of the first part only.
+static void test_a_first_seek_into_the_appended_part_lands_there(void)
+{
+    static uint8_t file[2 * sizeof(flac_live_mka) + 256];
+    const size_t len = appended(file);
+    esp_err_t err = ESP_OK;
+    aka_codec_t *codec = opened(file, len, "mka");
+    TEST_ASSERT_EQUAL_UINT(2 * FLAC_FRAMES, drain(codec, out, 4096, &err));
+    aka_codec_close(codec);
+    const uint64_t targets[] = {20000, FLAC_FRAMES + 1, 2 * FLAC_FRAMES, UINT32_MAX};
+    for (size_t t = 0; t < sizeof(targets) / sizeof(targets[0]); t++) {
+        codec = opened(file, len, "mka");
+        const uint64_t expected = targets[t] < 2 * FLAC_FRAMES ? targets[t] : 2 * FLAC_FRAMES;
+        uint64_t got = 0;
+        TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_seek(codec, targets[t], &got));
+        TEST_ASSERT_EQUAL_UINT64(expected, got);
+        const size_t left = drain(codec, again, 700, &err);
+        TEST_ASSERT_EQUAL_INT(ESP_OK, err);
+        TEST_ASSERT_EQUAL_UINT(2 * FLAC_FRAMES - expected, left);
+        if (left > 0) {
+            TEST_ASSERT_EQUAL_INT32_ARRAY(out + 2 * expected, again, left * 2);
+        }
+        aka_codec_close(codec);
+    }
+    // Without a second part, the end is where the file says.
+    codec = opened(flac_mka, sizeof(flac_mka), "mka");
+    uint64_t got = 0;
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_seek(codec, UINT32_MAX, &got));
+    TEST_ASSERT_EQUAL_UINT64(FLAC_FRAMES, got);
+    TEST_ASSERT_EQUAL_UINT(0, drain(codec, again, 700, &err));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, err);
+    aka_codec_close(codec);
+}
+
 // Every allocation of an open fails in turn: an error, and nothing left behind.
 static void test_running_out_of_memory_is_an_error(void)
 {
@@ -405,6 +439,7 @@ int main(void)
     RUN_TEST(test_seeks_land_on_the_frame_asked_for);
     RUN_TEST(test_a_seek_beyond_the_end_stops_there);
     RUN_TEST(test_seeks_in_appended_flac_land_where_they_say);
+    RUN_TEST(test_a_first_seek_into_the_appended_part_lands_there);
     RUN_TEST(test_a_source_that_cannot_seek_plays_and_does_not_seek);
     RUN_TEST(test_decoding_does_not_allocate);
     RUN_TEST(test_running_out_of_memory_is_an_error);

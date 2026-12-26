@@ -315,8 +315,10 @@ static esp_err_t seek_frame(decoder_t *decoder, int64_t target)
             err = run_to(decoder, target, &behind);
         }
     }
-    // The file declares frames it does not have.
-    if (err == ESP_OK && decoder->track->total_exact && decoder->position < target) {
+    // The file declares frames it does not have. (A target behind what it
+    // declares is not cut to that here: appended files have more.)
+    if (err == ESP_OK && decoder->track->total_exact && decoder->position < target
+        && decoder->position < (int64_t)decoder->track->total_frames) {
         err = ESP_ERR_INVALID_SIZE;
     }
     return err;
@@ -327,9 +329,6 @@ static esp_err_t vorbis_seek(void *state, uint64_t frame, uint64_t *got)
     decoder_t *decoder = state;
     if (!decoder->seekable) {
         return ESP_ERR_NOT_SUPPORTED;
-    }
-    if (decoder->track->total_exact && frame > decoder->track->total_frames) {
-        frame = decoder->track->total_frames;
     }
     const int64_t target = frame < FRAMES_LIMIT ? (int64_t)frame : FRAMES_LIMIT;
     const esp_err_t err = seek_frame(decoder, target);
