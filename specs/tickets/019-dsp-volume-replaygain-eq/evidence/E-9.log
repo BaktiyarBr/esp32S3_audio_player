@@ -1,0 +1,117 @@
+UpdateCTestConfiguration  from :<worktree>/.job/tmp/host-build/DartConfiguration.tcl
+Test project <worktree>/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 41
+    Start 41: aka_dsp.test_dsp
+
+41: Test command: <worktree>/.job/tmp/host-build/aka_dsp__test_dsp
+41: Working Directory: <worktree>/.job/tmp/host-build
+41: Test timeout computed to be: 30
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:394:test_start_sets_the_default_volume:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:395:test_volume_goes_to_the_dac:PASS
+41: I dsp: vol=30 db=-30.0
+41: W dsp: volume not set rc=ESP_ERR_INVALID_STATE
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:396:test_bad_volume_changes_nothing:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:397:test_by_default_nothing_is_changed:PASS
+41: I dsp: vol=30 db=-30.0
+41: I dsp: rg gain_db=-8.00 source=track
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:398:test_a_track_gets_its_gain_from_the_first_frame:PASS
+41: I dsp: vol=30 db=-30.0
+41: I dsp: rg gain_db=0.92 source=track
+41: I dsp: rg limited
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:399:test_limited_gain_is_logged:PASS
+41: I dsp: vol=30 db=-30.0
+41: I dsp: rg gain_db=0.00 source=none
+41: I dsp: rg gain_db=0.00 source=none
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:400:test_no_tag_is_no_gain_and_no_error:PASS
+41: I dsp: vol=30 db=-30.0
+41: I dsp: rg gain_db=-8.00 source=track
+41: I dsp: rg gain_db=-2.00 source=track
+41: I dsp: rg gain_db=0.00 source=none
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:401:test_the_next_track_gets_its_own_gain_at_once:PASS
+41: I dsp: vol=30 db=-30.0
+41: I dsp: rg gain_db=-8.00 source=track
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:402:test_a_byte_source_gets_no_gain:PASS
+41: I dsp: vol=30 db=-30.0
+41: I dsp: rg gain_db=-3.00 source=track
+41: W dsp: rg late
+41: I dsp: rg gain_db=-6.00 source=track
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:403:test_late_tags_play_quietly_until_they_arrive:PASS
+41: I dsp: vol=30 db=-30.0
+41: W dsp: rg late
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:404:test_waiting_is_quieter_still_with_a_negative_preamp:PASS
+41: I dsp: vol=30 db=-30.0
+41: I dsp: rg gain_db=-3.00 source=track
+41: W dsp: rg late
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:405:test_an_old_answer_is_not_used:PASS
+41: I dsp: vol=30 db=-30.0
+41: I dsp: rg gain_db=-8.00 source=track
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:406:test_switching_replaygain_on_and_off_ramps:PASS
+41: I dsp: vol=30 db=-30.0
+41: I dsp: vol=30 db=-30.0
+41: E dsp: no replaygain rc=ESP_ERR_NO_MEM
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:407:test_without_the_lookup_task_there_is_no_replaygain:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:408:test_the_volume_command_sets_the_volume:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:409:test_a_dac_that_comes_up_gets_the_volume_again:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:410:test_bitperfect_stream_is_left_alone:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:411:test_the_transform_hands_out_nothing_at_the_end:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:412:test_eq_preset_changes_the_sound_and_off_restores_it:PASS
+41: I dsp: vol=30 db=-30.0
+41: W dsp: eq bypass rate=352800
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:413:test_eq_is_bypassed_at_a_rate_without_filters:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:414:test_coefficients_follow_the_rate:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:415:test_editing_a_band_makes_the_custom_preset:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:416:test_bad_values_are_refused:PASS
+41: I dsp: vol=30 db=-30.0
+41: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_dsp.c:417:test_cpu_share_is_of_the_time_the_audio_lasts:PASS
+41: 
+41: -----------------------
+41: 24 Tests 0 Failures 0 Ignored 
+41: OK
+1/2 Test #41: aka_dsp.test_dsp .................   Passed    0.01 sec
+test 44
+    Start 44: aka_dsp.test_rg
+
+44: Test command: <worktree>/.job/tmp/host-build/aka_dsp__test_rg
+44: Working Directory: <worktree>/.job/tmp/host-build
+44: Test timeout computed to be: 30
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:171:test_negative_gain_is_applied:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:172:test_gain_that_would_clip_is_reduced:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:173:test_preamp_is_added:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:174:test_album_mode_prefers_the_album_and_falls_back:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:175:test_no_tag_is_zero_db:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:176:test_malformed_tags_count_as_none:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:177:test_no_boost_without_a_usable_peak:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:178:test_off_ignores_the_tags:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:179:test_unity_gain_copies_every_bit:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:180:test_output_keeps_the_bit_depth:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:181:test_a_new_gain_ramps:PASS
+44: 
+44: -----------------------
+44: 11 Tests 0 Failures 0 Ignored 
+44: OK
+2/2 Test #44: aka_dsp.test_rg ..................   Passed    0.00 sec
+
+The following tests passed:
+	aka_dsp.test_dsp
+	aka_dsp.test_rg
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.02 sec

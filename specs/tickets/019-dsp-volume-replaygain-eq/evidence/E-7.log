@@ -1,0 +1,259 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 00:21:33
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c0c0020 size=5e614h (386580) map
+I (223) esp_image: segment 1: paddr=0017e63c vaddr=3fc97400 size=019dch (  6620) load
+I (225) esp_image: segment 2: paddr=00180020 vaddr=42000020 size=b10f8h (725240) map
+I (406) esp_image: segment 3: paddr=00231120 vaddr=3fc98ddc size=04bf4h ( 19444) load
+I (417) esp_image: segment 4: paddr=00235d1c vaddr=40374000 size=133f0h ( 78832) load
+I (440) esp_image: segment 5: paddr=00249114 vaddr=50000000 size=00024h (    36) load
+I (449) boot: Loaded app from partition at offset 0x120000
+I (449) boot: Disabling RNG early entropy source...
+I (460) MSPI Timing: Enter flash timing tuning
+I (461) octal_psram: vendor id    : 0x0d (AP)
+I (461) octal_psram: dev id       : 0x03 (generation 4)
+I (462) octal_psram: density      : 0x05 (128 Mbit)
+I (467) octal_psram: good-die     : 0x01 (Pass)
+I (471) octal_psram: Latency      : 0x01 (Fixed)
+I (475) octal_psram: VCC          : 0x00 (1.8V)
+I (479) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (484) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (489) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (493) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (499) octal_psram: DriveStrength: 0x00 (1/1)
+I (503) MSPI Timing: Enter psram timing tuning
+I (508) esp_psram: Found 16MB PSRAM device
+I (511) esp_psram: Speed: 80MHz
+I (514) cpu_start: Multicore app
+I (1369) esp_psram: SPI SRAM memory test OK
+I (1377) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1382) cpu_start: Pro cpu start user code
+I (1382) cpu_start: cpu freq: 240000000 Hz
+I (1384) app_init: Application information:
+I (1388) app_init: Project name:     aka_walkman
+I (1393) app_init: App version:      1f94ed8
+I (1397) app_init: Compile time:     Dec 27 2026 01:31:51
+I (1402) app_init: ELF file SHA256:  c2e23f5e2...
+I (1406) app_init: ESP-IDF:          v6.1
+I (1410) efuse_init: Min chip rev:     v0.0
+I (1414) efuse_init: Max chip rev:     v0.99 
+I (1418) efuse_init: Chip rev:         v0.2
+I (1422) heap_init: Initializing. RAM available for dynamic allocation:
+I (1428) heap_init: At 3FCA4AA0 len 00044C70 (275 KiB): RAM
+I (1434) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1439) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1444) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (1450) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1457) spi_flash: detected chip: mxic (opi)
+I (1460) spi_flash: flash io: opi_dtr
+I (1464) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1470) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1488) main_task: Started on CPU0
+I (1488) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1489) main_task: Calling app_main()
+I (1492) core: module events init rc=ESP_OK
+I (1500) core: assets mounted files=1
+I (1500) core: module assets init rc=ESP_OK
+I (1503) core: module aka_sd init rc=ESP_OK
+I (1507) SD_HOST: src_freq_hz: 160000000
+W (1552) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1553) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1556) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1559) core: module aka_sd_mount init rc=ESP_OK
+I (1576) core: module lcd init rc=ESP_OK
+I (1577) core: module power init rc=ESP_OK
+I (1578) core: module input init rc=ESP_OK
+I (1621) cs43131: id=0x43131 rev=A1
+I (1637) core: module cs43131 init rc=ESP_OK
+I (1637) core: module aka_library init rc=ESP_OK
+I (1640) lib: loaded tracks=33
+I (1640) core: module aka_library_load init rc=ESP_OK
+I (1642) audio: ring_kb=4096 psram=1 feed core=1
+I (1646) core: module audio init rc=ESP_OK
+I (1650) core: module ui init rc=ESP_OK
+I (1653) core: module aka_player init rc=ESP_OK
+I (1659) dsp: vol=30 db=-30.0
+I (1660) core: module aka_dsp init rc=ESP_OK
+I (1664) core: module power_monitor init rc=ESP_OK
+I (1669) core: module console init rc=ESP_OK
+I (1669) aka_walkman: fw=1f94ed8 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1669) aka_walkman: boot ok
+I (1669) main_task: Returned from app_main()
+aka> status
+status: uptime_s=0 heap_int_free=170331 heap_psram_free=12472112 tasks=14
+OK
+aka> rg off
+dsp: rg=off preamp=0.0
+OK
+aka> vol 20
+dsp: vol=20 db=-46.7
+OK
+aka> eq on
+dsp: eq=on preset=Flat
+OK
+aka> eq preset Warm
+dsp: eq=on preset=Warm
+OK
+aka> play /sdcard/test/flac_192000_24_long.flac
+I (6792) cs43131: format rate=192000 bits=24 clk=xtal
+I (6815) play: start file=/sdcard/test/flac_192000_24_long.flac rate=192000 bits=24
+I (6817) play: event track changed
+I (6817) play: event started
+OK
+aka> 
+I (16827) play: pos_ms=10032 underruns=0
+aka> dsp stats
+dsp: cpu_pct=32
+OK
+aka> audio
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2711
+OK
+aka> 
+I (26829) play: pos_ms=20035 underruns=0
+aka> dsp stats
+dsp: cpu_pct=32
+OK
+aka> 
+I (36831) play: pos_ms=30037 underruns=0
+aka> eq off
+dsp: eq=off preset=Warm
+OK
+aka> dsp stats
+dsp: cpu_pct=0
+OK
+aka> stop
+I (43766) play: event stopped
+OK
+aka> vol 10
+dsp: vol=10 db=-63.3
+OK
+aka> rg track
+dsp: rg=track preamp=0.0
+OK
+aka> ls /sdcard
+ls: 0 System Volume Information
+ls: 0 test
+ls: 6308571 test.flac
+ls: 1070 test.lrc
+ls: 3117646 123.mp3
+ls: 5404 tag_cover_ref.jpg
+ls: 14274 manifest.json
+ls: 0 Podcasts
+ls: 0 .aka
+ls: 0 Playlists
+OK
+aka> ls /sdcard/test
+ls: 1764044 wav_44100_16.wav
+ls: 5760044 wav_96000_24.wav
+ls: 11520044 wav_192000_24.wav
+ls: 1764054 aiff_44100_16.aiff
+ls: 532792 flac_44100_16.flac
+ls: 2132875 flac_96000_24.flac
+ls: 2383472 flac_192000_24.flac
+ls: 160913 mp3_44100.mp3
+ls: 163011 aac_44100.m4a
+ls: 3264997 alac_96000_24.m4a
+ls: 43650 vorbis_44100.ogg
+ls: 274509 opus_48000.opus
+ls: 173244 wma_44100.wma
+ls: 316722 mka_flac.mka
+ls: 7061596 dsd64.dsf
+ls: 7056130 dsd64.dff
+ls: 14114908 dsd128.dsf
+ls: 16634638 flac_192000_24_long.flac
+ls: 475 autoeq_sample.txt
+ls: 738402 wv_44100_16.wv
+ls: 264393 gapless_a.flac
+ls: 264393 gapless_b.flac
+ls: 284338 gapless_c_48k.flac
+ls: 166551 tag_id3.mp3
+ls: 6314116 tag_vorbis.flac
+ls: 168574 tag_mp4.m4a
+ls: 149 list.m3u8
+ls: 211 list.pls
+ls: 1345638 album.flac
+ls: 243 album.cue
+ls: 213116 corrupt_truncated.flac
+ls: 0 empty.mp3
+ls: 532792 名前_ünï_ñ.flac
+ls: 532792 long_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.flac
+OK
+aka> play /sdcard/test/flac_44100_16.flac
+I (48737) dsp: rg gain_db=0.00 source=none
+I (48776) cs43131: format rate=44100 bits=16 clk=pll
+I (48789) play: start file=/sdcard/test/flac_44100_16.flac rate=44100 bits=16
+I (48790) play: event track changed
+I (48790) play: event started
+OK
+aka> play /sdcard/test/tag_vorbis.flac
+I (53881) dsp: rg gain_db=0.00 source=none
+I (53891) cs43131: format rate=44100 bits=16 clk=pll
+I (53904) play: start file=/sdcard/test/tag_vorbis.flac rate=44100 bits=16
+I (53905) play: event track changed
+OK
+aka> queue clear
+OK
+aka> queue add /sdcard/test/gapless_a.flac
+OK
+aka> queue add /sdcard/test/gapless_b.flac
+OK
+aka> eq on
+dsp: eq=on preset=Warm
+OK
+aka> play-queue
+I (62899) dsp: rg gain_db=0.00 source=none
+I (62907) cs43131: format rate=44100 bits=16 clk=pll
+I (62922) play: start file=/sdcard/test/gapless_a.flac rate=44100 bits=16
+I (62922) play: event track changed
+OK
+aka> 
+I (72430) dsp: rg gain_db=0.00 source=none
+aka> 
+I (72752) play: pos_ms=9839 underruns=0
+I (72916) play: end file=/sdcard/test/gapless_a.flac
+I (72916) play: start file=/sdcard/test/gapless_b.flac rate=44100 bits=16
+I (72916) play: event track changed
+aka> play /sdcard/test/flac_96000_24.flac
+I (77859) dsp: rg gain_db=0.00 source=none
+I (77922) cs43131: format rate=96000 bits=24 clk=xtal
+I (77940) play: start file=/sdcard/test/flac_96000_24.flac rate=96000 bits=24
+I (77940) play: event track changed
+OK
+aka> audio
+audio: state=playing rate=96000 bits=24 underruns=0 buffered_ms=5190
+OK
+aka> stop
+I (83824) play: event stopped
+OK
+aka> status
+status: uptime_s=85 heap_int_free=170307 heap_psram_free=12471504 tasks=14
+OK
+aka> 
