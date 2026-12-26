@@ -1,0 +1,33 @@
+Command 1: firmware/aka_walkman/tools/hwlog.sh -f 90 "tone 1000 192000 24 60 both" "status" "help" "@wait 65" "audio"
+Exit code: 0
+I (1209) app_init: App version:      ad4a8c5
+I (1213) app_init: Compile time:     Dec 26 2026 19:50:59
+I (1218) app_init: ELF file SHA256:  40a850546...
+I (1454) audio: ring_kb=4096 psram=1 feed core=1
+I (1460) aka_walkman: boot ok
+aka> tone 1000 192000 24 60 both
+OK
+I (1543) cs43131: format rate=192000 bits=24 clk=xtal
+aka> status
+status: uptime_s=1 heap_int_free=244395 heap_psram_free=12573848 tasks=12
+OK
+aka> help
+audio      audio: engine state, underruns and buffer
+tone       tone <hz> <rate> <bits> <seconds> [l|r|both]: sine at -12 dBFS
+OK
+I (61573) audio: tone done frames=11520000 underruns=0
+aka> audio
+audio: state=idle rate=192000 bits=24 underruns=0 buffered_ms=0
+OK
+
+Command 2: firmware/aka_walkman/tools/hwlog.sh -f 20 "tone 1000 352800 24 5 both"
+Exit code: 0
+I (1209) app_init: App version:      ad4a8c5
+I (1213) app_init: Compile time:     Dec 26 2026 19:50:59
+I (1218) app_init: ELF file SHA256:  40a850546...
+I (1454) audio: ring_kb=4096 psram=1 feed core=1
+I (1460) aka_walkman: boot ok
+aka> tone 1000 352800 24 5 both
+OK
+I (1575) cs43131: format rate=352800 bits=24 clk=pll
+I (6601) audio: tone done frames=1764000 underruns=0

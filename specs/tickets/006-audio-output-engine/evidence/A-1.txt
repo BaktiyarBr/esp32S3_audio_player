@@ -1,0 +1,22 @@
+Command: . ~/lib/esp-idf/export.sh && cd firmware/aka_walkman && idf.py build
+Exit code: 0
+Rerun after the 20:30:54 source change. ELF sha256 starts 40a850546 (the binary all board checks ran).
+Project build complete. To flash, run:
+
+Warning check, full clean build: idf.py -B $TMPDIR/idf-clean-r2b build
+Exit code: 0
+Compiler 'warning:' lines: 0
+[1089/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_crc.c.obj
+[1090/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_console.c.obj
+[1092/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_feed.c.obj
+[1093/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_monitor.c.obj
+[1094/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_i2s.c.obj
+[1096/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_hooks.c.obj
+[1098/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_control.c.obj
+[1099/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_ring.c.obj
+[1100/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_port_i2s.c.obj
+[1101/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_tone.c.obj
+[1103/1174] Building C object esp-idf/aka_audio/CMakeFiles/__idf_aka_audio.dir/aka_audio_port_idf.c.obj
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+aka_walkman.bin binary size 0x76ff0 bytes. Smallest app partition is 0x100000 bytes. 0x89010 bytes (54%) free.
+Project build complete. To flash, run:
