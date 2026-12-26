@@ -140,13 +140,23 @@ void aka_dsp_eq_set(aka_dsp_eq_t *eq, const aka_dsp_coef_t coefs[AKA_DSP_BANDS],
     begin_ramp(eq, ramp_frames);
 }
 
-// One section over both channels, with everything in registers.
-static void run_section(aka_dsp_section_t *section, float *frames, size_t n)
+// One section over both channels, with everything in registers. The mix goes
+// from `mix` in steps of `mix_step` a frame: a step of the mix is heard at once,
+// one of the other coefficients is smoothed by the filter itself.
+//
+// The filter in its usual letters is v3 = x - s2, v1 = a1*s1 + a2*v3,
+// v2 = s2 + a2*s1 + a3*v3, s1' = 2*v1 - s1, s2' = 2*v2 - s2, out = x + mix*v1.
+// Here the two state updates are worked out ahead, which halves the
+// arithmetic: s1' = c1*s1 + c2*v3, s2' = s2 + c2*s1 + c3*v3, and v1 is the mean
+// of s1 and s1'.
+static void run_section(aka_dsp_section_t *section, float *frames, size_t n, float mix,
+                        float mix_step)
 {
-    const float a1 = section->a1;
-    const float a2 = section->a2;
-    const float a3 = section->a3;
-    const float mix = section->now.mix;
+    const float c1 = 2.0f * section->a1 - 1.0f;
+    const float c2 = 2.0f * section->a2;
+    const float c3 = 2.0f * section->a3;
+    float half = 0.5f * mix;
+    const float half_step = 0.5f * mix_step;
     float l1 = section->state[0][0];
     float l2 = section->state[0][1];
     float r1 = section->state[1][0];
@@ -156,16 +166,15 @@ static void run_section(aka_dsp_section_t *section, float *frames, size_t n)
         const float right = frames[2 * i + 1];
         const float l3 = left - l2;
         const float r3 = right - r2;
-        const float lband = a1 * l1 + a2 * l3;
-        const float rband = a1 * r1 + a2 * r3;
-        const float llow = l2 + a2 * l1 + a3 * l3;
-        const float rlow = r2 + a2 * r1 + a3 * r3;
-        l1 = 2.0f * lband - l1;
-        r1 = 2.0f * rband - r1;
-        l2 = 2.0f * llow - l2;
-        r2 = 2.0f * rlow - r2;
-        frames[2 * i] = left + mix * lband;
-        frames[2 * i + 1] = right + mix * rband;
+        const float lnext = c1 * l1 + c2 * l3;
+        const float rnext = c1 * r1 + c2 * r3;
+        l2 += c2 * l1 + c3 * l3;
+        r2 += c2 * r1 + c3 * r3;
+        half += half_step;
+        frames[2 * i] = left + half * (l1 + lnext);
+        frames[2 * i + 1] = right + half * (r1 + rnext);
+        l1 = lnext;
+        r1 = rnext;
     }
     section->state[0][0] = l1;
     section->state[0][1] = l2;
@@ -195,12 +204,18 @@ static void filter(aka_dsp_eq_t *eq, size_t frames)
     size_t done = 0;
     while (done < frames) {
         size_t n = frames - done;
+        float from[AKA_DSP_BANDS];
+        for (size_t i = 0; i < AKA_DSP_BANDS; i++) {
+            from[i] = eq->section[i].now.mix;
+        }
         if (eq->ramp_left > 0) {
             n = n < RAMP_CHUNK ? n : RAMP_CHUNK;
+            n = n < eq->ramp_left ? n : eq->ramp_left;
             advance(eq, n);
         }
         for (size_t i = 0; i < AKA_DSP_BANDS; i++) {
-            run_section(&eq->section[i], &eq->work[2 * done], n);
+            const float mix_step = (eq->section[i].now.mix - from[i]) / (float)n;
+            run_section(&eq->section[i], &eq->work[2 * done], n, from[i], mix_step);
         }
         done += n;
     }
