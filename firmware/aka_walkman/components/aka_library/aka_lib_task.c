@@ -35,9 +35,6 @@
 #define PAUSE_TICKS 2
 #define US_PER_MS 1000
 
-// The decoders log a line for every file they open.
-#define DECODER_TAG "codec"
-
 #define INDEX_PATH AKA_SD_MOUNT_POINT "/" AKA_LIB_INDEX_NAME
 #define TEMP_PATH AKA_SD_MOUNT_POINT "/" AKA_LIB_TEMP_NAME
 
@@ -171,11 +168,8 @@ static void run_scan(void)
     const aka_lib_scan_hooks_t hooks = {.cancelled = cancelled, .card_alive = card_alive,
                                         .pause = pause_now_and_then, .ctx = &paused_at};
     aka_lib_index_t *previous = acquire();
-    const esp_log_level_t level = esp_log_level_get(DECODER_TAG);
-    esp_log_level_set(DECODER_TAG, ESP_LOG_WARN);
     aka_lib_index_t *index = NULL;
     esp_err_t err = aka_lib_scan(AKA_SD_MOUNT_POINT, previous, &hooks, &index);
-    esp_log_level_set(DECODER_TAG, level);
 
     take();
     release_locked(previous);
