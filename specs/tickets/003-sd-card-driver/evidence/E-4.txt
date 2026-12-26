@@ -1,0 +1,8 @@
+$ ctest --test-dir $TMPDIR/host-build -V -R 'aka_sd\.(test_path|test_read_retry|test_exfat|test_shutdown_unmount)'
+test_path.c:79:test_relative_path_is_accepted:PASS          (a/b accepted as /sdcard/a/b)
+test_path.c:80:test_dots_inside_names_are_accepted:PASS
+test_path.c:81:test_dot_dot_segments_are_rejected:PASS      (a/../b -> ESP_ERR_INVALID_ARG)
+test_path.c:82:test_empty_path_is_rejected:PASS             ("" -> ESP_ERR_INVALID_ARG)
+test_path.c:83:test_length_limit:PASS                       (300 chars -> ESP_ERR_INVALID_SIZE)
+test_path.c:84:test_small_buffer_is_rejected:PASS
+6 Tests 0 Failures 0 Ignored

@@ -1,0 +1,11 @@
+$ . ~/lib/esp-idf/export.sh && cd firmware/aka_walkman && idf.py build
+exit 0
+Project build complete. To flash, run:
+
+Warning check (supplementary clean build into a temp dir, copy of sdkconfig):
+$ idf.py -B <tmp>/clean-build -D SDKCONFIG=<tmp>/sdkconfig.clean build
+exit 0
+aka_walkman.bin binary size 0x4d350 bytes. Smallest app partition is 0x100000 bytes. 0xb2cb0 bytes (70%) free.
+"warning:" lines: 2, both "WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0."
+Other warnings: CMake component_validation warnings about esp_wifi private includes used by wpa_supplicant (ESP-IDF).
+Compiler warnings in main/ or components/aka_*: none (all aka_core, aka_sd, main objects were compiled in the clean build).

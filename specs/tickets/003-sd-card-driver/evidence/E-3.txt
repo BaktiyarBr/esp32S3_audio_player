@@ -1,0 +1,8 @@
+sdkconfig: CONFIG_AKA_SD_BENCH_AT_BOOT=y (build/config/sdkconfig.h: #define CONFIG_AKA_SD_BENCH_AT_BOOT 1)
+$ firmware/aka_walkman/tools/hwlog.sh -f 15
+exit 0
+I (1175) app_init: ELF file SHA256:  5692fd629...
+I (1328) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1599) sd: read_kBps=15746
+I (1602) aka_walkman: boot ok
+sdkconfig afterwards: "# CONFIG_AKA_SD_BENCH_AT_BOOT is not set" (identical to the original)

@@ -1,0 +1,10 @@
+$ ctest --test-dir $TMPDIR/host-build -V -R 'aka_sd\.(test_path|test_read_retry|test_exfat|test_shutdown_unmount)'
+W sd: read error rc=ESP_ERR_TIMEOUT retry=1
+W sd: read error rc=ESP_ERR_TIMEOUT retry=2
+test_read_retry.c:110:test_two_failures_then_success:PASS    (3 reads, ESP_OK, no AKA_EVENT_SD_ERROR)
+W sd: read error rc=ESP_ERR_TIMEOUT retry=1
+W sd: read error rc=ESP_ERR_TIMEOUT retry=2
+W sd: read error rc=ESP_ERR_TIMEOUT retry=3
+E sd: read failed rc=ESP_ERR_TIMEOUT
+test_read_retry.c:111:test_four_failures_post_the_error:PASS (4 reads, one AKA_EVENT_SD_ERROR, no retry=4)
+4 Tests 0 Failures 0 Ignored
