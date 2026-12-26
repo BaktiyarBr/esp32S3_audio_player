@@ -1,0 +1,35 @@
+$ hwlog.sh -f (see eval.md E-3) -> exit 0; flash hashes verified; reset banner and lines from app_main on
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1186) app_init: App version:      8a0fa99
+I (1190) app_init: Compile time:     Dec 26 2026 18:19:07
+I (1195) app_init: ELF file SHA256:  b9a8ab2eb...
+I (1281) main_task: Calling app_main()
+I (1284) core: module events init rc=ESP_OK
+I (1293) core: assets mounted files=1
+I (1293) core: module assets init rc=ESP_OK
+I (1296) core: module aka_sd init rc=ESP_OK
+I (1300) SD_HOST: src_freq_hz: 160000000
+W (1345) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1346) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1348) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1352) core: module aka_sd_mount init rc=ESP_OK
+I (1369) core: module lcd init rc=ESP_OK
+I (1370) core: module power init rc=ESP_OK
+I (1371) core: module input init rc=ESP_OK
+I (1371) core: module power_monitor init rc=ESP_OK
+I (1374) core: module console init rc=ESP_OK
+I (1375) aka_walkman: fw=8a0fa99 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1375) aka_walkman: boot ok
+I (1375) main_task: Returned from app_main()
+aka> input log on
+OK
+aka> input inject mx1 press
+I (2417) input: key=mx1 evt=press val=0
+OK
+aka> input inject mx1 release
+I (3432) input: key=mx1 evt=release val=0
+OK
+aka> input inject enc rot +3
+I (4447) input: key=enc evt=rot val=3
+OK
+aka> 

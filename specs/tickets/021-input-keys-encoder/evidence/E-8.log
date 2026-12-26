@@ -1,0 +1,15 @@
+$ host-build/aka_input__test_ladder
+host_tests/test_ladder.c:118:test_every_noisy_level_decodes:PASS
+host_tests/test_ladder.c:119:test_thresholds:PASS
+host_tests/test_ladder.c:120:test_noisy_levels_press_the_right_keys:PASS
+host_tests/test_ladder.c:121:test_a_single_sample_spike_is_nothing:PASS
+host_tests/test_ladder.c:122:test_both_keys_of_a_ladder_are_delivered:PASS
+host_tests/test_ladder.c:123:test_a_second_key_joins_and_leaves:PASS
+E input: ladder 0 read rc=ESP_ERR_TIMEOUT
+E input: ladder 1 read rc=ESP_ERR_TIMEOUT
+host_tests/test_ladder.c:124:test_a_failed_read_changes_nothing:PASS
+
+-----------------------
+7 Tests 0 Failures 0 Ignored 
+OK
+exit 0

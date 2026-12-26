@@ -1,0 +1,15 @@
+$ host-build/aka_input__test_encoder
+host_tests/test_encoder.c:159:test_20_clean_steps_each_way:PASS
+host_tests/test_encoder.c:160:test_bounce_adds_no_step:PASS
+host_tests/test_encoder.c:161:test_bounce_on_one_pin_at_rest_is_no_step:PASS
+host_tests/test_encoder.c:162:test_turning_half_way_and_back_is_no_step:PASS
+host_tests/test_encoder.c:163:test_one_missed_transition_keeps_the_step:PASS
+host_tests/test_encoder.c:164:test_30_steps_a_second_loses_nothing:PASS
+host_tests/test_encoder.c:165:test_acceleration_follows_the_speed:PASS
+host_tests/test_encoder.c:166:test_first_step_and_a_reversal_are_not_accelerated:PASS
+host_tests/test_encoder.c:167:test_engine_posts_rotation_events:PASS
+
+-----------------------
+9 Tests 0 Failures 0 Ignored 
+OK
+exit 0

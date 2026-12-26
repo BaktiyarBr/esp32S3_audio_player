@@ -1,0 +1,12 @@
+$ host-build/aka_input__test_latency
+latency mx1 worst=10 ms
+latency mx4 worst=10 ms
+host_tests/test_latency.c:98:test_mx_keys:PASS
+latency src worst=10 ms
+host_tests/test_latency.c:99:test_tactile_button:PASS
+host_tests/test_latency.c:100:test_encoder:PASS
+
+-----------------------
+3 Tests 0 Failures 0 Ignored 
+OK
+exit 0

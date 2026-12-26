@@ -1,0 +1,17 @@
+$ host-build/aka_input__test_timing
+host_tests/test_timing.c:191:test_short_press:PASS
+host_tests/test_timing.c:192:test_long_press:PASS
+host_tests/test_timing.c:193:test_two_presses_200_ms_apart_are_a_double:PASS
+host_tests/test_timing.c:194:test_presses_over_300_ms_apart_are_not_a_double:PASS
+host_tests/test_timing.c:195:test_a_third_press_is_not_a_second_double:PASS
+host_tests/test_timing.c:196:test_scroll_key_held_2_s_repeats_from_500_ms_every_150_ms:PASS
+host_tests/test_timing.c:197:test_mx1_repeats_only_when_told_to:PASS
+host_tests/test_timing.c:198:test_tactile_button_press:PASS
+host_tests/test_timing.c:199:test_tactile_glitch_shorter_than_the_debounce_is_ignored:PASS
+host_tests/test_timing.c:200:test_encoder_push_by_hold_time:PASS
+host_tests/test_timing.c:201:test_encoder_push_limits:PASS
+
+-----------------------
+11 Tests 0 Failures 0 Ignored 
+OK
+exit 0
