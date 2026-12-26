@@ -8,7 +8,7 @@
 | 006 | Audio output engine (I2S, buffers, click-free switching) | done | solo | waits for 005: needs DAC driver |
 | 007 | Power hardware: KILL line, charger and fuel gauge | done | solo | waits for 004: needs console |
 | 008 | Decoder framework with WAV and AIFF | done | solo | waits for 003, 004: needs SD mount, console |
-| 009 | FLAC decoder | ready | solo | waits for 008: needs decoder framework |
+| 009 | FLAC decoder | done | solo | waits for 008: needs decoder framework |
 | 010 | MP3 decoder | done | solo | waits for 008: needs decoder framework |
 | 011 | AAC, ALAC and MP4 container decoder | done | solo | waits for 008: needs decoder framework |
 | 012 | Ogg Vorbis, Opus and Matroska audio decoder | ready | solo | waits for 009: needs FLAC |

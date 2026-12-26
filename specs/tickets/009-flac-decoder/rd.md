@@ -1,6 +1,6 @@
 # 009: FLAC decoder
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 FLAC decoder (FLAC native and inside MKA is ticket 012) with seek table support.
