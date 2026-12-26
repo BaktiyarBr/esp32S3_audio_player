@@ -384,6 +384,25 @@ static void test_granule_positions_say_where_a_stream_starts_and_ends(void)
     }
 }
 
+// libopus decodes each stream into one buffer, which has to hold 120 ms.
+static void test_long_packets_of_several_streams(void)
+{
+    // Mapping family 1: two channels, two mono streams.
+    static const uint8_t head[23] = {'O', 'p', 'u', 's', 'H', 'e', 'a', 'd', 1, 2, 0, 0,
+                                     0x80, 0xbb, 0, 0, 0, 0, 1, 2, 0, 0, 1};
+    static const uint8_t tags[16] = "OpusTags";
+    // Six silent mono frames of 20 ms for each; the first says where it ends.
+    static const uint8_t packet[] = {0xfb, 0x06, 0x00, 0xfb, 0x06};
+    ogg_writer_t ogg = {.data = built, .serial = 7};
+    ogg_packet_pages(&ogg, head, sizeof(head), OGG_BOS, 0);
+    ogg_packet_pages(&ogg, tags, sizeof(tags), 0, 0);
+    ogg_packet_pages(&ogg, packet, sizeof(packet), 0, 6 * PACKET_FRAMES);
+    ogg_packet_pages(&ogg, packet, sizeof(packet), OGG_EOS, 12 * PACKET_FRAMES);
+    size_t frames = 0;
+    TEST_ASSERT_EQUAL_INT(ESP_OK, decode(built, ogg.len, "opus", &frames, NULL));
+    TEST_ASSERT_EQUAL_UINT(12 * PACKET_FRAMES, frames);
+}
+
 // Another stream's pages between ours, as a file with video or a skeleton has.
 static void test_other_streams_are_passed_over(void)
 {
@@ -451,6 +470,7 @@ int main(void)
     RUN_TEST(test_seeks_in_a_file_appended_to_itself_give_its_audio);
     RUN_TEST(test_large_comments_and_packets_over_pages);
     RUN_TEST(test_granule_positions_say_where_a_stream_starts_and_ends);
+    RUN_TEST(test_long_packets_of_several_streams);
     RUN_TEST(test_other_streams_are_passed_over);
     RUN_TEST(test_setup_headers_that_would_crash_are_refused);
     return UNITY_END();

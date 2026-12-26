@@ -2,8 +2,7 @@
 // Opus in Matroska. Frames come out as they are encoded: what the Opus encoder
 // put in front is reported as the delay, for the player to trim. A seek lands
 // on the frame asked for, by decoding up to it, so that what it says has been
-// seen. read() and seek() need about 16 KB of stack, 20 KB for Opus with more
-// than two channels, which libopus keeps its arrays on. Plain C, tested on the
+// seen. read() and seek() need about 16 KB of stack. Plain C, tested on the
 // host.
 #include <string.h>
 

@@ -50,6 +50,11 @@ static void validate_ms_decoder(OpusMSDecoder *st)
 #endif
 
 
+/* aka_walkman change: the buffer that the streams are decoded into, stereo and
+   up to 120 ms at 48 kHz, is kept behind the decoder states instead of on the
+   stack, where its 23 KB do not fit. */
+#define AKA_SCRATCH_BYTES (2*48000/25*3*(int)sizeof(opus_val16))
+
 opus_int32 opus_multistream_decoder_get_size(int nb_streams, int nb_coupled_streams)
 {
    int coupled_size;
@@ -60,7 +65,8 @@ opus_int32 opus_multistream_decoder_get_size(int nb_streams, int nb_coupled_stre
    mono_size = opus_decoder_get_size(1);
    return align(sizeof(OpusMSDecoder))
          + nb_coupled_streams * align(coupled_size)
-         + (nb_streams-nb_coupled_streams) * align(mono_size);
+         + (nb_streams-nb_coupled_streams) * align(mono_size)
+         + AKA_SCRATCH_BYTES; /* aka_walkman change */
 }
 
 int opus_multistream_decoder_init(
@@ -193,7 +199,7 @@ int opus_multistream_decode_native(
    int s, c;
    char *ptr;
    int do_plc=0;
-   VARDECL(opus_val16, buf);
+   opus_val16 *buf; /* aka_walkman change */
    ALLOC_STACK;
 
    VALIDATE_MS_DECODER(st);
@@ -205,7 +211,9 @@ int opus_multistream_decode_native(
    /* Limit frame_size to avoid excessive stack allocations. */
    MUST_SUCCEED(opus_multistream_decoder_ctl(st, OPUS_GET_SAMPLE_RATE(&Fs)));
    frame_size = IMIN(frame_size, Fs/25*3);
-   ALLOC(buf, 2*frame_size, opus_val16);
+   /* aka_walkman change */
+   buf = (opus_val16*)((char*)st - AKA_SCRATCH_BYTES + opus_multistream_decoder_get_size(
+         st->layout.nb_streams, st->layout.nb_coupled_streams));
    ptr = (char*)st + align(sizeof(OpusMSDecoder));
    coupled_size = opus_decoder_get_size(2);
    mono_size = opus_decoder_get_size(1);

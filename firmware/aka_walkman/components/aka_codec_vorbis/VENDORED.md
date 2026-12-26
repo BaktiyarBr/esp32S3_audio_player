@@ -28,5 +28,10 @@ Edits:
 ## opus/
 
 libopus 1.5.2 (https://github.com/xiph/opus, tag `v1.5.2`): the decoder files of
-`src/`, `celt/` and `silk/`. No file is edited. It is built in fixed point; the
-definitions are in `CMakeLists.txt`.
+`src/`, `celt/` and `silk/`. It is built in fixed point; the definitions are in
+`CMakeLists.txt`.
+
+Edit, marked `aka_walkman change` in the source:
+
+- `src/opus_multistream_decoder.c`: the buffer of up to 23 KB that
+  `opus_multistream_decode` kept on the stack is part of the decoder state.
