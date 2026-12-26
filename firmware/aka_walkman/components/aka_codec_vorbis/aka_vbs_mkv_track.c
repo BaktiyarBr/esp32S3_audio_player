@@ -31,6 +31,9 @@
 // How far before the position asked for a seek aims: timestamps are rounded and
 // lacing gives only one per block.
 #define SEEK_MARGIN_NS 500000000.0
+// Steps of the timestamps above this cannot say where a packet without a number
+// is closely enough; such a track is counted from the start.
+#define SCALE_PLACEABLE_NS 1000000
 #define NS_PER_S 1000000000.0
 #define FRAMES_LIMIT 1e15
 
@@ -444,7 +447,9 @@ static esp_err_t mkv_seek(aka_vbs_track_t *base, int64_t aim, int64_t *position)
 {
     mkv_track_t *track = (mkv_track_t *)base;
     uint64_t cluster = track->head.first_cluster;
-    if (aim > 0) {
+    const bool placeable = track->base.codec->ops->number != NULL
+                           || track->head.scale_ns <= SCALE_PLACEABLE_NS;
+    if (aim > 0 && placeable) {
         const double rate = track->base.codec->sample_rate;
         const double ns =
             (double)(aim + track->first_position) / rate * NS_PER_S - SEEK_MARGIN_NS;

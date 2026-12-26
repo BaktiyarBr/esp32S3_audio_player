@@ -19,9 +19,10 @@
 #define CLOCK_PACKETS 64
 // How far a timestamp may be from a packet's number: a tenth of a second.
 #define SLACK_PER_SECOND 10
-// How far one may be from the counted position, where there is no number: two
-// steps of the timestamps, for rounding, and 2 ms at the least. A lost packet,
-// 2.5 ms at the shortest, is further out.
+// How far one may be from the counted position, where there is no number: half
+// of the shortest packet seen, so that a lost one shows and a muxer's uneven
+// times do not; but two steps of the timestamps, for rounding, and 2 ms at the
+// least.
 #define JITTER_TICKS 2
 #define JITTER_PER_SECOND 500
 
@@ -40,7 +41,8 @@ typedef struct {
     bool counted;        // position was counted from the start, not asked for
     int64_t clock_sum;   // of timestamp minus counted position
     uint32_t clock_count;
-    int64_t discarded; // frames the file had dropped since the last restart
+    int64_t discarded; // frames dropped as the file asked, not yet seen in a timestamp
+    uint32_t shortest; // frames of the shortest packet so far; 0 before the first
     bool ended;
     esp_err_t failed; // why nothing more can be decoded
 } decoder_t;
@@ -113,36 +115,61 @@ static void learn_clock(decoder_t *decoder, int64_t timestamp)
     }
 }
 
-// Whether a timestamp agrees with what has been counted. One that does not means
-// that packets were lost, or that the file says the wrong time.
-static bool on_time(const decoder_t *decoder, int64_t timestamp)
+static int64_t clock_slack(const decoder_t *decoder)
 {
+    int64_t slack = decoder->shortest / 2;
     const int64_t least = decoder->track->codec->sample_rate / JITTER_PER_SECOND;
     const int64_t ticks = (int64_t)JITTER_TICKS * decoder->track->tick;
-    const int64_t slack = ticks > least ? ticks : least;
-    const int64_t apart =
-        timestamp - clock_offset(decoder) - (decoder->position + decoder->discarded);
-    return apart <= slack && apart >= -slack;
+    slack = slack > least ? slack : least;
+    return slack > ticks ? slack : ticks;
+}
+
+// How far a timestamp is from saying that its packet starts at `position`.
+static int64_t apart(const decoder_t *decoder, int64_t timestamp, int64_t position)
+{
+    const int64_t difference = timestamp - clock_offset(decoder) - position;
+    return difference < 0 ? -difference : difference;
 }
 
 // Packets without a number: the first after a seek is placed by its timestamp,
-// and every later timestamp has to agree with the count.
+// and every later timestamp has to agree with the count. One that does not
+// means that packets were lost, or that the file says the wrong time. Muxers
+// differ on whether timestamps count the frames they had dropped as padding.
 static esp_err_t place_timed(decoder_t *decoder, const aka_vbs_packet_t *packet)
 {
     if (!decoder->placed) {
         decoder->position = from_clock(decoder, packet->position);
         decoder->placed = true;
-    } else if (decoder->clock_count > 0 && !on_time(decoder, packet->position)) {
-        return ESP_FAIL;
-    } else {
-        learn_clock(decoder, packet->position);
+        return ESP_OK;
     }
+    if (decoder->clock_count > 0) {
+        const int64_t slack = clock_slack(decoder);
+        const int64_t without = apart(decoder, packet->position, decoder->position);
+        const int64_t with =
+            apart(decoder, packet->position, decoder->position + decoder->discarded);
+        if (with < without && with <= slack) {
+            // Counted: positions follow the timestamps, as they do after a seek.
+            decoder->position += decoder->discarded;
+            decoder->discarded = 0;
+            return ESP_OK;
+        }
+        if (without > slack) {
+            return ESP_FAIL;
+        }
+        if (decoder->discarded > slack) {
+            decoder->discarded = 0; // left out
+        }
+    }
+    learn_clock(decoder, packet->position);
     return ESP_OK;
 }
 
 // How many of the packet's `frames` count, and where they belong.
 static esp_err_t place(decoder_t *decoder, const aka_vbs_packet_t *packet, uint32_t frames)
 {
+    if (frames > 0 && (decoder->shortest == 0 || frames < decoder->shortest)) {
+        decoder->shortest = frames;
+    }
     if (decoder->track->codec->ops->number == NULL && frames > 0
         && packet->position != AKA_VBS_NO_POSITION) {
         const esp_err_t err = place_timed(decoder, packet);

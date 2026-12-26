@@ -139,7 +139,8 @@ static size_t start(const tracks_t *options)
 static size_t cluster(unsigned time)
 {
     const size_t body = open_element(0x1f43b675);
-    number_element(0xe7, time);
+    const uint8_t stamp[2] = {(uint8_t)(time >> 8), (uint8_t)time};
+    element(0xe7, stamp, sizeof(stamp));
     cluster_ms = time;
     return body;
 }
@@ -329,6 +330,69 @@ static void test_padding_of_another_track_is_not_taken_from_ours(void)
     TEST_ASSERT_EQUAL_UINT(2 * PACKET_FRAMES, frames_of(ESP_OK, true));
 }
 
+// Padding in the middle, as two joined files have it, with timestamps that
+// leave the dropped frames out or count them.
+static void test_padding_in_the_middle(void)
+{
+    static const size_t sizes[] = {30};
+    static const uint8_t ten_ms[] = {0x00, 0x98, 0x96, 0x80};
+    for (unsigned left_out = 0; left_out < 2; left_out++) {
+        const size_t segment = start(&plain);
+        size_t body = 0;
+        for (unsigned c = 0; c < 40; c++) {
+            body = cluster(due_ms);
+            if (c == 3) {
+                const size_t group = open_element(0xa0);
+                const size_t block = open_element(0xa1);
+                block_body(1, LACING_NONE, 1, sizes, false);
+                close_element(block);
+                element(0x75a2, ten_ms, sizeof(ten_ms));
+                close_element(group);
+                due_ms -= left_out ? 10 : 0;
+            } else {
+                simple_block(1, LACING_NONE, 1, sizes);
+            }
+            close_element(body);
+        }
+        close_element(segment);
+        const size_t all = 40 * PACKET_FRAMES - 480;
+        TEST_ASSERT_EQUAL_UINT(all, frames_of(ESP_OK, true));
+        // A seek from behind the padding says what the timestamps say.
+        const uint64_t end = all + (left_out ? 0 : 480);
+        aka_codec_t *codec = NULL;
+        TEST_ASSERT_EQUAL_INT(ESP_OK,
+                              aka_codec_open_src(memory(file, length, true), "mka", &codec));
+        const uint64_t targets[] = {35 * PACKET_FRAMES, 100, 2 * PACKET_FRAMES};
+        for (size_t t = 0; t < 3; t++) {
+            uint64_t got = 0;
+            TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_seek(codec, targets[t], &got));
+            TEST_ASSERT_EQUAL_UINT64(targets[t], got);
+            esp_err_t err = ESP_OK;
+            const size_t left = drain(codec, out, 1000, &err);
+            TEST_ASSERT_EQUAL_INT(ESP_OK, err);
+            TEST_ASSERT_EQUAL_UINT64((targets[t] > 4 * PACKET_FRAMES ? end : all) - got, left);
+        }
+        aka_codec_close(codec);
+    }
+}
+
+// Times as a recorder takes them from a clock are a few milliseconds out; a
+// packet that is missing is out by all of its 20.
+static void test_uneven_timestamps_are_not_damage(void)
+{
+    static const size_t sizes[] = {30};
+    static const int off[] = {0, 3, -4, 4, 1, -3};
+    const size_t segment = start(&plain);
+    const size_t body = cluster(0);
+    for (unsigned i = 0; i < 30; i++) {
+        due_ms = 100 + 20 * i + (unsigned)off[i % 6];
+        simple_block(1, LACING_NONE, 1, sizes);
+    }
+    close_element(body);
+    close_element(segment);
+    TEST_ASSERT_EQUAL_UINT(30 * PACKET_FRAMES, frames_of(ESP_OK, true));
+}
+
 // As a live muxer may write it: neither the segment nor a cluster has a size,
 // and the next element of the segment ends the cluster.
 static void test_clusters_without_a_size(void)
@@ -382,6 +446,8 @@ int main(void)
     RUN_TEST(test_what_cannot_be_read_is_unsupported);
     RUN_TEST(test_a_block_group_says_what_is_padding);
     RUN_TEST(test_padding_of_another_track_is_not_taken_from_ours);
+    RUN_TEST(test_padding_in_the_middle);
+    RUN_TEST(test_uneven_timestamps_are_not_damage);
     RUN_TEST(test_clusters_without_a_size);
     RUN_TEST(test_broken_structure_is_an_error);
     return UNITY_END();
