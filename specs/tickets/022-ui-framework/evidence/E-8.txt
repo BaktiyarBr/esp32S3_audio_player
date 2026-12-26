@@ -1,0 +1,39 @@
+$ ctest --test-dir $TMPDIR/host-build -R '^aka_ui.test_list$' -V   (commit 3ec57ba)
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+test 50
+    Start 50: aka_ui.test_list
+
+50: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build/aka_ui__test_list
+50: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build
+50: Test timeout computed to be: 30
+50: I ui: screen=list_test
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_list.c:180:test_knob_moves_the_selection_and_the_thumb:PASS
+50: I ui: screen=list_test
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_list.c:181:test_selection_stops_at_both_ends:PASS
+50: I ui: screen=list_test
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_list.c:182:test_window_follows_the_selection:PASS
+50: I ui: screen=list_test
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_list.c:183:test_mx2_and_mx3_scroll_when_pressed_or_held:PASS
+50: I ui: screen=list_test
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_list.c:184:test_items_that_fit_have_no_scrollbar:PASS
+50: I ui: screen=list_test
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_list.c:185:test_dense_font_fits_more_rows:PASS
+50: I ui: screen=list_test
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_list.c:186:test_empty_list_ignores_every_key:PASS
+50: I ui: screen=list_test
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_list.c:187:test_bad_list_arguments_give_an_empty_or_one_row_list:PASS
+50: 
+50: -----------------------
+50: 8 Tests 0 Failures 0 Ignored 
+50: OK
+1/1 Test #50: aka_ui.test_list .................   Passed    0.00 sec
+
+The following tests passed:
+	aka_ui.test_list
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec
+exit 0

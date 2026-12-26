@@ -1,0 +1,4 @@
+Same command and run as A-2 (commit 3ec57ba): exit 0
+100% tests passed out of 58
+
+Total Test time (real) =  32.10 sec

@@ -1,0 +1,17 @@
+$ firmware/aka_walkman/tools/hwlog.sh -f 25 "tone 1000 44100 16 12 both" "ui show demo" "ui key enc rot +1" "ui key enc rot +1"   (commit 3ec57ba) -> exit 0
+I (1472) aka_walkman: boot ok
+I (1472) main_task: Returned from app_main()
+aka> tone 1000 44100 16 12 both
+OK
+aka> 
+I (1542) cs43131: format rate=44100 bits=16 clk=pll
+aka> ui show demo
+I (2518) ui: screen=demo
+OK
+aka> ui key enc rot +1
+OK
+aka> ui key enc rot +1
+OK
+aka> 
+I (13647) audio: tone done frames=529200 underruns=0
+aka> --- lines matching 'slow draw' in the whole log: 0

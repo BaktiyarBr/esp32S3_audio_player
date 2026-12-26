@@ -1,0 +1,27 @@
+$ ctest --test-dir $TMPDIR/host-build -R '^aka_ui.test_icons$' -V   (commit 3ec57ba)
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+test 49
+    Start 49: aka_ui.test_icons
+
+49: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build/aka_ui__test_icons
+49: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/.job/tmp/tester/host-build
+49: Test timeout computed to be: 30
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_icons.c:89:test_all_icons_match_the_golden:PASS
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_icons.c:90:test_every_icon_is_different_and_not_blank:PASS
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_icons.c:91:test_battery_fills_with_the_charge:PASS
+49: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6e2fa5f5148853f3/firmware/aka_walkman/components/aka_ui/host_tests/test_icons.c:92:test_unknown_icon_draws_nothing:PASS
+49: 
+49: -----------------------
+49: 4 Tests 0 Failures 0 Ignored 
+49: OK
+1/1 Test #49: aka_ui.test_icons ................   Passed    0.00 sec
+
+The following tests passed:
+	aka_ui.test_icons
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec
+exit 0

@@ -13,7 +13,10 @@ idf_component_register(SRCS
         screens/demo.c
         screens/menu.c
     INCLUDE_DIRS include
-    # aka_lcd_priv.h: text is clipped by drawing it into a spare framebuffer.
-    PRIV_INCLUDE_DIRS . ../aka_lcd
+    PRIV_INCLUDE_DIRS .
     REQUIRES aka_core aka_lcd
     PRIV_REQUIRES aka_console aka_input aka_power aka_sd esp_event esp_timer)
+
+# aka_lcd_priv.h: text is clipped by drawing it into a spare framebuffer. Added
+# here because idf_component_register warns about another component's folder.
+target_include_directories(${COMPONENT_LIB} PRIVATE "${COMPONENT_DIR}/../aka_lcd")
