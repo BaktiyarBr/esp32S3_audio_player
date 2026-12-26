@@ -74,6 +74,8 @@ static esp_err_t run_event(int argc, char **argv)
 
 static esp_err_t cmd_ui_extra(int argc, char **argv)
 {
+    // What is asked for now must not wait behind the boot splash.
+    aka_extra_splash_end();
     if (argc > 1) {
         if (strcmp(argv[1], "progress") == 0) {
             return run_progress(argc, argv);

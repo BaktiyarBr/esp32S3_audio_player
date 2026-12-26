@@ -3,7 +3,8 @@
 // host.
 //
 // Screens that start later may replace or cover the first screen. The splash
-// then puts itself back on top, and uncovers them when its time is over.
+// then puts itself back on top, and uncovers them when its time is over. A
+// `ui` command typed at the console ends it at once.
 #include <stdio.h>
 #include <string.h>
 
@@ -32,7 +33,8 @@
 
 static const char *TAG = "ui";
 
-// Used by the UI task only, after aka_extra_splash_start().
+// Used by the UI task, after aka_extra_splash_start(); the console may ask the
+// splash to leave.
 static struct {
     bool drawn;
     bool done;     // leaving on purpose
@@ -152,4 +154,11 @@ void aka_extra_splash_start(void)
 {
     memset(&splash, 0, sizeof(splash));
     (void)aka_ui_replace("splash");
+}
+
+void aka_extra_splash_end(void)
+{
+    if (aka_extra_visible(AKA_EXTRA_SPLASH)) {
+        leave_splash(aka_extra_port_now_ms());
+    }
 }

@@ -19,7 +19,8 @@
 #define AKA_EXTRA_LOCK_MS 1200         // still there when read 1 s after the key
 #define AKA_EXTRA_METER_PERIOD_MS 66   // 15 pictures a second
 #define AKA_EXTRA_ANIMATION_MS 100     // the other screens that change by time
-#define AKA_EXTRA_CLOSE_RETRY_MS 500   // a close still not done is asked again
+#define AKA_EXTRA_CLOSE_RETRY_MS 500   // a close or open not done is asked again
+#define AKA_EXTRA_ERROR_SETTLE_MS 100  // an asked for error screen is up by then
 #define AKA_EXTRA_PROGRESS_BYTES 64    // of the progress text, with terminator
 #define AKA_EXTRA_CODE_BYTES 11        // "E?? " and a code fill one row
 
@@ -62,6 +63,9 @@ void aka_extra_close(aka_extra_screen_t screen);
 // of date.
 void aka_extra_error_on_screen(void);
 bool aka_extra_progress_over(void);
+// The last error was reported long enough ago for its screen to be up. Before
+// that, a progress screen must not close: its pop could take the error.
+bool aka_extra_error_settled(void);
 // How often the visible screen needs a new picture; 0: only when told.
 uint32_t aka_extra_tick_period_ms(void);
 // One event of the firmware; `data` is its payload (aka_events.h).
@@ -93,6 +97,8 @@ bool aka_extra_close_on_select(const aka_event_key_t *key, aka_extra_screen_t sc
 
 // Boot splash (aka_extra_splash.c): replaces the first screen with the splash.
 void aka_extra_splash_start(void);
+// Leaves the splash, if it is up, before its time is over.
+void aka_extra_splash_end(void);
 
 // Console (aka_extra_console.c): aka_ui's `ui` command is there to hand on to.
 bool aka_extra_console_chained(void);

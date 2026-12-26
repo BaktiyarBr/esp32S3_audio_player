@@ -31,7 +31,10 @@ static void draw_progress(void)
     char text[AKA_EXTRA_PROGRESS_BYTES];
     const int percent = aka_extra_progress_now(text);
     if (aka_extra_progress_over()) {
-        aka_extra_close(AKA_EXTRA_PROGRESS);
+        // Not yet: the ticker draws this screen again.
+        if (aka_extra_error_settled()) {
+            aka_extra_close(AKA_EXTRA_PROGRESS);
+        }
     }
     aka_ui_status_bar();
     aka_ui_header(HEADER_Y, "UPDATE", NULL);

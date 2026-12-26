@@ -153,6 +153,76 @@ static void splash_uncovers_a_screen_shown_over_it(void)
     TEST_ASSERT_EQUAL(1, fake_ui.ui.depth);
 }
 
+static void typed_ui_command_ends_the_splash(void)
+{
+    aka_extra_splash_start();
+    fake_ui_pump();
+
+    console("ui show sources");
+    TEST_ASSERT_EQUAL_STRING("sources", top());
+    run(1500);
+    TEST_ASSERT_EQUAL_STRING("sources", top());
+    TEST_ASSERT_EQUAL(2, fake_ui.ui.depth);
+}
+
+static void typed_progress_is_not_hidden_by_the_splash(void)
+{
+    aka_extra_splash_start();
+    fake_ui_pump();
+
+    console("ui progress 40 Updating");
+
+    TEST_ASSERT_EQUAL_STRING("progress", top());
+    TEST_ASSERT_EQUAL(2, fake_ui.ui.depth);
+}
+
+// An error is up; a retry fails again before the UI has drawn anything.
+static void stale_progress_does_not_take_a_queued_error_with_it(void)
+{
+    console("ui progress 40 Updating");
+    console("ui error E03");
+
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_progress(10, "Again"));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_error("E03"));
+    fake_ui_pump();
+    run(300);
+
+    TEST_ASSERT_EQUAL_STRING("error", top());
+    push_knob();
+    run(300);
+    TEST_ASSERT_EQUAL_STRING("home", top());
+}
+
+static void reports_after_a_closed_warning_open_one_progress_screen(void)
+{
+    inject("batt_critical");
+    push_knob();
+
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_progress(10, "a"));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_progress(20, "b"));
+    fake_ui_pump();
+
+    TEST_ASSERT_EQUAL_STRING("progress", top());
+    TEST_ASSERT_EQUAL(2, fake_ui.ui.depth);
+}
+
+static void charging_screen_does_not_cover_an_update_or_an_error(void)
+{
+    console("ui progress 40 Updating");
+    inject("charging");
+    TEST_ASSERT_EQUAL_STRING("progress", top());
+
+    console("ui error E03");
+    inject("discharging");
+    inject("charging");
+    TEST_ASSERT_EQUAL_STRING("error", top());
+
+    push_knob();
+    run(300);
+    event(AKA_EVENT_PLAY_STOPPED, NULL);
+    TEST_ASSERT_EQUAL_STRING("charging", top());
+}
+
 static void progress_bar_is_filled_to_the_percentage(void)
 {
     console("ui progress 40 Updating");
@@ -191,6 +261,7 @@ static void closing_an_error_leaves_no_progress_screen_behind(void)
     TEST_ASSERT_GREATER_THAN_INT(40, fake_ui_pixels(0, 32, 84, 40));
 
     push_knob();
+    run(300);
     TEST_ASSERT_EQUAL_STRING("home", top());
     TEST_ASSERT_EQUAL(1, fake_ui.ui.depth);
 }
@@ -223,6 +294,7 @@ static void error_survives_redraws_queued_before_it(void)
 
     TEST_ASSERT_EQUAL_STRING("error", top());
     push_knob();
+    run(300);
     TEST_ASSERT_EQUAL_STRING("home", top());
 }
 
@@ -607,6 +679,11 @@ int main(void)
     RUN_TEST(splash_ignores_keys);
     RUN_TEST(splash_stays_over_a_screen_that_replaces_it);
     RUN_TEST(splash_uncovers_a_screen_shown_over_it);
+    RUN_TEST(typed_ui_command_ends_the_splash);
+    RUN_TEST(typed_progress_is_not_hidden_by_the_splash);
+    RUN_TEST(stale_progress_does_not_take_a_queued_error_with_it);
+    RUN_TEST(reports_after_a_closed_warning_open_one_progress_screen);
+    RUN_TEST(charging_screen_does_not_cover_an_update_or_an_error);
     RUN_TEST(progress_bar_is_filled_to_the_percentage);
     RUN_TEST(progress_outside_0_to_100_is_refused);
     RUN_TEST(closing_an_error_leaves_no_progress_screen_behind);

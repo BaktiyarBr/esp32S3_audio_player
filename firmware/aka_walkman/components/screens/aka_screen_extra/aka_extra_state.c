@@ -25,6 +25,9 @@ static struct {
     uint32_t reports;      // progress reports so far
     uint32_t error_after;  // reports made before the latest error
     uint32_t stale_up_to;  // reports that an error on screen has replaced
+    uint32_t error_ms;     // when the latest error was reported
+    bool opening;          // a progress screen is on its way
+    uint32_t opening_ms;
     bool warned;           // the critical battery warning has come up
     bool closing[AKA_EXTRA_SCREEN_COUNT];
     uint32_t closing_ms[AKA_EXTRA_SCREEN_COUNT];
@@ -48,6 +51,7 @@ void aka_extra_shown(aka_extra_screen_t screen, bool shown)
     if (shown) {
         aka_extra_port_lock();
         state.closing[screen] = false;
+        state.opening = state.opening && screen != AKA_EXTRA_PROGRESS;
         aka_extra_port_unlock();
         atomic_fetch_or(&visible, bit);
     } else {
@@ -87,8 +91,8 @@ static void close_if_visible(aka_extra_screen_t screen)
 uint32_t aka_extra_tick_period_ms(void)
 {
     const unsigned meters = 1u << AKA_EXTRA_SPECTRUM | 1u << AKA_EXTRA_VU;
-    const unsigned animated =
-        1u << AKA_EXTRA_SPLASH | 1u << AKA_EXTRA_CHARGING | 1u << AKA_EXTRA_LOCKED;
+    const unsigned animated = 1u << AKA_EXTRA_SPLASH | 1u << AKA_EXTRA_CHARGING |
+                              1u << AKA_EXTRA_LOCKED | 1u << AKA_EXTRA_PROGRESS;
     const unsigned now = atomic_load(&visible);
     if (now & meters) {
         return AKA_EXTRA_METER_PERIOD_MS;
@@ -121,13 +125,16 @@ bool aka_extra_charging_idle(void)
 }
 
 // The charging screen opens when "charging and idle" starts to hold. A key
-// closes it, and it stays closed until that stops and starts again.
+// closes it, and it stays closed until that stops and starts again. It does not
+// open over an update or an error; the next change asks again.
 static void charging_changed(void)
 {
     const bool wanted = aka_extra_charging_idle();
+    const bool blocked =
+        aka_extra_visible(AKA_EXTRA_PROGRESS) || aka_extra_visible(AKA_EXTRA_ERROR);
     aka_extra_port_lock();
-    const bool starts = wanted && !state.charge_wanted;
-    state.charge_wanted = wanted;
+    const bool starts = wanted && !blocked && !state.charge_wanted;
+    state.charge_wanted = wanted && (state.charge_wanted || !blocked);
     aka_extra_port_unlock();
     if (!wanted) {
         close_if_visible(AKA_EXTRA_CHARGING);
@@ -240,8 +247,10 @@ esp_err_t aka_ui_error(const char *code)
     char kept[AKA_EXTRA_CODE_BYTES];
     memset(kept, 0, sizeof(kept));
     snprintf(kept, sizeof(kept), "%s", code);
+    const uint32_t now = aka_extra_port_now_ms();
     aka_extra_port_lock();
     memcpy(state.error, kept, sizeof(state.error));
+    state.error_ms = now;
     state.error_cleared = false;
     state.error_after = state.reports;
     aka_extra_port_unlock();
@@ -252,6 +261,20 @@ esp_err_t aka_ui_error(const char *code)
     const esp_err_t err = aka_ui_show("error");
     aka_ui_redraw();
     return err;
+}
+
+// A second push before the first progress screen is up would stack two.
+static bool push_due(void)
+{
+    const uint32_t now = aka_extra_port_now_ms();
+    aka_extra_port_lock();
+    const bool due = !state.opening || now - state.opening_ms >= AKA_EXTRA_CLOSE_RETRY_MS;
+    if (due) {
+        state.opening = true;
+        state.opening_ms = now;
+    }
+    aka_extra_port_unlock();
+    return due;
 }
 
 esp_err_t aka_ui_progress(int percent, const char *text)
@@ -277,7 +300,7 @@ esp_err_t aka_ui_progress(int percent, const char *text)
         // the warning included.
         if (!warning_may_be_open) {
             err = aka_ui_show("progress");
-        } else if (!aka_extra_visible(AKA_EXTRA_PROGRESS)) {
+        } else if (!aka_extra_visible(AKA_EXTRA_PROGRESS) && push_due()) {
             err = aka_ui_push("progress");
         }
     }
@@ -300,6 +323,15 @@ bool aka_extra_progress_over(void)
     const bool over = state.reports != 0 && state.reports <= state.stale_up_to;
     aka_extra_port_unlock();
     return over;
+}
+
+bool aka_extra_error_settled(void)
+{
+    const uint32_t now = aka_extra_port_now_ms();
+    aka_extra_port_lock();
+    const bool settled = now - state.error_ms >= AKA_EXTRA_ERROR_SETTLE_MS;
+    aka_extra_port_unlock();
+    return settled;
 }
 
 int aka_extra_progress_now(char text[AKA_EXTRA_PROGRESS_BYTES])
