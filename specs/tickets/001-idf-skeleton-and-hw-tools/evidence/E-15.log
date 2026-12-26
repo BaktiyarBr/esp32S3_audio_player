@@ -1,0 +1,63 @@
+UpdateCTestConfiguration  from :/tmp/claude-1000/s/536754707146/scratchpad/host-build/DartConfiguration.tcl
+Test project /tmp/claude-1000/s/536754707146/scratchpad/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: aka_core.test_events
+
+1: Test command: /tmp/claude-1000/s/536754707146/scratchpad/host-build/aka_core__test_events
+1: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/host-build
+1: Test timeout computed to be: 30
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ac73b1dfe62107922/firmware/aka_walkman/components/aka_core/host_tests/test_events.c:59:test_there_are_24_distinct_ids:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ac73b1dfe62107922/firmware/aka_walkman/components/aka_core/host_tests/test_events.c:60:test_base_is_defined:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ac73b1dfe62107922/firmware/aka_walkman/components/aka_core/host_tests/test_events.c:61:test_payload_structs_exist:PASS
+1: 
+1: -----------------------
+1: 3 Tests 0 Failures 0 Ignored 
+1: OK
+1/3 Test #1: aka_core.test_events .............   Passed    0.00 sec
+test 4
+    Start 4: aka_core.test_shutdown
+
+4: Test command: /tmp/claude-1000/s/536754707146/scratchpad/host-build/aka_core__test_shutdown
+4: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/host-build
+4: Test timeout computed to be: 30
+4: E core: shutdown state rc=ESP_FAIL
+4: W core: shutdown timeout audio
+4: I core: shutdown hardware rc=ESP_OK
+4: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ac73b1dfe62107922/firmware/aka_walkman/components/aka_core/host_tests/test_shutdown.c:72:test_order_and_timeout:PASS
+4: 
+4: -----------------------
+4: 1 Tests 0 Failures 0 Ignored 
+4: OK
+2/3 Test #4: aka_core.test_shutdown ...........   Passed    0.20 sec
+test 5
+    Start 5: aka_core.test_shutdown_overlap
+
+5: Test command: /tmp/claude-1000/s/536754707146/scratchpad/host-build/aka_core__test_shutdown_overlap
+5: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/host-build
+5: Test timeout computed to be: 30
+5: I core: shutdown state rc=ESP_OK
+5: I core: shutdown hardware rc=ESP_OK
+5: I core: shutdown state rc=ESP_OK
+5: I core: shutdown hardware rc=ESP_OK
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ac73b1dfe62107922/firmware/aka_walkman/components/aka_core/host_tests/test_shutdown_overlap.c:66:test_second_caller_waits_for_the_first:PASS
+5: 
+5: -----------------------
+5: 1 Tests 0 Failures 0 Ignored 
+5: OK
+3/3 Test #5: aka_core.test_shutdown_overlap ...   Passed    0.20 sec
+
+The following tests passed:
+	aka_core.test_events
+	aka_core.test_shutdown
+	aka_core.test_shutdown_overlap
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.41 sec
+rc=0
