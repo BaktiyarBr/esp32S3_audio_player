@@ -1,0 +1,10 @@
+menu "aka_codec_wma"
+
+    config AKA_CODEC_WMA
+        bool "WMA decoder"
+        default y
+        help
+            Windows Media Audio 1 and 2 in ASF files (.wma). Turn off to drop
+            the decoder from the image.
+
+endmenu

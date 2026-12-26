@@ -1,0 +1,16 @@
+Command: firmware/aka_walkman/tools/hwlog.sh -f 25 "aswitch"
+Exit code: 0
+I (1201) app_init: App version:      ad4a8c5
+I (1205) app_init: Compile time:     Dec 26 2026 19:50:59
+I (1210) app_init: ELF file SHA256:  40a850546...
+I (1446) audio: ring_kb=4096 psram=1 feed core=1
+I (1452) aka_walkman: boot ok
+aka> aswitch
+OK
+I (1516) cs43131: format rate=44100 bits=24 clk=pll
+I (2734) cs43131: format rate=96000 bits=24 clk=xtal
+I (3786) audio: switch 44100->96000 ok
+I (3895) cs43131: format rate=192000 bits=24 clk=xtal
+I (4928) audio: switch 96000->192000 ok
+I (5036) cs43131: format rate=48000 bits=24 clk=xtal
+I (6128) audio: switch 192000->48000 ok

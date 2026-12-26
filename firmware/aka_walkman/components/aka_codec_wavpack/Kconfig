@@ -1,0 +1,10 @@
+menu "aka_codec_wavpack"
+
+    config AKA_CODEC_WAVPACK
+        bool "WavPack decoder"
+        default y
+        help
+            WavPack files (.wv), lossless or hybrid without the correction file.
+            Turn off to drop the decoder from the image.
+
+endmenu

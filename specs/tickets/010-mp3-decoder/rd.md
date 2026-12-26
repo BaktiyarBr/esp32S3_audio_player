@@ -1,6 +1,6 @@
 # 010: MP3 decoder
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 MP3 (MPEG-1/2/2.5 Layer III) decoder, CBR and VBR, ID3v2 header skipping, with the LAME encoder delay and padding exposed for gapless playback. 

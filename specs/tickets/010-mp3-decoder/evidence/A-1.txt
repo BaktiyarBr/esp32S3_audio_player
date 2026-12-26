@@ -1,0 +1,39 @@
+$ . ~/lib/esp-idf/export.sh && cd firmware/aka_walkman && idf.py build   (run 1, existing build/ dir, incremental: nothing recompiled)
+exit=0
+-- compiler warning lines (grep "warning:"):
+(none)
+-- last lines:
+Executing action: all (aliases: build)
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/build
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0xf000 build/otadata_ota0.bin 0x120000 build/aka_walkman.bin 0xd20000 build/assets.bin
+or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/build" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"
+
+$ idf.py -B $TMPDIR/r3-fullbuild build   (supplementary full build from empty dir, so every file is compiled)
+exit=0
+-- compiler warning lines (grep "warning:"):
+(none)
+-- other lines naming a warning (CMake configure / partition table, none are compiler warnings):
+46:CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+103:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+118:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+133:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+148:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+162:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+193:WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+196:WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+-- aka_codec_mp3 compile lines:
+[1095/1167] Building C object esp-idf/aka_codec_mp3/CMakeFiles/__idf_aka_codec_mp3.dir/aka_codec_mp3.c.obj
+[1096/1167] Building C object esp-idf/aka_codec_mp3/CMakeFiles/__idf_aka_codec_mp3.dir/aka_mp3_frame.c.obj
+[1097/1167] Building C object esp-idf/aka_codec_mp3/CMakeFiles/__idf_aka_codec_mp3.dir/aka_mp3_stream.c.obj
+[1156/1167] Building C object esp-idf/aka_codec_mp3/CMakeFiles/__idf_aka_codec_mp3.dir/minimp3_impl.c.obj
+-- image size and last lines:
+aka_walkman.bin binary size 0x734c0 bytes. Smallest app partition is 0x100000 bytes. 0x8cb40 bytes (55%) free.
+Project build complete. To flash, run:

@@ -1,0 +1,4 @@
+# The engine holds power management locks while it plays. Without this option
+# they cannot be created. Frequency scaling stays off until something calls
+# esp_pm_configure().
+CONFIG_PM_ENABLE=y

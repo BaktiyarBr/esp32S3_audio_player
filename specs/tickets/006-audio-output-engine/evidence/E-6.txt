@@ -1,0 +1,23 @@
+Command: ctest --test-dir $TMPDIR/host-build -R '^aka_audio\.test_invalid$' -V
+Exit code: 0
+Assertions read in firmware/aka_walkman/components/aka_audio/host_tests/test_invalid.c
+
+2: I audio: ring_kb=512 psram=1 feed core=1
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_invalid.c:97:write_while_closed_is_refused:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_invalid.c:98:zero_length_write_does_nothing:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_invalid.c:99:unsupported_format_keeps_the_stream:PASS
+2: I audio: tap_crc32=688fa2e3 frames=100
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_invalid.c:100:every_listed_format_opens:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_invalid.c:101:full_ring_takes_all_or_nothing:PASS
+2: I audio: tap_crc32=688fa2e3 frames=100
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_invalid.c:102:a_short_stream_plays_on_close:PASS
+2: E audio: dac rate=48000 bits=32 rc=ESP_FAIL
+2: E audio: output open rc=ESP_FAIL
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_invalid.c:103:a_failed_start_is_reported:PASS
+2: 
+2: -----------------------
+2: 7 Tests 0 Failures 0 Ignored 
+2: OK
+1/1 Test #2: aka_audio.test_invalid ...........   Passed    0.00 sec
+The following tests passed:
+100% tests passed out of 1

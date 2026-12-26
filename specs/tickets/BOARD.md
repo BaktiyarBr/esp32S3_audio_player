@@ -5,18 +5,18 @@
 | 003 | SD card driver and FAT/exFAT mount | done | solo | waits for 001, 002: needs skeleton, pins, core services, fixture pack |
 | 004 | Serial command console | done | solo | waits for 001: needs skeleton, pins, core services |
 | 005 | CS43131 DAC driver | done | solo | waits for 004: needs console |
-| 006 | Audio output engine (I2S, buffers, click-free switching) | ready | solo | waits for 005: needs DAC driver |
+| 006 | Audio output engine (I2S, buffers, click-free switching) | done | solo | waits for 005: needs DAC driver |
 | 007 | Power hardware: KILL line, charger and fuel gauge | done | solo | waits for 004: needs console |
 | 008 | Decoder framework with WAV and AIFF | done | solo | waits for 003, 004: needs SD mount, console |
 | 009 | FLAC decoder | ready | solo | waits for 008: needs decoder framework |
-| 010 | MP3 decoder | ready | solo | waits for 008: needs decoder framework |
+| 010 | MP3 decoder | done | solo | waits for 008: needs decoder framework |
 | 011 | AAC, ALAC and MP4 container decoder | ready | solo | waits for 008: needs decoder framework |
 | 012 | Ogg Vorbis, Opus and Matroska audio decoder | ready | solo | waits for 009: needs FLAC |
-| 013 | WavPack, APE and WMA decoders | ready | solo | waits for 008: needs decoder framework |
+| 013 | WavPack, APE and WMA decoders | done | solo | waits for 008: needs decoder framework |
 | 014 | DSD (DSF/DFF) playback via DoP | ready | solo | waits for 006, 008: needs audio engine and its hooks, decoder framework |
 | 015 | Playback engine: queue, transport, playlists | ready | solo | waits for 006, 007, 009: needs audio engine and its hooks, power key and fuel gauge, FLAC |
 | 016 | Gapless playback | ready | solo | waits for 010, 011, 015: needs MP3, AAC/ALAC, player and session interface |
-| 017 | Tags and cover art | ready | solo | waits for 008: needs decoder framework |
+| 017 | Tags and cover art | done | solo | waits for 008: needs decoder framework |
 | 018 | Library index and search | ready | solo | waits for 017: needs tags and cover |
 | 019 | DSP: volume curve, ReplayGain and parametric EQ | ready | solo | waits for 015, 017: needs player and session interface, tags and cover |
 | 020 | Nokia 5110 LCD driver | done | solo | waits for 004: needs console |

@@ -1,0 +1,118 @@
+[0/2] Re-checking globbed directories...
+[1/6] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/partition_table/partition-table.bin /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/aka_walkman.bin
+aka_walkman.bin binary size 0x93ca0 bytes. Smallest app partition is 0x100000 bytes. 0x6c360 bytes (42%) free.
+[2/6] Performing build step for 'bootloader'
+[1/1] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/bootloader && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/bootloader/bootloader.bin
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+[3/6] No install step for 'bootloader'
+[4/6] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build && /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/littlefs_py_venv/bin/python -m littlefs create /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/assets /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/assets.bin -v --fs-size=0x400000 --name-max=64 --block-size=4096
+LittleFS Configuration:
+  Block Size:       4096  /  0x1000
+  Image Size:    4194304  /  0x400000
+  Block Count:      1024
+  Name Max:           64
+  Image:       /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/assets.bin
+Adding Directory: core
+Adding File:      core/version.txt
+[5/6] Completed 'bootloader'
+Adding "flash"'s dependency "all" to list of commands with default set of options.
+Executing action: all (aliases: build)
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build
+Executing "ninja all"...
+Executing action: flash
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build
+Executing "ninja flash"...
+[0/2] Re-checking globbed directories...
+[1/7] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/partition_table/partition-table.bin /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/aka_walkman.bin
+aka_walkman.bin binary size 0x93ca0 bytes. Smallest app partition is 0x100000 bytes. 0x6c360 bytes (42%) free.
+[2/7] Performing build step for 'bootloader'
+[1/1] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/bootloader && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/bootloader/bootloader.bin
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+[3/7] No install step for 'bootloader'
+[4/7] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build && /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/littlefs_py_venv/bin/python -m littlefs create /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/assets /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/assets.bin -v --fs-size=0x400000 --name-max=64 --block-size=4096
+LittleFS Configuration:
+  Block Size:       4096  /  0x1000
+  Image Size:    4194304  /  0x400000
+  Block Count:      1024
+  Name Max:           64
+  Image:       /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/assets.bin
+Adding Directory: core
+Adding File:      core/version.txt
+[5/7] Completed 'bootloader'
+[5/7] Running utility command for flash
+esptool --chip esp32s3 -p /dev/ttyUSB0 -b 460800 --before=default-reset --after=hard-reset write-flash --flash-mode dout --flash-freq 80m --flash-size 32MB 0x0 bootloader/bootloader.bin 0x8000 partition_table/partition-table.bin 0xf000 otadata_ota0.bin 0x120000 aka_walkman.bin 0xd20000 assets.bin --diff-with bootloader/bootloader_flashed.bin partition_table/partition-table_flashed.bin otadata_ota0_flashed.bin aka_walkman_flashed.bin assets_flashed.bin
+esptool v5.6.0
+Serial port /dev/ttyUSB0:
+Connecting....
+Connected to ESP32-S3 on /dev/ttyUSB0:
+Chip type:          ESP32-S3 (QFN56) (revision v0.2)
+Features:           Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz, Embedded PSRAM 16MB (AP_1v8)
+Crystal frequency:  40MHz
+MAC:                d8:85:ac:b8:9d:30
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+Changing baud rate to 460800...
+Changed.
+
+Configuring flash size...
+
+Writing 'bootloader/bootloader.bin' at 0x00000000...
+SHA digest in image updated.
+SHA digest in image updated.
+No changed sectors found, verifying if data is in flash...
+NOTE: Data not found in flash, flashing the whole image...
+Flash will be erased from 0x00000000 to 0x00005fff...
+Compressed 21584 bytes to 13885...
+Writing at 0x00005450 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.0% 13.56kB/13.56kB [0s] 
+Wrote 21584 bytes (13885 compressed) at 0x00000000 in 0.5 seconds (361.8 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Writing 'partition_table/partition-table.bin' at 0x00008000...
+No changed sectors found, verifying if data is in flash...
+'partition_table/partition-table.bin' at 0x00008000 verified.
+
+Writing 'otadata_ota0.bin' at 0x0000f000...
+No changed sectors found, verifying if data is in flash...
+'otadata_ota0.bin' at 0x0000f000 verified.
+
+Writing 'aka_walkman.bin' at 0x00120000...
+No changed sectors found, verifying if data is in flash...
+NOTE: Data not found in flash, flashing the whole image...
+Flash will be erased from 0x00120000 to 0x001b3fff...
+Compressed 605344 bytes to 370051...
+Writing at 0x0012cc82 ━                                4.4% 16.00kB/361.38kB [0s] 
+Writing at 0x00134922 ━━╸                              8.9% 32.00kB/361.38kB [0s] 
+Writing at 0x00139839 ━━━╸                            13.3% 48.00kB/361.38kB [1s] 
+Writing at 0x00140128 ━━━━━                           17.7% 64.00kB/361.38kB [1s] 
+Writing at 0x00146daf ━━━━━━╸                         22.1% 80.00kB/361.38kB [1s] 
+Writing at 0x0015152e ━━━━━━━╸                        26.6% 96.00kB/361.38kB [2s] 
+Writing at 0x00156de2 ━━━━━━━━━                       31.0% 112.00kB/361.38kB [2s] 
+Writing at 0x0015c1b4 ━━━━━━━━━━╸                     35.4% 128.00kB/361.38kB [3s] 
+Writing at 0x00163360 ━━━━━━━━━━━╸                    39.8% 144.00kB/361.38kB [3s] 
+Writing at 0x00168642 ━━━━━━━━━━━━━                   44.3% 160.00kB/361.38kB [3s] 
+Writing at 0x0016d59d ━━━━━━━━━━━━━━╸                 48.7% 176.00kB/361.38kB [4s] 
+Writing at 0x00173929 ━━━━━━━━━━━━━━━╸                53.1% 192.00kB/361.38kB [4s] 
+Writing at 0x00179bd8 ━━━━━━━━━━━━━━━━━               57.6% 208.00kB/361.38kB [5s] 
+Writing at 0x0017fcfd ━━━━━━━━━━━━━━━━━━╸             62.0% 224.00kB/361.38kB [5s] 
+Writing at 0x001861c4 ━━━━━━━━━━━━━━━━━━━╸            66.4% 240.00kB/361.38kB [5s] 
+Writing at 0x0018baf9 ━━━━━━━━━━━━━━━━━━━━━           70.8% 256.00kB/361.38kB [6s] 
+Writing at 0x00191ae8 ━━━━━━━━━━━━━━━━━━━━━━╸         75.3% 272.00kB/361.38kB [6s] 
+Writing at 0x00196e83 ━━━━━━━━━━━━━━━━━━━━━━━╸        79.7% 288.00kB/361.38kB [7s] 
+Writing at 0x0019d45a ━━━━━━━━━━━━━━━━━━━━━━━━━       84.1% 304.00kB/361.38kB [7s] 
+Writing at 0x001a3727 ━━━━━━━━━━━━━━━━━━━━━━━━━━╸     88.5% 320.00kB/361.38kB [7s] 
+Writing at 0x001a9d76 ━━━━━━━━━━━━━━━━━━━━━━━━━━━╸    93.0% 336.00kB/361.38kB [8s] 
+Writing at 0x001b0008 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   97.4% 352.00kB/361.38kB [8s] 
+Writing at 0x001b3ca0 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.0% 361.38kB/361.38kB [8s] 
+Wrote 605344 bytes (370051 compressed) at 0x00120000 in 8.8 seconds (549.2 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Writing 'assets.bin' at 0x00d20000...
+No changed sectors found, verifying if data is in flash...
+'assets.bin' at 0x00d20000 verified.
+
+Hard resetting via RTS pin...
+Done
