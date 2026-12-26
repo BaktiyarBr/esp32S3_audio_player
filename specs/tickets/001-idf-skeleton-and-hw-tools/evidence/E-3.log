@@ -1,0 +1,4 @@
+rc=0
+check_pins: PIN_LCD_BL uses GPIO36, reserved by the octal PSRAM
+check_pins: GPIO1 is assigned to PIN_I2C_SDA and PIN_I2C_SCL
+rc=1

@@ -1,0 +1,9 @@
+menu "aka_core"
+
+    config AKA_DEBUG_I2C_SCAN
+        bool "Scan the I2C bus once at boot"
+        default n
+        help
+            Logs "core: i2c scan" and every address that answers.
+
+endmenu
