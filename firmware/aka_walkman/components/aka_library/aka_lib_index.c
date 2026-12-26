@@ -158,11 +158,15 @@ static esp_err_t make_search(aka_lib_index_t *index)
     for (uint32_t i = 0; i < index->header->track_count; i++) {
         const aka_lib_track_t *t = &index->tracks[i];
         char *title = (char *)at + sizeof(aka_lib_search_t);
-        const size_t length = aka_lib_fold(title, index->pool + t->title);
-        // Titles come from tags and file names, far below this.
-        const aka_lib_search_t entry = {
-            .album = t->album, .artist = t->artist,
-            .length = (uint16_t)(length < UINT16_MAX ? length : UINT16_MAX)};
+        size_t length = aka_lib_fold(title, index->pool + t->title);
+        // Titles from tags and file names are far shorter; an index from
+        // elsewhere may hold anything.
+        if (length > UINT16_MAX) {
+            length = UINT16_MAX;
+            title[length] = '\0';
+        }
+        const aka_lib_search_t entry = {.album = t->album, .artist = t->artist,
+                                        .length = (uint16_t)length};
         memcpy(at, &entry, sizeof(entry));
         at = (uint8_t *)title + length + 1;
     }

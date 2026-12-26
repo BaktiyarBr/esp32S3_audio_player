@@ -200,6 +200,18 @@ static void test_folders_list_subfolders_then_tracks(void)
     TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_FOUND, ask(AKA_LIBRARY_FOLDER, "nowhere", 0, 0));
 }
 
+// A scan never writes such a title, but a file from elsewhere may hold one.
+static void test_a_title_longer_than_search_holds_does_not_upset_it(void)
+{
+    static char title[70000];
+    memset(title, 'a', sizeof(title) - 1);
+    add("", title, "q", "q", 1, 1);
+    add("", "after it", "q", "q", 1, 2);
+    load();
+    TEST_ASSERT_EQUAL_INT(ESP_OK, ask(AKA_LIBRARY_SEARCH, "after", 0, 0));
+    assert_names((const char *const[]){"after it"}, 1);
+}
+
 static void test_an_empty_library(void)
 {
     load();
@@ -293,6 +305,7 @@ int main(void)
     RUN_TEST(test_albums_of_an_artist_or_album_artist);
     RUN_TEST(test_genres_count_their_tracks);
     RUN_TEST(test_folders_list_subfolders_then_tracks);
+    RUN_TEST(test_a_title_longer_than_search_holds_does_not_upset_it);
     RUN_TEST(test_an_empty_library);
     RUN_TEST(test_a_damaged_index_is_refused);
     RUN_TEST(test_a_cut_index_is_refused);
