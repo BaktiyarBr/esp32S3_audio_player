@@ -1,0 +1,9 @@
+# E-6: init time and sound (round 4)
+HUMAN - not run by the tester.
+To do: plug headphones in, power-cycle and listen at the moment of boot.
+Expected: no click or pop; init time below 500 ms from log timestamps.
+
+For reference only, timestamps from the R-2 boot log (the check itself is not judged here):
+I (1368) core: module power init rc=ESP_OK
+I (1411) cs43131: id=0x43131 rev=A1
+I (1426) core: module cs43131 init rc=ESP_OK

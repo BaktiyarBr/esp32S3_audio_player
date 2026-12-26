@@ -1,0 +1,72 @@
+# E-8: DoP switch and shutdown (round 4)
+$ ctest --test-dir /tmp/claude-1000/s/585709054925/scratchpad/t005-host-build -V -R "aka_cs43131\.test_(control|power)$"
+exit code: 0 (host tests on the fake I2C bus, freshly built in A-2)
+
+13: test_control.c:252:test_volume_is_in_half_db_steps:PASS
+13: test_control.c:253:test_volume_outside_the_range_is_clamped_with_a_warning:PASS
+13: test_control.c:254:test_volume_must_be_a_number:PASS
+13: test_control.c:255:test_mute_sets_the_documented_bits:PASS
+13: test_control.c:256:test_gain_profiles_select_out_fs:PASS
+13: test_control.c:257:test_gain_changes_with_the_amplifier_off:PASS
+13: test_control.c:258:test_dop_switches_while_muted:PASS
+13: test_control.c:259:test_dop_keeps_the_users_mute:PASS
+13: test_control.c:260:test_dsd_speed_follows_the_format:PASS
+13: test_control.c:261:test_lost_power_down_report_does_not_block_later_changes:PASS
+13: test_control.c:262:test_same_format_repeats_a_failed_power_up:PASS
+13: test_control.c:263:test_unmute_repeats_a_failed_power_up:PASS
+13: test_control.c:264:test_same_gain_repeats_a_failed_power_up:PASS
+13: test_control.c:265:test_failed_dop_switch_is_repeated:PASS
+13: test_control.c:266:test_repeated_gain_change_brings_the_amplifier_back:PASS
+13: test_control.c:267:test_changes_before_any_sound_leave_the_amplifier_off:PASS
+13: test_control.c:268:test_controls_need_the_dac_on:PASS
+13: 17 Tests 0 Failures 0 Ignored 
+1/2 Test #13: aka_cs43131.test_control .........   Passed    0.00 sec
+16: test_power.c:163:test_init_powers_up_in_order:PASS
+16: test_power.c:164:test_init_configures_quiet_defaults:PASS
+16: test_power.c:165:test_volume_is_set_before_the_amplifier_can_be_powered:PASS
+16: test_power.c:166:test_no_ack_fails_and_leaves_the_dac_off:PASS
+16: test_power.c:167:test_boot_goes_on_without_a_dac:PASS
+16: test_power.c:168:test_power_down_ends_in_reset_with_the_rail_off:PASS
+16: test_power.c:169:test_pll_stops_only_after_the_clock_left_it:PASS
+16: test_power.c:170:test_init_works_again_after_power_down:PASS
+16: test_power.c:171:test_init_when_already_on_changes_nothing:PASS
+16: test_power.c:172:test_shutdown_registry_powers_the_dac_down:PASS
+16: 10 Tests 0 Failures 0 Ignored 
+2/2 Test #16: aka_cs43131.test_power ...........   Passed    0.00 sec
+The following tests passed:
+100% tests passed out of 2
+
+--- assertions that cover the expected result ---
+// Mute before the switch, unmute after it.
+static void assert_switch_is_muted(int start, uint8_t dsd_control)
+{
+    int mute = fake_find_write(CS_REG_PCM_CTL1, 0xEF, start);
+    int change = fake_find_write(CS_REG_DSD_CTL2, dsd_control, start);
+    int unmute = fake_find_write(CS_REG_PCM_CTL1, 0xEC, change);
+    TEST_ASSERT_TRUE(mute >= 0 && change > mute && unmute > change);
+}
+
+static void test_dop_switches_while_muted(void)
+{
+    aka_cs43131_set_format(176400, 24);
+    int start = fake_event_count();
+
+    TEST_ASSERT_EQUAL(ESP_OK, aka_cs43131_set_dop(true));
+    assert_switch_is_muted(start, 0x50);
+
+    start = fake_event_count();
+    TEST_ASSERT_EQUAL(ESP_OK, aka_cs43131_set_dop(false));
+    assert_switch_is_muted(start, 0x02);
+}
+
+static void test_shutdown_registry_powers_the_dac_down(void)
+{
+    aka_cs43131_init();
+    aka_cs43131_mute(false);
+
+    aka_shutdown_run(1000);
+
+    assert_logged("I core: shutdown cs43131 rc=ESP_OK");
+    TEST_ASSERT_TRUE(fake_reset_asserted());
+    TEST_ASSERT_FALSE(fake_rail_on());
+}

@@ -1,0 +1,150 @@
+# E-9: detect and load logic (round 4)
+$ ctest --test-dir /tmp/claude-1000/s/585709054925/scratchpad/t005-host-build -V -R "aka_cs43131\.test_(load|control|power)$"
+exit code: 0 (host tests on the fake I2C bus, freshly built in A-2)
+
+13: test_control.c:252:test_volume_is_in_half_db_steps:PASS
+13: test_control.c:253:test_volume_outside_the_range_is_clamped_with_a_warning:PASS
+13: test_control.c:254:test_volume_must_be_a_number:PASS
+13: test_control.c:255:test_mute_sets_the_documented_bits:PASS
+13: test_control.c:256:test_gain_profiles_select_out_fs:PASS
+13: test_control.c:257:test_gain_changes_with_the_amplifier_off:PASS
+13: test_control.c:258:test_dop_switches_while_muted:PASS
+13: test_control.c:259:test_dop_keeps_the_users_mute:PASS
+13: test_control.c:260:test_dsd_speed_follows_the_format:PASS
+13: test_control.c:261:test_lost_power_down_report_does_not_block_later_changes:PASS
+13: test_control.c:262:test_same_format_repeats_a_failed_power_up:PASS
+13: test_control.c:263:test_unmute_repeats_a_failed_power_up:PASS
+13: test_control.c:264:test_same_gain_repeats_a_failed_power_up:PASS
+13: test_control.c:265:test_failed_dop_switch_is_repeated:PASS
+13: test_control.c:266:test_repeated_gain_change_brings_the_amplifier_back:PASS
+13: test_control.c:267:test_changes_before_any_sound_leave_the_amplifier_off:PASS
+13: test_control.c:268:test_controls_need_the_dac_on:PASS
+13: 17 Tests 0 Failures 0 Ignored 
+1/3 Test #13: aka_cs43131.test_control .........   Passed    0.00 sec
+15: test_load.c:196:test_detect_is_set_up_with_the_inverted_pin:PASS
+15: test_load.c:197:test_detect_is_set_up_after_every_init:PASS
+15: test_load.c:198:test_only_the_plug_bit_alone_means_plugged:PASS
+15: test_load.c:199:test_load_is_the_lower_channel:PASS
+15: test_load.c:200:test_both_values_are_reported_with_fractions:PASS
+15: test_load.c:201:test_playing_is_refused:PASS
+15: test_load.c:202:test_paused_audio_is_measured_with_the_amplifier_off:PASS
+15: test_load.c:203:test_empty_jack_is_not_found:PASS
+15: test_load.c:204:test_unplug_during_the_measurement_is_not_found:PASS
+15: test_load.c:205:test_out_of_range_flag_is_an_invalid_response:PASS
+15: test_load.c:206:test_amplifier_on_flag_is_an_invalid_state:PASS
+15: test_load.c:207:test_low_values_without_a_flag_are_rejected:PASS
+15: test_load.c:208:test_the_range_is_8_to_1200_ohm:PASS
+15: test_load.c:209:test_a_broken_transfer_is_logged:PASS
+15: test_load.c:210:test_dac_off_is_an_invalid_state:PASS
+15: 15 Tests 0 Failures 0 Ignored 
+2/3 Test #15: aka_cs43131.test_load ............   Passed    0.00 sec
+16: test_power.c:163:test_init_powers_up_in_order:PASS
+16: test_power.c:164:test_init_configures_quiet_defaults:PASS
+16: test_power.c:165:test_volume_is_set_before_the_amplifier_can_be_powered:PASS
+16: test_power.c:166:test_no_ack_fails_and_leaves_the_dac_off:PASS
+16: test_power.c:167:test_boot_goes_on_without_a_dac:PASS
+16: test_power.c:168:test_power_down_ends_in_reset_with_the_rail_off:PASS
+16: test_power.c:169:test_pll_stops_only_after_the_clock_left_it:PASS
+16: test_power.c:170:test_init_works_again_after_power_down:PASS
+16: test_power.c:171:test_init_when_already_on_changes_nothing:PASS
+16: test_power.c:172:test_shutdown_registry_powers_the_dac_down:PASS
+16: 10 Tests 0 Failures 0 Ignored 
+3/3 Test #16: aka_cs43131.test_power ...........   Passed    0.00 sec
+The following tests passed:
+100% tests passed out of 3
+
+--- assertions that cover the expected result (fake default: status 0x40, 33/31 ohm) ---
+void tearDown(void)
+{
+    TEST_ASSERT_TRUE(fake_hv_never_set());
+    // Off after every case.
+    TEST_ASSERT_BITS_LOW(0x80, fake_register(CS_REG_HPLOAD));
+}
+static void test_detect_is_set_up_with_the_inverted_pin(void)
+{
+    TEST_ASSERT_TRUE(fake_find_write(CS_REG_HP_DETECT, 0xEA, 0) >= 0);
+}
+static void test_only_the_plug_bit_alone_means_plugged(void)
+{
+    TEST_ASSERT_TRUE(present_for(0x40));
+    TEST_ASSERT_FALSE(present_for(0x20));
+    TEST_ASSERT_FALSE(present_for(0x00));
+    TEST_ASSERT_FALSE(present_for(0x60));
+}
+static void test_load_is_the_lower_channel(void)
+{
+    float ohm = 0;
+
+    TEST_ASSERT_EQUAL(ESP_OK, measure(&ohm));
+
+    TEST_ASSERT_EQUAL_FLOAT(31.0f, ohm);
+    // Both channels, one after the other.
+    TEST_ASSERT_TRUE(fake_find_write(CS_REG_HPLOAD, 0x81, 0) >= 0);
+    TEST_ASSERT_TRUE(fake_find_write(CS_REG_HPLOAD, 0x91, 0) >= 0);
+}
+static void test_playing_is_refused(void)
+{
+    float ohm = 0;
+    aka_cs43131_set_format(48000, 24);
+    int start = fake_event_count();
+
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_STATE, measure(&ohm));
+
+    TEST_ASSERT_EQUAL(-1, fake_find_register(CS_REG_HPLOAD, start));
+}
+static void test_empty_jack_is_not_found(void)
+{
+    float ohm = 0;
+    setup.hp_status = 0x20;
+
+    TEST_ASSERT_EQUAL(ESP_ERR_NOT_FOUND, measure(&ohm));
+}
+static void test_out_of_range_flag_is_an_invalid_response(void)
+{
+    float ohm = 0;
+    setup.load_error = 0x10;
+
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_RESPONSE, measure(&ohm));
+}
+static void test_low_values_without_a_flag_are_rejected(void)
+{
+    float ohm = 0;
+    setup.ohm_a = 0.5f;
+    setup.ohm_b = 5.0f;
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_RESPONSE, measure(&ohm));
+
+    setup.ohm_a = 33.0f;
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_RESPONSE, measure(&ohm));
+}
+static void test_gain_profiles_select_out_fs(void)
+{
+    const struct {
+        aka_cs43131_gain_t profile;
+        uint8_t value;
+    } cases[] = {
+        {AKA_CS43131_GAIN_LOW, 0x00},
+        {AKA_CS43131_GAIN_MID, 0x10},
+        {AKA_CS43131_GAIN_HIGH, 0x20},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        TEST_ASSERT_EQUAL(ESP_OK, aka_cs43131_set_gain(cases[i].profile));
+        TEST_ASSERT_EQUAL_HEX8(cases[i].value, fake_register(CS_REG_HP_OUTPUT));
+    }
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG, aka_cs43131_set_gain((aka_cs43131_gain_t)3));
+}
+--- HV mode check used by tearDown (fake_dac.c) ---
+bool fake_hv_never_set(void)
+{
+    for (int i = 0; i < event_count; i++) {
+        if (events[i].kind != FAKE_WRITE) {
+            continue;
+        }
+        if (events[i].reg == CS_REG_CLASS_H && (events[i].value & CLASS_H_HV_EN)) {
+            return false;
+        }
+        if (events[i].reg == CS_REG_HP_OUTPUT && (events[i].value & OUT_FS_MASK) == OUT_FS_MASK) {
+            return false;
+        }
+    }
+    return true;
+}
