@@ -21,9 +21,8 @@
 #define SLACK_PER_SECOND 10
 // How far one may be from the counted position, where there is no number: half
 // of the shortest packet seen, so that a lost one shows and a muxer's uneven
-// times do not; but two steps of the timestamps, for rounding, and 2 ms at the
-// least.
-#define JITTER_TICKS 2
+// times do not; but one and a half steps of the timestamps, for rounding, and
+// 2 ms at the least.
 #define JITTER_PER_SECOND 500
 
 typedef struct {
@@ -41,7 +40,7 @@ typedef struct {
     bool counted;        // position was counted from the start, not asked for
     int64_t clock_sum;   // of timestamp minus counted position
     uint32_t clock_count;
-    int64_t discarded; // frames dropped as the file asked, not yet seen in a timestamp
+    int64_t discarded; // frames dropped as padding since the last timestamp
     uint32_t shortest; // frames of the shortest packet so far; 0 before the first
     bool ended;
     esp_err_t failed; // why nothing more can be decoded
@@ -119,7 +118,7 @@ static int64_t clock_slack(const decoder_t *decoder)
 {
     int64_t slack = decoder->shortest / 2;
     const int64_t least = decoder->track->codec->sample_rate / JITTER_PER_SECOND;
-    const int64_t ticks = (int64_t)JITTER_TICKS * decoder->track->tick;
+    const int64_t ticks = (int64_t)decoder->track->tick * 3 / 2;
     slack = slack > least ? slack : least;
     return slack > ticks ? slack : ticks;
 }
@@ -144,20 +143,19 @@ static esp_err_t place_timed(decoder_t *decoder, const aka_vbs_packet_t *packet)
     }
     if (decoder->clock_count > 0) {
         const int64_t slack = clock_slack(decoder);
+        // Padding is judged by the next timestamp, once: nothing is left over
+        // that a lost packet could later pass as.
+        const int64_t dropped = decoder->discarded;
+        decoder->discarded = 0;
         const int64_t without = apart(decoder, packet->position, decoder->position);
-        const int64_t with =
-            apart(decoder, packet->position, decoder->position + decoder->discarded);
+        const int64_t with = apart(decoder, packet->position, decoder->position + dropped);
         if (with < without && with <= slack) {
             // Counted: positions follow the timestamps, as they do after a seek.
-            decoder->position += decoder->discarded;
-            decoder->discarded = 0;
+            decoder->position += dropped;
             return ESP_OK;
         }
         if (without > slack) {
             return ESP_FAIL;
-        }
-        if (decoder->discarded > slack) {
-            decoder->discarded = 0; // left out
         }
     }
     learn_clock(decoder, packet->position);

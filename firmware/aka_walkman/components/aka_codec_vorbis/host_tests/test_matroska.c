@@ -336,7 +336,9 @@ static void test_padding_in_the_middle(void)
 {
     static const size_t sizes[] = {30};
     static const uint8_t ten_ms[] = {0x00, 0x98, 0x96, 0x80};
-    for (unsigned left_out = 0; left_out < 2; left_out++) {
+    for (unsigned variant = 0; variant < 4; variant++) {
+        const unsigned left_out = variant % 2;
+        const bool lost = variant >= 2; // a later block is missing as well
         const size_t segment = start(&plain);
         size_t body = 0;
         for (unsigned c = 0; c < 40; c++) {
@@ -349,12 +351,18 @@ static void test_padding_in_the_middle(void)
                 element(0x75a2, ten_ms, sizeof(ten_ms));
                 close_element(group);
                 due_ms -= left_out ? 10 : 0;
+            } else if (lost && c == 20) {
+                due_ms += 20;
             } else {
                 simple_block(1, LACING_NONE, 1, sizes);
             }
             close_element(body);
         }
         close_element(segment);
+        if (lost) {
+            frames_of(ESP_FAIL, true);
+            continue;
+        }
         const size_t all = 40 * PACKET_FRAMES - 480;
         TEST_ASSERT_EQUAL_UINT(all, frames_of(ESP_OK, true));
         // A seek from behind the padding says what the timestamps say.
