@@ -1,0 +1,11 @@
+menu "aka_codec_aac"
+
+    config AKA_CODEC_AAC
+        bool "AAC, Apple Lossless and MP4 decoder"
+        default y
+        help
+            Plays .m4a, .mp4, .m4b and .aac files: AAC-LC and HE-AAC v1/v2 with
+            FAAD2 (GPL-2.0-or-later), Apple Lossless with Apple's ALAC code
+            (Apache-2.0). Say n to leave the decoder out of the build.
+
+endmenu

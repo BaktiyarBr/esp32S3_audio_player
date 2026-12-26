@@ -1,0 +1,7 @@
+A-1: cd firmware/aka_walkman && idf.py reconfigure && idf.py build : exit 0
+Code: 826c59d (main d7663c8 merged, after the aka_aac_mp4_ rename). Built with build/ and sdkconfig deleted first.
+compiler 'warning:' lines: 0
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+aka_walkman.bin binary size 0xdf3e0 bytes. Smallest app partition is 0x100000 bytes. 0x20c20 bytes (13%) free.
+Project build complete. To flash, run:
+global symbols defined in more than one libaka_*.a or libmain.a (xtensa nm): none
