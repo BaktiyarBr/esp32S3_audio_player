@@ -20,7 +20,7 @@
 | 018 | Library index and search | ready | solo | waits for 017: needs tags and cover |
 | 019 | DSP: volume curve, ReplayGain and parametric EQ | ready | solo | waits for 015, 017: needs player and session interface, tags and cover |
 | 020 | Nokia 5110 LCD driver | done | solo | waits for 004: needs console |
-| 021 | Input: encoder, keys and buttons | ready | solo | waits for 007: needs power key and fuel gauge |
+| 021 | Input: encoder, keys and buttons | done | solo | waits for 007: needs power key and fuel gauge |
 | 022 | UI framework and widgets | ready | solo | waits for 006, 020, 021: needs audio engine and its hooks, LCD, input |
 | 023 | Now playing screen | ready | solo | waits for 019, 022: needs DSP and volume, UI framework |
 | 024 | Library browse, queue and favourites screens | ready | solo | waits for 015, 018, 022: needs player and session interface, library, UI framework |

@@ -1,6 +1,6 @@
 # 021: Input: encoder, keys and buttons
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_input` reads the rotary encoder, its push switch, the four Cherry MX keys and the one usable tactile button, debounces them, produces press, release, long, double and repeat events, and implements the button lock.
