@@ -70,6 +70,7 @@
 | FR-5 | E-6 |
 | FR-6 | E-5 |
 | NFR-1 | E-1 |
+| edge:dfu | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

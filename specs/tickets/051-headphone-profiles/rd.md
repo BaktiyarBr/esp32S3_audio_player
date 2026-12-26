@@ -12,11 +12,11 @@ Detect headphones and their load, pick a matching gain, and apply an EQ profile 
 - As a listener, I want the player to choose a safe gain for my headphones and apply the right EQ.
 
 ## Functional requirements
-- **FR-1**: Headphone presence and impedance are read from the CS43131's detection features (headphone-load/impedance measurement and jack detect in its datasheet) or, if the jack has a detect switch wired in the netlist, from that GPIO; `hp status` prints `hp: present=<0|1> ohm=<n>`.
-- **FR-2**: Auto gain: below 32 Ω `low`, 32 to 150 Ω `mid`, above 150 Ω `high` (the 250 Ω profile of ticket 005); `Auto` is a setting (default on) with manual `low|mid|high` override; at insertion the volume is limited to the profile's safe start level (default -30 dB) and a toast shows the profile name.
+- **FR-1**: Load detection uses the CS43131 impedance measurement (`aka_cs43131_measure_load`, ticket 005). The board has no usable jack detection: HP_DETECT is tied to ground through R50 and the DAC interrupt pin is unconnected. The load is measured while audio is idle: at boot, before playback starts from stop, and with the menu item `Measure headphones` or `hp measure`. `hp status` prints `hp: present=<0|1> ohm=<n>`; present means 8 to 1000 Ω.
+- **FR-2**: Auto gain: below 32 Ω `low`, 32 to 150 Ω `mid`, above 150 Ω `high` (the 250 Ω profile of ticket 005); `Auto` is a setting (default on) with manual `low|mid|high` override; when the measured load changes to another profile the volume is limited to the profile's safe start level (default -30 dB) and a toast shows the profile name.
 - **FR-3**: Profiles file `/sdcard/.aka/profiles.json` (documented in `docs/profiles.md`): name, impedance range, gain, optional parametric EQ (10 bands: frequency, gain, Q, and a global preamp from the AutoEq format); `profile list|use <name>|off`; selected profile applies through `aka_dsp` and is remembered per name.
-- **FR-4**: A profile import works from the web UI (ticket 037) and from a file copied to the card; AutoEq `ParametricEQ.txt` (`Filter N: ON PK Fc <Hz> Gain <dB> Q <q>`) is accepted by `profile import <path>`.
-- **FR-5**: Unplugging pauses playback and restores the speaker-safe start volume.
+- **FR-4**: AutoEq `ParametricEQ.txt` files (`Filter N: ON PK Fc <Hz> Gain <dB> Q <q>` and `Preamp: <dB> dB`) copied to the card, by hand or through the file page of the web UI (ticket 037), are imported with `profile import <path>` or the menu item `Import profiles`, which imports every `.txt` in `/sdcard/.aka/profiles/`. The profile is named after the file.
+- **FR-5**: If no load is found when playback is about to start, playback still starts, but at the safe start level (-30 dB), and the toast `No headphones?` appears. Unplugging during playback cannot be detected on this board; `docs/profiles.md` says so.
 
 ## Non-functional requirements
 - None
@@ -36,11 +36,16 @@ Detect headphones and their load, pick a matching gain, and apply an EQ profile 
 ## Do not touch
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
-- components/aka_* other than aka_headphones: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_headphones`: owned by other tickets
 
 ## Dependencies
-- 005, 019, 021 (optional)
+- 002 (fixture pack)
+- 005 (DAC driver)
+- 015 (player and session interface)
+- 019 (DSP and volume)
+- 022 (UI framework)
+- 025 (settings registry)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`
-- **Decided by the ticket writer**: If the netlist has no jack-detect pin, detection relies on the DAC; the choice and evidence are written in `docs/profiles.md`
+- **Decided by the ticket writer**: No plug or unplug detection, because the board does not support it

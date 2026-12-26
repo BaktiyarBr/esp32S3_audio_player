@@ -39,11 +39,10 @@
 ### E-5: Bypass is bit-exact (covers FR-4)
 - **Type**: CLI
 - **Steps**:
-  1. `python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd`
-  2. Build with `CONFIG_AKA_AUDIO_TAP=y`
-  3. `firmware/aka_walkman/tools/hwlog.sh -f 30 "eq off" "play /sdcard/test.flac" "stop"`
-  4. expected: python3 firmware/aka_walkman/tools/manifest_get.py $TMPDIR/sd/manifest.json test.flac pcm_crc32_s32
-- **Expected**: `audio: tap_crc32` for the played part equals the CRC of the same frames from the manifest when playing the whole file (play it to the end for this check); with `eq preset Flat` the value is identical.
+  1. Build with `CONFIG_AKA_AUDIO_TAP=y`
+  2. `firmware/aka_walkman/tools/hwlog.sh -f 45 "eq off" "rg off" "play /sdcard/test/flac_44100_16.flac" "@wait 14" "eq on" "eq preset Flat" "play /sdcard/test/flac_44100_16.flac"`
+  3. expected: python3 firmware/aka_walkman/tools/manifest_get.py $TMPDIR/sd/manifest.json test/flac_44100_16.flac pcm_crc32_s32
+- **Expected**: both `audio: tap_crc32=` values equal the manifest value.
 
 ### E-6: Rate change recompute (covers FR-5)
 - **Type**: automated
@@ -54,7 +53,7 @@
 ### E-7: EQ CPU cost (covers FR-6, NFR-1)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 80 "eq preset Warm" "play /sdcard/test/flac_192000_24.flac" "dsp stats"`
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "eq on" "eq preset Warm" "play /sdcard/test/flac_192000_24_long.flac" "@wait 15" "dsp stats"`
 - **Expected**: `dsp: cpu_pct=` at most 40; `underruns=0`.
 
 ### E-8: Smooth changes and listening (covers NFR-2)
@@ -86,6 +85,7 @@
 | FR-6 | E-7 |
 | NFR-1 | E-7 |
 | NFR-2 | E-8 |
+| edge:tags | E-9 |
 
 ## Definition of done
 - [ ] All automated checks pass

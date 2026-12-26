@@ -3,7 +3,7 @@
 **Status:** ready
 
 ## Summary
-MP3 (MPEG-1/2/2.5 Layer III) decoder, CBR and VBR, ID3v2 header skipping, with the LAME encoder delay and padding exposed for gapless playback. Port the decoding approach from the old sketch (`mp3dec`).
+MP3 (MPEG-1/2/2.5 Layer III) decoder, CBR and VBR, ID3v2 header skipping, with the LAME encoder delay and padding exposed for gapless playback. 
 
 ## Why
 Local playback needs these formats. MP3 is the most common lossy format and already works in the old sketch.
@@ -12,8 +12,8 @@ Local playback needs these formats. MP3 is the most common lossy format and alre
 - As a listener, I want MP3 files to play correctly, so that my library works.
 
 ## Functional requirements
-- **FR-1**: The decoder registers with the codec registry (ticket 008) for its file extensions and magic bytes: test/mp3_44100.mp3.
-- **FR-2**: `decode <path>` on each fixture file below prints rate, bits, channels, frames, `rms_l` and `rms_r` in dBFS; rms values are within 0.5 dB of the manifest `rms_dbfs` and `frames` is within 2112 of the manifest frame count.
+- **FR-1**: The decoder registers with the codec registry (ticket 008) for extension `.mp3`, MIME type `audio/mpeg`, an ID3v2 header or an MPEG sync word.
+- **FR-2**: `decode <path>` on `test/mp3_44100.mp3` prints rate, bits, channels, frames, `rms_l` and `rms_r` in dBFS; rms values are within 0.5 dB of the manifest `rms_dbfs` and `frames` is within 2112 of the manifest frame count.
 - **FR-3**: Decoding a 10 s fixture takes at most 50 % of its duration (`decode_ms` <= 5000) with the CPU at 240 MHz and the decoder on core 1.
 - **FR-4**: `decode <path> seek <frame>` seeks to the requested frame (to the nearest earlier decodable frame for lossy formats, within one codec frame) and decodes the rest of the file without error, logging `codec: seek req=<f> got=<g>`.
 - **FR-5**: Damaged or unsupported input returns an error, logs `codec: error <name>` and never crashes or hangs; a truncated stream decodes up to the truncation and then reports `codec: truncated frames=<n>`.
@@ -32,16 +32,19 @@ Local playback needs these formats. MP3 is the most common lossy format and alre
 - Formats of other tickets
 
 ## Affected areas
-- `firmware/aka_walkman/components/aka_codec_mp3/`: new decoder component (registers itself with `AKA_MODULE`)
+- `firmware/aka_walkman/components/aka_codec_mp3/`: new decoder component (registers itself with `AKA_DECODER`)
 
 ## Do not touch
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
-- components/aka_* other than aka_codec_mp3: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_codec_mp3`: owned by other tickets
 
 ## Dependencies
-- 001, 004, 008
+- 002 (fixture pack)
+- 003 (SD mount)
+- 004 (console)
+- 008 (decoder framework)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`
-- **Decided by the ticket writer**: Decoder library must be licence-compatible with GPL-3.0 (the firmware is GPL-3.0 because of the AirPlay reuse); Espressif `esp_audio_codec` (closed binary, Espressif chips only) is acceptable under the AirPlay reference's licence exception
+- **Decided by the ticket writer**: File decoders use only GPL-3.0-compatible open source; the closed `esp_audio_codec` and the Helix decoders are not used, because the firmware also links other GPL code that their licences do not allow; Library: minimp3 (CC0) instead of the old Helix `mp3dec`

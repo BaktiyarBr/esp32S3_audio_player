@@ -18,7 +18,7 @@
   1. `python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd`
   2. Build with `CONFIG_AKA_AUDIO_TAP=y`
   3. `firmware/aka_walkman/tools/hwlog.sh -f 40 "queue clear" "queue add /sdcard/test/gapless_a.flac" "queue add /sdcard/test/gapless_b.flac" "play-queue"`
-  4. expected: python3 firmware/aka_walkman/tools/manifest_get.py $TMPDIR/sd/manifest.json test/gapless_ab gapless_ab_pcm_crc32_s32
+  4. expected: python3 firmware/aka_walkman/tools/manifest_get.py $TMPDIR/sd/manifest.json - gapless_ab_pcm_crc32_s32
 - **Expected**: after `play: queue end`, `audio: tap_crc32=` equals the manifest value and `frames=` equals 882000 (the combined frame count).
 
 ### E-2: Different-rate join (covers FR-3)
@@ -73,6 +73,7 @@
 | FR-5 | E-4 |
 | NFR-1 | E-1 |
 | NFR-2 | E-6 |
+| edge:next | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

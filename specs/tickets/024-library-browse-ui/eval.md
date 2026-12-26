@@ -29,7 +29,7 @@
 - **Type**: CLI
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 30 "ui show tracks" "ui key enc long" "lcd dump"`
-- **Expected**: dump shows `Play next`, `Add to queue`, `Favourite`, `Play album`.
+- **Expected**: dump shows `Play next`, `Add to queue`, `Add to playlist`, `Favourite` (and `Play album` after scrolling).
 
 ### E-4: Queue screen (covers FR-3)
 - **Type**: CLI
@@ -41,13 +41,19 @@
 - **Type**: CLI
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 20 "fav add /sdcard/test.flac" "fav list"`
-- **Expected**: `fav: /sdcard/test.flac` printed; the file `/sdcard/.aka/fav.txt` contains that line (check the card on a PC or `cat` command).
+- **Expected**: `fav: /sdcard/test.flac` printed; the file `/sdcard/.aka/fav.txt` contains that line (`cat /sdcard/.aka/fav.txt`).
 
 ### E-6: Search entry (covers FR-5)
 - **Type**: automated
 - **Steps**:
   1. Host test: key sequence rotate +1 push (a), rotate to OK push
 - **Expected**: query string `a` is submitted exactly once.
+
+### E-8: Playlist editing (covers FR-6)
+- **Type**: CLI
+- **Steps**:
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 30 "pl create ticket24" "pl add ticket24 /sdcard/test.flac" "pl add ticket24 /sdcard/test/flac_44100_16.flac" "pl remove ticket24 0" "cat /sdcard/Playlists/ticket24.m3u8" "pl rename ticket24 t24b" "pl list" "pl delete t24b" "pl list"`
+- **Expected**: `cat` shows only `../test/flac_44100_16.flac`; the first `pl list` has `t24b`, the second does not.
 
 ## Edge case checks
 
@@ -69,8 +75,10 @@
 | FR-3 | E-4 |
 | FR-4 | E-5 |
 | FR-5 | E-6 |
+| FR-6 | E-8 |
+| edge:empty | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-7 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

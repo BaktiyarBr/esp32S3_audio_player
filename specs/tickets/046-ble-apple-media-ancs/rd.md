@@ -12,10 +12,10 @@ iPhone integration without audio: control the phone from the player's keys.
 - As an iPhone user, I want the player's keys to control my phone's music and to see who calls.
 
 ## Functional requirements
-- **FR-1**: After pairing (ticket 030) the player discovers the iPhone's AMS GATT service, subscribes to Player (state, volume), Queue and Track entities (title, artist, album, duration) and shows them on a `Phone` now-playing screen with a `PHONE` source badge.
-- **FR-2**: Remote commands: play/pause, next, previous, volume up/down, like/dislike if offered, mapped to the keys when the Phone screen is active.
+- **FR-1**: After pairing (ticket 030) the player discovers the iPhone's AMS GATT service, subscribes to Player (state, volume), Queue and Track entities (title, artist, album, duration) and publishes them as the session `PHONE` (ticket 015), so the now-playing screen shows them. The main menu item `Phone` activates this session.
+- **FR-2**: Remote commands: play/pause, next, previous, volume up/down, like/dislike if offered, mapped to the session commands while the `PHONE` session is active.
 - **FR-3**: ANCS: incoming notifications are received; calls and messages show a toast with the app name and title for 5 s (`ancs: call from <name>`); notification categories can be switched on/off in the settings menu.
-- **FR-4**: Reconnection and re-subscription happen automatically; AMS/ANCS can be disabled with `ble ams off` and the memory returned.
+- **FR-4**: Reconnection and re-subscription happen automatically; AMS/ANCS can be switched with `ble ams on|off` and the memory returned.
 
 ## Non-functional requirements
 - None
@@ -33,10 +33,14 @@ iPhone integration without audio: control the phone from the player's keys.
 ## Do not touch
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
-- components/aka_* other than aka_ams_ancs: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_ams_ancs`: owned by other tickets
 
 ## Dependencies
-- 030, 022, 023
+- 015 (player and session interface)
+- 022 (UI framework)
+- 023 (now-playing screen)
+- 025 (settings registry)
+- 030 (BLE core)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`

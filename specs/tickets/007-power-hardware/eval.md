@@ -16,13 +16,13 @@
 - **Type**: CLI
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 12 "batt"`
-- **Expected**: line `power: soc=` with a value 0..100 (or `fuel gauge missing`), `mv=` between 3000 and 4300.
+- **Expected**: line `power: soc=` with a value 0..100 (or `fuel gauge missing`), `mv=` between 3000 and 4300, `rate=` and `state=` present.
 
-### E-2: Charger state (covers FR-4)
-- **Type**: CLI
+### E-2: Charge state logic (covers FR-4)
+- **Type**: automated
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 12 "batt"`
-- **Expected**: `charging=1` when USB power is connected and the battery below full, `charging=0` when on battery only; state word printed as `none|charging|done|fault`.
+  1. Host test feeds (soc, rate) reads: (50,+5),(50,+5); (99,0); (50,-8); no ACK
+- **Expected**: states are `charging` only after the second read, then `full`, `discharging`, `unknown`; one event per change.
 
 ### E-3: Dry-run shutdown (covers FR-2)
 - **Type**: CLI
@@ -30,11 +30,11 @@
   1. `firmware/aka_walkman/tools/hwlog.sh -f 14 "power off dry"`
 - **Expected**: log has `power: shutdown sequence done (dry)`, `OK`, and the board stays running (a following `status` still answers).
 
-### E-4: Power key events (covers FR-1)
-- **Type**: human
+### E-4: Power key (covers FR-1)
+- **Type**: automated
 - **Steps**:
-  1. Press the power key briefly, then hold it for 2 s, with the serial log open
-- **Expected**: `power: key short` then `power: key long` lines appear.
+  1. Host test with a fake pin and clock: pin low at boot then released; press 200 ms; press 3000 ms
+- **Expected**: no event for the boot press; DOWN and UP with 200 ms; at 3000 ms `aka_power_off(false)` is called once (fake KILL).
 
 ### E-5: Real power off (covers FR-2)
 - **Type**: human
@@ -54,6 +54,13 @@
   1. `firmware/aka_walkman/tools/hwlog.sh -f 12 "help" "batt"`
 - **Expected**: help lists `batt` and `power off`; `batt` finishes with `OK`; code review confirms the I2C lock is held under 5 ms.
 
+### E-9: Power key and charging on the board (covers FR-1, FR-4)
+- **Type**: human
+- **Steps**:
+  1. Press the knob briefly, then hold it for 3 s
+  2. Switch on again, plug a charger into the battery port, wait 2 minutes, run `batt`
+- **Expected**: the first press only logs; the hold powers off; `state=charging`.
+
 ## Edge case checks
 
 ### E-8: Missing fuel gauge (covers edge:nogauge)
@@ -69,15 +76,16 @@
 ## Traceability
 | Requirement | Evals |
 |-------------|-------|
-| FR-1 | E-4 |
+| FR-1 | E-4, E-9 |
 | FR-2 | E-3, E-5 |
 | FR-3 | E-1 |
-| FR-4 | E-2 |
+| FR-4 | E-2, E-9 |
 | FR-5 | E-6 |
 | FR-6 | E-7 |
 | NFR-1 | E-7 |
+| edge:nogauge | E-8 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-9 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

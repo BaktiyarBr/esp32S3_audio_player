@@ -21,8 +21,9 @@
 ### E-2: High-rate tone (covers FR-3, NFR-1)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 80 "tone 1000 192000 24 60 both" "status"`
-- **Expected**: `audio: tone done` with frames within 1 % of 11520000 and `underruns=0`.
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 90 "tone 1000 192000 24 60 both" "status" "help" "@wait 65" "audio"`
+  2. `firmware/aka_walkman/tools/hwlog.sh -f 20 "tone 1000 352800 24 5 both"`
+- **Expected**: first: `audio: tone done frames=` within 1 % of 11520000 and `underruns=0`; second: frames within 1 % of 1764000 and `underruns=0`.
 
 ### E-3: Rate switching (covers FR-3, FR-4, FR-6)
 - **Type**: CLI
@@ -33,8 +34,8 @@
 ### E-4: Buffer in PSRAM (covers FR-2)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 14 "tone 1000 192000 32 2 both" "status"`
-- **Expected**: `status` shows `heap_psram_free` decreased by at least 4000000 compared with the value printed in a run without the tone call, and the feed task core is logged as `audio: feed core=1`.
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 12`
+- **Expected**: the log has `audio: ring_kb=4096 psram=1 feed core=1`.
 
 ### E-5: Channel and click quality (covers FR-4, FR-6)
 - **Type**: human
@@ -47,6 +48,18 @@
 - **Steps**:
   1. Host test with a fake sink: starve the ring buffer for 100 ms then refill
 - **Expected**: underrun counter is 1, a fade-in is applied (first 10 ms of samples ramp), no samples are repeated.
+
+### E-8: Hooks, sink, taps (covers FR-7, FR-8, FR-9)
+- **Type**: automated
+- **Steps**:
+  1. Host tests with a fake sink: a process function that inverts samples; two taps; the same function with `AKA_AUDIO_BITPERFECT`; switch the sink during playback; built-in CRC tap over a known 1000-frame buffer
+- **Expected**: inverted samples reach the sink, and unchanged samples in bit-perfect mode; both taps see the same frames; after the switch only the new sink receives frames; the CRC equals the CRC-32 computed by the test.
+
+### E-9: Locks, fault, shutdown (covers FR-10, FR-11, FR-12)
+- **Type**: automated
+- **Steps**:
+  1. Host test with fake pm locks and a fake DAC clock: play, stop, clock loss for 200 ms, `aka_audio_restart()`, shutdown registry run
+- **Expected**: locks are taken on play and released on stop; one `AKA_EVENT_AUDIO_FAULT` is posted; playback continues after restart; shutdown fades out and mutes.
 
 ## Edge case checks
 
@@ -69,10 +82,17 @@
 | FR-4 | E-3, E-5 |
 | FR-5 | E-7 |
 | FR-6 | E-1, E-3, E-5 |
+| FR-7 | E-8 |
+| FR-8 | E-8 |
+| FR-9 | E-8 |
+| FR-10 | E-9 |
+| FR-11 | E-9 |
+| FR-12 | E-9 |
 | NFR-1 | E-2 |
 | NFR-2 | E-1 |
+| edge:invalid | E-6 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-7 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-9 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

@@ -22,7 +22,7 @@
 - **Type**: CLI
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "play /sdcard/test.flac" "seek 6000" "ui show lyrics" "lcd dump"`
-- **Expected**: dump shows the lyric line scheduled at 6 s (from `tests/fixtures/lrc/test.lrc`) in the large font; previous and next lines in the small font.
+- **Expected**: dump shows `Line 3` (6 s in `test.lrc`; `Line 4` is accepted if the dump came after 8 s) in the large font; previous and next lines in the small font.
 
 ### E-3: Follows seek (covers FR-2)
 - **Type**: CLI
@@ -39,14 +39,14 @@
 ### E-5: Embedded tags (covers FR-1, FR-4)
 - **Type**: automated
 - **Steps**:
-  1. Host test: ID3 USLT and SYLT frames from the tag fixture generator (ticket 002 may add them; else the test builds them in memory)
+  1. Host test: ID3 USLT and SYLT frames from the tag fixture generator (the test builds them in memory)
 - **Expected**: SYLT preferred over USLT over LRC.
 
-### E-6: Toggle key (covers FR-4)
+### E-6: Menu and back (covers FR-4)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "play /sdcard/test.flac" "ui show now" "ui key enc long" "ui key enc long" "lcd dump"`
-- **Expected**: the now-playing screen is shown again after the second toggle.
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "play /sdcard/test.flac" "ui show now" "ui show lyrics" "ui key mx4 press" "lcd dump"`
+- **Expected**: the now-playing screen is shown again.
 
 ## Edge case checks
 
@@ -67,6 +67,7 @@
 | FR-2 | E-2, E-3 |
 | FR-3 | E-4 |
 | FR-4 | E-5, E-6 |
+| edge:order | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

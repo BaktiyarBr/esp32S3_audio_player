@@ -17,7 +17,7 @@
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 12`
   2. check output
-- **Expected**: log has `sd: mounted fs=` followed by `FAT` or `exFAT`, `size_mb=` greater than 0, `bus=4bit` or `bus=1bit`, `khz=` of 10000 or more.
+- **Expected**: log has `sd: mounted fs=` followed by `FAT` or `exFAT`, `size_mb=` greater than 0, `bus=4bit` or `bus=1bit`, `khz=` of 10000, 20000 or 40000.
 
 ### E-2: No card (covers FR-3)
 - **Type**: human
@@ -51,6 +51,14 @@
   2. subtract timestamp of `core: module aka_sd init` from `sd: mounted`
 - **Expected**: difference below 2000 ms.
 
+### E-8: exFAT and shutdown (covers FR-2, FR-7)
+- **Type**: automated
+- **Steps**:
+  1. Host test: build `components/fatfs` with a RAM disk, format it as exFAT, write and read a file with a UTF-8 name
+  2. `diff -r ~/lib/esp-idf/components/fatfs firmware/aka_walkman/components/fatfs | grep -c "^[<>]"`
+  3. Host test: run the shutdown registry with a mounted fake card
+- **Expected**: the file reads back identical; the diff count is 2 (one changed line); the shutdown handler unmounts the card once.
+
 ## Edge case checks
 
 ### E-7: Unsupported fs and removal (covers edge:fs)
@@ -67,14 +75,16 @@
 | Requirement | Evals |
 |-------------|-------|
 | FR-1 | E-1 |
-| FR-2 | E-1 |
+| FR-2 | E-1, E-8 |
 | FR-3 | E-2, E-5 |
 | FR-4 | E-4 |
 | FR-5 | E-3 |
 | FR-6 | E-5 |
+| FR-7 | E-8 |
 | NFR-1 | E-6 |
+| edge:fs | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-7 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

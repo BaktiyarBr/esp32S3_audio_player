@@ -16,12 +16,12 @@
 - **Type**: human
 - **Steps**:
   1. `mode set usb_dac`, plug into a Linux computer, `aplay -l` and `lsusb -v | grep -i -A5 'Audio'`
-- **Expected**: a card named `aka_walkman` with the six rates and 16/24-bit formats.
+- **Expected**: a card named `aka_walkman`; 16-bit format with six rates, 24-bit format with 44.1, 48, 88.2 and 96 kHz.
 
 ### E-2: Play from host at each rate (covers FR-1, FR-2)
 - **Type**: human
 - **Steps**:
-  1. `speaker-test` or `aplay` a sine at 44.1, 96 and 192 kHz 24-bit from the computer
+  1. `speaker-test` or `aplay` a sine at 44.1 kHz/24-bit, 96 kHz/24-bit and 192 kHz/16-bit from the computer
 - **Expected**: tone audible; `usb: uac rate=` lines for each; no clicks at switches.
 
 ### E-3: iPhone (covers FR-1, FR-5)
@@ -47,7 +47,7 @@
 - **Type**: automated
 - **Steps**:
   1. Host test: descriptor builder output
-- **Expected**: only the listed rates and 16/24-bit appear; no 32-bit format.
+- **Expected**: 24-bit appears only up to 96 kHz; no 32-bit format; no endpoint packet above 1023 bytes.
 
 ## Edge case checks
 
@@ -70,6 +70,7 @@
 | FR-4 | E-5 |
 | FR-5 | E-3 |
 | NFR-1 | E-5 |
+| edge:nohost | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

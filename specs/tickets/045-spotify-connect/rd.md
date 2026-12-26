@@ -13,8 +13,8 @@ Listed in the extended features; heavy, so it is optional.
 
 ## Functional requirements
 - **FR-1**: Behind `CONFIG_AKA_SPOTIFY` (default off). Mode `netclient:spotify` advertises `_spotify-connect._tcp` over mDNS with the device name; login uses the Spotify app's zeroconf flow (no password typed on the player); credentials (reusable blob) are stored in NVS and never logged.
-- **FR-2**: Audio (Ogg Vorbis 96/160/320 kbit/s as offered) is fetched and decoded by the Vorbis decoder (ticket 012) and played through `aka_audio`; volume, play/pause, next and seek from the app work, and title, artist, album and cover appear on the display.
-- **FR-3**: Uses at most 3 MB of PSRAM and 150 KB of internal RAM; with the flag off nothing of it is compiled.
+- **FR-2**: Audio (Ogg Vorbis 96/160/320 kbit/s as offered) is fetched and decoded by the Vorbis decoder (ticket 012) and played through `aka_audio`; volume, play/pause, next and seek from the app work, and title, artist, album and cover are published through the session interface (ticket 015) and appear on the display.
+- **FR-3**: Uses at most 3 MB of PSRAM (on top of the fixed audio ring buffer) and 150 KB of internal RAM; with the flag off nothing of it is compiled.
 - **FR-4**: A short disclaimer is kept in `docs/spotify.md`: it needs a Premium account, is unofficial, and may stop working when Spotify changes its protocol.
 
 ## Non-functional requirements
@@ -36,10 +36,15 @@ Listed in the extended features; heavy, so it is optional.
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
 - Secrets: never print or commit Wi-Fi passwords or API tokens; logs show `***`
-- components/aka_* other than aka_spotify: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_spotify`: owned by other tickets
 
 ## Dependencies
-- 035, 036, 012
+- 012 (Vorbis/Opus)
+- 015 (player and session interface)
+- 017 (tags and cover)
+- 025 (settings registry)
+- 035 (mode manager)
+- 036 (Wi-Fi)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`

@@ -21,8 +21,8 @@
 ### E-2: Sleep timer on board (covers FR-1)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 60 "play /sdcard/test.flac" "sleep 1" "sleep"`
-- **Expected**: `sleep: stops at` a time about one minute ahead; after it playback is paused (`play: event paused`).
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 90 "play /sdcard/test.flac" "sleep 1" "sleep"`
+- **Expected**: `sleep: stops at` about one minute ahead, printed twice; about 60 s later `play: event paused`.
 
 ### E-3: Alarm logic (covers FR-2, FR-3)
 - **Type**: automated
@@ -33,9 +33,9 @@
 ### E-4: Alarm on board (covers FR-2, FR-5)
 - **Type**: CLI
 - **Steps**:
-  1. Wi-Fi checks use an access point the user provides: set `AKA_TEST_SSID` and `AKA_TEST_PASS` in the shell (never written to files or logs); the check is BLOCKED if they are unset
-  2. `firmware/aka_walkman/tools/hwlog.sh -f 120 "wifi connect" "time" "alarm add <time 1 minute ahead> mon,tue,wed,thu,fri,sat,sun /sdcard/test.flac 30"`
-- **Expected**: `alarm: fire` at the set minute, `play: start` with the volume ramping (log `alarm: fade step=<n>`).
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "settings set tz UTC0" "wifi connect" "@wait 15" "time"`
+  2. `firmware/aka_walkman/tools/hwlog.sh 240 "wifi connect" "@wait 15" "time" "alarm add $(date -u -d '+3 minutes' +%H:%M) mon,tue,wed,thu,fri,sat,sun /sdcard/test.flac 30"`
+- **Expected**: `time:` shows `synced=1`; `alarm: fire` at the set minute, `play: start`, and `alarm: fade step=<n>` lines with rising n.
 
 ### E-5: Time not set (covers FR-4)
 - **Type**: CLI
@@ -53,7 +53,7 @@
 - **Type**: CLI
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 20 "ui show alarm" "lcd dump"`
-- **Expected**: dump includes the text `needs power on` (or the agreed short wording documented in the screen source).
+- **Expected**: dump includes the text `needs power on`.
 
 ## Edge case checks
 
@@ -75,6 +75,7 @@
 | FR-3 | E-3 |
 | FR-4 | E-5, E-6, E-7 |
 | FR-5 | E-4, E-6 |
+| edge:tz | E-8 |
 
 ## Definition of done
 - [ ] All automated checks pass

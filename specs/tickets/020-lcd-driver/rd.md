@@ -16,8 +16,8 @@ The whole UI is drawn on this display; the dump makes screen content testable by
 - **FR-1**: Pins and SPI settings come from `board_pins.h` and the old `firmware/player_250ohm/lcd5110.h`; init sequence sets bias, temperature coefficient and contrast; `lcd contrast <0-127>` changes contrast.
 - **FR-2**: Framebuffer API: `aka_lcd_clear`, `pixel`, `line`, `rect` (outline/filled), `invert_rect`, `bitmap` (1-bit, any position), `text(x,y,font,str)`; fonts 6×8 (14×6 grid) and 4×6 (21×8 grid), ASCII 32..126 plus Latin-1 accented letters and a Cyrillic basic set, unknown glyphs drawn as a box.
 - **FR-3**: `aka_lcd_flush()` sends only changed rows/columns (dirty rectangle); a full-screen flush takes at most 5 ms and an unchanged frame sends nothing.
-- **FR-4**: Backlight: `lcd bl <0-100>` sets PWM brightness on the backlight pin (LEDC, 1 kHz+, no flicker visible), default 50.
-- **FR-5**: Console: `lcd test` draws a test pattern, `lcd text <col> <row> <string>` writes with the 6×8 font, `lcd clear`, and `lcd dump`: `lcd dump` prints the 84×48 framebuffer as 48 lines of 84 characters (`#` = pixel on, `.` = off) between `lcd: dump begin` and `lcd: dump end`.
+- **FR-4**: Backlight: `lcd bl <0-100>` sets PWM brightness on the backlight pin (LEDC, 1 kHz or more), default 50. The pin is inverted on this board: IO47 high turns the light off.
+- **FR-5**: Console: `lcd test` draws a test pattern, `lcd text <col> <row> <string>` writes with the 6×8 font, `lcd clear`, `lcd flush` (logs `lcd: flush bytes=<n> ms=<t>`), and `lcd dump`: `lcd dump` prints the 84×48 framebuffer as 48 lines of 84 characters (`#` = pixel on, `.` = off) between `lcd: dump begin` and `lcd: dump end`.
 - **FR-6**: Display update runs from the caller's task; the driver never blocks longer than the SPI transfer (no waits on other drivers).
 
 ## Non-functional requirements
@@ -36,10 +36,11 @@ The whole UI is drawn on this display; the dump makes screen content testable by
 ## Do not touch
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
-- components/aka_* other than aka_lcd: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_lcd`: owned by other tickets
 
 ## Dependencies
-- 001, 004
+- 001 (skeleton, pins, core services)
+- 004 (console)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`

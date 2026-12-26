@@ -21,8 +21,8 @@
 ### E-2: Event timing logic (covers FR-2)
 - **Type**: automated
 - **Steps**:
-  1. Host tests with a fake clock: press 100 ms, press 800 ms, two presses 200 ms apart, hold 2 s
-- **Expected**: events: press/release, press/long/release, press/double, repeat from 500 ms every 150 ms.
+  1. Host tests with a fake clock: MX1 press 100 ms, press 800 ms, two presses 200 ms apart, hold 2 s; encoder push of 200 ms, 1000 ms and 3100 ms via fake power-key events
+- **Expected**: press/release, press/long/release, press/double, repeat from 500 ms every 150 ms; encoder gives `push`, `long`, and no event.
 
 ### E-3: Injected events on board (covers FR-2, FR-5)
 - **Type**: CLI
@@ -34,12 +34,12 @@
 - **Type**: automated
 - **Steps**:
   1. Host test reads `key_map.h` table
-- **Expected**: MX1..MX4, tactile A/B and encoder entries match the default map in the requirement.
+- **Expected**: MX1..MX4, tactile button and encoder entries match the default map in the requirement.
 
 ### E-5: Lock (covers FR-4)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 16 "input log on" "input inject tb long" "input inject mx1 press" "input inject tb long" "input inject mx1 press"`
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 16 "input log on" "input inject mx4 long" "input inject mx1 press" "input inject mx4 long" "input inject mx1 press"`
 - **Expected**: `input: lock=1`, then no delivery of the first mx1 press (`dropped` line), then `input: lock=0` and the second press delivered.
 
 ### E-6: Real keys (covers FR-1, FR-2, FR-3)
@@ -51,16 +51,16 @@
 ### E-7: Latency (covers NFR-1)
 - **Type**: automated
 - **Steps**:
-  1. Host test with fake GPIO and timestamps: pin change to event post
+  1. Host test with fake GPIO, fake ADC and timestamps: pin change to event post
 - **Expected**: at most 15 ms including debounce.
 
 ## Edge case checks
 
-### E-8: Chords (covers edge:chord)
+### E-8: Ladder decoding and chords (covers FR-1, edge:chord)
 - **Type**: automated
 - **Steps**:
-  1. Host test: press MX1 and MX3 within 2 ms
-- **Expected**: two press events are posted.
+  1. Host test feeds ADC fractions 1.0, 0.64, 0.52, 0.41, plus ±0.03 noise, and one single-sample spike
+- **Expected**: none, second key, first key, both keys are decoded in every noisy case; the spike produces no event.
 
 ## Regression checks
 - Host tests still pass (same command as above)
@@ -69,12 +69,13 @@
 ## Traceability
 | Requirement | Evals |
 |-------------|-------|
-| FR-1 | E-1, E-6 |
+| FR-1 | E-1, E-6, E-8 |
 | FR-2 | E-2, E-3, E-6 |
 | FR-3 | E-4, E-6 |
 | FR-4 | E-5 |
 | FR-5 | E-3 |
 | NFR-1 | E-7 |
+| edge:chord | E-8 |
 
 ## Definition of done
 - [ ] All automated checks pass

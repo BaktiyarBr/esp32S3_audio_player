@@ -39,7 +39,7 @@
 ### E-5: Persistence (covers FR-6)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 20 "settings set boot_mode local" "reboot"`
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 20 "settings set boot_mode last" "mode set local" "reboot"`
   2. `firmware/aka_walkman/tools/hwlog.sh 10 "mode get"`
 - **Expected**: `local` after reboot.
 

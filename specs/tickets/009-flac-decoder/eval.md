@@ -16,7 +16,7 @@
 - **Type**: CLI
 - **Steps**:
   1. `python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd` (once)
-  2. `firmware/aka_walkman/tools/hwlog.sh -f 40 "decode /sdcard/test.flac"`
+  2. `firmware/aka_walkman/tools/hwlog.sh -f 80 "decode /sdcard/test.flac"`
   3. compare with: python3 firmware/aka_walkman/tools/manifest_get.py $TMPDIR/sd/manifest.json test.flac pcm_crc32_s32
 - **Expected**: the `crc32=` value in the log equals the manifest value; `rate`, `bits`, `ch` match the manifest.
 

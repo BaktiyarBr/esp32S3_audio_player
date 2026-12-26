@@ -68,6 +68,7 @@
 | FR-3 | E-3 |
 | FR-4 | E-3 |
 | NFR-1 | E-6 |
+| edge:unsupported | E-5 |
 
 ## Definition of done
 - [ ] All automated checks pass

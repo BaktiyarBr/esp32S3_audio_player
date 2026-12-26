@@ -18,7 +18,7 @@
   1. `python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd`
   2. `firmware/aka_walkman/tools/hwlog.sh -f 40 "play /sdcard/test/tag_vorbis.flac" "ui show now" "seek 92000" "lcd dump"`
   3. compare with `tests/golden/now_text.txt` (time digits may differ by 1 s)
-- **Expected**: rows show `FLAC 16/44` (or the file's actual format), `Test Title`, `Test Artist`, a progress bar about 9 % filled, `1:32` and the control row.
+- **Expected**: rows show `FLAC 16/44` (or the file's actual format), `Test Title`, `Test Artist`, a progress bar about 77 % filled (the file is 120 s long), `1:32` and the control row.
 
 ### E-2: Dense layout with cover (covers FR-2)
 - **Type**: CLI
@@ -29,7 +29,7 @@
 ### E-3: Controls (covers FR-3)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "play /sdcard/test.flac" "ui show now" "ui key enc push" "ui key mx3 press" "ui key enc rot +2" "lcd dump"`
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "play /sdcard/test.flac" "ui show now" "ui key enc push" "ui key mx3 press" "ui key enc rot +2" "lcd dump" "session"`
 - **Expected**: playback paused by the push, the next-track log line after mx3, and the volume number in the dump increased.
 
 ### E-4: Badge logic (covers FR-4)
@@ -70,6 +70,7 @@
 | FR-3 | E-3 |
 | FR-4 | E-1, E-4 |
 | FR-5 | E-5 |
+| edge:glyph | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

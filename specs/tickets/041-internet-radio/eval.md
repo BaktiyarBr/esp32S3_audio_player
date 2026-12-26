@@ -16,7 +16,7 @@
 - **Type**: CLI
 - **Steps**:
   1. Wi-Fi checks use an access point the user provides: set `AKA_TEST_SSID` and `AKA_TEST_PASS` in the shell (never written to files or logs); the check is BLOCKED if they are unset
-  2. `python3 firmware/aka_walkman/tools/icy_server.py --file $TMPDIR/sd/test/mp3_44100.mp3 --port 8000 &`
+  2. `python3 firmware/aka_walkman/tools/icy_server.py --file $TMPDIR/sd/test/mp3_44100.mp3 --port 8000 --loop &`
   3. `firmware/aka_walkman/tools/hwlog.sh -f 60 "wifi connect" "radio add test http://<host-ip>:8000/stream" "radio play 0"`
 - **Expected**: `radio: title=` shows the title the server sends within 4 s of play and audio frames are decoded (`underruns=0` after 30 s).
 
@@ -33,11 +33,13 @@
   2. `firmware/aka_walkman/tools/hwlog.sh 60`
 - **Expected**: `radio: reconnect n=1` or higher then audio resumes.
 
-### E-4: HTTPS (covers FR-5)
+### E-4: TLS error (covers FR-5)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 60 "radio add https https://stream.example.invalid/x" "radio play 1"`
-- **Expected**: `radio: tls error` or a name-resolution error, board keeps running (a real HTTPS station is checked by the human step below).
+  1. Create a self-signed certificate: `openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=test -keyout $TMPDIR/k.pem -out $TMPDIR/c.pem`
+  2. Serve it: `python3 firmware/aka_walkman/tools/icy_server.py --file $TMPDIR/sd/test/mp3_44100.mp3 --port 8443 --cert $TMPDIR/c.pem --key $TMPDIR/k.pem &`
+  3. `firmware/aka_walkman/tools/hwlog.sh -f 60 "wifi connect" "@wait 10" "radio add tls https://<host-ip>:8443/stream" "radio list" "radio play 1"` (`<host-ip>` from `ip route get 1.1.1.1`)
+- **Expected**: `radio: tls error`, board keeps running.
 
 ### E-5: Real station (covers FR-1, FR-5)
 - **Type**: human
@@ -79,6 +81,7 @@
 | FR-5 | E-4, E-5 |
 | NFR-1 | E-7 |
 | NFR-2 | E-7 |
+| edge:notaudio | E-8 |
 
 ## Definition of done
 - [ ] All automated checks pass

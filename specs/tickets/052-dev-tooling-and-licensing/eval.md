@@ -73,6 +73,7 @@
 | FR-4 | E-4 |
 | FR-5 | E-5 |
 | FR-6 | E-6 |
+| edge:crlf | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

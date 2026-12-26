@@ -35,7 +35,7 @@
 - **Type**: CLI
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 25 "tags /sdcard/test/tag_vorbis.flac"`
-  2. `python3 firmware/aka_walkman/tools/dither_ref.py $TMPDIR/sd/test/tag_vorbis_cover.jpg` (the generator also saves the cover next to the pack)
+  2. `python3 firmware/aka_walkman/tools/dither_ref.py $TMPDIR/sd/test/tag_cover_ref.jpg`
 - **Expected**: `cover: src=embedded 32x32 crc32=` equals the CRC printed by dither_ref.py.
 
 ### E-5: Folder cover and none (covers FR-3, FR-5)
@@ -61,8 +61,8 @@
 ### E-8: Corrupt and huge (covers edge:corrupt)
 - **Type**: automated
 - **Steps**:
-  1. Host tests: ID3 frame size beyond the tag, FLAC PICTURE with length 9 MB
-- **Expected**: first returns parsed fields and `warn corrupt`; second `cover: too large`.
+  1. Host tests: ID3 frame size beyond the tag, FLAC PICTURE with length 9 MB; a progressive JPEG header of 2000×2000
+- **Expected**: first returns parsed fields and `warn corrupt`; second and third `cover: too large`.
 
 ## Regression checks
 - Host tests still pass (same command as above)
@@ -77,6 +77,7 @@
 | FR-4 | E-4 |
 | FR-5 | E-4, E-5 |
 | NFR-1 | E-7 |
+| edge:corrupt | E-8 |
 
 ## Definition of done
 - [ ] All automated checks pass

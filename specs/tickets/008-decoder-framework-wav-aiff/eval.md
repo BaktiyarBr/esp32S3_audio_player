@@ -30,8 +30,8 @@
 ### E-3: Registry and probe (covers FR-1, FR-2, FR-6)
 - **Type**: automated
 - **Steps**:
-  1. Host tests: register a fake decoder in the test and open `x.fake`; open a WAV renamed to `.bin`; open a file with unknown magic
-- **Expected**: fake decoder opens; renamed WAV opens with `ext mismatch`; unknown returns unsupported.
+  1. Host tests: register a fake decoder in the test and open `x.fake`; open a WAV renamed to `.bin`; open a file with unknown magic; open the same WAV through a non-seekable source with hint `audio/wav`
+- **Expected**: fake decoder opens; renamed WAV opens with `ext mismatch`; unknown returns unsupported; the non-seekable source gives the same samples as the file.
 
 ### E-4: Speed (covers NFR-1)
 - **Type**: CLI
@@ -61,6 +61,7 @@
 | FR-5 | E-1, E-2 |
 | FR-6 | E-3 |
 | NFR-1 | E-4 |
+| edge:errors | E-5 |
 
 ## Definition of done
 - [ ] All automated checks pass

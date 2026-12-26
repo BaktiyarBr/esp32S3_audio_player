@@ -17,7 +17,7 @@
 - **Steps**:
   1. `python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd`
   2. `ls $TMPDIR/sd/test.flac $TMPDIR/sd/test | wc -l`
-- **Expected**: exit 0; every file named in FR-1..FR-3 exists in `$TMPDIR/sd/test/` (test.flac in the root); at most `wv_*` and `ape_*` are absent and appear under `missing` in the manifest.
+- **Expected**: exit 0; every file named in FR-1..FR-3 exists in `$TMPDIR/sd/test/` (test.flac in the root); only `ape_44100_16.ape` may be absent, and then it is under `missing` in the manifest.
 
 ### E-2: Gapless, tag, playlist, edge sets (covers FR-4, FR-5)
 - **Type**: CLI
@@ -25,7 +25,7 @@
   1. `ls $TMPDIR/sd/test | grep -E 'gapless_|tag_|list\.|album\.' | wc -l`
   2. `ls $TMPDIR/sd/test | grep -c -E 'corrupt_truncated|empty|ünï|long_'`
   3. `ffprobe -v error -show_entries format_tags=title,artist,album $TMPDIR/sd/test/tag_vorbis.flac`
-- **Expected**: first count is 10 (gapless_a, gapless_b, gapless_c_48k, tag_id3, tag_vorbis, tag_mp4, list.m3u8, list.pls, album.cue, album.flac); second prints 4; ffprobe shows `Test Title`, `Test Artist`, `Test Album`.
+- **Expected**: first count is 10 (gapless_a, gapless_b, gapless_c_48k, tag_id3, tag_vorbis, tag_mp4, list.m3u8, list.pls, album.cue, album.flac); second prints 4 and `ls $TMPDIR/sd/test | awk 'length($0)>200' | wc -l` prints 1; ffprobe shows `Test Title`, `Test Artist`, `Test Album`.
 
 ### E-3: Manifest complete (covers FR-6)
 - **Type**: automated
@@ -50,12 +50,12 @@
 
 ## Edge case checks
 
-### E-6: Missing encoder and non-empty dir (covers edge:missing)
+### E-6: Missing tool and non-empty dir (covers edge:missing)
 - **Type**: CLI
 - **Steps**:
-  1. `PATH=/usr/bin/nonexistent python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd3; echo rc=$?` (with ffmpeg hidden)
-  2. `python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd; echo rc=$?`
-- **Expected**: first run prints `MISSING:` lines or a clear error about ffmpeg and exits non-zero without a stack trace; second exits 2 saying the directory is not empty.
+  1. `PY=$(command -v python3); mkdir -p $TMPDIR/emptybin; env PATH=$TMPDIR/emptybin "$PY" firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd3; echo rc=$?`
+  2. `python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd; echo rc=$?` (directory already filled by E-1)
+- **Expected**: first prints `error: ffmpeg not found` and `rc=3` with no stack trace; second prints that the directory is not empty and `rc=2`.
 
 ## Regression checks
 - Host tests still pass (same command as above)
@@ -72,6 +72,7 @@
 | FR-7 | E-4 |
 | FR-8 | E-5 |
 | NFR-1 | E-5 |
+| edge:missing | E-6 |
 
 ## Definition of done
 - [ ] All automated checks pass

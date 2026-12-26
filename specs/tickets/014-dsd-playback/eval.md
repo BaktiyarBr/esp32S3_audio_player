@@ -45,6 +45,13 @@
   1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "dsd /sdcard/test/dsd64.dsf"`
 - **Expected**: `underruns=0`.
 
+### E-7: DSD128 (covers FR-1, FR-2)
+- **Type**: CLI
+- **Steps**:
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "dsd /sdcard/test/dsd128.dsf"`
+  2. `python3 firmware/aka_walkman/tools/dop_crc.py $TMPDIR/sd/test/dsd128.dsf`
+- **Expected**: `dsd: dop rate=352800 channels=2 marker_ok=1`, CRC equal to dop_crc.py output, `underruns=0`.
+
 ## Edge case checks
 
 ### E-6: Bad DSD input (covers edge:bad)
@@ -60,15 +67,16 @@
 ## Traceability
 | Requirement | Evals |
 |-------------|-------|
-| FR-1 | E-1, E-2, E-3 |
-| FR-2 | E-1, E-3 |
+| FR-1 | E-1, E-2, E-3, E-7 |
+| FR-2 | E-1, E-3, E-7 |
 | FR-3 | E-1 |
 | FR-4 | E-1, E-2 |
 | FR-5 | E-4 |
 | FR-6 | E-3 |
 | NFR-1 | E-5 |
+| edge:bad | E-6 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-6 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-7 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

@@ -19,12 +19,12 @@
   2. `grep -E 'CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y|CONFIG_SPIRAM_MODE_OCT=y|CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y|CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200' firmware/aka_walkman/sdkconfig | wc -l`
 - **Expected**: build exits 0; the grep prints `4`.
 
-### E-2: Pin map complete and clean (covers FR-2)
+### E-2: Pin map complete and correct (covers FR-2)
 - **Type**: CLI
 - **Steps**:
-  1. `grep -c 'define PIN_' firmware/aka_walkman/main/board_pins.h`
-  2. `grep -E 'PIN_(I2C_SDA|I2C_SCL|DAC_RST|RAIL_1V8|KILL|PWR_INT|I2S_BCLK|I2S_LRCK|I2S_DOUT|SD_CLK|SD_CMD|SD_D0|LCD_RST|LCD_CE|LCD_DC|LCD_DIN|LCD_CLK|LCD_BL|ENC_A|ENC_B)\b' firmware/aka_walkman/main/board_pins.h | wc -l`
-- **Expected**: the first count is at least 28; the second prints `20` or more (every named pin present). Values for I2C SDA=1, SCL=2, DAC_RST=6, RAIL_1V8=48, KILL=41, I2S_BCLK=15, I2S_LRCK=16, I2S_DOUT=7, SD_CLK=38, SD_CMD=42, SD_D0=39, LCD_RST=9, LCD_CE=10, LCD_DC=11, LCD_DIN=12, LCD_CLK=13, LCD_BL=47, ENC_A=18, ENC_B=8 match the old sketch.
+  1. `grep -cE '^#define PIN_|PIN_[A-Z0-9_]+ *= *[0-9]+' firmware/aka_walkman/main/board_pins.h`
+  2. Compare each name and number with the list in FR-2
+- **Expected**: the count is 30 and every value equals the list in FR-2.
 
 ### E-3: check_pins.py good and bad (covers FR-3)
 - **Type**: automated
@@ -41,17 +41,18 @@
 - **Expected**: all 8 named partitions listed; ota_0 and ota_1 have size 6M (0x600000), recovery 1M, assets 4M, coredump 512K; total end offset is at most 32 MB.
 
 ### E-5: Modules register without editing main (covers FR-5)
-- **Type**: CLI
+- **Type**: automated
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 12`
-  2. `git diff --stat HEAD -- firmware/aka_walkman/main/app_main.c | tail -1` after adding a throw-away component with `AKA_MODULE` (the worker's own test module under `tests/`, not committed)
-- **Expected**: the log contains `core: module <name> init rc=ESP_OK` lines in ascending priority order, and `app_main.c` was not edited to register the test module.
+  1. Host test: register three modules with priorities 200, 0 and 100 from separate source files, run the registry
+  2. `firmware/aka_walkman/tools/hwlog.sh -f 12`
+  3. `git diff --name-only HEAD -- firmware/aka_walkman/main` after adding a throw-away component that uses `AKA_MODULE` (then delete it)
+- **Expected**: the test sees order 0, 100, 200; the log shows `core: module <name> init rc=ESP_OK` lines; the diff is empty although the throw-away module logged its init line.
 
 ### E-6: Shared I2C bus (covers FR-6)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 12 "i2cscan"` (the worker adds a small `i2cscan` debug command, or logs a scan at boot behind `CONFIG_AKA_DEBUG_I2C_SCAN`)
-- **Expected**: the log shows `core: i2c scan` followed by at least one address line `0x..` (DAC, fuel gauge or charger respond) and no `I2C` driver error.
+  1. Build with `CONFIG_AKA_DEBUG_I2C_SCAN=y` (option added by this ticket, default n, scans once at boot), then `firmware/aka_walkman/tools/hwlog.sh -f 12`
+- **Expected**: the log shows `core: i2c scan` followed by `0x36` (fuel gauge) and no I2C driver error.
 
 ### E-7: Boot log and timing (covers FR-7)
 - **Type**: CLI
@@ -71,16 +72,36 @@
 ### E-9: hwlog.sh behaviour (covers FR-9)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh 3 "help" | tail -5; echo rc=${PIPESTATUS[0]}`
+  1. `firmware/aka_walkman/tools/hwlog.sh 8 "help" "@wait 2" | tail -5; echo rc=${PIPESTATUS[0]}`
   2. `firmware/aka_walkman/tools/hwlog.sh; echo rc=$?`
-- **Expected**: first run prints board output for about 3 s and `rc=0` (or `NO_BOARD` and `rc=3` when no board); the second prints usage and `rc=2`.
+- **Expected**: first prints board output and `rc=0` (or `NO_BOARD` and `rc=3`, which is BLOCKED); second prints usage and `rc=2`.
 
-### E-10: Boot time and warnings (covers NFR-1)
+### E-10: No warnings (covers NFR-1)
 - **Type**: CLI
 - **Steps**:
-  1. `cd firmware/aka_walkman && idf.py build 2>&1 | grep -c 'warning:'`
-  2. `firmware/aka_walkman/tools/hwlog.sh -f 6 | grep 'boot ok'`
-- **Expected**: warning count is 0 for files under `main/` and `components/aka_*`; the `boot ok` line has a timestamp below 3000 ms.
+  1. `cd firmware/aka_walkman && idf.py fullclean && idf.py build 2>&1 | grep 'warning:' | grep -cE 'main/|components/aka_'`
+- **Expected**: prints 0.
+
+### E-14: Per-component config and screen components (covers FR-10, FR-11)
+- **Type**: CLI
+- **Steps**:
+  1. Add a temporary component `components/screens/aka_screen_tmp/` with one source file and a `sdkconfig.defaults` containing `CONFIG_FREERTOS_USE_TRACE_FACILITY=y`
+  2. `cd firmware/aka_walkman && rm -f sdkconfig && idf.py build && grep -c '^CONFIG_FREERTOS_USE_TRACE_FACILITY=y' sdkconfig && ls build/esp-idf/aka_screen_tmp`
+  3. Delete the temporary component
+- **Expected**: build exits 0, grep prints 1 and the `aka_screen_tmp` build directory exists.
+
+### E-15: Events and shutdown registry (covers FR-12, FR-13)
+- **Type**: automated
+- **Steps**:
+  1. Host test compiles `aka_events.h` and references all 24 ids
+  2. Host test registers shutdown handlers with priorities 300, 0, 100, where the last one sleeps past a 200 ms timeout
+- **Expected**: all ids exist and are distinct; run order is 0, 100, 300 with `core: shutdown timeout` logged for the handler that overruns.
+
+### E-16: Assets partition (covers FR-14)
+- **Type**: CLI
+- **Steps**:
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 12` with `assets/core/version.txt` committed by this ticket
+- **Expected**: the log has `core: assets mounted files=<n>` with n at least 1.
 
 ## Edge case checks
 
@@ -99,9 +120,9 @@
 ### E-13: hwlog lock timeout (covers edge:lock)
 - **Type**: CLI
 - **Steps**:
-  1. In one shell: `flock /tmp/aka_walkman_ttyUSB0.lock sleep 200 &`
-  2. `firmware/aka_walkman/tools/hwlog.sh 3; echo rc=$?` (the worker may shorten the timeout with `HWLOG_LOCK_TIMEOUT=5`)
-- **Expected**: exit code 4 and text `LOCK_TIMEOUT`.
+  1. `LOCK=$(git rev-parse --path-format=absolute --git-common-dir)/aka_walkman_ttyUSB0.lock; flock "$LOCK" sleep 30 &`
+  2. `HWLOG_LOCK_TIMEOUT=5 firmware/aka_walkman/tools/hwlog.sh 3; echo rc=$?`
+- **Expected**: text `LOCK_TIMEOUT` and `rc=4` (the lock is taken before the board check, so this works without a board).
 
 ## Regression checks
 - None (first ticket)
@@ -118,9 +139,17 @@
 | FR-7 | E-7 |
 | FR-8 | E-8 |
 | FR-9 | E-9 |
+| FR-10 | E-14 |
+| FR-11 | E-14 |
+| FR-12 | E-15 |
+| FR-13 | E-15 |
+| FR-14 | E-16 |
 | NFR-1 | E-10 |
+| edge:lock | E-13 |
+| edge:module | E-12 |
+| edge:psram | E-11 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-13 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-16 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

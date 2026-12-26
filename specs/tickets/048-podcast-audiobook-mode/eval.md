@@ -23,7 +23,7 @@
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 60 "play /sdcard/Podcasts/test.flac" "seek 20000" "pause" "reboot"`
   2. `firmware/aka_walkman/tools/hwlog.sh 30 "play /sdcard/Podcasts/test.flac"`
-- **Expected**: `play: start ... pos_ms=` between 14000 and 16000 (the test file is a copy of `test.flac` placed in `/sdcard/Podcasts`; check BLOCKED if it is missing).
+- **Expected**: `play: start ... pos_ms=` between 14000 and 16000 (`Podcasts/test.flac` is part of the fixture pack).
 
 ### E-3: Time stretch quality (covers FR-2, NFR-1)
 - **Type**: automated
@@ -35,7 +35,7 @@
 - **Type**: CLI
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 60 "play /sdcard/Podcasts/test.flac" "speed 2.0" "speed"`
-- **Expected**: `speed: 2.0`; `underruns=0`; core-1 load line `dsp: cpu_pct=` at most 35.
+- **Expected**: `speed: 2.0`; `underruns=0`; `speed: cpu_pct=` at most 35.
 
 ### E-5: Chapters (covers FR-3)
 - **Type**: automated
@@ -76,6 +76,7 @@
 | FR-4 | E-6 |
 | FR-5 | E-4 |
 | NFR-1 | E-3, E-4 |
+| edge:rate | E-8 |
 
 ## Definition of done
 - [ ] All automated checks pass

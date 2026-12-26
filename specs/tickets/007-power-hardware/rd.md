@@ -13,10 +13,10 @@ A portable player needs correct on/off behaviour and battery state. KILL cuts th
 - As the UI, I want battery percentage and charging state.
 
 ## Functional requirements
-- **FR-1**: Power key events from the LTC2954 INT pin are posted as `AKA_EVENT_PWR_SHORT` and `AKA_EVENT_PWR_LONG` (long press threshold 1.5 s).
-- **FR-2**: `aka_power_off(bool dry_run)` runs: post `AKA_EVENT_SHUTDOWN` (listeners stop audio and unmount), wait up to 2 s for listeners to acknowledge, mute and power down the DAC, then drive KILL low (hard cut). With `dry_run` it logs `power: shutdown sequence done (dry)` and does not touch KILL.
-- **FR-3**: Fuel gauge MAX17048 (I2C 0x36): `aka_power_status()` returns state of charge in percent, battery millivolts, `charging`, `vbus_present`. Values are read every 5 s and logged by the console command `batt` as `power: soc=<n> mv=<n> charging=<0|1> vbus=<0|1>`.
-- **FR-4**: Charger BQ25185 status is read as the datasheet in `datasheets/` allows (I2C if present, otherwise its status pins from `board_pins.h`); charge state is one of `none`, `charging`, `done`, `fault`.
+- **FR-1**: `aka_power` alone owns `PIN_PWR_INT` (IO17). The LTC2954 pulls it low while the encoder knob is pressed; this is both the power button and the encoder push. The component posts `AKA_EVENT_PWR_KEY_DOWN` and `AKA_EVENT_PWR_KEY_UP` (with the hold time in ms). When the knob has been held for 3 s it logs `power: hold 3000 ms, powering off` and runs `aka_power_off(false)`. The press that switched the player on is ignored until its release.
+- **FR-2**: `aka_power_off(bool dry_run)` calls `aka_shutdown_run(2000)` (ticket 001) and then drives KILL low (hard cut). With `dry_run` the handlers run too, but KILL is not touched and it logs `power: shutdown sequence done (dry)`.
+- **FR-3**: Fuel gauge MAX17048 (I2C 0x36): `aka_power_status()` returns state of charge in percent, battery millivolts, charge rate in %/h and charge state. Values are read every 5 s; `batt` prints `power: soc=<n> mv=<n> rate=<n> state=<charging|discharging|full|unknown>`.
+- **FR-4**: Charge state is inferred from the fuel gauge, because the BQ25185 has no I2C, its STAT1/STAT2 pins are unconnected and VBUS is not sensed on this board: `charging` when the charge rate is at least +1 %/h for two reads in a row, `full` when soc is at least 98 and the rate is between -1 and +1 %/h, `unknown` when the gauge does not answer, else `discharging`. A change posts `AKA_EVENT_CHARGE_CHANGED`.
 - **FR-5**: Battery events: `AKA_EVENT_BATT_LOW` at 10 %, `AKA_EVENT_BATT_CRITICAL` at 3 % (each once per crossing, with 2 % hysteresis).
 - **FR-6**: Console: `batt`, `power off dry`, `power off` (real cut).
 
@@ -25,7 +25,8 @@ A portable player needs correct on/off behaviour and battery state. KILL cuts th
 
 ## Edge cases & error handling
 - Fuel gauge not responding: log `power: fuel gauge missing`, report soc=-1, no battery events.
-- `power off` with USB power present: the board stays on only if the hardware keeps the rail (J5 jumper); document this in the log message `power: KILL asserted`.
+- `power off` with USB power present behaves the same; the log line before the cut is `power: KILL asserted`.
+- The LTC2954 cuts power by itself after about 6.5 s of holding the knob (C4 = 1 µF); this hardware fallback is documented in the component header.
 - Real `power off` on the bench cuts power: only the user runs it (human check).
 
 ## Out of scope
@@ -38,11 +39,12 @@ A portable player needs correct on/off behaviour and battery state. KILL cuts th
 ## Do not touch
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
-- components/aka_* other than aka_power: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_power`: owned by other tickets
 
 ## Dependencies
-- 001, 004
+- 001 (skeleton, pins, core services)
+- 004 (console)
 
 ## Decisions made
-- **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`
-- **Decided by the ticket writer**: Long press = 1.5 s; Hysteresis 2 %
+- **Agreed with the user**: Holding the encoder knob for 3 s powers the player off; Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`
+- **Decided by the ticket writer**: Hold 3 s to power off; Hysteresis 2 %; charge state may lag by about a minute because the gauge averages its rate

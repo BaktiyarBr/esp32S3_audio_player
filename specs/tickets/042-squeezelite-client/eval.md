@@ -22,14 +22,14 @@
 - **Type**: CLI
 - **Steps**:
   1. Wi-Fi checks use an access point the user provides: set `AKA_TEST_SSID` and `AKA_TEST_PASS` in the shell (never written to files or logs); the check is BLOCKED if they are unset; also `AKA_TEST_LMS`
-  2. `firmware/aka_walkman/tools/hwlog.sh -f 70 "wifi connect" "mode set netclient:lyrion"`
+  2. `firmware/aka_walkman/tools/hwlog.sh -f 700 "wifi connect" "mode set netclient:lyrion"`
 - **Expected**: `lyrion: connected server=` and after starting a track on the server `play`-equivalent log lines; `lyrion: stats underruns=` is 3 or less after 10 minutes.
 
-### E-3: Sync quality (covers FR-3)
+### E-3: Gapless playlist (covers FR-3)
 - **Type**: human
 - **Steps**:
-  1. With two clients (or a client and a reference speaker) playing a click track
-- **Expected**: offset below 10 ms (no audible echo).
+  1. Play an album whose tracks flow into each other from the server
+- **Expected**: no silence or click at the track change.
 
 ### E-4: Server loss (covers FR-4)
 - **Type**: human
@@ -70,6 +70,7 @@
 | FR-4 | E-4 |
 | FR-5 | E-5, E-6 |
 | NFR-1 | E-5 |
+| edge:codec | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

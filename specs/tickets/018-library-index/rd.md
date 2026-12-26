@@ -15,7 +15,7 @@ Browsing a large collection needs an index; scanning on every boot would take mi
 - **FR-1**: `lib scan` walks `/sdcard` for supported extensions, reads tags (ticket 017), and writes the index to `/sdcard/.aka/library.idx` (binary, versioned, string pool). Scan runs in a background task at low priority and logs `lib: scan done tracks=<n> albums=<n> artists=<n> scan_ms=<n>`.
 - **FR-2**: Incremental rescan: unchanged files (same size and modification time) are not re-read; removed files are dropped. `lib scan` on an unchanged card of 500 tracks finishes in under 5 s.
 - **FR-3**: At boot the index is loaded into PSRAM (at most 4 MB for 20 000 tracks) in under 1 s and `lib: loaded tracks=<n>` is logged; if the index is missing or version mismatched, a background scan starts.
-- **FR-4**: Queries (API and console): `lib artists`, `lib albums [artist]`, `lib tracks <album-id>`, `lib genres`, `lib folder <path>`, `lib search <text>` (case-insensitive substring over title, artist and album, Unicode folding for Latin letters), all returning at most 50 results per call with an offset, each query logging `lib: query=<name> results=<n> ms=<n>`.
+- **FR-4**: Queries (API and console): `lib artists`, `lib albums [artist]`, `lib tracks <album-id>`, `lib genres`, `lib folder <path>`, `lib search <text>` (case-insensitive substring over title, artist and album, Unicode folding for Latin letters), `lib stats`, `lib clear` (deletes the index); lists return at most 50 results per call with an offset, each query logging `lib: query=<name> results=<n> ms=<n>`.
 - **FR-5**: Sorting: artists and albums sorted case-insensitively ignoring a leading `The `; tracks sorted by disc, track number, then title.
 - **FR-6**: Scan speed at least 20 files per second on first scan.
 
@@ -39,10 +39,12 @@ Browsing a large collection needs an index; scanning on every boot would take mi
 ## Do not touch
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
-- components/aka_* other than aka_library: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_library`: owned by other tickets
 
 ## Dependencies
-- 017, 003, 002 (library mode)
+- 002 (fixture pack)
+- 003 (SD mount)
+- 017 (tags and cover)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`

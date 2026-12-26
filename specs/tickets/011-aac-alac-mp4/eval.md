@@ -20,13 +20,11 @@
   3. compare with: python3 firmware/aka_walkman/tools/manifest_get.py $TMPDIR/sd/manifest.json test/aac_44100.m4a rms_dbfs
 - **Expected**: `rms_l` and `rms_r` are within 0.5 dB of the manifest values; `frames` within 2112 of the manifest.
 
-### E-2: Decode alac_96000_24.m4a (covers FR-2)
+### E-2: ALAC summary line (covers FR-1)
 - **Type**: CLI
 - **Steps**:
-  1. `python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd` (once)
-  2. `firmware/aka_walkman/tools/hwlog.sh -f 40 "decode /sdcard/test/alac_96000_24.m4a"`
-  3. compare with: python3 firmware/aka_walkman/tools/manifest_get.py $TMPDIR/sd/manifest.json test/alac_96000_24.m4a rms_dbfs
-- **Expected**: `rms_l` and `rms_r` are within 0.5 dB of the manifest values; `frames` within 2112 of the manifest.
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "decode /sdcard/test/alac_96000_24.m4a"`
+- **Expected**: `rate=96000 bits=24 ch=2` and `frames=960000`, then `OK`.
 
 ### E-3: Decode speed (covers FR-3)
 - **Type**: CLI
@@ -68,8 +66,8 @@
 ## Traceability
 | Requirement | Evals |
 |-------------|-------|
-| FR-1 | E-7 |
-| FR-2 | E-1, E-2 |
+| FR-1 | E-2, E-7 |
+| FR-2 | E-1 |
 | FR-3 | E-3 |
 | FR-4 | E-4 |
 | FR-5 | E-7 |

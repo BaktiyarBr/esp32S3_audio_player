@@ -5,6 +5,7 @@
 2. In a fresh worktree run `cd firmware/aka_walkman && idf.py set-target esp32s3` once (skip if `sdkconfig` already exists).
 3. Board checks need the board on `/dev/ttyUSB0`. Run every board command through `firmware/aka_walkman/tools/hwlog.sh`, which takes the board lock. If it exits 3 (`NO_BOARD`), report the check as BLOCKED, not FAIL.
 4. The ticket's own build must come from this worktree: `cd firmware/aka_walkman && idf.py build`.
+5. Checks E-2, E-3, E-5 and E-8 write, so set a password first on the console with `settings set web_password test1234` and add `-u user:test1234` to every write request (`--webdav-user`/`--webdav-pass` for rclone). E-7 clears it first with `settings set web_password ""`.
 
 ## Automated checks
 - `cd firmware/aka_walkman && idf.py build` exits 0 with no compiler warnings in `main/` or `components/aka_*`
@@ -37,7 +38,7 @@
 ### E-4: Path safety (covers FR-2)
 - **Type**: CLI
 - **Steps**:
-  1. `curl -s -o /dev/null -w '%{http_code}' -T $TMPDIR/big.bin 'http://walkman.local/api/files/upload/../evil.bin'`
+  1. `curl --path-as-is -s -o /dev/null -w '%{http_code}' -T $TMPDIR/big.bin 'http://walkman.local/api/files/upload/../evil.bin'`
 - **Expected**: 400 (or 403), no file outside the card path.
 
 ### E-5: WebDAV (covers FR-3)
@@ -56,7 +57,7 @@
 ### E-7: Access control (covers FR-4)
 - **Type**: CLI
 - **Steps**:
-  1. with no password in `local`/`airplay` mode: `curl -s -o /dev/null -w '%{http_code}' -X POST http://walkman.local/api/settings -d '{}'`; after setting a password repeat without and with `-u`
+  1. with no password in `airplay` mode: `curl -s -o /dev/null -w '%{http_code}' -X POST http://walkman.local/api/settings -d '{}'`; after setting a password repeat without and with `-u`
 - **Expected**: 403 without a password configured outside setup mode; 401 without credentials, 200 with.
 
 ### E-8: Update page (covers FR-5)
@@ -92,6 +93,7 @@
 | FR-4 | E-7 |
 | FR-5 | E-8 |
 | NFR-1 | E-9 |
+| edge:upload | E-10 |
 
 ## Definition of done
 - [ ] All automated checks pass

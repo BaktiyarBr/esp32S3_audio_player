@@ -72,6 +72,7 @@
 | FR-4 | E-5 |
 | FR-5 | E-6 |
 | NFR-1 | E-2 |
+| edge:url | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

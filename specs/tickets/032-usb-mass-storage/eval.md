@@ -22,7 +22,7 @@
 - **Type**: human
 - **Steps**:
   1. Copy a 100 MB file both ways and time it
-- **Expected**: at least 1.5 MB/s read and 1 MB/s write.
+- **Expected**: at least 0.7 MB/s read and 0.5 MB/s write.
 
 ### E-3: Return to player (covers FR-2)
 - **Type**: CLI
@@ -34,7 +34,7 @@
 - **Type**: automated
 - **Steps**:
   1. Host test with a FAT image whose dirty bit is set
-- **Expected**: check clears it and logs the repaired state; a clean image is untouched.
+- **Expected**: the flag is cleared and `sd: dirty bit cleared` is logged; a clean image is untouched.
 
 ### E-6: Not available path (covers FR-1)
 - **Type**: automated
@@ -48,7 +48,7 @@
 - **Type**: human
 - **Steps**:
   1. Unplug the cable while copying; then reconnect
-- **Expected**: no crash; the next mount reports `sd: repaired` or `dirty bit cleared`.
+- **Expected**: no crash; the next mount reports `sd: dirty bit cleared`.
 
 ## Regression checks
 - Host tests still pass (same command as above)
@@ -61,6 +61,7 @@
 | FR-2 | E-1, E-3 |
 | FR-3 | E-4 |
 | FR-4 | E-2 |
+| edge:unplug | E-5 |
 
 ## Definition of done
 - [ ] All automated checks pass

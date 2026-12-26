@@ -14,7 +14,7 @@ Lets the player act as a remote speaker and browser for a home music server.
 ## Functional requirements
 - **FR-1**: Mode `netclient:mpd` connects to the MPD protocol (TCP 6600, setting `mpd_server`, optional password): `lib`-style listing of artists, albums and tracks (`list`, `find`, `search`), queue operations (`add`, `clear`, `playid`, `pause`, `next`, `previous`, `seek`) and status (`status`, `currentsong`) with idle notifications.
 - **FR-2**: Audio comes from MPD's HTTP stream output (URL setting `mpd_stream`, e.g. `http://server:8000/mpd.flac`) played by the stream player (ticket 041); starting and stopping playback of MPD starts and stops the player.
-- **FR-3**: The browse screens of ticket 024 can use MPD as a backend through the same query interface; the now-playing screen shows MPD's current song and elapsed time.
+- **FR-3**: A `MPD` screen (list widget of ticket 022) browses artists, albums and tracks and starts playback; through the session interface (ticket 015) the now-playing screen shows MPD's current song and elapsed time.
 - **FR-4**: Protocol parsing is robust: `ACK [error@...]` responses are reported as `mpd: error <text>`; connection loss reconnects every 10 s.
 
 ## Non-functional requirements
@@ -29,15 +29,23 @@ Lets the player act as a remote speaker and browser for a home music server.
 
 ## Affected areas
 - `firmware/aka_walkman/components/aka_mpd/`: new component
+- `firmware/aka_walkman/components/screens/aka_screen_mpd/`: new screen component
+- `firmware/aka_walkman/tools/fake_mpd.py`: test server
 
 ## Do not touch
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
 - Secrets: never print or commit Wi-Fi passwords or API tokens; logs show `***`
-- components/aka_* other than aka_mpd: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_mpd`, `aka_screen_mpd`: owned by other tickets
 
 ## Dependencies
-- 035, 036, 041, 024
+- 015 (player and session interface)
+- 022 (UI framework)
+- 023 (now-playing screen)
+- 025 (settings registry)
+- 035 (mode manager)
+- 036 (Wi-Fi)
+- 041 (HTTP source)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`

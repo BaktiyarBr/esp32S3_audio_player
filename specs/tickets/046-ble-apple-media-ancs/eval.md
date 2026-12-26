@@ -27,7 +27,7 @@
 ### E-3: Remote control (covers FR-2)
 - **Type**: human
 - **Steps**:
-  1. Play music on the iPhone, press the player's play/pause, next and volume keys on the Phone screen
+  1. Play music on the iPhone, press the player's play/pause, next and volume keys while the `PHONE` session is active
 - **Expected**: the iPhone responds to each.
 
 ### E-4: Now playing (covers FR-1)
@@ -67,6 +67,7 @@
 | FR-2 | E-3 |
 | FR-3 | E-2, E-5 |
 | FR-4 | E-6 |
+| edge:idle | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

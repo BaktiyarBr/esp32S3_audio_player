@@ -71,6 +71,7 @@
 | FR-4 | E-1 |
 | FR-5 | E-6 |
 | NFR-1 | E-2 |
+| edge:time | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

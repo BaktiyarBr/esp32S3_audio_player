@@ -18,7 +18,7 @@ RAM and the single USB OTG port cannot serve every feature at once.
 - **FR-3**: Modes: `local` (default, Wi-Fi off), `airplay` (AirPlay + DLNA together), `netclient:<name>` (one of the network clients), `usb_dac`, `usb_storage`, `usb_host`, `setup` (AP portal and web UI). A stack that is not built in is not listed.
 - **FR-4**: Switching must not leak: after going `local -> X -> local` ten times the internal heap is within 8 KB and PSRAM within 64 KB of the starting values.
 - **FR-5**: A mode switch takes at most 3 s for stacks without Wi-Fi association and the player is paused with a fade-out before the switch.
-- **FR-6**: The last mode is stored in settings; at boot, `local` is used unless the setting `boot_mode` says otherwise. `AKA_EVENT_SOURCE_SELECT` from the source picker calls `mode set`.
+- **FR-6**: Setting `boot_mode` is `local` (default), `last` or a mode name; the last mode is stored on every switch. `AKA_EVENT_SOURCE_SELECT` from the source picker calls `mode set`.
 
 ## Non-functional requirements
 - **NFR-1**: Mode switches never cause a panic or watchdog reset.
@@ -29,7 +29,7 @@ RAM and the single USB OTG port cannot serve every feature at once.
 - Two USB roles: `ERR usb busy`.
 
 ## Out of scope
-- The stacks themselves (031-049)
+- The stacks themselves (032-045)
 
 ## Affected areas
 - `firmware/aka_walkman/components/aka_mode/`: new component
@@ -37,10 +37,12 @@ RAM and the single USB OTG port cannot serve every feature at once.
 ## Do not touch
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
-- components/aka_* other than aka_mode: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_mode`: owned by other tickets
 
 ## Dependencies
-- 025, 026 (source picker event)
+- 015 (player and session interface)
+- 025 (settings registry)
+- 026 (event, progress and error screens)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`

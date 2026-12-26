@@ -35,10 +35,10 @@ Part of the target feature set from the reference project.
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
 - KiCad files (`*.kicad_*`, `production/`): hardware design is frozen for this ticket
 - Secrets: never print or commit Wi-Fi passwords or API tokens; logs show `***`
-- components/aka_* other than aka_airplay: owned by other tickets
+- Every other component under `firmware/aka_walkman/components/` than `aka_airplay`: owned by other tickets
 
 ## Dependencies
-- 038
+- 038 (AirPlay)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`

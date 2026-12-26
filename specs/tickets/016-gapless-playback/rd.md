@@ -15,7 +15,7 @@ Albums that flow into each other (live, classical, DJ mixes) are broken by gaps.
 - **FR-1**: `aka_player` opens the next queue entry's decoder at least 3 s before the current one ends and starts feeding it with no silence between the last frame of one track and the first frame of the next when sample rate and bit depth match.
 - **FR-2**: Encoder delay and padding from MP3 (LAME tag, ticket 010) and MP4 (edit list, ticket 011) are trimmed from track start and end; FLAC/WAV need no trimming.
 - **FR-3**: When the rate or bit depth differs, the transition uses the engine's mute-reconfigure-unmute sequence and logs `play: gap_ms=<n>` with n at most 150.
-- **FR-4**: A debug tap (`CONFIG_AKA_AUDIO_TAP`, default n) lets the audio engine log a CRC-32 of all frames pushed since the first `play` as `audio: tap_crc32=<hex> frames=<n>`.
+- **FR-4**: With `CONFIG_AKA_AUDIO_TAP=y` (ticket 006) the CRC covers all frames from the first `play` to `play: queue end`, so a gapless join can be checked bit-exactly.
 - **FR-5**: Gapless can be turned off (`gapless on|off`, default on); with it off, tracks start after a normal start sequence.
 
 ## Non-functional requirements
@@ -32,7 +32,6 @@ Albums that flow into each other (live, classical, DJ mixes) are broken by gaps.
 
 ## Affected areas
 - `firmware/aka_walkman/components/aka_player/`: extend: pre-open, trimming, gap logging
-- `firmware/aka_walkman/components/aka_audio/`: only the tap
 
 ## Do not touch
 - `firmware/player_250ohm/`, `firmware/kill_test/`, `firmware/backup/`: old sketches and images, reference only
@@ -40,7 +39,11 @@ Albums that flow into each other (live, classical, DJ mixes) are broken by gaps.
 - firmware/aka_walkman/components/aka_codec*: other tickets
 
 ## Dependencies
-- 015, 010, 011
+- 002 (fixture pack)
+- 006 (audio engine and its hooks)
+- 010 (MP3)
+- 011 (AAC/ALAC)
+- 015 (player and session interface)
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`

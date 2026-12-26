@@ -71,6 +71,7 @@
 | FR-3 | E-4 |
 | FR-4 | E-5 |
 | FR-5 | E-6 |
+| edge:nobatt | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

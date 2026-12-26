@@ -42,8 +42,9 @@
 ### E-5: Recovery app (covers FR-5)
 - **Type**: human
 - **Steps**:
-  1. Erase `otadata` and ota_0/ota_1 (`esptool.py erase_region`), reboot with the SD update present
-- **Expected**: recovery screen shows `RECOVERY`, installs the update and reboots into the main firmware.
+  1. Put a signed update on the card, run `ota recovery`
+  2. Restart, then power up while holding MX1
+- **Expected**: both times the display shows `RECOVERY`; the update is installed and the main firmware starts.
 
 ### E-6: Power loss (covers FR-6)
 - **Type**: human
@@ -62,6 +63,13 @@
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 120 "ota sd"`
 - **Expected**: log timestamps from the first `ota:` line to `update ok` differ by at most 60000 ms.
+
+### E-10: Recovery size and entry logic (covers FR-5)
+- **Type**: automated
+- **Steps**:
+  1. `cd firmware/recovery && idf.py set-target esp32s3 && idf.py build && stat -c %s build/recovery.bin`
+  2. Host test of the boot decision: MX1 held, not held, both slots invalid
+- **Expected**: build exits 0 and the size is at most 1048576; the decision is recovery, main, recovery.
 
 ## Edge case checks
 
@@ -82,12 +90,13 @@
 | FR-2 | E-2, E-3 |
 | FR-3 | E-2 |
 | FR-4 | E-4 |
-| FR-5 | E-5 |
+| FR-5 | E-5, E-10 |
 | FR-6 | E-6 |
 | FR-7 | E-7 |
 | NFR-1 | E-8 |
+| edge:sig | E-9 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-9 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-10 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

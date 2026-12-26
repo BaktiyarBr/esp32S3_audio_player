@@ -21,20 +21,22 @@
 ### E-2: CPU scaling (covers FR-2)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 80 "play /sdcard/test.flac" "pm status" "stop" "play /sdcard/test/flac_192000_24.flac" "pm status"`
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 80 "play /sdcard/test.flac" "pm status" "stop" "play /sdcard/test/flac_192000_24_long.flac" "@wait 2" "pm status"`
 - **Expected**: `cpu_mhz=160` during the first and `cpu_mhz=240` during the second; `underruns=0`.
 
 ### E-3: Resume from sleep (covers FR-3, NFR-1)
 - **Type**: human
 - **Steps**:
-  1. Pause, wait 90 s, press play
-- **Expected**: audio starts within 500 ms, no pop, volume unchanged.
+  1. Pause, wait 90 s, press MX1
+  2. Pause, wait 90 s, turn the encoder
+- **Expected**: both wake the player; audio starts within 700 ms of the MX1 press (200 ms sampling plus 500 ms), no pop, volume unchanged.
 
 ### E-4: Auto-off (covers FR-4)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 100 "settings set autooff 1" "pause"`
-- **Expected**: after the setting `autooff_test_sec` logic (the worker adds a seconds-based test hook) the log shows `power: shutdown sequence done (dry)` when `CONFIG_AKA_PM_DRYRUN=y`.
+  1. Build with `CONFIG_AKA_PM_DRYRUN=y`
+  2. `firmware/aka_walkman/tools/hwlog.sh -f 90 "settings set autooff 1" "play /sdcard/test.flac" "pause"`
+- **Expected**: about 60 s after `pause` the log has `power: shutdown sequence done (dry)`.
 
 ### E-5: Battery policy logic (covers FR-5)
 - **Type**: automated
@@ -70,6 +72,7 @@
 | FR-5 | E-5 |
 | FR-6 | E-6 |
 | NFR-1 | E-3 |
+| edge:wake | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

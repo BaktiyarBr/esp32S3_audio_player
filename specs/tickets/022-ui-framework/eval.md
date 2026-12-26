@@ -46,14 +46,20 @@
 ### E-6: Redraw cost (covers FR-6, NFR-1)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 20 "ui show demo" "ui key enc rot +1" "play /sdcard/test.flac"`
-- **Expected**: no `ui: slow draw`; no `underruns>0` while the UI redraws.
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 25 "tone 1000 44100 16 12 both" "ui show demo" "ui key enc rot +1" "ui key enc rot +1"`
+- **Expected**: no `ui: slow draw`; `audio: tone done` with `underruns=0`.
 
 ### E-7: Look (covers FR-2)
 - **Type**: human
 - **Steps**:
   1. Open `ui show demo` and move through it
 - **Expected**: readable, consistent with the mockups in `docs/features.md` section 12.
+
+### E-9: Menu and status registration (covers FR-8, FR-9)
+- **Type**: automated
+- **Steps**:
+  1. Host test registers two menu items with orders 20 and 10 and sets the Wi-Fi icon on, then off
+- **Expected**: the menu lists order 10 before 20; the icon pixels appear and disappear.
 
 ## Edge case checks
 
@@ -77,9 +83,12 @@
 | FR-5 | E-3 |
 | FR-6 | E-4, E-6 |
 | FR-7 | E-1 |
+| FR-8 | E-9 |
+| FR-9 | E-9 |
 | NFR-1 | E-6 |
+| edge:empty | E-8 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-9 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

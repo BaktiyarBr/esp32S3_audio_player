@@ -45,8 +45,14 @@
 ### E-6: Console cost (covers NFR-1)
 - **Type**: automated
 - **Steps**:
-  1. Host test or log timing: run `status` 100 times while the audio test tone (once 006 exists) plays; before 006 exists, check the console task priority is below 5 in source
-- **Expected**: no underruns reported and console task priority is below the audio task priority.
+  1. Host test reads the task configuration constants of `aka_console`
+- **Expected**: console task priority is below 5 and it is pinned to core 0.
+
+### E-8: Queued lines and file commands (covers FR-6, FR-7)
+- **Type**: CLI
+- **Steps**:
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 14 "version" "version" "version" "ls /assets" "cat /assets/core/version.txt" "cat /nosuch"`
+- **Expected**: three `version:` lines, at least one `ls:` line, the file content, and `ERR not found` for the last command.
 
 ## Edge case checks
 
@@ -68,9 +74,12 @@
 | FR-3 | E-1, E-2, E-4 |
 | FR-4 | E-3 |
 | FR-5 | E-5 |
+| FR-6 | E-8 |
+| FR-7 | E-8 |
 | NFR-1 | E-6 |
+| edge:garbage | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-7 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

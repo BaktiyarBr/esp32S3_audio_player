@@ -16,7 +16,7 @@
 - **Type**: CLI
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 10`
-- **Expected**: log has `ui: splash shown` and `boot ok` within 4 s of reset.
+- **Expected**: log has `ui: splash shown` and `boot ok` within 3 s of reset.
 
 ### E-2: Spectrum math (covers FR-2)
 - **Type**: automated
@@ -27,7 +27,7 @@
 ### E-3: Spectrum on board (covers FR-2, NFR-1)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "play /sdcard/test.flac" "ui show spectrum" "lcd dump"`
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "play /sdcard/test.flac" "ui show spectrum" "@wait 2" "lcd dump"`
 - **Expected**: dump shows two tall bars near the 1 kHz and 1.5 kHz bands; `underruns=0`.
 
 ### E-4: Source picker (covers FR-3)
@@ -51,7 +51,7 @@
 ### E-7: Lock overlay (covers FR-6)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 20 "input inject tb long" "input inject mx1 press" "lcd dump"`
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 20 "input inject mx4 long" "input inject mx1 press" "lcd dump"`
 - **Expected**: dump shows `LOCKED`.
 
 ### E-8: Look (covers FR-2, FR-4)
@@ -82,6 +82,7 @@
 | FR-5 | E-6 |
 | FR-6 | E-7 |
 | NFR-1 | E-3 |
+| edge:silent | E-9 |
 
 ## Definition of done
 - [ ] All automated checks pass

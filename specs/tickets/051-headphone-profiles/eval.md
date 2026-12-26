@@ -24,11 +24,12 @@
   1. Plug in 32 Ω earphones and 250 Ω headphones in turn, run `hp status`
 - **Expected**: impedance within ±30 % of the nominal values; `present=1`.
 
-### E-3: Insert and unplug (covers FR-2, FR-5)
+### E-3: Swap headphones (covers FR-2, FR-5)
 - **Type**: human
 - **Steps**:
-  1. Plug and unplug during playback
-- **Expected**: toast with the profile name; volume limited on insertion; pause on unplug.
+  1. Stop, swap IEMs for 250 Ω headphones, press play
+  2. Stop, unplug, press play
+- **Expected**: first: toast with profile `high` and volume at the safe level; second: toast `No headphones?`.
 
 ### E-4: Profile parsing (covers FR-3, FR-4)
 - **Type**: automated
@@ -39,8 +40,8 @@
 ### E-5: Apply profile (covers FR-3)
 - **Type**: CLI
 - **Steps**:
-  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "profile import /sdcard/test/autoeq_sample.txt" "profile use sample" "eq"`
-- **Expected**: `eq` shows the imported bands (the sample file is committed in `tests/fixtures/profiles/` and copied to the card).
+  1. `firmware/aka_walkman/tools/hwlog.sh -f 40 "profile import /sdcard/test/autoeq_sample.txt" "profile use autoeq_sample" "eq"`
+- **Expected**: `eq` shows the imported bands (the sample file is part of the fixture pack).
 
 ### E-6: Docs (covers FR-3)
 - **Type**: automated
@@ -68,6 +69,7 @@
 | FR-3 | E-4, E-5, E-6 |
 | FR-4 | E-4 |
 | FR-5 | E-3 |
+| edge:measure | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass

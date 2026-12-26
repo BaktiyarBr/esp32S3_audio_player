@@ -48,6 +48,12 @@
   1. Plug headphones in, power-cycle, listen at the moment of boot
 - **Expected**: no click or pop at boot; init time below 500 ms from log timestamps.
 
+### E-8: DoP switch, load measurement, shutdown (covers FR-6, FR-7)
+- **Type**: automated
+- **Steps**:
+  1. Host test with a fake I2C bus: `set_dop(true)`, `set_dop(false)`, `measure_load` while playing and while idle, shutdown registry run
+- **Expected**: mute is written before and unmute after each DoP switch; measuring while playing returns invalid-state; idle returns the fake value; shutdown ends with reset asserted and the 1.8 V rail off.
+
 ## Edge case checks
 
 ### E-7: No DAC (covers edge:noack)
@@ -68,9 +74,12 @@
 | FR-3 | E-3 |
 | FR-4 | E-4 |
 | FR-5 | E-5 |
+| FR-6 | E-8 |
+| FR-7 | E-8 |
 | NFR-1 | E-6 |
+| edge:noack | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-7 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

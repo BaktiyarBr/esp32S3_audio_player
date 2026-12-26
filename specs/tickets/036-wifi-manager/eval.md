@@ -29,7 +29,7 @@
 ### E-3: Setup portal (covers FR-2)
 - **Type**: human
 - **Steps**:
-  1. With no saved networks `mode set setup`, join `aka_walkman-XXXX` with a phone
+  1. With no saved networks `mode set setup`, join `aka_walkman-XXXX` with a phone using the password on the display
 - **Expected**: portal opens automatically, lists networks, saving joins the network and the AP stops.
 
 ### E-4: mDNS (covers FR-3)
@@ -42,7 +42,7 @@
 - **Type**: automated
 - **Steps**:
   1. Host test: log filter given a line with a password; save 9 networks; password of 64 chars
-- **Expected**: password replaced by `***`; ninth rejected or replaces the oldest per documented rule; 64-char password rejected.
+- **Expected**: password replaced by `***`; the ninth replaces the network unused for longest; 64-char password rejected.
 
 ### E-6: Timing (covers NFR-1)
 - **Type**: CLI
@@ -56,6 +56,12 @@
 - **Steps**:
   1. `firmware/aka_walkman/tools/hwlog.sh -f 30 "wifi status" "ui show settings" "lcd dump"`
 - **Expected**: `local` mode shows `state=off`; settings dump has a `Wi-Fi` row.
+
+### E-9: Wi-Fi on request (covers FR-4)
+- **Type**: automated
+- **Steps**:
+  1. Host test with a fake driver in `local` mode: two `aka_wifi_acquire` calls with different reasons, then both releases; `wifi connect` then a mode change
+- **Expected**: driver starts once, stops only after the second release, and stops on the mode change.
 
 ## Edge case checks
 
@@ -75,11 +81,12 @@
 | FR-1 | E-1, E-2, E-5 |
 | FR-2 | E-3 |
 | FR-3 | E-4 |
-| FR-4 | E-8 |
+| FR-4 | E-8, E-9 |
 | FR-5 | E-8 |
 | NFR-1 | E-5, E-6 |
+| edge:auth | E-7 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-9 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

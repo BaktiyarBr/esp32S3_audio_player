@@ -57,13 +57,19 @@
   1. `firmware/aka_walkman/tools/hwlog.sh -f 60 "play /sdcard/test/flac_192000_24.flac" "settings set volume 40" "settings set volume 41"`
 - **Expected**: `underruns=0`.
 
+### E-9: Registration and secrets (covers FR-7)
+- **Type**: automated
+- **Steps**:
+  1. Host test: register an int setting with range 0..10 and a SECRET string from a test component; set 11; set the secret; list
+- **Expected**: 11 is rejected with `ERR out of range`; the list has both keys and shows `***` for the secret; one change event per accepted set.
+
 ## Edge case checks
 
 ### E-8: Corrupt NVS and missing file (covers edge:nvs)
-- **Type**: human
+- **Type**: automated
 - **Steps**:
-  1. Erase the NVS partition with `esptool.py erase_region` and reboot; delete the resume file and reboot
-- **Expected**: defaults loaded and `settings: nvs error` or `resume skipped` logged; the board boots.
+  1. Host test with a fake NVS that returns errors on open and on read; resume with a saved path that does not exist
+- **Expected**: defaults are used and `settings: nvs error` is logged; `settings: resume skipped` is logged; no crash.
 
 ## Regression checks
 - Host tests still pass (same command as above)
@@ -78,9 +84,11 @@
 | FR-4 | E-4 |
 | FR-5 | E-5 |
 | FR-6 | E-6 |
+| FR-7 | E-9 |
 | NFR-1 | E-7 |
+| edge:nvs | E-8 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-9 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

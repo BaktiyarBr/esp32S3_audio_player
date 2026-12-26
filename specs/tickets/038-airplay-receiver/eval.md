@@ -59,6 +59,12 @@
   1. Host test of the 44.1→48 kHz path with a 1 kHz sine
 - **Expected**: output rate 48000, tone still at 1 kHz ±0.5 %, THD+N below -80 dB.
 
+### E-9: No closed codec (covers FR-1, FR-3)
+- **Type**: CLI
+- **Steps**:
+  1. `grep -rl esp_audio_codec firmware/aka_walkman/components firmware/aka_walkman/dependencies.lock firmware/aka_walkman/build/project_description.json | wc -l`
+- **Expected**: prints 0.
+
 ## Edge case checks
 
 ### E-8: Wi-Fi loss and second sender (covers edge:net)
@@ -74,15 +80,16 @@
 ## Traceability
 | Requirement | Evals |
 |-------------|-------|
-| FR-1 | E-1 |
+| FR-1 | E-1, E-9 |
 | FR-2 | E-2, E-3 |
-| FR-3 | E-3, E-4, E-7 |
+| FR-3 | E-3, E-4, E-7, E-9 |
 | FR-4 | E-5 |
 | FR-5 | E-3, E-6 |
 | FR-6 | E-4 |
 | NFR-1 | E-3 |
+| edge:net | E-8 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All acceptance and edge checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All acceptance and edge checks E-1…E-9 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built
