@@ -1,0 +1,137 @@
+$ ctest --test-dir $TMPDIR/host-build -R aka_dsd -V
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/.job/tmp/host-build/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 27
+    Start 27: aka_dsd.test_play
+
+27: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/.job/tmp/host-build/aka_dsd__test_play
+27: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/.job/tmp/host-build
+27: Test timeout computed to be: 30
+27: I audio: ring_kb=512 psram=1 feed core=1
+27: I dsd: dop rate=176400 channels=2 marker_ok=1
+27: I audio: tap_crc32=3f9c968b frames=64320
+27: I dsd: crc32_first100k=7410335b
+27: I dsd: done frames=10000 underruns=0
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:270:test_plays_dsd64:PASS
+27: I dsd: dop rate=352800 channels=2 marker_ok=1
+27: I audio: tap_crc32=35ab6142 frames=116160
+27: I dsd: crc32_first100k=7410335b
+27: I dsd: done frames=10000 underruns=0
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:271:test_plays_dsd128:PASS
+27: I dsd: dop rate=176400 channels=2 marker_ok=1
+27: I audio: tap_crc32=9c67cad4 frames=119040
+27: I dsd: crc32_first100k=583114e0
+27: I dsd: done frames=65000 underruns=0
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:272:test_crc_covers_the_first_100000_words:PASS
+27: I dsd: dop rate=176400 channels=2 marker_ok=1
+27: I audio: tap_crc32=3f9c968b frames=64320
+27: I dsd: crc32_first100k=7410335b
+27: I dsd: done frames=10000 underruns=0
+27: I dsd: dop rate=352800 channels=2 marker_ok=1
+27: I audio: tap_crc32=35ab6142 frames=116160
+27: I dsd: crc32_first100k=7410335b
+27: I dsd: done frames=10000 underruns=0
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:273:test_two_files_in_a_row:PASS
+27: E dsd: dac format rc=ESP_FAIL
+27: E dsd: dac format rc=ESP_FAIL
+27: E dsd: dac dop on rc=ESP_FAIL
+27: I dsd: dop rate=176400 channels=2 marker_ok=1
+27: I audio: tap_crc32=3f9c968b frames=64320
+27: I dsd: crc32_first100k=7410335b
+27: I dsd: done frames=10000 underruns=0
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:274:test_a_failed_switch_is_repeated:PASS
+27: E dsd: dac dop on rc=ESP_FAIL
+27: E dsd: dac dop on rc=ESP_FAIL
+27: E dsd: dac dop on rc=ESP_FAIL
+27: I dsd: dop rate=176400 channels=2 marker_ok=1
+27: I audio: tap_crc32=3f9c968b frames=64320
+27: I dsd: crc32_first100k=7410335b
+27: I dsd: done frames=10000 underruns=0
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:275:test_a_switch_that_keeps_failing_ends_in_pcm:PASS
+27: E dsd: dac mute rc=ESP_ERR_INVALID_STATE
+27: E dsd: dac mute rc=ESP_ERR_INVALID_STATE
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:276:test_dac_off:PASS
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:277:test_busy_engine_is_left_alone:PASS
+27: I dsd: dop rate=176400 channels=2 marker_ok=1
+27: I audio: tap_crc32=6554b2d1 frames=7680
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:278:test_a_second_file_is_refused_while_one_plays:PASS
+27: E dsd: unsupported rate
+27: E codec: open errno=2
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:279:test_bad_files_leave_the_dac_alone:PASS
+27: E dsd: drain rc=ESP_ERR_TIMEOUT
+27: E audio: output stuck: cut off
+27: I audio: tap_crc32=a9a65355 frames=8160
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:280:test_close_gives_up_on_a_stuck_output:PASS
+27: I dsd: dop rate=176400 channels=2 marker_ok=1
+27: E dsd: write rc=ESP_ERR_TIMEOUT
+27: E audio: output stuck: cut off
+27: I audio: tap_crc32=a9a65355 frames=8160
+27: E dsd: output failed rc=ESP_ERR_TIMEOUT
+27: I dsd: done frames=0 underruns=0
+27: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_play.c:281:test_a_stopped_dac_clock_ends_the_file:PASS
+27: 
+27: -----------------------
+27: 12 Tests 0 Failures 0 Ignored 
+27: OK
+1/3 Test #27: aka_dsd.test_play ................   Passed    0.10 sec
+test 28
+    Start 28: aka_dsd.test_stream
+
+28: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/.job/tmp/host-build/aka_dsd__test_stream
+28: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/.job/tmp/host-build
+28: Test timeout computed to be: 30
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:252:test_parses_dsf_and_dff:PASS
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:253:test_packs_dop_words:PASS
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:254:test_odd_byte_count_is_padded_with_silence:PASS
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:255:test_truncated_file_plays_what_it_holds:PASS
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:256:test_seek:PASS
+28: E dsd: unsupported rate
+28: E dsd: unsupported rate
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:257:test_refuses_dsd256:PASS
+28: E dsd: DST unsupported
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:258:test_refuses_dst:PASS
+28: E dsd: unsupported channels
+28: E dsd: unsupported channels
+28: E dsd: unsupported channels
+28: E dsd: unsupported channels
+28: E dsd: unsupported channels
+28: E dsd: unsupported channels
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:259:test_refuses_other_channel_counts:PASS
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:260:test_refuses_other_files:PASS
+28: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_stream.c:261:test_is_a_decoder:PASS
+28: 
+28: -----------------------
+28: 10 Tests 0 Failures 0 Ignored 
+28: OK
+2/3 Test #28: aka_dsd.test_stream ..............   Passed    0.01 sec
+test 29
+    Start 29: aka_dsd.test_tool
+
+29: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/.job/tmp/host-build/aka_dsd__test_tool
+29: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/.job/tmp/host-build
+29: Test timeout computed to be: 30
+29: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_tool.c:146:test_dsf64:PASS
+29: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_tool.c:147:test_dff64:PASS
+29: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_tool.c:148:test_dsf128:PASS
+29: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a3953fb2561fcf82b/firmware/aka_walkman/components/aka_dsd/host_tests/test_tool.c:149:test_truncated:PASS
+29: 
+29: -----------------------
+29: 4 Tests 0 Failures 0 Ignored 
+29: OK
+3/3 Test #29: aka_dsd.test_tool ................   Passed    0.57 sec
+
+The following tests passed:
+	aka_dsd.test_play
+	aka_dsd.test_stream
+	aka_dsd.test_tool
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.68 sec
+exit=0
