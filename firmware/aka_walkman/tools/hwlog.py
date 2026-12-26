@@ -3,6 +3,7 @@
 
 Run through hwlog.sh, which holds the board lock.
 """
+import os
 import subprocess
 import sys
 import time
@@ -126,7 +127,11 @@ def main(argv: list[str]) -> int:
     try:
         capture(argv[1], seconds, sends)
     except BrokenPipeError:
-        sys.stderr.close()  # the reader went away, e.g. "| head"
+        # The reader went away, e.g. "| head". Send what is still buffered to
+        # /dev/null, or the flush at exit fails again and Python exits 120.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        os.dup2(devnull, sys.stderr.fileno())
     except (serial.SerialException, OSError, subprocess.CalledProcessError) as error:
         print(f"hwlog: {error}", file=sys.stderr)
         return 1
