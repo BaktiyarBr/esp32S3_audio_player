@@ -1,0 +1,10 @@
+cmd: idf.py build (exit 0, incremental: nothing in main/ or components/aka_* recompiled; 0 'warning' lines)
+aka_walkman.bin binary size 0x36770 bytes. Smallest app partition is 0x100000 bytes. 0xc9890 bytes (79%) free.
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+Project build complete. To flash, run:
+supplementary clean build in scratch dir (idf.py -B <tmp> build): exit 0, compiler 'warning:' lines: 0; CMake/partition-table warnings only:
+      5 CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+      1 CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+      1   policy and suppress this warning.
+      1 This warning is for project developers.  Use -Wno-author to suppress it.
+      2 WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?

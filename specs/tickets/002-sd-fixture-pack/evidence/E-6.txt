@@ -1,0 +1,6 @@
+step 1 literal (PY=pyenv shim): env: 'bash': No such file or directory, rc=127 (shim cannot start; tool never ran)
+step 1 with PY=/usr/bin/python3: rc=3, stdout empty, stderr:
+error: ffmpeg not found
+sd3 created: no
+step 2 (non-empty dir): rc=2, stdout empty, stderr:
+error: /tmp/claude-1000/s/536754707146/scratchpad/t002-tester/sd is not empty (use --force)
