@@ -1,6 +1,6 @@
 # 013: WavPack, APE and WMA decoders
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 WavPack (lossless, and hybrid correction ignored), Monkey's Audio (APE) at compression levels up to `high`, and WMA v2 stereo (best effort).

@@ -12,7 +12,7 @@
 | 010 | MP3 decoder | done | solo | waits for 008: needs decoder framework |
 | 011 | AAC, ALAC and MP4 container decoder | ready | solo | waits for 008: needs decoder framework |
 | 012 | Ogg Vorbis, Opus and Matroska audio decoder | ready | solo | waits for 009: needs FLAC |
-| 013 | WavPack, APE and WMA decoders | ready | solo | waits for 008: needs decoder framework |
+| 013 | WavPack, APE and WMA decoders | done | solo | waits for 008: needs decoder framework |
 | 014 | DSD (DSF/DFF) playback via DoP | ready | solo | waits for 006, 008: needs audio engine and its hooks, decoder framework |
 | 015 | Playback engine: queue, transport, playlists | ready | solo | waits for 006, 007, 009: needs audio engine and its hooks, power key and fuel gauge, FLAC |
 | 016 | Gapless playback | ready | solo | waits for 010, 011, 015: needs MP3, AAC/ALAC, player and session interface |
