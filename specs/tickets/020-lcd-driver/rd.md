@@ -1,6 +1,6 @@
 # 020: Nokia 5110 LCD driver
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_lcd` drives the PCD8544 84×48 monochrome display over SPI with a 504-byte framebuffer, drawing primitives, two fonts, dirty-rectangle updates, backlight PWM and contrast, and a serial framebuffer dump so the screen can be checked without seeing it.
