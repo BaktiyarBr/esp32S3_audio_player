@@ -1,0 +1,115 @@
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/.job/tmp/host-build/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 44
+    Start 44: aka_library.test_queries
+
+44: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/.job/tmp/host-build/aka_library__test_queries
+44: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/.job/tmp/host-build
+44: Test timeout computed to be: 30
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:300:test_artists_and_albums_sort_without_case_and_the:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:301:test_tracks_sort_by_disc_track_and_title:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:302:test_search_ignores_case_and_accents:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:303:test_search_finds_every_substring:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:304:test_pages_of_fifty_with_an_offset:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:305:test_albums_of_an_artist_or_album_artist:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:306:test_genres_count_their_tracks:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:307:test_folders_list_subfolders_then_tracks:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:308:test_a_title_longer_than_search_holds_does_not_upset_it:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:309:test_an_empty_library:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:310:test_a_damaged_index_is_refused:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:311:test_a_cut_index_is_refused:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:312:test_another_version_is_refused:PASS
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:313:test_twenty_thousand_tracks_fit_in_the_budget:PASS
+44: budget: tracks=13269 bytes=4193239
+44: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_queries.c:314:test_tracks_over_the_budget_are_refused:PASS
+44: 
+44: -----------------------
+44: 15 Tests 0 Failures 0 Ignored 
+44: OK
+1/3 Test #44: aka_library.test_queries .........   Passed    0.27 sec
+test 45
+    Start 45: aka_library.test_scan
+
+45: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/.job/tmp/host-build/aka_library__test_scan
+45: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/.job/tmp/host-build
+45: Test timeout computed to be: 30
+45: I lib: scan read=3 unchanged=0 removed=0 failed=0
+45: I lib: scan done tracks=3 albums=2 artists=2 scan_ms=2
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:266:test_first_scan_reads_tags_and_writes_the_index:PASS
+45: I lib: scan read=4 unchanged=0 removed=0 failed=0
+45: I lib: scan done tracks=4 albums=3 artists=3 scan_ms=1
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:267:test_a_file_without_tags_gets_its_name_and_unknown:PASS
+45: I lib: scan read=4 unchanged=0 removed=0 failed=0
+45: I lib: scan done tracks=4 albums=3 artists=3 scan_ms=1
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:268:test_other_and_hidden_files_are_left_out:PASS
+45: I lib: scan read=4 unchanged=0 removed=0 failed=0
+45: I lib: scan done tracks=4 albums=3 artists=3 scan_ms=1
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:269:test_names_with_a_dollar_are_music_too:PASS
+45: I lib: scan read=4 unchanged=0 removed=0 failed=0
+45: I lib: scan done tracks=4 albums=3 artists=3 scan_ms=2
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:270:test_a_long_name_loses_its_extension_before_it_is_cut:PASS
+45: I lib: scan read=3 unchanged=0 removed=0 failed=0
+45: I lib: scan done tracks=3 albums=2 artists=2 scan_ms=1
+45: I lib: scan read=0 unchanged=3 removed=0 failed=0
+45: I lib: scan done tracks=3 albums=2 artists=2 scan_ms=1
+45: I lib: scan read=2 unchanged=1 removed=1 failed=0
+45: I lib: scan done tracks=3 albums=1 artists=1 scan_ms=0
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:271:test_rescan_reads_only_what_changed:PASS
+45: I lib: scan read=3 unchanged=0 removed=0 failed=0
+45: I lib: scan done tracks=3 albums=2 artists=2 scan_ms=1
+45: I lib: scan read=1 unchanged=2 removed=0 failed=0
+45: I lib: scan done tracks=3 albums=2 artists=2 scan_ms=0
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:272:test_a_new_modification_time_is_a_change:PASS
+45: I lib: scan read=3 unchanged=0 removed=0 failed=0
+45: I lib: scan done tracks=3 albums=2 artists=2 scan_ms=1
+45: W lib: scan aborted
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:273:test_an_aborted_scan_leaves_the_index_as_it_was:PASS
+45: W lib: scan aborted
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:274:test_a_missing_card_aborts:PASS
+45: E lib: index write errno=20
+45: W lib: scan aborted
+45: E lib: index write errno=20
+45: W lib: index not saved
+45: I lib: scan read=3 unchanged=0 removed=0 failed=0
+45: I lib: scan done tracks=3 albums=2 artists=2 scan_ms=0
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_scan.c:275:test_a_folder_in_the_way_of_the_index:PASS
+45: 
+45: -----------------------
+45: 10 Tests 0 Failures 0 Ignored 
+45: OK
+2/3 Test #45: aka_library.test_scan ............   Passed    0.15 sec
+test 46
+    Start 46: aka_library.test_text
+
+46: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/.job/tmp/host-build/aka_library__test_text
+46: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/.job/tmp/host-build
+46: Test timeout computed to be: 30
+46: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_text.c:127:test_fold_lowers_ascii_and_latin_accents:PASS
+46: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_text.c:128:test_fold_drops_combining_accents:PASS
+46: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_text.c:129:test_fold_keeps_other_text:PASS
+46: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_text.c:130:test_skip_the_only_as_a_leading_word:PASS
+46: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_text.c:131:test_path_order_keeps_a_folder_with_what_is_below_it:PASS
+46: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_text.c:132:test_copy_text_cuts_between_characters:PASS
+46: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_text.c:133:test_commands:PASS
+46: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35412f9ead2b49cd/firmware/aka_walkman/components/aka_library/host_tests/test_text.c:134:test_bad_commands:PASS
+46: 
+46: -----------------------
+46: 8 Tests 0 Failures 0 Ignored 
+46: OK
+3/3 Test #46: aka_library.test_text ............   Passed    0.00 sec
+
+The following tests passed:
+	aka_library.test_queries
+	aka_library.test_scan
+	aka_library.test_text
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.42 sec
+EXIT=0
