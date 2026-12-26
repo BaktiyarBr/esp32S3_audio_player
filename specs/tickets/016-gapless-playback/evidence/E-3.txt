@@ -1,0 +1,16 @@
+$ ctest --test-dir $TMPDIR/host-build -R aka_player.test_trim -V
+exit 0
+    Start 58: aka_player.test_trim
+58: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a39356997d3475436/.job/tmp/host-build/aka_player__test_trim
+58: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a39356997d3475436/firmware/aka_walkman/components/aka_player/host_tests/test_trim.c:203:test_mp3_loses_delay_and_padding:PASS
+58: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a39356997d3475436/firmware/aka_walkman/components/aka_player/host_tests/test_trim.c:204:test_a_seek_in_an_mp3_counts_from_where_the_sound_starts:PASS
+58: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a39356997d3475436/firmware/aka_walkman/components/aka_player/host_tests/test_trim.c:205:test_m4a_plays_what_its_edit_list_says:PASS
+58: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a39356997d3475436/firmware/aka_walkman/components/aka_player/host_tests/test_trim.c:206:test_no_tag_no_trim_and_nonsense_is_left_alone:PASS
+58: 4 Tests 0 Failures 0 Ignored 
+58: OK
+1/1 Test #58: aka_player.test_trim .............   Passed    0.01 sec
+The following tests passed:
+	aka_player.test_trim
+100% tests passed out of 1
+test_trim.c asserts: MP3 total = 576+N+1152 (N = 1000 and 1000*1152), decoded frames == total-576-1152, first sample = 576+529;
+M4A elst media time moved to 1105, decoded frames == 11025 (the edit-list duration).

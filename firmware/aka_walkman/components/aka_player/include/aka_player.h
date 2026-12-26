@@ -4,6 +4,7 @@
 // aka_queue.h, the now-playing information in aka_session.h.
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -34,6 +35,11 @@ esp_err_t aka_player_prev(void);
 // ESP_ERR_NOT_SUPPORTED for a source that cannot seek.
 esp_err_t aka_player_seek(uint32_t ms);
 
+// On (the default), the next entry of the queue is opened before the current one
+// ends and follows it without a gap if rate and bit depth are the same. Off,
+// every track starts anew.
+esp_err_t aka_player_set_gapless(bool on);
+
 // Changes a block of stereo frames (two left-aligned int32_t each) before it
 // enters the ring buffer: reads `n` frames of `in`, writes at most `out_max` to
 // `out` (at least three times the largest `n`) and returns how many. It is
@@ -43,3 +49,21 @@ typedef size_t (*aka_player_transform_fn)(void *ctx, const int32_t *in, size_t n
                                           size_t out_max);
 // One transform; NULL removes it.
 esp_err_t aka_player_set_transform(aka_player_transform_fn fn, void *ctx);
+
+// Added for ticket 019 (at the router's request).
+// Call only from the transform: which track the frames of this call come from.
+// Returns the path of its file (the audio file of a CUE entry), or NULL for a
+// byte source of another component; the text is valid until the transform
+// returns. `*track` (NULL allowed) gets a number that stays the same over all
+// the calls for one track, a seek included, and differs for the next one, so
+// comparing it with the last one shows the change. It follows the frames: at a
+// gapless join it changes with the first call for the new track, while the
+// queue and the session still show the one that is heard.
+const char *aka_player_transform_path(uint32_t *track);
+
+// Added for ticket 019 (at the router's request).
+// Takes AKA_SESSION_CMD_VOLUME for the local session: without a handler it is
+// ESP_ERR_NOT_SUPPORTED. The handler runs in the task that sends the command,
+// gets the value as sent and its result is the command's. NULL removes it.
+typedef esp_err_t (*aka_player_volume_fn)(void *ctx, int percent);
+void aka_player_set_volume_handler(aka_player_volume_fn fn, void *ctx);

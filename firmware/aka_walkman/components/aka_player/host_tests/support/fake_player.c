@@ -67,6 +67,10 @@ esp_err_t aka_audio_close(void)
         fake_audio.closes++;
         if (!fake_audio.paused) {
             fake_audio.frames_out += fake_audio.buffered;
+            now_ms += fake_audio.rate > 0
+                          ? (uint32_t)(fake_audio.buffered * 1000 / (size_t)fake_audio.rate)
+                          : 0;
+            now_ms += fake_audio.stop_ms;
         }
     }
     fake_audio.buffered = 0;
@@ -96,6 +100,11 @@ esp_err_t aka_audio_stats(aka_audio_stats_t *stats)
     return ESP_OK;
 }
 
+bool aka_audio_is_open(void)
+{
+    return fake_audio.open;
+}
+
 // ---------------- player port ----------------
 
 void aka_player_port_lock(aka_player_lock_t lock)
@@ -116,6 +125,11 @@ void *aka_player_port_alloc(size_t bytes)
 void aka_player_port_free(void *memory)
 {
     free(memory);
+}
+
+uint32_t aka_player_port_now_ms(void)
+{
+    return now_ms;
 }
 
 uint32_t aka_player_port_random(void)
@@ -152,6 +166,8 @@ void fake_reset(void)
 {
     aka_player_engine_init();
     aka_player_set_transform(NULL, NULL);
+    aka_player_set_gapless(true);
+    aka_player_set_volume_handler(NULL, NULL);
     aka_player_stop();
     aka_player_queue_reset();
     aka_player_session_reset();

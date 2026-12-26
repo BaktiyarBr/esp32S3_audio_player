@@ -17,6 +17,7 @@ static esp_err_t fail(esp_err_t err)
     switch (err) {
     case ESP_OK: return ESP_OK;
     case ESP_ERR_INVALID_STATE: return aka_console_fail("not playing");
+    case ESP_ERR_NOT_ALLOWED: return aka_console_fail("audio is busy");
     default: return aka_console_fail("%s", aka_codec_err_name(err));
     }
 }
@@ -145,6 +146,14 @@ static esp_err_t cmd_shuffle(int argc, char **argv)
     return ESP_OK;
 }
 
+static esp_err_t cmd_gapless(int argc, char **argv)
+{
+    if (argc != 2 || (strcmp(argv[1], "on") != 0 && strcmp(argv[1], "off") != 0)) {
+        return aka_console_fail("usage: gapless on|off");
+    }
+    return fail(aka_player_set_gapless(strcmp(argv[1], "on") == 0));
+}
+
 static esp_err_t cmd_repeat(int argc, char **argv)
 {
     static const char *const names[] = {
@@ -195,6 +204,7 @@ AKA_CONSOLE_CMD(seek, "seek <ms>: move within the track", cmd_seek);
 AKA_CONSOLE_CMD(queue, "queue add <path> | clear | list | remove <index>", cmd_queue);
 AKA_CONSOLE_CMD(shuffle, "shuffle on|off: order of the queue", cmd_shuffle);
 AKA_CONSOLE_CMD(repeat, "repeat off|one|all", cmd_repeat);
+AKA_CONSOLE_CMD(gapless, "gapless on|off: join the tracks of the queue", cmd_gapless);
 AKA_CONSOLE_CMD(playlist, "playlist load <path>: add an M3U, PLS or CUE file", cmd_playlist);
 AKA_CONSOLE_CMD(session, "session: what the active source plays", cmd_session);
 

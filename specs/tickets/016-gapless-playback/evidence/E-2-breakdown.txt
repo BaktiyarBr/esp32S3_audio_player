@@ -1,0 +1,46 @@
+Breakdown of the E-2 gap, gapless_b.flac (44100) -> gapless_c_48k.flac (48000), with temporary DBG logs in aka_player (removed again, not committed).
+close start -> close done: 197 ms = 95 ms of track A left in the ring buffer + ~102 ms (audio still in DMA, mute, 10 ms settle, I2S off)
+player code (close A's decoder, take over B's, decode 2 x 4096 frames): ~7 ms
+output start inside aka_audio_write (DAC mute, rate change in aka_cs43131, I2S open, 10 ms settle, unmute): 123 ms
+gap_ms=233 = ~102 + ~7 + ~123 (rounding)
+
+I (4700) play: DBG begin
+I (4700) play: DBG output opened
+I (4703) DBG: write took 1
+I (4736) cs43131: format rate=44100 bits=16 clk=pll
+I (4749) DBG: write took 43
+I (4750) play: start file=/sdcard/test/gapless_b.flac rate=44100 bits=16
+I (4750) play: event track changed
+I (4750) play: event started
+I (4754) DBG: write took 1
+I (4759) DBG: write took 1
+I (4764) DBG: write took 1
+I (14641) play: DBG close start buffered=95
+I (14838) play: DBG close done
+I (14838) play: end file=/sdcard/test/gapless_b.flac
+I (14839) play: DBG begin
+I (14839) play: DBG output opened
+I (14843) DBG: write took 1
+I (14955) cs43131: format rate=48000 bits=16 clk=xtal
+I (14968) DBG: write took 123
+I (14969) play: start file=/sdcard/test/gapless_c_48k.flac rate=48000 bits=16
+I (14969) play: event track changed
+I (14969) play: gap_ms=233
+I (14974) DBG: write took 1
+I (14979) DBG: write took 0
+I (14984) DBG: write took 1
+I (24651) play: pos_ms=9690 underruns=0
+I (24851) play: DBG close start buffered=100
+I (25047) play: DBG close done
+I (25047) play: end file=/sdcard/test/gapless_c_48k.flac
+I (25047) play: queue end
+I (25048) play: event stopped
+
+Second look at the player's share: in the trace above the first write ends at 14843 and the second, which starts the output, began at ~14845 (it ends at 14968 and took 123 ms). So the player's own code is ~7 ms.
+Tried: decoding the next track's first chunks before closing the old one (uncommitted, then dropped). Board result: gap_ms 240 (was 233) at 44100->48000 and 157 (was 157) at 192000->96000, so no measurable gain.
+
+---- What would fix it (not done: outside aka_player) ----
+Other transitions: 192000->96000 157 ms; same format (gapless off / after a damaged track) 133-141 ms. The DAC format change costs about 100 ms at both rate changes (the output start is ~25 ms when the format stays). The likely bulk is the headphone amplifier power-down and power-up in aka_cs43131 change_format() (cs43131_output_stop/start); not timed inside the driver.
+Proposal: in change_format(), for a PCM rate/width change keep the amplifier powered: mute, power down the serial port only, change clocks, power it up, unmute. Estimate (not measured): 80-100 ms saved -> gap_ms about 135-155 at 44100->48000 (thin margin), 60-80 at 192000->96000. Click/pop risk: medium to high, since it leaves the datasheet's power sequences (examples 5-3/5-5), above all for the PLL<->crystal switch; needs listening or a scope.
+If more margin is needed: AKA_AUDIO_DMA_BUFFERS 8 -> 4 in aka_audio saves about 43 ms more at 44100, but halves the underrun headroom (10 ms at 192000).
+About the number itself (from reading code, not measured on a scope): the close side counts ~87 ms in which the DMA still plays the old track, and the figure leaves out ~80 ms the new I2S channel takes before its first frame comes out (no preload). The two roughly cancel, so the audible silence is about what gap_ms says.

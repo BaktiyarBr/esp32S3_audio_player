@@ -381,6 +381,14 @@ esp_err_t aka_audio_close(void)
     return err;
 }
 
+bool aka_audio_is_open(void)
+{
+    state_lock();
+    bool open = audio_state.open;
+    state_unlock();
+    return open;
+}
+
 esp_err_t aka_audio_pause(bool pause)
 {
     control_lock();

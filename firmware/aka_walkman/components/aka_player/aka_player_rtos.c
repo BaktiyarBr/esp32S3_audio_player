@@ -64,6 +64,11 @@ uint32_t aka_player_port_random(void)
     return esp_random();
 }
 
+uint32_t aka_player_port_now_ms(void)
+{
+    return (uint32_t)(esp_timer_get_time() / US_PER_MS);
+}
+
 void aka_player_port_post(aka_event_id_t id, const void *payload, size_t size)
 {
     // Not for long: the event loop may be the one waiting for the player.
@@ -95,8 +100,7 @@ static void player_task(void *arg)
 {
     (void)arg;
     for (;;) {
-        const uint32_t sleep_ms =
-            aka_player_engine_step((uint32_t)(esp_timer_get_time() / US_PER_MS));
+        const uint32_t sleep_ms = aka_player_engine_step(aka_player_port_now_ms());
         const TickType_t ticks =
             sleep_ms == AKA_PLAYER_IDLE ? portMAX_DELAY : pdMS_TO_TICKS(sleep_ms);
         if (xSemaphoreTake(wake, ticks) == pdTRUE) {

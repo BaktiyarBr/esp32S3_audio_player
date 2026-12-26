@@ -343,18 +343,36 @@ bool aka_player_queue_first(aka_queue_entry_t *out)
     return found;
 }
 
+// Where in the order of play the entry behind the current one is; `len` or
+// more: there is none. Lock held.
+static size_t following(bool natural)
+{
+    const size_t at = upcoming();
+    if (natural && queue.on_entry && queue.repeat == AKA_REPEAT_ONE) {
+        return queue.pos;
+    }
+    return at >= queue.len && queue.repeat == AKA_REPEAT_ALL ? 0 : at;
+}
+
 bool aka_player_queue_next(bool natural, aka_queue_entry_t *out)
 {
     lock();
-    size_t at = upcoming();
-    if (natural && queue.on_entry && queue.repeat == AKA_REPEAT_ONE) {
-        at = queue.pos;
-    } else if (at >= queue.len && queue.repeat == AKA_REPEAT_ALL) {
-        at = 0;
-    }
+    const size_t at = following(natural);
     const bool found = at < queue.len;
     if (found) {
         take(at, out);
+    }
+    unlock();
+    return found;
+}
+
+bool aka_player_queue_peek(bool natural, aka_queue_entry_t *out)
+{
+    lock();
+    const size_t at = following(natural);
+    const bool found = at < queue.len;
+    if (found) {
+        copy_out(queue.order[at], out);
     }
     unlock();
     return found;

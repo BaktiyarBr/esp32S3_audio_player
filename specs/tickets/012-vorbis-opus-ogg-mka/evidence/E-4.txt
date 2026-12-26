@@ -1,0 +1,8 @@
+$ HWLOG_LOCK_TIMEOUT=1200 firmware/aka_walkman/tools/hwlog.sh -f 90 "status" "decode /sdcard/test/opus_48000.opus" "@wait 10" "status" "decode /sdcard/test/vorbis_44100.ogg" "@wait 10" "decode /sdcard/test/opus_48000.opus seek 220500" "@wait 10" "decode /sdcard/test/mka_flac.mka" "@wait 12" "status" "ls /sdcard" "ls /sdcard/test" "help"
+# lines extracted from board-run.txt (same run)
+I (1377) app_init: App version:      b3f6adb
+I (1386) app_init: ELF file SHA256:  5f25e3c7a...
+aka> decode /sdcard/test/opus_48000.opus seek 220500
+I (25904) codec: seek req=220500 got=220500
+codec: file=opus_48000.opus rate=48000 bits=16 ch=2 frames=259812 decode_ms=1554 crc32=a2fa6f44 rms_l=-9.01 rms_r=-8.99
+OK

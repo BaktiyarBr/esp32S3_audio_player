@@ -1,6 +1,6 @@
 # 016: Gapless playback
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Make consecutive tracks join without a gap: pre-open the next decoder, trim encoder delay and padding, and keep the output continuous when sample rates match; when they differ, switch with the shortest click-free gap.

@@ -1,0 +1,19 @@
+$ firmware/aka_walkman/tools/hwlog.sh -f 40 "queue clear" "queue add /sdcard/test/flac_192000_24.flac" "queue add /sdcard/test/flac_96000_24.flac" "play-queue"      (exit 0, commit f2e90b9)
+I (1341) app_init: App version:      f2e90b9
+I (1350) app_init: ELF file SHA256:  2560f7e48...
+I (1612) aka_walkman: boot ok
+I (4747) cs43131: format rate=192000 bits=24 clk=xtal
+I (4763) play: start file=/sdcard/test/flac_192000_24.flac rate=192000 bits=24
+I (4763) play: event track changed
+I (4763) play: event started
+I (14779) play: end file=/sdcard/test/flac_192000_24.flac
+I (14888) cs43131: format rate=96000 bits=24 clk=xtal
+I (14902) play: start file=/sdcard/test/flac_96000_24.flac rate=96000 bits=24
+I (14902) play: event track changed
+I (14903) play: gap_ms=157
+I (24675) play: pos_ms=9785 underruns=0
+I (24940) play: end file=/sdcard/test/flac_96000_24.flac
+I (24940) play: queue end
+I (24941) play: event stopped
+
+lines containing 'underrun': 1 (the pos_ms line above); underrun lines logged by audio: 0
