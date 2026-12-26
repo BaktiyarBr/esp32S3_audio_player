@@ -1,0 +1,10 @@
+menu "aka_sd"
+
+    config AKA_SD_BENCH_AT_BOOT
+        bool "Measure the SD read speed once at boot"
+        default n
+        help
+            Reads 4 MB of /sdcard/test/wav_192000_24.wav after the card is
+            mounted and logs "sd: read_kBps=<n>".
+
+endmenu
