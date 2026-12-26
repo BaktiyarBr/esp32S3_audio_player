@@ -344,16 +344,31 @@ static esp_err_t next_track(void)
     return play_from_queue(&entry);
 }
 
+// Holds the output, or lets it go on. A paused player stays paused.
+static void hold(bool on)
+{
+    if (player.state == AKA_SESSION_PLAYING) {
+        const esp_err_t err = aka_audio_pause(on);
+        if (err != ESP_OK) {
+            ESP_LOGW(AKA_PLAYER_TAG, "pause rc=%s", esp_err_to_name(err));
+        }
+    }
+}
+
 static esp_err_t seek_to(uint32_t ms)
 {
     const uint32_t duration = aka_player_track_duration_ms(&player.track);
     const bool past_end = duration > 0 && ms >= duration;
-    // The decoder moves first: what is buffered is dropped only if it did.
+    // The decoder moves first: what is buffered is dropped only if it did. The
+    // output waits, so that a slow seek cannot run the buffer empty.
+    hold(true);
     const esp_err_t sought = past_end ? ESP_OK : aka_player_track_seek(&player.track, ms);
     if (sought == ESP_ERR_NOT_SUPPORTED) {
+        hold(false);
         return sought; // this file cannot: it plays on
     }
     const esp_err_t flushed = aka_audio_flush();
+    hold(false);
     if (flushed != ESP_OK) {
         return flushed;
     }
@@ -387,11 +402,16 @@ static esp_err_t seek_to(uint32_t ms)
 static esp_err_t restart(void)
 {
     esp_err_t err = player.track.seekable ? seek_to(0) : ESP_ERR_NOT_SUPPORTED;
-    if (err == ESP_ERR_NOT_SUPPORTED && !player.from_source) {
-        err = load_file(&player.entry, player.from_queue);
-        if (err != ESP_OK) {
-            stop_playback();
-        }
+    if (err != ESP_ERR_NOT_SUPPORTED || player.from_source) {
+        return err;
+    }
+    if (player.from_queue) {
+        aka_queue_entry_t entry = player.entry;
+        return play_from_queue(&entry); // if it will not open, on to the next
+    }
+    err = load_file(&player.entry, false);
+    if (err != ESP_OK) {
+        stop_playback();
     }
     return err;
 }

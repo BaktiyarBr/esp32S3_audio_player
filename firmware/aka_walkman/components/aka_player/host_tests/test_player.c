@@ -301,6 +301,7 @@ static void test_a_damaged_track_plays_its_good_part_and_moves_on(void)
 #define NO_SEEK_FRAMES (10 * SECOND)
 
 static uint32_t no_seek_left;
+static bool held_during_seek;
 
 static bool no_seek_probe(const uint8_t *head, size_t len)
 {
@@ -336,6 +337,7 @@ static esp_err_t no_seek_seek(void *state, uint64_t frame, uint64_t *got)
     (void)state;
     (void)frame;
     (void)got;
+    held_during_seek = fake_audio.paused;
     return ESP_ERR_NOT_SUPPORTED;
 }
 
@@ -360,6 +362,8 @@ static void test_a_file_that_cannot_seek_plays_on_and_prev_reopens_it(void)
     const int flushes = fake_audio.flushes;
     TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_SUPPORTED, aka_player_seek(5000));
     TEST_ASSERT_EQUAL_INT(flushes, fake_audio.flushes);
+    TEST_ASSERT_TRUE(held_during_seek);
+    TEST_ASSERT_FALSE(fake_audio.paused);
     TEST_ASSERT_EQUAL_INT(AKA_SESSION_PLAYING, now_playing().state);
     TEST_ASSERT_UINT32_WITHIN(50, 1000, now_playing().position_ms);
     TEST_ASSERT_NULL(strstr(aka_host_log_text(), "play: error"));
@@ -369,6 +373,20 @@ static void test_a_file_that_cannot_seek_plays_on_and_prev_reopens_it(void)
     TEST_ASSERT_UINT32_WITHIN(50, 0, now_playing().position_ms);
     TEST_ASSERT_EQUAL_UINT32(2, times_logged("play: start file=./x.noseek"));
     aka_player_stop();
+}
+
+static void test_prev_that_cannot_reopen_goes_on_with_the_queue(void)
+{
+    blob.len = 0;
+    put(&blob, "NOSK", 4);
+    queue(save("y.noseek", &blob));
+    queue(fake_wav("a.wav", 2, RATE, SHORT_FRAMES));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play_queue());
+    fake_run(4000);
+    remove("./y.noseek");
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_prev());
+    logged("play: error file=./y.noseek\n");
+    TEST_ASSERT_EQUAL_STRING("player_a", now_playing().title);
 }
 
 static void test_seeking_in_a_damaged_track_counts_it_once(void)
@@ -529,6 +547,7 @@ int main(void)
     RUN_TEST(test_an_output_that_does_not_start_is_an_error);
     RUN_TEST(test_a_damaged_track_plays_its_good_part_and_moves_on);
     RUN_TEST(test_a_file_that_cannot_seek_plays_on_and_prev_reopens_it);
+    RUN_TEST(test_prev_that_cannot_reopen_goes_on_with_the_queue);
     RUN_TEST(test_seeking_in_a_damaged_track_counts_it_once);
     RUN_TEST(test_a_byte_source_of_another_component);
     RUN_TEST(test_a_transform_changes_the_number_of_frames);
