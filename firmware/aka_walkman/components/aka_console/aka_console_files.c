@@ -118,12 +118,16 @@ static esp_err_t cmd_ls(int argc, char **argv)
     }
     DIR *dir = opendir(argv[1]);
     if (dir == NULL) {
-        long size = size_of(argv[1]);
-        if (size < 0) {
+        struct stat info;
+        if (stat(argv[1], &info) != 0) {
             return aka_console_fail("not found");
         }
+        // The mount point of a card that is not mounted still stats as a folder.
+        if (S_ISDIR(info.st_mode)) {
+            return aka_console_fail("cannot open");
+        }
         const char *slash = strrchr(argv[1], '/');
-        printf("ls: %ld %s\n", size, slash == NULL ? argv[1] : slash + 1);
+        printf("ls: %ld %s\n", (long)info.st_size, slash == NULL ? argv[1] : slash + 1);
         return ESP_OK;
     }
     int error = list_entries(dir, argv[1]);

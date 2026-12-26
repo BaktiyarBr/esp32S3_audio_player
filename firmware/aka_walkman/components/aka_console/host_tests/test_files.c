@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #include "test_execute/capture.h"
 #include "unity.h"
@@ -100,6 +101,30 @@ static void test_missing_path_is_not_found(void)
     TEST_ASSERT_EQUAL_STRING("ERR not found\n", run("ls", "nosuch"));
 }
 
+static void test_ls_of_an_empty_folder_prints_only_the_result(void)
+{
+    TEST_ASSERT_EQUAL_INT(0, mkdir(path_of("bare"), 0700));
+
+    const char *output = run("ls", "bare");
+    remove(path_of("bare"));
+
+    TEST_ASSERT_EQUAL_STRING("OK\n", output);
+}
+
+// Like the mount point of a card that is not mounted: stat() still says folder.
+static void test_ls_of_a_folder_that_cannot_be_opened_is_an_error(void)
+{
+    if (geteuid() == 0) {
+        TEST_IGNORE_MESSAGE("root can open any folder");
+    }
+    TEST_ASSERT_EQUAL_INT(0, mkdir(path_of("locked"), 0));
+
+    const char *output = run("ls", "locked");
+    remove(path_of("locked"));
+
+    TEST_ASSERT_EQUAL_STRING("ERR cannot open\n", output);
+}
+
 static void test_cat_of_a_folder_is_not_a_file(void)
 {
     TEST_ASSERT_EQUAL_STRING("ERR not a file\n", run("cat", "list"));
@@ -130,6 +155,8 @@ int main(void)
     RUN_TEST(test_cat_stops_after_4096_bytes);
     RUN_TEST(test_cat_prints_a_file_of_many_pieces_unchanged);
     RUN_TEST(test_missing_path_is_not_found);
+    RUN_TEST(test_ls_of_an_empty_folder_prints_only_the_result);
+    RUN_TEST(test_ls_of_a_folder_that_cannot_be_opened_is_an_error);
     RUN_TEST(test_cat_of_a_folder_is_not_a_file);
     RUN_TEST(test_usage_without_a_path);
 
