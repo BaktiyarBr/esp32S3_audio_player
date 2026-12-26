@@ -1,0 +1,12 @@
+PASS
+hwlog.sh -f 10 : exit 0, flashed build of HEAD 5bcd6a1
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1343) app_init: App version:      5bcd6a1
+I (1352) app_init: ELF file SHA256:  5f6434b32...
+W (1508) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1510) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1613) ui: screen=splash
+I (1614) ui: splash shown
+I (1629) aka_walkman: boot ok
+I (2716) ui: screen=home
+splash at 1614 ms, boot ok at 1629 ms (both < 3000 ms), home at 2716 ms (splash up 1.1 s)

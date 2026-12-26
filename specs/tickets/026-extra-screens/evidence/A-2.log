@@ -1,0 +1,8 @@
+PASS
+HEAD 5bcd6a1. cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build && ctest --output-on-failure : exit 0
+      Start 75: aka_screen_extra.test_meter
+75/80 Test #75: aka_screen_extra.test_meter ......   Passed    0.01 sec
+      Start 76: aka_screen_extra.test_screens
+76/80 Test #76: aka_screen_extra.test_screens ....   Passed    0.02 sec
+100% tests passed out of 80
+Total Test time (real) =  42.75 sec

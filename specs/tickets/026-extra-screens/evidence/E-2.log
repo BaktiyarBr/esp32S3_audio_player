@@ -1,0 +1,12 @@
+PASS
+host test aka_screen_extra__test_meter (run directly): exit 0
+215:tone_1khz_lands_in_the_band_that_holds_it:PASS
+216:tone_lands_in_its_band_at_every_output_rate:PASS
+217:two_tones_show_as_two_tall_bars:PASS
+218:silence_gives_empty_bars_and_no_nan:PASS
+219:all_zero_frames_leave_the_bars_at_zero:PASS
+220:peak_falls_one_pixel_every_60_ms:PASS
+221:bars_drop_without_new_samples_and_peaks_stay_a_while:PASS
+10 Tests 0 Failures 0 Ignored 
+OK
+asserts read: 1 kHz -12 dBFS sine -> band of 1000 Hz at -12 dB +/-1, all other bands 0 px; zero input -> 0 px; peak 20 px at +59 ms, 19 at +60 ms, 10 at +600 ms
