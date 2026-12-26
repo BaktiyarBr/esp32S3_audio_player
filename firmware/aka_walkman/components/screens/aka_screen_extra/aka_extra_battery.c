@@ -27,7 +27,7 @@ static bool lock_gesture;
 static void draw_warning(void)
 {
     if (aka_extra_warning_over()) {
-        (void)aka_ui_pop();
+        aka_extra_close(AKA_EXTRA_WARNING);
     }
     aka_ui_status_bar();
     aka_lcd_rect(0, FRAME_Y, AKA_LCD_WIDTH, AKA_LCD_HEIGHT - FRAME_Y, AKA_LCD_OUTLINE, true);
@@ -52,7 +52,7 @@ static void draw_filling_battery(uint32_t now_ms)
 static void draw_charging(void)
 {
     if (!aka_extra_charging_idle()) {
-        (void)aka_ui_pop();
+        aka_extra_close(AKA_EXTRA_CHARGING);
     }
     aka_ui_status_bar();
     draw_filling_battery(aka_extra_port_now_ms());
@@ -75,7 +75,7 @@ static bool charging_event(const aka_event_key_t *key)
     const bool done = key->action == AKA_KEY_PUSH || key->action == AKA_KEY_ROTATE ||
                       (key->action == AKA_KEY_RELEASE && !lock_gesture);
     if (done) {
-        (void)aka_ui_pop();
+        aka_extra_close(AKA_EXTRA_CHARGING);
     }
     return true;
 }
@@ -91,7 +91,19 @@ static void charging_leave(void)
     aka_extra_shown(AKA_EXTRA_CHARGING, false);
 }
 
+static void warning_enter(void)
+{
+    aka_extra_shown(AKA_EXTRA_WARNING, true);
+}
+
+static void warning_leave(void)
+{
+    aka_extra_shown(AKA_EXTRA_WARNING, false);
+}
+
 static const aka_screen_ops_t WARNING_OPS = {
+    .on_enter = warning_enter,
+    .on_leave = warning_leave,
     .on_event = aka_extra_close_on_select,
     .draw = draw_warning,
 };

@@ -30,6 +30,9 @@ static void draw_progress(void)
 {
     char text[AKA_EXTRA_PROGRESS_BYTES];
     const int percent = aka_extra_progress_now(text);
+    if (aka_extra_progress_over()) {
+        aka_extra_close(AKA_EXTRA_PROGRESS);
+    }
     aka_ui_status_bar();
     aka_ui_header(HEADER_Y, "UPDATE", NULL);
     aka_extra_wrap(TEXT_Y, TEXT_ROWS, text);
@@ -79,7 +82,7 @@ static void draw_code(const char *code)
 static void draw_error(void)
 {
     if (aka_extra_error_cleared()) {
-        (void)aka_ui_pop();
+        aka_extra_close(AKA_EXTRA_ERROR);
     }
     char code[AKA_EXTRA_CODE_BYTES];
     aka_extra_error_now(code);
@@ -91,7 +94,7 @@ static void draw_error(void)
 static void draw_locked(void)
 {
     if (!aka_extra_lock_notice_due()) {
-        (void)aka_ui_pop();
+        aka_extra_close(AKA_EXTRA_LOCKED);
     }
     aka_ui_status_bar();
     aka_lcd_rect(BOX_X, BOX_Y, BOX_WIDTH, BOX_HEIGHT, AKA_LCD_OUTLINE, true);

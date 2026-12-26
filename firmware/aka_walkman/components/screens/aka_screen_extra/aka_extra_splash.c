@@ -38,7 +38,9 @@ static struct {
     bool done;     // leaving on purpose
     bool covering; // another screen lies underneath
     bool popped;   // tried to uncover it
+    bool asked;    // to go, since it last became visible
     uint32_t since_ms;
+    uint32_t left_ms; // when it last asked to go
 } splash;
 
 // Rows of a glyph, the leftmost pixel in bit 4.
@@ -84,9 +86,15 @@ static void draw_picture(void)
 }
 
 // Gives the display to whatever comes after the splash.
-static void leave_splash(void)
+static void leave_splash(uint32_t now)
 {
+    // The UI may draw again before it has taken the last request.
+    if (splash.asked && now - splash.left_ms < AKA_EXTRA_CLOSE_RETRY_MS) {
+        return;
+    }
     splash.done = true;
+    splash.asked = true;
+    splash.left_ms = now;
     if (splash.covering && !splash.popped) {
         splash.popped = true;
         (void)aka_ui_pop(); // does nothing if the splash is the only screen
@@ -98,6 +106,7 @@ static void leave_splash(void)
 static void on_enter(void)
 {
     splash.popped = false;
+    splash.asked = false;
     aka_extra_shown(AKA_EXTRA_SPLASH, true);
 }
 
@@ -126,7 +135,7 @@ static void draw(void)
         splash.since_ms = now;
         ESP_LOGI(TAG, "splash shown");
     } else if (now - splash.since_ms >= AKA_EXTRA_SPLASH_MS) {
-        leave_splash();
+        leave_splash(now);
     }
 }
 

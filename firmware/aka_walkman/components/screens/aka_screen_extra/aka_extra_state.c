@@ -22,6 +22,9 @@ static struct {
     char progress_text[AKA_EXTRA_PROGRESS_BYTES];
     char error[AKA_EXTRA_CODE_BYTES];
     bool error_cleared;
+    bool progress_over; // an error came after the last progress report
+    bool closing[AKA_EXTRA_SCREEN_COUNT];
+    uint32_t closing_ms[AKA_EXTRA_SCREEN_COUNT];
     bool locked;
     uint32_t lock_until_ms;
 } state;
@@ -40,6 +43,9 @@ void aka_extra_shown(aka_extra_screen_t screen, bool shown)
 {
     const unsigned bit = 1u << screen;
     if (shown) {
+        aka_extra_port_lock();
+        state.closing[screen] = false;
+        aka_extra_port_unlock();
         atomic_fetch_or(&visible, bit);
     } else {
         atomic_fetch_and(&visible, ~bit);
@@ -50,6 +56,29 @@ void aka_extra_shown(aka_extra_screen_t screen, bool shown)
 bool aka_extra_visible(aka_extra_screen_t screen)
 {
     return (atomic_load(&visible) & (1u << screen)) != 0;
+}
+
+void aka_extra_close(aka_extra_screen_t screen)
+{
+    const uint32_t now = aka_extra_port_now_ms();
+    aka_extra_port_lock();
+    const bool asked =
+        state.closing[screen] && now - state.closing_ms[screen] < AKA_EXTRA_CLOSE_RETRY_MS;
+    if (!asked) {
+        state.closing[screen] = true;
+        state.closing_ms[screen] = now;
+    }
+    aka_extra_port_unlock();
+    if (!asked) {
+        (void)aka_ui_pop(); // a lost message is logged by the UI
+    }
+}
+
+static void close_if_visible(aka_extra_screen_t screen)
+{
+    if (aka_extra_visible(screen)) {
+        aka_extra_close(screen);
+    }
 }
 
 uint32_t aka_extra_tick_period_ms(void)
@@ -97,6 +126,9 @@ static void charging_changed(void)
     const bool starts = wanted && !state.charge_wanted;
     state.charge_wanted = wanted;
     aka_extra_port_unlock();
+    if (!wanted) {
+        close_if_visible(AKA_EXTRA_CHARGING);
+    }
     if (starts) {
         cover(AKA_EXTRA_CHARGING, "charging");
     } else {
@@ -110,6 +142,10 @@ static void set_charging(const aka_event_charge_t *charge)
     state.charging = charge->state == AKA_CHARGE_CHARGING;
     state.warning_over = state.warning_over || state.charging;
     aka_extra_port_unlock();
+    // Before the charging screen opens: this pop must not take that one.
+    if (charge->state == AKA_CHARGE_CHARGING) {
+        close_if_visible(AKA_EXTRA_WARNING);
+    }
     charging_changed();
 }
 
@@ -136,6 +172,9 @@ static void set_locked(bool locked)
     state.lock_until_ms = aka_extra_port_now_ms(); // the notice is over
     aka_extra_port_unlock();
     aka_ui_status_set(AKA_ICON_LOCK, locked);
+    if (!locked) {
+        close_if_visible(AKA_EXTRA_LOCKED);
+    }
     aka_ui_redraw();
 }
 
@@ -166,8 +205,11 @@ static void card_is_back(void)
 {
     aka_extra_port_lock();
     state.error_cleared = strcmp(state.error, ERROR_NO_SD) == 0;
+    const bool cleared = state.error_cleared;
     aka_extra_port_unlock();
-    aka_ui_redraw();
+    if (cleared) {
+        close_if_visible(AKA_EXTRA_ERROR);
+    }
 }
 
 bool aka_extra_error_cleared(void)
@@ -197,11 +239,10 @@ esp_err_t aka_ui_error(const char *code)
     aka_extra_port_lock();
     memcpy(state.error, kept, sizeof(state.error));
     state.error_cleared = false;
+    state.progress_over = true; // a progress screen underneath closes itself
     aka_extra_port_unlock();
     ESP_LOGW(TAG, "error %s", code);
-    // An update that failed leaves no progress screen behind.
-    const esp_err_t err = aka_extra_visible(AKA_EXTRA_PROGRESS) ? aka_ui_replace("error")
-                                                                : aka_ui_show("error");
+    const esp_err_t err = aka_ui_show("error");
     aka_ui_redraw();
     return err;
 }
@@ -217,10 +258,23 @@ esp_err_t aka_ui_progress(int percent, const char *text)
     aka_extra_port_lock();
     state.percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
     memcpy(state.progress_text, kept, sizeof(state.progress_text));
+    state.progress_over = false;
     aka_extra_port_unlock();
-    const esp_err_t err = aka_ui_show("progress");
+    // The critical battery warning and the lock notice stay up; the screen
+    // shows the newest report once they are gone.
+    const bool covered =
+        aka_extra_visible(AKA_EXTRA_WARNING) || aka_extra_visible(AKA_EXTRA_LOCKED);
+    const esp_err_t err = covered ? ESP_OK : aka_ui_show("progress");
     aka_ui_redraw();
     return err;
+}
+
+bool aka_extra_progress_over(void)
+{
+    aka_extra_port_lock();
+    const bool over = state.progress_over;
+    aka_extra_port_unlock();
+    return over;
 }
 
 int aka_extra_progress_now(char text[AKA_EXTRA_PROGRESS_BYTES])

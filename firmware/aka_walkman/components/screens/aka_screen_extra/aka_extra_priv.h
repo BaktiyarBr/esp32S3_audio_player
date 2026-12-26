@@ -19,6 +19,7 @@
 #define AKA_EXTRA_LOCK_MS 1200         // still there when read 1 s after the key
 #define AKA_EXTRA_METER_PERIOD_MS 66   // 15 pictures a second
 #define AKA_EXTRA_ANIMATION_MS 100     // the other screens that change by time
+#define AKA_EXTRA_CLOSE_RETRY_MS 500   // a close still not done is asked again
 #define AKA_EXTRA_PROGRESS_BYTES 64    // of the progress text, with terminator
 #define AKA_EXTRA_CODE_BYTES 11        // "E?? " and a code fill one row
 
@@ -31,6 +32,8 @@ typedef enum {
     AKA_EXTRA_PROGRESS,
     AKA_EXTRA_ERROR,
     AKA_EXTRA_LOCKED,
+    AKA_EXTRA_WARNING, // critical battery
+    AKA_EXTRA_SCREEN_COUNT,
 } aka_extra_screen_t;
 
 // What the source picker offers, in the order of its rows.
@@ -50,6 +53,13 @@ void aka_extra_state_reset(void);
 // A screen says that it became the visible one, or stopped being it.
 void aka_extra_shown(aka_extra_screen_t screen, bool visible);
 bool aka_extra_visible(aka_extra_screen_t screen);
+// Closes the visible screen `screen`. The UI takes it later, so asking again
+// meanwhile does nothing: a second pop would close the screen underneath. An
+// event asks before the UI draws, and then its pop comes before anything else
+// that the same event opens.
+void aka_extra_close(aka_extra_screen_t screen);
+// An error came after the last progress report: that screen is out of date.
+bool aka_extra_progress_over(void);
 // How often the visible screen needs a new picture; 0: only when told.
 uint32_t aka_extra_tick_period_ms(void);
 // One event of the firmware; `data` is its payload (aka_events.h).
@@ -94,6 +104,8 @@ bool aka_extra_port_idle(void); // nothing is loaded in the active session
 bool aka_extra_port_sd_mounted(void);
 int aka_extra_port_battery_percent(void); // or AKA_SOC_UNKNOWN
 unsigned aka_extra_port_sources(void);    // bit n: source n is built in
+// The mode name of the network client that is built in, "netclient:<name>".
+const char *aka_extra_port_network_mode(void);
 void aka_extra_port_post_source(const char *mode);
 void aka_extra_port_meter(bool on); // listen to the audio, or stop
 aka_extra_levels_t aka_extra_port_levels(void);

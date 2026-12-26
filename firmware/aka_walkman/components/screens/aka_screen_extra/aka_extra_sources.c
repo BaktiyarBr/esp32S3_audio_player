@@ -30,7 +30,7 @@ static const source_t SOURCES[AKA_EXTRA_SOURCE_COUNT] = {
     [AKA_EXTRA_SOURCE_LOCAL] = {AKA_ICON_SD, "local"},
     [AKA_EXTRA_SOURCE_AIRPLAY] = {AKA_ICON_WIFI, "airplay"},
     [AKA_EXTRA_SOURCE_USB] = {AKA_ICON_USB, "usb_dac"},
-    [AKA_EXTRA_SOURCE_NETWORK] = {AKA_ICON_SPEAKER, "netclient"},
+    [AKA_EXTRA_SOURCE_NETWORK] = {AKA_ICON_SPEAKER, NULL}, // the client that is built in
 };
 
 static aka_list_t list; // keeps the selection between visits
@@ -74,9 +74,12 @@ static void choose(int source)
         (void)aka_ui_toast("Not built in");
         return;
     }
-    ESP_LOGI(TAG, "source select mode=%s", SOURCES[source].mode);
-    aka_extra_port_post_source(SOURCES[source].mode);
+    const char *mode = source == AKA_EXTRA_SOURCE_NETWORK ? aka_extra_port_network_mode()
+                                                          : SOURCES[source].mode;
+    ESP_LOGI(TAG, "source select mode=%s", mode);
+    // Closed first: what the event opens must not be what gets popped.
     (void)aka_ui_pop();
+    aka_extra_port_post_source(mode);
 }
 
 static bool on_event(const aka_event_key_t *key)

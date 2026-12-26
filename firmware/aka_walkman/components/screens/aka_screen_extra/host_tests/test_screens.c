@@ -148,7 +148,7 @@ static void splash_uncovers_a_screen_shown_over_it(void)
 
     // The splash left underneath goes too.
     TEST_ASSERT_EQUAL(ESP_OK, aka_ui_pop());
-    run(500);
+    run(800);
     TEST_ASSERT_EQUAL_STRING("home", top());
     TEST_ASSERT_EQUAL(1, fake_ui.ui.depth);
 }
@@ -180,19 +180,48 @@ static void progress_outside_0_to_100_is_refused(void)
     TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG, aka_ui_error(""));
 }
 
-static void error_replaces_the_progress_screen_and_select_closes_it(void)
+static void closing_an_error_leaves_no_progress_screen_behind(void)
 {
     console("ui progress 40 Updating");
     console("ui error E03");
 
     TEST_ASSERT_EQUAL_STRING("error", top());
-    TEST_ASSERT_EQUAL(2, fake_ui.ui.depth);
     // Too long for one row: the code and the message.
     TEST_ASSERT_GREATER_THAN_INT(20, fake_ui_pixels(0, 22, 84, 30));
     TEST_ASSERT_GREATER_THAN_INT(40, fake_ui_pixels(0, 32, 84, 40));
 
     push_knob();
     TEST_ASSERT_EQUAL_STRING("home", top());
+    TEST_ASSERT_EQUAL(1, fake_ui.ui.depth);
+}
+
+// The same when something else covered the progress screen at the time.
+static void covered_progress_screen_does_not_come_back_after_an_error(void)
+{
+    console("ui progress 40 Updating");
+    set_lock(true);
+    locked_press(AKA_KEY_MX1, AKA_KEY_PRESS);
+
+    console("ui error E03");
+    run(1500);
+    push_knob();
+    run(300);
+
+    TEST_ASSERT_EQUAL_STRING("home", top());
+    TEST_ASSERT_EQUAL(1, fake_ui.ui.depth);
+}
+
+static void progress_reports_leave_the_battery_warning_up(void)
+{
+    console("ui progress 40 Updating");
+    inject("batt_critical");
+
+    console("ui progress 50 Updating");
+    TEST_ASSERT_EQUAL_STRING("battery", top());
+
+    push_knob();
+    TEST_ASSERT_EQUAL_STRING("progress", top());
+    TEST_ASSERT_EQUAL_INT(38 * 3, fake_ui_pixels(4, 36, 80, 39));
 }
 
 static void known_and_unknown_codes_differ_on_screen(void)
@@ -264,6 +293,50 @@ static void critical_battery_is_a_full_screen_until_charging_starts(void)
 
     inject("charging");
     TEST_ASSERT_EQUAL_STRING("home", top());
+}
+
+// On the board aka_ui asks for a redraw on CHARGE_CHANGED before this component
+// hears of it, and the event task outruns the UI task: nothing is drawn between.
+static void charger_turns_the_critical_warning_into_the_charging_screen(void)
+{
+    inject("batt_critical");
+    const aka_event_charge_t charging = {.state = AKA_CHARGE_CHARGING};
+
+    aka_ui_redraw();
+    event(AKA_EVENT_CHARGE_CHANGED, &charging);
+    run(300);
+
+    TEST_ASSERT_EQUAL_STRING("charging", top());
+    TEST_ASSERT_EQUAL(2, fake_ui.ui.depth);
+}
+
+static void queued_redraws_close_one_screen_only(void)
+{
+    show("demo");
+    inject("sd_removed");
+    TEST_ASSERT_EQUAL(3, fake_ui.ui.depth);
+
+    aka_ui_redraw();
+    aka_ui_redraw();
+    event(AKA_EVENT_SD_MOUNTED, NULL);
+
+    TEST_ASSERT_EQUAL_STRING("demo", top());
+}
+
+static void splash_drawn_twice_before_it_goes_uncovers_only_once(void)
+{
+    aka_extra_splash_start();
+    fake_ui_pump();
+    show("demo");
+    show("sources");
+    fake_ui.now_ms += AKA_EXTRA_SPLASH_MS;
+
+    // Two messages wait: the splash is drawn after each.
+    aka_ui_redraw();
+    aka_ui_redraw();
+    fake_ui_pump();
+
+    TEST_ASSERT_EQUAL_STRING("sources", top());
 }
 
 static void critical_warning_closes_on_select(void)
@@ -416,6 +489,19 @@ static void source_that_is_not_built_is_grey_and_cannot_be_selected(void)
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -5);
 }
 
+static void network_row_selects_the_client_that_is_built_in(void)
+{
+    fake_extra.sources = 1u << AKA_EXTRA_SOURCE_NETWORK;
+    show("sources");
+
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 3);
+    push_knob();
+
+    TEST_ASSERT_EQUAL_STRING("netclient:lyrion", fake_extra.posted);
+    show("sources");
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -3);
+}
+
 static void meters_listen_only_while_they_are_seen(void)
 {
     console("ui show spectrum");
@@ -482,7 +568,13 @@ int main(void)
     RUN_TEST(splash_uncovers_a_screen_shown_over_it);
     RUN_TEST(progress_bar_is_filled_to_the_percentage);
     RUN_TEST(progress_outside_0_to_100_is_refused);
-    RUN_TEST(error_replaces_the_progress_screen_and_select_closes_it);
+    RUN_TEST(closing_an_error_leaves_no_progress_screen_behind);
+    RUN_TEST(covered_progress_screen_does_not_come_back_after_an_error);
+    RUN_TEST(progress_reports_leave_the_battery_warning_up);
+    RUN_TEST(charger_turns_the_critical_warning_into_the_charging_screen);
+    RUN_TEST(queued_redraws_close_one_screen_only);
+    RUN_TEST(splash_drawn_twice_before_it_goes_uncovers_only_once);
+    RUN_TEST(network_row_selects_the_client_that_is_built_in);
     RUN_TEST(known_and_unknown_codes_differ_on_screen);
     RUN_TEST(missing_card_opens_e01_and_its_return_closes_it);
     RUN_TEST(card_error_counts_only_without_a_mounted_card);

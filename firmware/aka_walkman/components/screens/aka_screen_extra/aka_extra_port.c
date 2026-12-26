@@ -24,6 +24,8 @@
 
 // Right after aka_ui (200), so that the splash is up while the rest starts.
 #define MODULE_PRIORITY 201
+// Before the card is first mounted (100).
+#define EARLY_PRIORITY 90
 // Below the UI task, which draws what this one asks for.
 #define TASK_PRIORITY 2
 #define TASK_CORE 0
@@ -44,6 +46,7 @@ static TaskHandle_t task;
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 static aka_extra_levels_t levels; // guarded by the port lock
 static atomic_bool meter_restart;
+static atomic_bool card_failed; // SD_ERROR came while booting
 
 uint32_t aka_extra_port_now_ms(void)
 {
@@ -104,10 +107,24 @@ unsigned aka_extra_port_sources(void)
 #if CONFIG_AKA_USB_AVAILABLE
     built |= 1u << AKA_EXTRA_SOURCE_USB;
 #endif
-#if CONFIG_AKA_NET_LYRION || CONFIG_AKA_NET_SNAPCAST || CONFIG_AKA_SPOTIFY
-    built |= 1u << AKA_EXTRA_SOURCE_NETWORK;
-#endif
+    if (aka_extra_port_network_mode() != NULL) {
+        built |= 1u << AKA_EXTRA_SOURCE_NETWORK;
+    }
     return built;
+}
+
+// With more than one client built in, the first of these.
+const char *aka_extra_port_network_mode(void)
+{
+#if CONFIG_AKA_NET_LYRION
+    return "netclient:lyrion";
+#elif CONFIG_AKA_NET_SNAPCAST
+    return "netclient:snapcast";
+#elif CONFIG_AKA_SPOTIFY
+    return "netclient:spotify";
+#else
+    return NULL;
+#endif
 }
 
 void aka_extra_port_post_source(const char *mode)
@@ -210,6 +227,34 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     aka_extra_event((aka_event_id_t)id, data);
 }
 
+static void on_early_sd_error(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    (void)id;
+    (void)data;
+    atomic_store(&card_failed, true);
+}
+
+// A card that fails at boot says so before the UI is there to show it.
+static esp_err_t early_init(void)
+{
+    return esp_event_handler_register(AKA_EVENT, AKA_EVENT_SD_ERROR, on_early_sd_error, NULL);
+}
+
+// What early_init() heard is shown now, and the module's own handler takes over.
+static void show_boot_card_error(void)
+{
+    const esp_err_t err =
+        esp_event_handler_unregister(AKA_EVENT, AKA_EVENT_SD_ERROR, on_early_sd_error);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "event handler rc=%s", esp_err_to_name(err));
+    }
+    if (atomic_load(&card_failed) && !aka_sd_is_mounted()) {
+        (void)aka_ui_error("E01"); // a failure is logged by the UI
+    }
+}
+
 static esp_err_t screens_init(void)
 {
     meter = heap_caps_calloc(1, sizeof(*meter), MALLOC_CAP_SPIRAM);
@@ -231,7 +276,9 @@ static esp_err_t screens_init(void)
         ESP_LOGE(TAG, "`ui` command not chained");
     }
     aka_extra_splash_start();
+    show_boot_card_error(); // under the splash until that goes
     return err != ESP_OK ? err : meter != NULL ? ESP_OK : ESP_ERR_NO_MEM;
 }
 
+AKA_MODULE(screens_early, early_init, EARLY_PRIORITY);
 AKA_MODULE(screens, screens_init, MODULE_PRIORITY);
