@@ -1,0 +1,125 @@
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
+TMPDIR=/tmp/claude-1000/s/536754707146/scratchpad/t007-tmp.WI1yb3
+started: 2026-12-26T17:59:05+05:00
+-- The C compiler identification is GNU 16.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python3.14 (found version "3.14.10") found components: Interpreter
+-- Configuring done (1.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/claude-1000/s/536754707146/scratchpad/t007-tmp.WI1yb3/host-build
+[  1%] Building C object CMakeFiles/unity.dir/home/n2749/lib/esp-idf/components/unity/unity/src/unity.c.o
+[  3%] Linking C static library libunity.a
+[  3%] Built target unity
+[  5%] Building C object CMakeFiles/aka_core_host.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/aka_registry.c.o
+[  7%] Building C object CMakeFiles/aka_core_host.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/aka_shutdown.c.o
+[  9%] Building C object CMakeFiles/aka_core_host.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/aka_events.c.o
+[ 11%] Building C object CMakeFiles/aka_core_host.dir/stubs/host_log.c.o
+[ 12%] Building C object CMakeFiles/aka_core_host.dir/stubs/shutdown_port_host.c.o
+[ 14%] Linking C static library libaka_core_host.a
+[ 14%] Built target aka_core_host
+[ 16%] Building C object CMakeFiles/aka_console__test_execute.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/host_tests/test_execute.c.o
+[ 18%] Building C object CMakeFiles/aka_console__test_execute.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/aka_console_exec.c.o
+[ 20%] Building C object CMakeFiles/aka_console__test_execute.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 22%] Linking C executable aka_console__test_execute
+[ 22%] Built target aka_console__test_execute
+[ 24%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/host_tests/test_files.c.o
+[ 25%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/host_tests/test_files/out_host.c.o
+[ 27%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/aka_console_exec.c.o
+[ 29%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/aka_console_files.c.o
+[ 31%] Building C object CMakeFiles/aka_console__test_files.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 33%] Linking C executable aka_console__test_files
+[ 33%] Built target aka_console__test_files
+[ 35%] Building C object CMakeFiles/aka_console__test_line.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/host_tests/test_line.c.o
+[ 37%] Building C object CMakeFiles/aka_console__test_line.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/aka_console_line.c.o
+[ 38%] Linking C executable aka_console__test_line
+[ 38%] Built target aka_console__test_line
+[ 40%] Building C object CMakeFiles/aka_console__test_log.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/host_tests/test_log.c.o
+[ 42%] Building C object CMakeFiles/aka_console__test_log.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/aka_console_log.c.o
+[ 44%] Linking C executable aka_console__test_log
+[ 44%] Built target aka_console__test_log
+[ 46%] Building C object CMakeFiles/aka_console__test_split.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/host_tests/test_split.c.o
+[ 48%] Building C object CMakeFiles/aka_console__test_split.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/aka_console_split.c.o
+[ 50%] Linking C executable aka_console__test_split
+[ 50%] Built target aka_console__test_split
+[ 51%] Building C object CMakeFiles/aka_console__test_task_config.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_console/host_tests/test_task_config.c.o
+[ 53%] Linking C executable aka_console__test_task_config
+[ 53%] Built target aka_console__test_task_config
+[ 55%] Building C object CMakeFiles/aka_core__test_events.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/host_tests/test_events.c.o
+[ 57%] Linking C executable aka_core__test_events
+[ 57%] Built target aka_core__test_events
+[ 59%] Building C object CMakeFiles/aka_core__test_module_failure.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/host_tests/test_module_failure.c.o
+[ 61%] Linking C executable aka_core__test_module_failure
+[ 61%] Built target aka_core__test_module_failure
+[ 62%] Building C object CMakeFiles/aka_core__test_module_order.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/host_tests/test_module_order.c.o
+[ 64%] Building C object CMakeFiles/aka_core__test_module_order.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/host_tests/test_module_order/mod_early.c.o
+[ 66%] Building C object CMakeFiles/aka_core__test_module_order.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/host_tests/test_module_order/mod_late.c.o
+[ 68%] Building C object CMakeFiles/aka_core__test_module_order.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/host_tests/test_module_order/mod_middle.c.o
+[ 70%] Linking C executable aka_core__test_module_order
+[ 70%] Built target aka_core__test_module_order
+[ 72%] Building C object CMakeFiles/aka_core__test_shutdown.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/host_tests/test_shutdown.c.o
+[ 74%] Linking C executable aka_core__test_shutdown
+[ 74%] Built target aka_core__test_shutdown
+[ 75%] Building C object CMakeFiles/aka_core__test_shutdown_overlap.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_core/host_tests/test_shutdown_overlap.c.o
+[ 77%] Linking C executable aka_core__test_shutdown_overlap
+[ 77%] Built target aka_core__test_shutdown_overlap
+[ 79%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_battery.c.o
+[ 81%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/aka_power_battery.c.o
+[ 83%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/aka_power_gauge.c.o
+[ 85%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/aka_power_monitor.c.o
+[ 87%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/fake/fake_gauge.c.o
+[ 88%] Building C object CMakeFiles/aka_power__test_battery.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/fake/fake_port.c.o
+[ 90%] Linking C executable aka_power__test_battery
+[ 90%] Built target aka_power__test_battery
+[ 92%] Building C object CMakeFiles/aka_power__test_key.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/test_key.c.o
+[ 94%] Building C object CMakeFiles/aka_power__test_key.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/aka_power_key.c.o
+[ 96%] Building C object CMakeFiles/aka_power__test_key.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/aka_power_off.c.o
+[ 98%] Building C object CMakeFiles/aka_power__test_key.dir/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ad006f614b0ad52c0/firmware/aka_walkman/components/aka_power/host_tests/fake/fake_port.c.o
+[100%] Linking C executable aka_power__test_key
+[100%] Built target aka_power__test_key
+Test project /tmp/claude-1000/s/536754707146/scratchpad/t007-tmp.WI1yb3/host-build
+      Start  1: aka_console.test_execute
+ 1/17 Test  #1: aka_console.test_execute .........   Passed    0.00 sec
+      Start  2: aka_console.test_files
+ 2/17 Test  #2: aka_console.test_files ...........   Passed    0.00 sec
+      Start  3: aka_console.test_line
+ 3/17 Test  #3: aka_console.test_line ............   Passed    0.00 sec
+      Start  4: aka_console.test_log
+ 4/17 Test  #4: aka_console.test_log .............   Passed    0.00 sec
+      Start  5: aka_console.test_split
+ 5/17 Test  #5: aka_console.test_split ...........   Passed    0.00 sec
+      Start  6: aka_console.test_task_config
+ 6/17 Test  #6: aka_console.test_task_config .....   Passed    0.00 sec
+      Start  7: aka_core.test_events
+ 7/17 Test  #7: aka_core.test_events .............   Passed    0.00 sec
+      Start  8: aka_core.test_module_failure
+ 8/17 Test  #8: aka_core.test_module_failure .....   Passed    0.00 sec
+      Start  9: aka_core.test_module_order
+ 9/17 Test  #9: aka_core.test_module_order .......   Passed    0.00 sec
+      Start 10: aka_core.test_shutdown
+10/17 Test #10: aka_core.test_shutdown ...........   Passed    0.20 sec
+      Start 11: aka_core.test_shutdown_overlap
+11/17 Test #11: aka_core.test_shutdown_overlap ...   Passed    0.20 sec
+      Start 12: aka_power.test_battery
+12/17 Test #12: aka_power.test_battery ...........   Passed    0.00 sec
+      Start 13: aka_power.test_key
+13/17 Test #13: aka_power.test_key ...............   Passed    0.00 sec
+      Start 14: fixtures.tools
+14/17 Test #14: fixtures.tools ...................   Passed   31.85 sec
+      Start 15: check_pins.board_pins
+15/17 Test #15: check_pins.board_pins ............   Passed    0.04 sec
+      Start 16: check_pins.bad_pins
+16/17 Test #16: check_pins.bad_pins ..............   Passed    0.03 sec
+      Start 17: check_pins.alias_pins
+17/17 Test #17: check_pins.alias_pins ............   Passed    0.03 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =  32.38 sec
+exit=0
