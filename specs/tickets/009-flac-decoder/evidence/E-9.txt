@@ -1,0 +1,71 @@
+commit: ae6e023 fix: seeking into a damaged part of a FLAC file reports an error instead of playing the wrong audio (ticket 009)
+
+$ ctest --test-dir $TMPDIR/host-build -R aka_codec_flac -V
+exit code: 0
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/.job/tmp/tester/host-build/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/.job/tmp/tester/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 11
+    Start 11: aka_codec_flac.test_flac
+
+11: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/.job/tmp/tester/host-build/aka_codec_flac__test_flac
+11: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/.job/tmp/tester/host-build
+11: Test timeout computed to be: 30
+11: song.wav: WARNING: legacy WAVE file has format type 1 but bits-per-sample=24
+11: W codec: ext mismatch hint=wav decoder=flac
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:651:test_valid_header_is_recognised_by_extension_and_magic:PASS
+11: E codec: error empty
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:652:test_bad_input_returns_an_error:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:653:test_header_cut_short_is_truncated:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:654:test_stereo_is_bit_exact_at_any_depth:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:655:test_mono_is_duplicated_to_both_channels:PASS
+11: W codec: warn downmix channels=6
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:656:test_more_than_two_channels_keeps_the_first_two:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:657:test_cut_stream_decodes_up_to_the_cut:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:658:test_damaged_frame_is_an_error:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:659:test_damage_near_the_end_is_not_a_cut:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:660:test_a_tag_behind_the_audio_is_not_damage:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:661:test_stream_of_known_size_with_metadata_decodes:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:662:test_failed_seek_tells_damage_from_a_cut:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:663:test_seek_into_a_damaged_frame_is_an_error:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:664:test_a_read_error_is_forgotten_after_a_seek:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:665:test_stream_that_cannot_seek_decodes:PASS
+11: W codec: warn downmix channels=6
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:666:test_nothing_is_allocated_after_open:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:667:test_compressed_file_seeks_with_a_seektable:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:668:test_compressed_file_seeks_without_a_seektable:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:669:test_compressed_file_seeks_without_a_length:PASS
+11: E codec: truncated frames=3072
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:670:test_decode_command_reports_a_cut_file:PASS
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:671:test_frame_decoder_takes_one_frame_at_a_time:PASS
+11: W codec: warn downmix channels=6
+11: W codec: warn downmix channels=6
+11: W codec: warn downmix channels=4
+11: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/firmware/aka_walkman/components/aka_codec_flac/host_tests/test_flac.c:672:test_damaged_files_never_crash:PASS
+11: 
+11: -----------------------
+11: 22 Tests 0 Failures 0 Ignored 
+11: OK
+1/1 Test #11: aka_codec_flac.test_flac .........   Passed    0.98 sec
+
+The following tests passed:
+	aka_codec_flac.test_flac
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.98 sec
+
+E-9 cases in components/aka_codec_flac/host_tests/test_flac.c:
+  valid header: a.flac, A.FLAC, no_extension, misnamed.wav all open (44100 Hz, 16 bit, 2 ch, 2000 frames)
+  empty buffer: ESP_ERR_INVALID_SIZE; random bytes: ESP_ERR_NOT_SUPPORTED; header cut at 1,3,4,6,len/2,len-1: ESP_ERR_INVALID_SIZE
+
+$ time $TMPDIR/host-build/aka_codec_flac__test_flac   (run time of the test binary, limit 2 s)
+exit code: 0
+real 0.993 s, user 0.915 s
+ctest run above: 0.98 s; load average at that time: 1.23, 1.92, 3.29
+note: the direct binary run was started from the worktree root; the scratch files it wrote there were removed afterwards
