@@ -1,0 +1,10 @@
+wma rms_dbfs:
+-9.0243 -9.025
+wma frames:
+440320
+wv pcm_crc32_s32:
+bb31c410
+ape pcm_crc32_s32:
+error: no file 'test/ape_44100_16.ape' in the manifest
+missing:
+test/ape_44100_16.ape

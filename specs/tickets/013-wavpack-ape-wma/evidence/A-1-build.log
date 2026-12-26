@@ -1,0 +1,27 @@
+(trimmed by the worker from 1661 lines: every line mentioning a warning, then the last 15 lines. C objects compiled: 1120)
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author to suppress it.
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+...
+Executing action: all (aliases: build)
+Running cmake in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build
+Executing "cmake -G Ninja -B /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build -DPYTHON_DEPS_CHECKED=1 -DPYTHON=/home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python -DESP_PLATFORM=1 -DCCACHE_ENABLE=False /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman"...
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0xf000 build/otadata_ota0.bin 0x120000 build/aka_walkman.bin 0xd20000 build/assets.bin
+or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"
+build exit 0

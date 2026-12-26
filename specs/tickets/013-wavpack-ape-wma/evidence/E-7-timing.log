@@ -1,0 +1,61 @@
+ 21:19:41 up 1 day,  7:29,  1 user,  load average: 2.44, 4.06, 4.45
+== aka_codec_ape__test_ape
+  0.000 s  test_ape.c:269:test_known_by_extension_and_magic:PASS
+  0.000 s  test_ape.c:270:test_every_level_and_width:PASS
+  0.000 s  test_ape.c:271:test_mono_plays_on_both_channels:PASS
+  0.000 s  test_ape.c:272:test_seek_is_sample_exact:PASS
+  0.000 s  test_ape.c:273:test_wrong_checksum_is_damage_at_every_level:PASS
+  0.000 s  test_ape.c:274:test_cut_file_decodes_up_to_the_cut:PASS
+  0.000 s  test_ape.c:275:test_too_many_channels_and_old_versions_are_unsupported:PASS
+  0.000 s  E codec: error empty
+  0.000 s  test_ape.c:276:test_empty_random_and_half_a_header_are_errors:PASS
+  0.067 s  test_ape.c:277:test_damaged_bytes_never_crash:PASS
+  0.432 s  test_ape.c:278:test_noise_in_an_old_file_never_crashes:PASS
+  0.432 s  
+  0.432 s  -----------------------
+  0.432 s  10 Tests 0 Failures 0 Ignored
+  0.432 s  OK
+wall 0.523 s, user 0.328 s, sys 0.085 s
+exit 0
+== aka_codec_wavpack__test_wavpack
+  0.000 s  test_wavpack.c:297:test_known_by_extension_and_magic:PASS
+  0.000 s  W codec: ext mismatch hint=bin decoder=wavpack
+  0.000 s  test_wavpack.c:298:test_known_by_magic_under_another_name:PASS
+  0.000 s  test_wavpack.c:299:test_mono_plays_on_both_channels:PASS
+  0.000 s  test_wavpack.c:300:test_float_samples_are_scaled:PASS
+  0.000 s  W codec: warn downmix
+  0.000 s  test_wavpack.c:301:test_more_than_two_channels_play_the_first_pair:PASS
+  0.000 s  test_wavpack.c:302:test_more_channels_than_the_blocks_hold_is_unsupported:PASS
+  0.000 s  test_wavpack.c:303:test_block_buffer_is_reserved_for_the_whole_file:PASS
+  0.000 s  test_wavpack.c:304:test_block_buffer_grows_to_the_reservation_after_metadata:PASS
+  0.000 s  test_wavpack.c:305:test_seek_is_sample_exact:PASS
+  0.000 s  test_wavpack.c:306:test_stream_that_cannot_seek_decodes:PASS
+  0.000 s  test_wavpack.c:307:test_cut_file_decodes_up_to_the_cut:PASS
+  0.000 s  E codec: error empty
+  0.000 s  test_wavpack.c:308:test_empty_random_and_half_a_header_are_errors:PASS
+  0.524 s  test_wavpack.c:309:test_damaged_bytes_never_crash:PASS
+  0.524 s  
+  0.524 s  -----------------------
+  0.524 s  13 Tests 0 Failures 0 Ignored
+  0.524 s  OK
+wall 0.599 s, user 0.198 s, sys 0.064 s
+exit 0
+== aka_codec_wma__test_wma
+  0.000 s  test_wma.c:255:test_known_by_extension_and_magic_with_its_level_and_length:PASS
+  0.000 s  test_wma.c:256:test_output_lines_up_with_the_signal:PASS
+  0.000 s  test_wma.c:257:test_mono_plays_on_both_channels:PASS
+  0.000 s  test_wma.c:258:test_seek_lands_within_a_codec_frame_and_matches:PASS
+  0.000 s  test_wma.c:259:test_superframe_without_a_frame_end_is_skipped_after_a_seek:PASS
+  0.000 s  test_wma.c:260:test_frame_that_starts_after_a_lost_one_is_kept:PASS
+  0.000 s  test_wma.c:261:test_stream_that_cannot_seek_decodes:PASS
+  0.000 s  test_wma.c:262:test_cut_file_decodes_up_to_the_cut:PASS
+  0.000 s  E codec: error empty
+  0.000 s  test_wma.c:263:test_empty_random_and_half_a_header_are_errors:PASS
+  0.961 s  test_wma.c:264:test_damaged_bytes_never_crash:PASS
+  0.961 s  
+  0.961 s  -----------------------
+  0.961 s  10 Tests 0 Failures 0 Ignored
+  0.961 s  OK
+wall 1.037 s, user 0.863 s, sys 0.056 s
+exit 0
+ 21:19:44 up 1 day,  7:29,  1 user,  load average: 2.33, 4.01, 4.43
