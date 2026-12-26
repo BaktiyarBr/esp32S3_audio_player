@@ -1,0 +1,45 @@
+Command: ctest --test-dir $TMPDIR/host-build -R '^aka_audio\.test_underrun$' -V
+Exit code: 0
+Assertions read in firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c
+
+5: I audio: ring_kb=512 psram=1 feed core=1
+5: E audio: fault: no output for 200 ms (DAC clock stopped)
+5: W audio: underruns=1
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:308:starved_for_100ms_counts_once_and_fades_back_in:PASS
+5: I audio: tap_crc32=f191dec3 frames=14400
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:309:start_fades_in_and_close_fades_out:PASS
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:310:a_rate_change_fades_out_mutes_and_fades_in:PASS
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:311:pause_fades_out_and_keeps_the_rest:PASS
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:312:flush_drops_the_rest:PASS
+5: I audio: tap_crc32=570b7fac frames=960
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:313:pause_with_little_buffered_still_fades_out:PASS
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:314:stop_with_an_empty_ring_ramps_the_last_sample_down:PASS
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:315:stop_while_starved_stays_silent:PASS
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:316:pause_just_after_an_underrun_stays_silent_and_keeps_the_frames:PASS
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: I audio: tap_crc32=45ee3019 frames=10080
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:317:close_just_after_an_underrun_fades_the_rest_in_and_out:PASS
+5: W audio: underruns=5
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:318:many_underruns_in_a_second_are_a_fault:PASS
+5: I audio: tap_crc32=caa97b0a frames=10120
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:319:dma_underflows_count_as_underruns:PASS
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: I audio: tap_crc32=d968eaad frames=2400
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:320:a_short_sound_fades_out_without_an_underrun:PASS
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: I audio: tap_crc32=1d09e39e frames=9600
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_underrun.c:321:close_refuses_a_writer_that_keeps_going:PASS
+5: 
+5: -----------------------
+5: 14 Tests 0 Failures 0 Ignored 
+5: OK
+1/1 Test #5: aka_audio.test_underrun ..........   Passed    0.01 sec
+The following tests passed:
+100% tests passed out of 1

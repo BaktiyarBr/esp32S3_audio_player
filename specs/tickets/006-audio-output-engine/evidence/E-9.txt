@@ -1,0 +1,26 @@
+Command: ctest --test-dir $TMPDIR/host-build -R '^aka_audio\.test_locks_fault$' -V
+Exit code: 0
+Assertions read in firmware/aka_walkman/components/aka_audio/host_tests/test_locks_fault.c
+
+3: I audio: ring_kb=512 psram=1 feed core=1
+3: I audio: tap_crc32=ae380b4b frames=48000
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_locks_fault.c:129:locks_are_held_only_while_playing:PASS
+3: E audio: fault: no output for 200 ms (DAC clock stopped)
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_locks_fault.c:130:a_stopped_clock_faults_once_and_restart_continues:PASS
+3: I audio: tap_crc32=ae380b4b frames=48000
+3: E audio: dac restart rc=ESP_FAIL
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_locks_fault.c:131:a_failed_restart_stays_silent:PASS
+3: I audio: tap_crc32=85468d4f frames=48480
+3: E audio: fault: no output for 200 ms (DAC clock stopped)
+3: E audio: output stuck: cut off
+3: I audio: tap_crc32=ba8123b6 frames=2880
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_locks_fault.c:132:a_clock_that_stops_during_a_drain_faults_and_is_cut:PASS
+3: I core: shutdown audio rc=ESP_OK
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_locks_fault.c:133:shutdown_fades_out_and_mutes:PASS
+3: 
+3: -----------------------
+3: 5 Tests 0 Failures 0 Ignored 
+3: OK
+1/1 Test #3: aka_audio.test_locks_fault .......   Passed    0.01 sec
+The following tests passed:
+100% tests passed out of 1

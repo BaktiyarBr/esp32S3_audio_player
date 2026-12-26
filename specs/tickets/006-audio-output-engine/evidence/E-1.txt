@@ -1,0 +1,16 @@
+Command: firmware/aka_walkman/tools/hwlog.sh -f 25 "tone 1000 44100 16 10 both"
+Exit code: 0
+Build match: build/aka_walkman.elf sha256 starts 40a850546; app compile time Dec 26 2026 19:50:59
+
+I (1200) app_init: App version:      ad4a8c5
+I (1204) app_init: Compile time:     Dec 26 2026 19:50:59
+I (1210) app_init: ELF file SHA256:  40a850546...
+I (1446) audio: ring_kb=4096 psram=1 feed core=1
+I (1452) aka_walkman: boot ok
+aka> tone 1000 44100 16 10 both
+OK
+aka> 
+I (1519) cs43131: format rate=44100 bits=16 clk=pll
+aka> 
+I (11621) audio: tone done frames=441000 underruns=0
+aka> 

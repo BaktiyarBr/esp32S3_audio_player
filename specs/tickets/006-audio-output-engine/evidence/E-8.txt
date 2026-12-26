@@ -1,0 +1,28 @@
+Command: ctest --test-dir $TMPDIR/host-build -R '^aka_audio\.test_hooks$' -V
+Exit code: 0
+Assertions read in firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c
+
+1: I audio: ring_kb=512 psram=1 feed core=1
+1: I audio: tap_crc32=91a22f87 frames=9600
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c:220:the_process_function_changes_the_output:PASS
+1: I audio: tap_crc32=479be037 frames=9600
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c:221:bit_perfect_leaves_every_sample:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c:222:a_bit_perfect_stop_writes_nothing_more:PASS
+1: I audio: tap_crc32=4a349140 frames=960
+1: I audio: tap_crc32=479be037 frames=9600
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c:223:both_taps_see_the_output:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c:224:at_most_four_taps:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c:225:switching_the_sink_during_playback:PASS
+1: I audio: tap_crc32=479be037 frames=9600
+1: I audio: tap_crc32=67c5520a frames=1000
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c:226:the_crc_tap_covers_every_frame_before_the_fades:PASS
+1: I audio: tap_crc32=67c5520a frames=1000
+1: I audio: tap_crc32=44add7b6 frames=500
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a045d88786a4453c0/firmware/aka_walkman/components/aka_audio/host_tests/test_hooks.c:227:a_format_change_ends_one_crc_and_starts_the_next:PASS
+1: 
+1: -----------------------
+1: 8 Tests 0 Failures 0 Ignored 
+1: OK
+1/1 Test #1: aka_audio.test_hooks .............   Passed    0.00 sec
+The following tests passed:
+100% tests passed out of 1
