@@ -1,6 +1,6 @@
 # 022: UI framework and widgets
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_ui` provides the screen stack, event routing, status bar, 8×8 icon set, list/menu widget, marquee text, toasts and popups for the 84×48 display, following `docs/features.md` section 12.
