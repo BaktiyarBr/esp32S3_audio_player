@@ -1,0 +1,6 @@
+CONFIG_IDF_TARGET="esp32s3"
+# Runs from RAM only: load with "esptool load_ram", flash is never written.
+CONFIG_APP_BUILD_TYPE_RAM=y
+CONFIG_APP_BUILD_TYPE_PURE_RAM_APP=y
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_TASK_WDT_EN=n
