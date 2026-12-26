@@ -1,0 +1,48 @@
+[0/2] Re-checking globbed directories...
+[1/6] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/partition_table/partition-table.bin /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/aka_walkman.bin
+aka_walkman.bin binary size 0x8d470 bytes. Smallest app partition is 0x100000 bytes. 0x72b90 bytes (45%) free.
+[2/6] Performing build step for 'bootloader'
+[1/1] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/bootloader && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/bootloader/bootloader.bin
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+[3/6] No install step for 'bootloader'
+[4/6] Completed 'bootloader'
+[5/6] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build && /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/littlefs_py_venv/bin/python -m littlefs create /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/assets /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/assets.bin -v --fs-size=0x400000 --name-max=64 --block-size=4096
+LittleFS Configuration:
+  Block Size:       4096  /  0x1000
+  Image Size:    4194304  /  0x400000
+  Block Count:      1024
+  Name Max:           64
+  Image:       /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/assets.bin
+Adding Directory: core
+Adding File:      core/version.txt
+[0/2] Re-checking globbed directories...
+[0/2] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build && /usr/bin/cmake -D "IDF_SIZE_TOOL=/home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python;-m;esp_idf_size" -D MAP_FILE=/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build/aka_walkman.map -D OUTPUT_JSON= -P /home/n2749/lib/esp-idf/tools/cmake/run_size_tool.cmake
+                            Memory Type Usage Summary                             
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ Flash Code          │       306802 │          │                │               │
+│    .text            │       306802 │          │                │               │
+│ Flash Data          │       178912 │          │                │               │
+│    .rodata          │       178640 │          │                │               │
+│    .appdesc         │          256 │          │                │               │
+│    .tdata           │           16 │          │                │               │
+│ DIRAM               │        83954 │    24.57 │         257806 │        341760 │
+│    .text            │        60275 │    17.64 │                │               │
+│    .data            │        16143 │     4.72 │                │               │
+│    .bss             │         7536 │     2.21 │                │               │
+│ IRAM                │        16384 │    100.0 │              0 │         16384 │
+│    .text            │        15356 │    93.73 │                │               │
+│    .vectors         │         1028 │     6.27 │                │               │
+│ RTC SLOW            │           36 │     0.44 │           8156 │          8192 │
+│    .force_slow      │           36 │     0.44 │                │               │
+│ RTC FAST            │           24 │     0.29 │           8168 │          8192 │
+│    .rtc_reserved    │           24 │     0.29 │                │               │
+└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+Total image size: 578552 bytes (.bin may be padded larger)
+Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size. The total external RAM size is not included either, because the amount of RAM connected to the chip is detected at boot and is not known during the build.
+Executing action: size
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build
+Executing "ninja all"...
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/build
+Executing "ninja size"...
