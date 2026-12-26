@@ -155,33 +155,60 @@ static esp_err_t albums_of(page_t *page, const char *needle)
 
 // ---- search ----
 
-// strstr() sets itself up anew on each call, which tells on 20000 short texts.
-static bool holds(const char *text, const char *needle, size_t length)
+#define SKIP_MAX UINT8_MAX
+
+// Horspool's search. strstr() sets itself up anew on each call, and looking at
+// every byte of 20000 titles takes too long: this is set up once a query and
+// steps over most of them.
+typedef struct {
+    const uint8_t *needle;
+    size_t length;
+    uint8_t skip[256]; // how far to move for the byte at the end of the window
+} finder_t;
+
+static void finder_init(finder_t *finder, const char *needle)
 {
+    const size_t length = strlen(needle);
+    finder->needle = (const uint8_t *)needle;
+    finder->length = length;
+    memset(finder->skip, length < SKIP_MAX ? (int)length : SKIP_MAX, sizeof(finder->skip));
+    for (size_t i = 0; i + 1 < length; i++) {
+        const size_t left = length - 1 - i;
+        finder->skip[finder->needle[i]] = (uint8_t)(left < SKIP_MAX ? left : SKIP_MAX);
+    }
+}
+
+static bool holds(const finder_t *finder, const char *text, size_t text_length)
+{
+    const size_t length = finder->length;
     if (length == 0) {
         return true;
     }
-    for (; *text != '\0'; text++) {
-        if (*text == needle[0] && strncmp(text, needle, length) == 0) {
+    const uint8_t *bytes = (const uint8_t *)text;
+    if (length == 1) {
+        return memchr(bytes, finder->needle[0], text_length) != NULL;
+    }
+    const uint8_t last = finder->needle[length - 1];
+    for (size_t i = length - 1; i < text_length; i += finder->skip[bytes[i]]) {
+        if (bytes[i] == last && memcmp(bytes + i + 1 - length, finder->needle, length - 1) == 0) {
             return true;
         }
     }
     return false;
 }
 
-static void search_tracks(page_t *page, const char *needle, const uint8_t *albums,
+static void search_tracks(page_t *page, const finder_t *finder, const uint8_t *albums,
                           const uint8_t *artists)
 {
-    const size_t length = strlen(needle);
     const uint8_t *at = page->index->search;
     for (uint32_t i = 0; i < page->index->header->track_count; i++) {
-        uint32_t ids[2]; // album, artist
-        memcpy(ids, at, sizeof(ids));
-        const char *title = (const char *)at + sizeof(ids);
-        if (albums[ids[0]] || artists[ids[1]] || holds(title, needle, length)) {
+        aka_lib_search_t entry;
+        memcpy(&entry, at, sizeof(entry));
+        const char *title = (const char *)at + sizeof(entry);
+        if (albums[entry.album] || artists[entry.artist] || holds(finder, title, entry.length)) {
             add_track(page, i);
         }
-        at = (const uint8_t *)title + strlen(title) + 1;
+        at = (const uint8_t *)title + entry.length + 1;
     }
 }
 
@@ -192,14 +219,17 @@ static esp_err_t search(page_t *page, const char *needle)
     uint8_t *artists = flags(index->header->artist_count);
     const bool ok = albums != NULL && artists != NULL;
     if (ok) {
-        const size_t length = strlen(needle);
+        finder_t finder;
+        finder_init(&finder, needle);
         for (uint32_t i = 0; i < index->header->album_count; i++) {
-            albums[i] = holds(index->folded + index->album_folded[i], needle, length);
+            const char *name = index->folded + index->album_folded[i];
+            albums[i] = holds(&finder, name, strlen(name));
         }
         for (uint32_t i = 0; i < index->header->artist_count; i++) {
-            artists[i] = holds(index->folded + index->artist_folded[i], needle, length);
+            const char *name = index->folded + index->artist_folded[i];
+            artists[i] = holds(&finder, name, strlen(name));
         }
-        search_tracks(page, needle, albums, artists);
+        search_tracks(page, &finder, albums, artists);
     }
     aka_lib_free(albums);
     aka_lib_free(artists);

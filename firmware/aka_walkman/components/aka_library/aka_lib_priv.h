@@ -163,6 +163,13 @@ esp_err_t aka_lib_builder_finish(aka_lib_builder_t *builder, uint8_t **image, si
 
 // ---- a loaded index ----
 
+// What search reads for one track, ahead of its folded title.
+typedef struct {
+    uint32_t album;
+    uint32_t artist;
+    uint16_t length; // of the folded title
+} __attribute__((packed)) aka_lib_search_t;
+
 typedef struct {
     uint8_t *image;
     size_t image_bytes;
@@ -174,8 +181,8 @@ typedef struct {
     const aka_lib_folder_t *folders;
     const uint32_t *folder_order; // track ids
     const char *pool;
-    // Made when loading, for search: for each track its album id, artist id
-    // and folded title with a NUL, packed.
+    // Made when loading, for search: for each track an aka_lib_search_t and
+    // its folded title with a NUL, packed.
     uint8_t *search;
     // Folded album and artist names, and where each starts.
     char *folded;

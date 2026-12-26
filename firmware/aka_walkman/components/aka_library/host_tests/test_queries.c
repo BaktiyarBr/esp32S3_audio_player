@@ -106,6 +106,28 @@ static void test_search_ignores_case_and_accents(void)
     TEST_ASSERT_EQUAL_size_t(0, result.total);
 }
 
+// Search must agree with strstr() wherever the text lies in the title.
+static void test_search_finds_every_substring(void)
+{
+    static const char *const titles[] = {"abracadabra", "aaaaab", "mississippi", "x"};
+    static const char *const needles[] = {"a",     "abra", "cad",  "dabra", "aab",  "aaaaab",
+                                          "issip", "ppi",  "miss", "sis",   "x",    "xx",
+                                          "abc",   "b",    "raca", "pi",    "ssi",  "zz"};
+    const size_t count = sizeof(titles) / sizeof(titles[0]);
+    for (size_t i = 0; i < count; i++) {
+        add("", titles[i], "q", "q", 1, (uint16_t)(i + 1));
+    }
+    load();
+    for (size_t n = 0; n < sizeof(needles) / sizeof(needles[0]); n++) {
+        size_t expected = strstr("q", needles[n]) != NULL ? count : 0;
+        for (size_t i = 0; expected < count && i < count; i++) {
+            expected += strstr(titles[i], needles[n]) != NULL;
+        }
+        TEST_ASSERT_EQUAL_INT(ESP_OK, ask(AKA_LIBRARY_SEARCH, needles[n], 0, 0));
+        TEST_ASSERT_EQUAL_size_t_MESSAGE(expected, result.total, needles[n]);
+    }
+}
+
 static void test_pages_of_fifty_with_an_offset(void)
 {
     for (int i = 0; i < 120; i++) {
@@ -266,6 +288,7 @@ int main(void)
     RUN_TEST(test_artists_and_albums_sort_without_case_and_the);
     RUN_TEST(test_tracks_sort_by_disc_track_and_title);
     RUN_TEST(test_search_ignores_case_and_accents);
+    RUN_TEST(test_search_finds_every_substring);
     RUN_TEST(test_pages_of_fifty_with_an_offset);
     RUN_TEST(test_albums_of_an_artist_or_album_artist);
     RUN_TEST(test_genres_count_their_tracks);

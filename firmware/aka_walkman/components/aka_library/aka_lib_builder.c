@@ -145,7 +145,8 @@ void aka_lib_builder_free(aka_lib_builder_t *builder)
 static size_t estimate(const aka_lib_builder_t *builder, const aka_lib_entry_t *entry)
 {
     const size_t tracks = builder->tracks.used / sizeof(aka_lib_track_t) + 1;
-    const size_t per_track = sizeof(aka_lib_track_t) + 3 * sizeof(uint32_t) + 1;
+    const size_t per_track = sizeof(aka_lib_track_t) + sizeof(uint32_t) // folder_order
+                             + sizeof(aka_lib_search_t) + 1;
     const size_t names = (builder->albums.rows.used + builder->artists.rows.used) * 4;
     return FIXED_BYTES + tracks * per_track + builder->pool.used + names + builder->title_bytes
            + 2 * strlen(entry->title) + strlen(entry->file);

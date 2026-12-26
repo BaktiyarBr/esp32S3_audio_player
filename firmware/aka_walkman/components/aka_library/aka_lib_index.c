@@ -141,7 +141,7 @@ static size_t search_bound(const aka_lib_index_t *index)
 {
     size_t bytes = 0;
     for (uint32_t i = 0; i < index->header->track_count; i++) {
-        bytes += 2 * sizeof(uint32_t) + strlen(index->pool + index->tracks[i].title) + 1;
+        bytes += sizeof(aka_lib_search_t) + strlen(index->pool + index->tracks[i].title) + 1;
     }
     return bytes;
 }
@@ -157,10 +157,14 @@ static esp_err_t make_search(aka_lib_index_t *index)
     uint8_t *at = index->search;
     for (uint32_t i = 0; i < index->header->track_count; i++) {
         const aka_lib_track_t *t = &index->tracks[i];
-        const uint32_t ids[2] = {t->album, t->artist};
-        memcpy(at, ids, sizeof(ids));
-        at += sizeof(ids);
-        at += aka_lib_fold((char *)at, index->pool + t->title) + 1;
+        char *title = (char *)at + sizeof(aka_lib_search_t);
+        const size_t length = aka_lib_fold(title, index->pool + t->title);
+        // Titles come from tags and file names, far below this.
+        const aka_lib_search_t entry = {
+            .album = t->album, .artist = t->artist,
+            .length = (uint16_t)(length < UINT16_MAX ? length : UINT16_MAX)};
+        memcpy(at, &entry, sizeof(entry));
+        at = (uint8_t *)title + length + 1;
     }
     return ESP_OK;
 }

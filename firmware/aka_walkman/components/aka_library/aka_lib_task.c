@@ -21,8 +21,9 @@
 // Below the console and the card poll, on the core without the audio tasks.
 #define TASK_PRIORITY 1
 #define TASK_CORE 0
-// Tag reading opens a decoder for the duration.
-#define TASK_STACK_BYTES 12288
+// Tag reading opens a decoder for the duration: a scan used 8.7 KB with the
+// FLAC and AAC decoders built in.
+#define TASK_STACK_BYTES 16384
 
 #define JOB_LOAD 1u
 #define JOB_SCAN 2u
