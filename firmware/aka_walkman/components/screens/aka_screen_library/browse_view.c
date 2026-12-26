@@ -1,5 +1,6 @@
 // The level stack, the page of rows at hand and the drawing. Lists are read
-// when a key or a screen asks, never while drawing.
+// when a key asks. A screen that opens reads in its first draw, which runs far
+// higher up the UI task's small stack than on_enter does.
 #include <stdio.h>
 #include <string.h>
 
@@ -311,7 +312,6 @@ void aka_browse_view_open(aka_browse_level_type_t type, aka_browse_kind_t kind)
             level->list.first = level->list.selected;
         }
     }
-    aka_browse_sync();
 }
 
 // ---- drawing ----
@@ -459,6 +459,9 @@ static void draw_picker(const aka_browse_level_t *level)
 
 void aka_browse_view_draw(void)
 {
+    if (!browser.loaded) {
+        aka_browse_sync(); // the screen has just opened
+    }
     const aka_browse_level_t *level = aka_browse_top();
     if (level == NULL) {
         draw_message("No memory");

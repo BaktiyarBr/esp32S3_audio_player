@@ -271,7 +271,7 @@ static void remove_answered(bool selected, void *ctx)
     if (!selected) {
         return;
     }
-    aka_queue_entry_t entry;
+    static aka_queue_entry_t entry; // UI task only; off its small stack
     if (aka_queue_get(pending.index, &entry) == ESP_OK && strcmp(entry.path, pending.text) == 0) {
         (void)succeeded(aka_queue_remove(pending.index));
     } else {
@@ -334,6 +334,17 @@ static void turn(aka_browse_level_t *level, int steps)
     }
 }
 
+// Not inlined: its copies of the picker would be on the stack under every
+// selection, and the UI task's stack is small.
+static __attribute__((noinline)) void push_picker(aka_browse_level_t *level)
+{
+    bool submitted = false;
+    level->picker = aka_browse_picker_push(level->picker, &submitted);
+    if (submitted) {
+        submit(level);
+    }
+}
+
 static void push_knob(aka_browse_level_t *level)
 {
     switch (level->type) {
@@ -342,14 +353,7 @@ static void push_knob(aka_browse_level_t *level)
     case AKA_BROWSE_PLAYLIST_MENU:
         playlist_menu_select(level, aka_list_selected(level->list));
         break;
-    case AKA_BROWSE_PICKER: {
-        bool submitted = false;
-        level->picker = aka_browse_picker_push(level->picker, &submitted);
-        if (submitted) {
-            submit(level);
-        }
-        break;
-    }
+    case AKA_BROWSE_PICKER: push_picker(level); break;
     }
 }
 

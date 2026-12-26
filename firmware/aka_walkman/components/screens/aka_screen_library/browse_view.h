@@ -64,7 +64,7 @@ typedef struct {
 } aka_browse_target_t;
 
 // Makes the state that of the screen with this first level. The same screen
-// again keeps where it was; its list is read again.
+// again keeps where it was; its list is read again, by the first draw.
 void aka_browse_view_open(aka_browse_level_type_t type, aka_browse_kind_t kind);
 void aka_browse_view_draw(void);
 
