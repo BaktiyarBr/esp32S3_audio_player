@@ -59,10 +59,16 @@ void aka_np_port_visible(bool now_visible)
     }
 }
 
+// TEMPORARY (ticket 023), until aka_player either has a public call for the
+// path of the current track or publishes the tags and cover in its session
+// itself. Then this wrapper, its link option in CMakeLists.txt and the private
+// include of aka_player there go away.
+//
 // The player says which file it plays nowhere in its interface, and the screen
 // needs it for the tags and the cover. So the linker sends the call that
-// describes a track that starts to be heard through here (see CMakeLists.txt).
-// It runs in the player task: it only notes the path.
+// describes a track that starts to be heard through here.
+// It runs in the player task: it only notes the path, without reading the card,
+// waiting or allocating.
 __typeof__(aka_player_report_describe) __real_aka_player_report_describe;
 __typeof__(aka_player_report_describe) __wrap_aka_player_report_describe;
 
