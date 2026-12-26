@@ -1,0 +1,159 @@
+// Plain C, tested on the host.
+#include <inttypes.h>
+
+#include "aka_audio.h"
+#include "aka_player_priv.h"
+#include "aka_player_track.h"
+#include "esp_log.h"
+
+#define MS_PER_SECOND 1000
+#define DSD_BIT_DEPTH 1
+
+static uint64_t ms_to_frames(const aka_player_track_t *track, uint32_t ms)
+{
+    return (uint64_t)ms * track->info.sample_rate / MS_PER_SECOND;
+}
+
+// Goes to source frame `frame`; frames before it that the decoder cannot skip
+// are dropped by the following reads.
+static esp_err_t seek_frame(aka_player_track_t *track, uint64_t frame)
+{
+    uint64_t got = 0;
+    const esp_err_t err = aka_codec_seek(track->codec, frame, &got);
+    if (err == ESP_OK) {
+        track->next = frame;
+        track->skip = frame > got ? frame - got : 0;
+    }
+    return err;
+}
+
+static void set_up(aka_player_track_t *track, bool seekable)
+{
+    track->info = *aka_codec_info(track->codec);
+    track->seekable = seekable;
+}
+
+esp_err_t aka_player_track_open(aka_player_track_t *track, const aka_queue_entry_t *entry)
+{
+    *track = (aka_player_track_t){0};
+    esp_err_t err = aka_codec_open(entry->path, &track->codec);
+    if (err != ESP_OK) {
+        return err;
+    }
+    set_up(track, true);
+    track->first = ms_to_frames(track, entry->start_ms);
+    track->end = ms_to_frames(track, entry->end_ms);
+    if (track->first > 0) {
+        err = seek_frame(track, track->first);
+        if (err != ESP_OK) {
+            aka_player_track_close(track);
+        }
+    }
+    return err;
+}
+
+esp_err_t aka_player_track_open_src(aka_player_track_t *track, aka_src_t *src, const char *hint)
+{
+    *track = (aka_player_track_t){0};
+    const bool seekable = src->seekable;
+    const esp_err_t err = aka_codec_open_src(src, hint, &track->codec);
+    if (err == ESP_OK) {
+        set_up(track, seekable);
+    }
+    return err;
+}
+
+void aka_player_track_close(aka_player_track_t *track)
+{
+    aka_codec_close(track->codec);
+    *track = (aka_player_track_t){0};
+}
+
+// From the back, so that no frame is overwritten before it is read.
+static void mono_to_stereo(int32_t *frames, size_t n)
+{
+    for (size_t i = n; i > 0; i--) {
+        const int32_t sample = frames[i - 1];
+        frames[2 * i - 2] = sample;
+        frames[2 * i - 1] = sample;
+    }
+}
+
+// Removes what a seek left to drop from the front of the block.
+static size_t drop_skipped(aka_player_track_t *track, int32_t *frames, size_t n)
+{
+    const size_t drop = track->skip < n ? (size_t)track->skip : n;
+    track->skip -= drop;
+    const size_t channels = track->info.channels;
+    for (size_t i = 0; drop > 0 && i < (n - drop) * channels; i++) {
+        frames[i] = frames[i + drop * channels];
+    }
+    return n - drop;
+}
+
+esp_err_t aka_player_track_read(aka_player_track_t *track, int32_t *frames, size_t *got,
+                                bool *done)
+{
+    *got = 0;
+    *done = false;
+    size_t count = 0;
+    const esp_err_t err =
+        aka_codec_read(track->codec, frames, AKA_PLAYER_CHUNK_FRAMES, &count);
+    const bool stream_end = err == ESP_OK && count == 0;
+    count = drop_skipped(track, frames, count);
+    if (track->end > 0 && track->next + count >= track->end) {
+        count = track->end > track->next ? (size_t)(track->end - track->next) : 0;
+        *done = true;
+    }
+    track->next += count;
+    if (track->info.channels == 1) {
+        mono_to_stereo(frames, count);
+    }
+    *got = count;
+    *done = *done || stream_end;
+    // Damage behind the end of a CUE track is the next entry's business.
+    return track->end > 0 && *done ? ESP_OK : err;
+}
+
+esp_err_t aka_player_track_seek(aka_player_track_t *track, uint32_t ms)
+{
+    if (!track->seekable) {
+        return ESP_ERR_NOT_SUPPORTED;
+    }
+    return seek_frame(track, track->first + ms_to_frames(track, ms));
+}
+
+uint32_t aka_player_track_duration_ms(const aka_player_track_t *track)
+{
+    const uint64_t end = track->end > 0 ? track->end : track->info.total_frames;
+    if (track->info.sample_rate == 0 || end <= track->first) {
+        return 0;
+    }
+    const uint64_t ms = (end - track->first) * MS_PER_SECOND / track->info.sample_rate;
+    return ms < UINT32_MAX ? (uint32_t)ms : UINT32_MAX;
+}
+
+int aka_player_output_bits(const aka_codec_info_t *info)
+{
+    if (info->bit_depth <= 16) {
+        return 16;
+    }
+    return info->bit_depth <= 24 ? 24 : 32;
+}
+
+// DSD goes in here (ticket 014): its decoder reports a bit depth of 1 for DoP
+// frames, which need aka_dsd_output_open() instead of the engine's open.
+esp_err_t aka_player_output_open(const aka_codec_info_t *info)
+{
+    if (info->bit_depth == DSD_BIT_DEPTH) {
+        ESP_LOGE(AKA_PLAYER_TAG, "unsupported dsd");
+        return ESP_ERR_NOT_SUPPORTED;
+    }
+    const esp_err_t err = aka_audio_open((int)info->sample_rate, aka_player_output_bits(info),
+                                         AKA_AUDIO_CHANNELS, 0);
+    if (err == ESP_ERR_INVALID_ARG) {
+        ESP_LOGE(AKA_PLAYER_TAG, "unsupported rate=%" PRIu32, info->sample_rate);
+        return ESP_ERR_NOT_SUPPORTED;
+    }
+    return err;
+}
