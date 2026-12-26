@@ -1,0 +1,46 @@
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
+exit code: 0
+warning lines in the output: 0
+ 5/46 Test  #5: aka_codec_flac.test_flac .........   Passed    0.55 sec
+
+--- last 40 lines ---
+      Start 29: aka_lcd.test_clip
+29/46 Test #29: aka_lcd.test_clip ................   Passed    0.00 sec
+      Start 30: aka_lcd.test_console
+30/46 Test #30: aka_lcd.test_console .............   Passed    0.00 sec
+      Start 31: aka_lcd.test_flush
+31/46 Test #31: aka_lcd.test_flush ...............   Passed    0.00 sec
+      Start 32: aka_lcd.test_nonblocking
+32/46 Test #32: aka_lcd.test_nonblocking .........   Passed    0.01 sec
+      Start 33: aka_lcd.test_primitives
+33/46 Test #33: aka_lcd.test_primitives ..........   Passed    0.00 sec
+      Start 34: aka_lcd.test_spi_error
+34/46 Test #34: aka_lcd.test_spi_error ...........   Passed    0.00 sec
+      Start 35: aka_lcd.test_text
+35/46 Test #35: aka_lcd.test_text ................   Passed    0.00 sec
+      Start 36: aka_power.test_battery
+36/46 Test #36: aka_power.test_battery ...........   Passed    0.00 sec
+      Start 37: aka_power.test_key
+37/46 Test #37: aka_power.test_key ...............   Passed    0.00 sec
+      Start 38: aka_sd.test_exfat
+38/46 Test #38: aka_sd.test_exfat ................   Passed    0.01 sec
+      Start 39: aka_sd.test_mount
+39/46 Test #39: aka_sd.test_mount ................   Passed    0.00 sec
+      Start 40: aka_sd.test_path
+40/46 Test #40: aka_sd.test_path .................   Passed    0.00 sec
+      Start 41: aka_sd.test_read_retry
+41/46 Test #41: aka_sd.test_read_retry ...........   Passed    0.00 sec
+      Start 42: aka_sd.test_shutdown_unmount
+42/46 Test #42: aka_sd.test_shutdown_unmount .....   Passed    0.00 sec
+      Start 43: fixtures.tools
+43/46 Test #43: fixtures.tools ...................   Passed   50.03 sec
+      Start 44: check_pins.board_pins
+44/46 Test #44: check_pins.board_pins ............   Passed    0.11 sec
+      Start 45: check_pins.bad_pins
+45/46 Test #45: check_pins.bad_pins ..............   Passed    0.09 sec
+      Start 46: check_pins.alias_pins
+46/46 Test #46: check_pins.alias_pins ............   Passed    0.09 sec
+
+100% tests passed out of 46
+
+Total Test time (real) =  51.39 sec

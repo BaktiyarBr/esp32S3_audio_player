@@ -1,0 +1,16 @@
+$ ctest --test-dir $TMPDIR/host-build -R aka_codec_flac -V
+exit code: 0
+E-9 cases in components/aka_codec_flac/host_tests/test_flac.c:
+  valid header: opened as a.flac, A.FLAC, no_extension, misnamed.wav (info 44100 Hz, 16 bit, 2 ch, 2000 frames)
+  empty buffer: ESP_ERR_INVALID_SIZE; random bytes: ESP_ERR_NOT_SUPPORTED; header cut (incl. header_len/2): ESP_ERR_INVALID_SIZE
+test_flac.c:559:test_valid_header_is_recognised_by_extension_and_magic:PASS
+test_flac.c:560:test_bad_input_returns_an_error:PASS
+test_flac.c:561:test_header_cut_short_is_truncated:PASS
+5: 20 Tests 0 Failures 0 Ignored 
+5: OK
+
+time of the whole test binary (20 tests, limit in E-9: under 2 s):
+  full suite runs (A-2, R-1): 0.85 s, 0.55 s
+  ctest -R aka_codec_flac runs around 20:58-21:00: 2.65, 3.70, 7.35, 4.04, 3.47, 0.86 s (load average rose to 10.85)
+  binary run directly at 21:00: 0.66, 1.24, 1.22 s; user CPU time about 0.53-0.59 s
+  binary run directly at 21:10, six times: 0.57, 0.58, 0.61, 0.64, 0.73, 0.56 s
