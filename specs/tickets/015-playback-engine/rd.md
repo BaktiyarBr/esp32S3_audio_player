@@ -1,6 +1,6 @@
 # 015: Playback engine: queue, transport, playlists
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_player` connects decoders to the audio engine: play, pause, stop, next, previous, seek, queue, shuffle, repeat, and loading of M3U/M3U8, PLS and CUE playlists.
