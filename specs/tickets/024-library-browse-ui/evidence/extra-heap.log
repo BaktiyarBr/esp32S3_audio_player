@@ -1,0 +1,25 @@
+# Heap: idle, then 24/192 playing, after each of 3 rounds of opening every browse screen, then stopped. fw 37c9c5d.
+I (1621) aka_walkman: fw=37c9c5d idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+status: uptime_s=0 heap_int_free=187255 heap_psram_free=12570276 tasks=13
+I (2740) play: start file=/sdcard/test/flac_192000_24_long.flac rate=192000 bits=24
+status: uptime_s=4 heap_int_free=123199 heap_psram_free=12531300 tasks=13
+I (11838) play: start file=/sdcard/Podcasts/test.flac rate=44100 bits=16
+I (21653) play: pos_ms=9817 underruns=0
+I (31654) play: pos_ms=19820 underruns=0
+I (41659) play: pos_ms=29834 underruns=0
+I (51648) play: pos_ms=39814 underruns=0
+status: uptime_s=53 heap_int_free=123199 heap_psram_free=12471452 tasks=13
+I (60812) play: start file=/sdcard/Podcasts/test.flac rate=44100 bits=16
+I (70647) play: pos_ms=9839 underruns=0
+I (80655) play: pos_ms=19853 underruns=0
+I (90654) play: pos_ms=29844 underruns=0
+I (100660) play: pos_ms=39858 underruns=0
+status: uptime_s=102 heap_int_free=123199 heap_psram_free=12471452 tasks=13
+I (109808) play: start file=/sdcard/Podcasts/test.flac rate=44100 bits=16
+I (119658) play: pos_ms=9861 underruns=0
+I (129647) play: pos_ms=19842 underruns=0
+I (139650) play: pos_ms=29844 underruns=0
+I (149656) play: pos_ms=39858 underruns=0
+status: uptime_s=151 heap_int_free=123199 heap_psram_free=12471452 tasks=13
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11842
+status: uptime_s=157 heap_int_free=187231 heap_psram_free=12510432 tasks=13

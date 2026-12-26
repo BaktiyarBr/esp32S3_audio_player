@@ -1,0 +1,23 @@
+# Browsing while a 24/192 track plays (no track selected on the screens). fw 37c9c5d.
+I (1621) aka_walkman: fw=37c9c5d idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1724) play: start file=/sdcard/test/flac_192000_24_long.flac rate=192000 bits=24
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=1911
+I (3665) ui: screen=artists
+I (11734) play: pos_ms=10025 underruns=0
+I (13669) ui: screen=home
+I (14685) ui: screen=albums
+I (18698) ui: screen=home
+I (19662) ui: screen=tracks
+I (21740) play: pos_ms=20030 underruns=0
+I (25663) ui: screen=home
+I (26677) ui: screen=search
+I (31732) play: pos_ms=30022 underruns=0
+I (33696) ui: screen=home
+I (34661) ui: screen=playlists
+I (35677) ui: screen=home
+I (36691) ui: screen=favourites
+I (37658) ui: screen=home
+I (38672) ui: screen=queue
+I (39687) ui: screen=home
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2719
+I (41725) play: pos_ms=40017 underruns=0

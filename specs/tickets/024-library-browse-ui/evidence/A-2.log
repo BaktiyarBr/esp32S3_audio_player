@@ -1,0 +1,41 @@
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure   (commit 37c9c5d)
+exit 0
+      Start 75: aka_screen_library.test_browse
+75/80 Test #75: aka_screen_library.test_browse ...   Passed    0.20 sec
+      Start 76: aka_screen_library.test_store
+76/80 Test #76: aka_screen_library.test_store ....   Passed    0.05 sec
+100% tests passed out of 80
+Total Test time (real) =  80.22 sec
+--- aka_screen_library__test_browse run directly:
+test_empty_library_shows_no_music:PASS
+test_albums_list_of_500_tracks:PASS
+test_select_plays_the_track_and_queues_the_rest:PASS
+test_shuffle_still_starts_with_the_chosen_track:PASS
+test_a_track_whose_file_is_gone_leaves_the_queue_alone:PASS
+test_long_press_opens_the_track_menu:PASS
+test_menu_queues_next_and_last:PASS
+test_menu_play_album_starts_at_its_first_track:PASS
+test_menu_favourite_on_and_off:PASS
+test_favourites_screen_shows_titles_and_plays:PASS
+test_queue_marks_the_entry_play_would_start_with:PASS
+test_queue_marks_the_current_entry:PASS
+test_queue_long_press_deletes_after_the_popup:PASS
+test_queue_marks_nothing_it_cannot_know:PASS
+test_queue_is_read_again_at_a_key:PASS
+test_turning_an_unchanged_queue_asks_the_library_once:PASS
+test_a_list_opened_before_the_library_loaded_fills_at_a_key:PASS
+test_empty_queue:PASS
+test_queue_delete_is_refused_when_the_queue_changed:PASS
+test_search_submits_the_typed_text_once:PASS
+test_search_without_text_or_match:PASS
+test_scrolls_through_every_result_in_pages:PASS
+test_library_menu_opens_the_lists_and_back_returns:PASS
+test_artist_to_albums_to_tracks_and_back:PASS
+test_folders_drill_down_and_play_only_tracks:PASS
+test_genres_are_listed:PASS
+test_create_add_remove_rename_delete_a_playlist:PASS
+test_add_to_a_new_playlist_from_the_menu:PASS
+test_no_card:PASS
+29 Tests 0 Failures 0 Ignored
+--- aka_screen_library__test_store run directly:
+13 Tests 0 Failures 0 Ignored
