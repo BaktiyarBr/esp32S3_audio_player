@@ -1,0 +1,11 @@
+E-7 PASS
+$ ctest --test-dir $TMPDIR/host-build -V -R ^aka_lcd\.   (round 2; extract below)
+15: Test command: /tmp/claude-1000/s/536754707146/scratchpad/t020r2/tmp/host-build/aka_lcd__test_nonblocking
+15: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/t020r2/tmp/host-build
+15: Test timeout computed to be: 30
+15: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5fa8cf12e2894e1c/firmware/aka_walkman/components/aka_lcd/host_tests/test_nonblocking.c:68:test_flush_returns_after_the_transfer:PASS
+15: 
+15: -----------------------
+15: 1 Tests 0 Failures 0 Ignored 
+15: OK
+4/7 Test #15: aka_lcd.test_nonblocking .........   Passed    0.01 sec

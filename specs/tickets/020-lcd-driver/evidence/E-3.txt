@@ -1,0 +1,16 @@
+E-3 PASS
+$ ctest --test-dir $TMPDIR/host-build -V -R ^aka_lcd\.   (round 2; extract below)
+12: Test command: /tmp/claude-1000/s/536754707146/scratchpad/t020r2/tmp/host-build/aka_lcd__test_clip
+12: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/t020r2/tmp/host-build
+12: Test timeout computed to be: 30
+12: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5fa8cf12e2894e1c/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:122:test_text_at_the_right_edge_does_not_wrap:PASS
+12: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5fa8cf12e2894e1c/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:123:test_text_beyond_every_edge:PASS
+12: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5fa8cf12e2894e1c/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:124:test_rect_left_of_the_screen:PASS
+12: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5fa8cf12e2894e1c/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:125:test_huge_rects:PASS
+12: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5fa8cf12e2894e1c/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:126:test_bitmap_beyond_the_bottom:PASS
+12: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5fa8cf12e2894e1c/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:127:test_pixels_and_lines_outside:PASS
+12: 
+12: -----------------------
+12: 6 Tests 0 Failures 0 Ignored 
+12: OK
+1/7 Test #12: aka_lcd.test_clip ................   Passed    0.00 sec

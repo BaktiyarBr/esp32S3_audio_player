@@ -1,0 +1,11 @@
+E-2 PASS
+$ ctest --test-dir $TMPDIR/host-build -V -R ^aka_lcd\.   (round 2; extract below)
+16: Test command: /tmp/claude-1000/s/536754707146/scratchpad/t020r2/tmp/host-build/aka_lcd__test_primitives
+16: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/t020r2/tmp/host-build
+16: Test timeout computed to be: 30
+16: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5fa8cf12e2894e1c/firmware/aka_walkman/components/aka_lcd/host_tests/test_primitives.c:66:test_scene_equals_the_golden_file:PASS
+16: 
+16: -----------------------
+16: 1 Tests 0 Failures 0 Ignored 
+16: OK
+5/7 Test #16: aka_lcd.test_primitives ..........   Passed    0.00 sec

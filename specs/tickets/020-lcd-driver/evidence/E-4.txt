@@ -1,0 +1,14 @@
+E-4 PASS
+$ HWLOG_LOCK_TIMEOUT=500 firmware/aka_walkman/tools/hwlog.sh -f 14 "lcd test" "lcd flush" "lcd flush"
+exit=0
+I (1280) aka_walkman: boot ok
+I (1280) main_task: Returned from app_main()
+aka> lcd test
+OK
+aka> lcd flush
+I (2315) lcd: flush bytes=504 ms=3
+OK
+aka> lcd flush
+I (3329) lcd: flush bytes=0 ms=1
+OK
+aka> 
