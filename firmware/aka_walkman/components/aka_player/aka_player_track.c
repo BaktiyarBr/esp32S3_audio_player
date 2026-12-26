@@ -149,6 +149,11 @@ esp_err_t aka_player_output_open(const aka_codec_info_t *info)
         ESP_LOGE(AKA_PLAYER_TAG, "unsupported dsd");
         return ESP_ERR_NOT_SUPPORTED;
     }
+    // The player holds no stream here: an open one is `dsd`'s or `tone`'s.
+    if (aka_audio_is_open()) {
+        ESP_LOGE(AKA_PLAYER_TAG, "audio is busy");
+        return ESP_ERR_NOT_ALLOWED;
+    }
     const esp_err_t err = aka_audio_open((int)info->sample_rate, aka_player_output_bits(info),
                                          AKA_AUDIO_CHANNELS, 0);
     if (err == ESP_ERR_INVALID_ARG) {

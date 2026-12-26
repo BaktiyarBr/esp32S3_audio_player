@@ -71,6 +71,10 @@ esp_err_t aka_audio_flush(void);
 // ESP_ERR_TIMEOUT if the output got stuck and was cut off.
 esp_err_t aka_audio_close(void);
 
+// Whether a stream is open. Opening another one over it takes it over, so who
+// does not own it has to ask first.
+bool aka_audio_is_open(void);
+
 // Pause fades out and keeps the buffer, resume fades in again.
 esp_err_t aka_audio_pause(bool pause);
 

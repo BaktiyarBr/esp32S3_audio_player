@@ -96,6 +96,11 @@ esp_err_t aka_audio_stats(aka_audio_stats_t *stats)
     return ESP_OK;
 }
 
+bool aka_audio_is_open(void)
+{
+    return fake_audio.open;
+}
+
 // ---------------- player port ----------------
 
 void aka_player_port_lock(aka_player_lock_t lock)

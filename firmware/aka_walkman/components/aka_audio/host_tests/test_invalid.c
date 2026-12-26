@@ -91,10 +91,20 @@ static void a_failed_start_is_reported(void)
     TEST_ASSERT_FALSE(fake_pm_locked());
 }
 
+static void open_is_told(void)
+{
+    TEST_ASSERT_FALSE(aka_audio_is_open());
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_open(48000, 16, 2, 0));
+    TEST_ASSERT_TRUE(aka_audio_is_open());
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_close());
+    TEST_ASSERT_FALSE(aka_audio_is_open());
+}
+
 int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(write_while_closed_is_refused);
+    RUN_TEST(open_is_told);
     RUN_TEST(zero_length_write_does_nothing);
     RUN_TEST(unsupported_format_keeps_the_stream);
     RUN_TEST(every_listed_format_opens);
