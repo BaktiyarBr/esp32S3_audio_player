@@ -1,0 +1,11 @@
+menu "aka_cs43131"
+
+    config AKA_HP_DETECT_INV
+        bool "HP_DETECT is inverted (high = plugged)"
+        default y
+        help
+            The board wires the jack switch to HP_DETECT with inverted polarity:
+            high means a plug is in, the DAC expects low. Say n for a board that
+            wires it the way the datasheet does.
+
+endmenu

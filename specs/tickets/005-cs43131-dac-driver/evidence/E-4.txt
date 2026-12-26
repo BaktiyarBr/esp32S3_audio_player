@@ -1,0 +1,27 @@
+# E-4: power down and re-init (round 4)
+$ HWLOG_LOCK_TIMEOUT=600 firmware/aka_walkman/tools/hwlog.sh -f 16 "dac off" "dac id" "dac on" "dac id"
+exit code: 0
+
+--- serial log ---
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1184) app_init: App version:      98be549-dirty
+I (1188) app_init: Compile time:     Dec 26 2026 18:37:35
+I (1193) app_init: ELF file SHA256:  c24064260...
+I (1411) cs43131: id=0x43131 rev=A1
+I (1426) core: module cs43131 init rc=ESP_OK
+I (1426) core: module power_monitor init rc=ESP_OK
+I (1427) core: module console init rc=ESP_OK
+I (1427) aka_walkman: fw=98be549-dirty idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1427) aka_walkman: boot ok
+I (1427) main_task: Returned from app_main()
+aka> dac off
+OK
+aka> dac id
+ERR DAC is off
+aka> dac on
+I (3520) cs43131: id=0x43131 rev=A1
+OK
+aka> dac id
+cs43131: id=0x43131 rev=A1
+OK
+aka> 

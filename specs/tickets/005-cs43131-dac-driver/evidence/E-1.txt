@@ -1,0 +1,35 @@
+# E-1: init and ID (round 4)
+$ HWLOG_LOCK_TIMEOUT=600 firmware/aka_walkman/tools/hwlog.sh -f 12 "dac id"
+exit code: 0
+
+lines containing 'init failed': 0
+Guru Meditation / abort() lines: 0
+
+--- serial log (boot, from app_main) and console ---
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1189) app_init: App version:      98be549-dirty
+I (1193) app_init: Compile time:     Dec 26 2026 18:37:35
+I (1198) app_init: ELF file SHA256:  c24064260...
+I (1284) main_task: Calling app_main()
+I (1287) core: module events init rc=ESP_OK
+I (1296) core: assets mounted files=1
+I (1296) core: module assets init rc=ESP_OK
+I (1299) core: module aka_sd init rc=ESP_OK
+I (1303) SD_HOST: src_freq_hz: 160000000
+W (1348) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1349) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1351) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1355) core: module aka_sd_mount init rc=ESP_OK
+I (1372) core: module lcd init rc=ESP_OK
+I (1373) core: module power init rc=ESP_OK
+I (1416) cs43131: id=0x43131 rev=A1
+I (1431) core: module cs43131 init rc=ESP_OK
+I (1431) core: module power_monitor init rc=ESP_OK
+I (1432) core: module console init rc=ESP_OK
+I (1432) aka_walkman: fw=98be549-dirty idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1432) aka_walkman: boot ok
+I (1432) main_task: Returned from app_main()
+aka> dac id
+cs43131: id=0x43131 rev=A1
+OK
+aka> 

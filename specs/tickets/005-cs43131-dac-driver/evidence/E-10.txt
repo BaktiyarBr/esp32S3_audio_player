@@ -1,0 +1,6 @@
+# E-10: detect and load on the board (round 4)
+HUMAN - not run by the tester.
+To do: (1) with nothing plugged in, run: dac hp
+       (2) plug in headphones of known impedance, run: dac hp, then: dac load
+       (measure the DC resistance with a multimeter to compare)
+Expected: first present=0; then present=1 and both values within +/-15 % of the measured DC resistance.

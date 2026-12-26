@@ -1,0 +1,36 @@
+# E-2: format switching (round 4)
+$ HWLOG_LOCK_TIMEOUT=600 firmware/aka_walkman/tools/hwlog.sh -f 20 "dac fmt 44100 16" "dac fmt 48000 24" "dac fmt 96000 24" "dac fmt 192000 24" "dac fmt 12345 16"
+exit code: 0
+
+'cs43131: format rate=' lines in the whole capture: 4
+No format line follows the rejected 12345 request (previous format 192000/24 is not replaced).
+Host test aka_cs43131.test_format/test_wrong_format_keeps_the_old_one asserts the same (no I2C writes, rate unchanged); it passed in A-2.
+
+--- serial log ---
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1189) app_init: App version:      98be549-dirty
+I (1193) app_init: Compile time:     Dec 26 2026 18:37:35
+I (1198) app_init: ELF file SHA256:  c24064260...
+I (1416) cs43131: id=0x43131 rev=A1
+I (1431) core: module cs43131 init rc=ESP_OK
+I (1431) core: module power_monitor init rc=ESP_OK
+I (1432) core: module console init rc=ESP_OK
+I (1432) aka_walkman: fw=98be549-dirty idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1432) aka_walkman: boot ok
+I (1432) main_task: Returned from app_main()
+aka> dac fmt 44100 16
+I (1490) cs43131: format rate=44100 bits=16 clk=pll
+OK
+aka> dac fmt 48000 24
+I (2635) cs43131: format rate=48000 bits=24 clk=xtal
+OK
+aka> dac fmt 96000 24
+I (3618) cs43131: format rate=96000 bits=24 clk=xtal
+OK
+aka> dac fmt 192000 24
+I (4600) cs43131: format rate=192000 bits=24 clk=xtal
+OK
+aka> dac fmt 12345 16
+W (5514) cs43131: unsupported format rate=12345 bits=16
+ERR unsupported format rate=12345 bits=16
+aka> 
