@@ -1,0 +1,33 @@
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/.job/tmp/host-build/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 45
+    Start 45: aka_tags.test_text
+
+45: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/.job/tmp/host-build/aka_tags__test_text
+45: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/.job/tmp/host-build
+45: Test timeout computed to be: 30
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_tags/host_tests/test_text.c:120:test_id3v23_utf16_with_bom:PASS
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_tags/host_tests/test_text.c:121:test_utf16_without_bom:PASS
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_tags/host_tests/test_text.c:122:test_id3v24_utf8:PASS
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_tags/host_tests/test_text.c:123:test_latin1:PASS
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_tags/host_tests/test_text.c:124:test_bad_utf8_and_line_breaks_are_replaced:PASS
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_tags/host_tests/test_text.c:125:test_200_byte_title_is_cut_at_127:PASS
+45: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_tags/host_tests/test_text.c:126:test_cut_keeps_whole_characters:PASS
+45: 
+45: -----------------------
+45: 7 Tests 0 Failures 0 Ignored 
+45: OK
+1/1 Test #45: aka_tags.test_text ...............   Passed    0.00 sec
+
+The following tests passed:
+	aka_tags.test_text
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec

@@ -1,0 +1,2 @@
+MISSING: test/ape_44100_16.ape
+wrote 38 files and manifest.json to /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/.job/tmp/sd
