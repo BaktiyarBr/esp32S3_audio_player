@@ -1,0 +1,202 @@
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+-- Minimal build - OFF
+-- Building ESP-IDF components for target esp32s3
+NOTE: Processing 2 dependencies:
+NOTE: [1/2] joltwallet/littlefs (1.23.4)
+NOTE: [2/2] idf (6.1.0)
+-- KCONFIG_REPORT_VERBOSITY not set, using default
+-- Project sdkconfig file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/sdkconfig
+NOTE: /home/n2749/lib/esp-idf/components/bt/host/nimble/Kconfig.in:1428: BT_NIMBLE_MESH_PROVISIONER: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/fatfs/Kconfig:240: FATFS_PRINT_LLI: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/fatfs/Kconfig:245: FATFS_PRINT_FLOAT: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/n2749/lib/esp-idf/components/bootloader/Kconfig.projbuild:383: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bootloader/Kconfig.projbuild:423: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/common/Kconfig.in:136: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/host/nimble/Kconfig.in:1023: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/controller/esp32c3/Kconfig.in:652: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_hw_support/./lowpower/port/esp32p4/Kconfig.p4_rev3_mspi_workaround:6: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_mm/Kconfig:20: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_system/./port/soc/esp32s3/Kconfig.memory:21: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/openthread/Kconfig:106: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/sdkconfig.rename.esp32s3:4: duplicate rename mapping for CONFIG_BT_NIMBLE_COEX_PHY_CODED_TX_RX_TLIM_EN: previous target CONFIG_BT_LE_COEX_PHY_CODED_TX_RX_TLIM_EN, new target CONFIG_BT_CTRL_COEX_PHY_CODED_TX_RX_TLIM_EN - last mapping is used
+NOTE: /home/n2749/lib/esp-idf/components/bt/sdkconfig.rename.esp32s3:5: duplicate rename mapping for CONFIG_BT_NIMBLE_COEX_PHY_CODED_TX_RX_TLIM_DIS: previous target CONFIG_BT_LE_COEX_PHY_CODED_TX_RX_TLIM_DIS, new target CONFIG_BT_CTRL_COEX_PHY_CODED_TX_RX_TLIM_DIS - last mapping is used
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/sdkconfig.defaults...
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_console/sdkconfig.defaults...
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_sd/sdkconfig.defaults...
+NOTE: Kconfig parser version: 1
+NOTE: Kconfig defaults policy: use sdkconfig
+NOTE: Status: Finished with notifications
+NOTE: /home/n2749/lib/esp-idf/components/esp_stdio/Kconfig:150: ESP_CONSOLE_UART_BAUDRATE has user-set value 115200 from /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/sdkconfig but is not visible (disabled dependency)
+-- Compiler supported targets: xtensa-esp-elf
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  Policy CMP0225 is not set: ExternalProject sets CMAKE_INSTALL_PREFIX to
+  <INSTALL_DIR> in the default configure command.  Run "cmake --help-policy
+  CMP0225" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+
+  ExternalProject_Add(bootloader) uses the default configure command without
+  a CMAKE_INSTALL_PREFIX.  The OLD behavior leaves the external project's
+  install prefix at the CMake default; the NEW behavior sets it to
+  <INSTALL_DIR>.
+Call Stack (most recent call first):
+  /usr/share/cmake/Modules/ExternalProject.cmake:2833 (_ep_extract_configure_command)
+  /usr/share/cmake/Modules/ExternalProject.cmake:3316 (_ep_add_configure_command)
+  /home/n2749/lib/esp-idf/components/bootloader/project_include.cmake:127 (externalproject_add)
+  /home/n2749/lib/esp-idf/tools/cmake/build.cmake:519 (include)
+  /home/n2749/lib/esp-idf/tools/cmake/build.cmake:836 (__build_process_project_includes)
+  /home/n2749/lib/esp-idf/tools/cmake/project.cmake:868 (idf_build_process)
+  CMakeLists.txt:20 (project)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- App "aka_walkman" version: 215696d
+-- Setting up mbedtls configuration
+-- Linkage type is PUBLIC
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_hal_wdt/esp32s3/rom.wdt.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_system/ld/esp32s3/memory.ld.in
+--   -> Preprocessing .in script: /home/n2749/lib/esp-idf/components/esp_system/ld/esp32s3/memory.ld.in
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_system/ld/esp32s3/sections.ld.in
+--   -> Preprocessing .in script: /home/n2749/lib/esp-idf/components/esp_system/ld/esp32s3/sections.ld.in
+--   -> Applying ldgen processing: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build/esp-idf/esp_system/ld/sections.ld.in
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.api.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.bt_funcs.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.libgcc.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.version.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_master.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_50.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_smp.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_dtm.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_test.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_scan.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.libc.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/soc/esp32s3/ld/esp32s3.peripherals.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_hal_regi2c/esp32s3/rom.regi2c.ld
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/esp_wifi/wifi_apps/roaming_app/include'
+  belongs to component esp_wifi but is being used by component
+  wpa_supplicant.  It is recommended to define the component dependency for
+  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
+  PRIV_REQUIRES esp_wifi)' in the CMakeLists.txt of wpa_supplicant, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component esp_wifi.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/esp_wifi/wifi_apps/roaming_app/src'
+  belongs to component esp_wifi but is being used by component
+  wpa_supplicant.  It is recommended to define the component dependency for
+  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
+  PRIV_REQUIRES esp_wifi)' in the CMakeLists.txt of wpa_supplicant, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component esp_wifi.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/esp_wifi/wifi_apps/include/apps_private'
+  belongs to component esp_wifi but is being used by component
+  wpa_supplicant.  It is recommended to define the component dependency for
+  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
+  PRIV_REQUIRES esp_wifi)' in the CMakeLists.txt of wpa_supplicant, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component esp_wifi.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/wpa_supplicant/src' belongs to
+  component wpa_supplicant but is being used by component esp_wifi.  It is
+  recommended to define the component dependency for esp_wifi on the
+  component wpa_supplicant, i.e.  'idf_component_register(...  PRIV_REQUIRES
+  wpa_supplicant)' in the CMakeLists.txt of esp_wifi, and specify the
+  included directory as idf_component_register(...  PRIV_INCLUDE_DIRS <dir
+  relative to component>) in the CMakeLists.txt of component wpa_supplicant.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/wpa_supplicant/esp_supplicant/src'
+  belongs to component wpa_supplicant but is being used by component
+  esp_wifi.  It is recommended to define the component dependency for
+  esp_wifi on the component wpa_supplicant, i.e.  'idf_component_register(...
+  PRIV_REQUIRES wpa_supplicant)' in the CMakeLists.txt of esp_wifi, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component wpa_supplicant.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+-- Component idf::esp_trace will be linked with -Wl,--whole-archive
+-- Components: aka_codec aka_console aka_core aka_cs43131 aka_input aka_lcd aka_power aka_sd aka_tags app_trace app_update bootloader bootloader_support bt cmock console cxx driver efuse esp-tls esp_adc esp_app_format esp_asrc_adapter esp_blockdev esp_blockdev_util esp_bootloader_format esp_coex esp_common esp_driver_ana_cmpr esp_driver_bitscrambler esp_driver_cam esp_driver_cordic esp_driver_dac esp_driver_dma esp_driver_gpio esp_driver_gptimer esp_driver_i2c esp_driver_i2s esp_driver_i3c esp_driver_isp esp_driver_jpeg esp_driver_ledc esp_driver_mcpwm esp_driver_parlio esp_driver_pcnt esp_driver_ppa esp_driver_rmt esp_driver_sd_intf esp_driver_sdio esp_driver_sdm esp_driver_sdmmc esp_driver_sdspi esp_driver_spi esp_driver_touch_sens esp_driver_tsens esp_driver_twai esp_driver_uart esp_driver_usb_serial_jtag esp_eth esp_event esp_gdbstub esp_hal_ana_cmpr esp_hal_ana_conv esp_hal_asrc esp_hal_cam esp_hal_clock esp_hal_cordic esp_hal_dma esp_hal_emac esp_hal_gpio esp_hal_gpspi esp_hal_i2c esp_hal_i2s esp_hal_i3c esp_hal_ieee802154 esp_hal_jpeg esp_hal_lcd esp_hal_ledc esp_hal_mcpwm esp_hal_mspi esp_hal_parlio esp_hal_pcnt esp_hal_pmu esp_hal_ppa esp_hal_regi2c esp_hal_rmt esp_hal_rtc_timer esp_hal_sd esp_hal_security esp_hal_systimer esp_hal_timg esp_hal_touch_sens esp_hal_twai esp_hal_uart esp_hal_usb esp_hal_wdt esp_hid esp_http_client esp_http_server esp_https_ota esp_https_server esp_hw_support esp_lcd esp_libc esp_local_ctrl esp_mm esp_netif esp_netif_stack esp_partition esp_phy esp_pm esp_psram esp_ringbuf esp_rom esp_security esp_stdio esp_system esp_timer esp_trace esp_usb_cdc_rom_console esp_wifi espcoredump esptool_py fatfs freertos hal heap http_parser ieee802154 joltwallet__littlefs log lwip main mbedtls nvs_flash nvs_sec_provider openthread partition_table perfmon protobuf-c protocomm pthread rt sdmmc soc spi_flash spiffs tcp_transport ulp unity vfs wear_levelling wpa_supplicant xtensa
+-- Component paths: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_codec /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_console /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_core /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_cs43131 /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_input /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_lcd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_power /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_sd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/aka_tags /home/n2749/lib/esp-idf/components/app_trace /home/n2749/lib/esp-idf/components/app_update /home/n2749/lib/esp-idf/components/bootloader /home/n2749/lib/esp-idf/components/bootloader_support /home/n2749/lib/esp-idf/components/bt /home/n2749/lib/esp-idf/components/cmock /home/n2749/lib/esp-idf/components/console /home/n2749/lib/esp-idf/components/cxx /home/n2749/lib/esp-idf/components/driver /home/n2749/lib/esp-idf/components/efuse /home/n2749/lib/esp-idf/components/esp-tls /home/n2749/lib/esp-idf/components/esp_adc /home/n2749/lib/esp-idf/components/esp_app_format /home/n2749/lib/esp-idf/components/esp_asrc_adapter /home/n2749/lib/esp-idf/components/esp_blockdev /home/n2749/lib/esp-idf/components/esp_blockdev_util /home/n2749/lib/esp-idf/components/esp_bootloader_format /home/n2749/lib/esp-idf/components/esp_coex /home/n2749/lib/esp-idf/components/esp_common /home/n2749/lib/esp-idf/components/esp_driver_ana_cmpr /home/n2749/lib/esp-idf/components/esp_driver_bitscrambler /home/n2749/lib/esp-idf/components/esp_driver_cam /home/n2749/lib/esp-idf/components/esp_driver_cordic /home/n2749/lib/esp-idf/components/esp_driver_dac /home/n2749/lib/esp-idf/components/esp_driver_dma /home/n2749/lib/esp-idf/components/esp_driver_gpio /home/n2749/lib/esp-idf/components/esp_driver_gptimer /home/n2749/lib/esp-idf/components/esp_driver_i2c /home/n2749/lib/esp-idf/components/esp_driver_i2s /home/n2749/lib/esp-idf/components/esp_driver_i3c /home/n2749/lib/esp-idf/components/esp_driver_isp /home/n2749/lib/esp-idf/components/esp_driver_jpeg /home/n2749/lib/esp-idf/components/esp_driver_ledc /home/n2749/lib/esp-idf/components/esp_driver_mcpwm /home/n2749/lib/esp-idf/components/esp_driver_parlio /home/n2749/lib/esp-idf/components/esp_driver_pcnt /home/n2749/lib/esp-idf/components/esp_driver_ppa /home/n2749/lib/esp-idf/components/esp_driver_rmt /home/n2749/lib/esp-idf/components/esp_driver_sd_intf /home/n2749/lib/esp-idf/components/esp_driver_sdio /home/n2749/lib/esp-idf/components/esp_driver_sdm /home/n2749/lib/esp-idf/components/esp_driver_sdmmc /home/n2749/lib/esp-idf/components/esp_driver_sdspi /home/n2749/lib/esp-idf/components/esp_driver_spi /home/n2749/lib/esp-idf/components/esp_driver_touch_sens /home/n2749/lib/esp-idf/components/esp_driver_tsens /home/n2749/lib/esp-idf/components/esp_driver_twai /home/n2749/lib/esp-idf/components/esp_driver_uart /home/n2749/lib/esp-idf/components/esp_driver_usb_serial_jtag /home/n2749/lib/esp-idf/components/esp_eth /home/n2749/lib/esp-idf/components/esp_event /home/n2749/lib/esp-idf/components/esp_gdbstub /home/n2749/lib/esp-idf/components/esp_hal_ana_cmpr /home/n2749/lib/esp-idf/components/esp_hal_ana_conv /home/n2749/lib/esp-idf/components/esp_hal_asrc /home/n2749/lib/esp-idf/components/esp_hal_cam /home/n2749/lib/esp-idf/components/esp_hal_clock /home/n2749/lib/esp-idf/components/esp_hal_cordic /home/n2749/lib/esp-idf/components/esp_hal_dma /home/n2749/lib/esp-idf/components/esp_hal_emac /home/n2749/lib/esp-idf/components/esp_hal_gpio /home/n2749/lib/esp-idf/components/esp_hal_gpspi /home/n2749/lib/esp-idf/components/esp_hal_i2c /home/n2749/lib/esp-idf/components/esp_hal_i2s /home/n2749/lib/esp-idf/components/esp_hal_i3c /home/n2749/lib/esp-idf/components/esp_hal_ieee802154 /home/n2749/lib/esp-idf/components/esp_hal_jpeg /home/n2749/lib/esp-idf/components/esp_hal_lcd /home/n2749/lib/esp-idf/components/esp_hal_ledc /home/n2749/lib/esp-idf/components/esp_hal_mcpwm /home/n2749/lib/esp-idf/components/esp_hal_mspi /home/n2749/lib/esp-idf/components/esp_hal_parlio /home/n2749/lib/esp-idf/components/esp_hal_pcnt /home/n2749/lib/esp-idf/components/esp_hal_pmu /home/n2749/lib/esp-idf/components/esp_hal_ppa /home/n2749/lib/esp-idf/components/esp_hal_regi2c /home/n2749/lib/esp-idf/components/esp_hal_rmt /home/n2749/lib/esp-idf/components/esp_hal_rtc_timer /home/n2749/lib/esp-idf/components/esp_hal_sd /home/n2749/lib/esp-idf/components/esp_hal_security /home/n2749/lib/esp-idf/components/esp_hal_systimer /home/n2749/lib/esp-idf/components/esp_hal_timg /home/n2749/lib/esp-idf/components/esp_hal_touch_sens /home/n2749/lib/esp-idf/components/esp_hal_twai /home/n2749/lib/esp-idf/components/esp_hal_uart /home/n2749/lib/esp-idf/components/esp_hal_usb /home/n2749/lib/esp-idf/components/esp_hal_wdt /home/n2749/lib/esp-idf/components/esp_hid /home/n2749/lib/esp-idf/components/esp_http_client /home/n2749/lib/esp-idf/components/esp_http_server /home/n2749/lib/esp-idf/components/esp_https_ota /home/n2749/lib/esp-idf/components/esp_https_server /home/n2749/lib/esp-idf/components/esp_hw_support /home/n2749/lib/esp-idf/components/esp_lcd /home/n2749/lib/esp-idf/components/esp_libc /home/n2749/lib/esp-idf/components/esp_local_ctrl /home/n2749/lib/esp-idf/components/esp_mm /home/n2749/lib/esp-idf/components/esp_netif /home/n2749/lib/esp-idf/components/esp_netif_stack /home/n2749/lib/esp-idf/components/esp_partition /home/n2749/lib/esp-idf/components/esp_phy /home/n2749/lib/esp-idf/components/esp_pm /home/n2749/lib/esp-idf/components/esp_psram /home/n2749/lib/esp-idf/components/esp_ringbuf /home/n2749/lib/esp-idf/components/esp_rom /home/n2749/lib/esp-idf/components/esp_security /home/n2749/lib/esp-idf/components/esp_stdio /home/n2749/lib/esp-idf/components/esp_system /home/n2749/lib/esp-idf/components/esp_timer /home/n2749/lib/esp-idf/components/esp_trace /home/n2749/lib/esp-idf/components/esp_usb_cdc_rom_console /home/n2749/lib/esp-idf/components/esp_wifi /home/n2749/lib/esp-idf/components/espcoredump /home/n2749/lib/esp-idf/components/esptool_py /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/components/fatfs /home/n2749/lib/esp-idf/components/freertos /home/n2749/lib/esp-idf/components/hal /home/n2749/lib/esp-idf/components/heap /home/n2749/lib/esp-idf/components/http_parser /home/n2749/lib/esp-idf/components/ieee802154 /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/managed_components/joltwallet__littlefs /home/n2749/lib/esp-idf/components/log /home/n2749/lib/esp-idf/components/lwip /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/main /home/n2749/lib/esp-idf/components/mbedtls /home/n2749/lib/esp-idf/components/nvs_flash /home/n2749/lib/esp-idf/components/nvs_sec_provider /home/n2749/lib/esp-idf/components/openthread /home/n2749/lib/esp-idf/components/partition_table /home/n2749/lib/esp-idf/components/perfmon /home/n2749/lib/esp-idf/components/protobuf-c /home/n2749/lib/esp-idf/components/protocomm /home/n2749/lib/esp-idf/components/pthread /home/n2749/lib/esp-idf/components/rt /home/n2749/lib/esp-idf/components/sdmmc /home/n2749/lib/esp-idf/components/soc /home/n2749/lib/esp-idf/components/spi_flash /home/n2749/lib/esp-idf/components/spiffs /home/n2749/lib/esp-idf/components/tcp_transport /home/n2749/lib/esp-idf/components/ulp /home/n2749/lib/esp-idf/components/unity /home/n2749/lib/esp-idf/components/vfs /home/n2749/lib/esp-idf/components/wear_levelling /home/n2749/lib/esp-idf/components/wpa_supplicant /home/n2749/lib/esp-idf/components/xtensa
+-- Configuring done (10.7s)
+-- Generating done (1.0s)
+-- Build files have been written to: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build
+[0/4] Re-checking globbed directories...
+[1/13] Building C object esp-idf/esp_app_format/CMakeFiles/__idf_esp_app_format.dir/esp_app_desc.c.obj
+[2/13] Linking C static library esp-idf/esp_app_format/libesp_app_format.a
+[3/13] Performing build step for 'bootloader'
+[1/1] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build/bootloader && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build/bootloader/bootloader.bin
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+[4/13] No install step for 'bootloader'
+[5/13] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build && /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build/littlefs_py_venv/bin/python -m littlefs create /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/assets /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build/assets.bin -v --fs-size=0x400000 --name-max=64 --block-size=4096
+LittleFS Configuration:
+  Block Size:       4096  /  0x1000
+  Image Size:    4194304  /  0x400000
+  Block Count:      1024
+  Name Max:           64
+  Image:       /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build/assets.bin
+Adding Directory: core
+Adding File:      core/version.txt
+[6/13] Completed 'bootloader'
+[7/13] Generating esp-idf/esp_system/ld/sections.ld
+Skipping linker script generation, section names unchanged
+[8/13] Linking CXX executable aka_walkman.elf
+[9/13] Generating binary image from built executable
+esptool v5.6.0
+Creating ESP32-S3 image...
+Merged 3 ELF sections.
+Successfully created ESP32-S3 image.
+Generated /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build/aka_walkman.bin
+[10/13] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build/partition_table/partition-table.bin /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build/aka_walkman.bin
+aka_walkman.bin binary size 0x73590 bytes. Smallest app partition is 0x100000 bytes. 0x8ca70 bytes (55%) free.
+Executing action: all (aliases: build)
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0xf000 build/otadata_ota0.bin 0x120000 build/aka_walkman.bin 0xd20000 build/assets.bin
+or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/firmware/aka_walkman/build" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"

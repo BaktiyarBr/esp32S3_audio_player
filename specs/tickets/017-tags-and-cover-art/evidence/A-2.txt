@@ -1,0 +1,153 @@
+-- Configuring done (0.4s)
+-- Generating done (0.9s)
+-- Build files have been written to: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/.job/tmp/host-build
+[  1%] Built target unity
+[  2%] Built target aka_core_host
+[  5%] Built target aka_codec__test_aiff
+[  8%] Built target aka_codec__test_codec
+[ 11%] Built target aka_codec__test_decode
+[ 14%] Built target aka_codec__test_wav
+[ 15%] Built target aka_console__test_execute
+[ 17%] Built target aka_console__test_files
+[ 18%] Built target aka_console__test_line
+[ 18%] Built target aka_console__test_log
+[ 19%] Built target aka_console__test_split
+[ 19%] Built target aka_console__test_task_config
+[ 20%] Built target aka_core__test_events
+[ 20%] Built target aka_core__test_module_failure
+[ 22%] Built target aka_core__test_module_order
+[ 22%] Built target aka_core__test_shutdown
+[ 23%] Built target aka_core__test_shutdown_overlap
+[ 26%] Built target aka_cs43131__test_console
+[ 28%] Built target aka_cs43131__test_control
+[ 30%] Built target aka_cs43131__test_format
+[ 32%] Built target aka_cs43131__test_load
+[ 34%] Built target aka_cs43131__test_power
+[ 36%] Built target aka_input__test_console
+[ 38%] Built target aka_input__test_encoder
+[ 40%] Built target aka_input__test_key_map
+[ 41%] Built target aka_input__test_ladder
+[ 43%] Built target aka_input__test_latency
+[ 45%] Built target aka_input__test_lock
+[ 47%] Built target aka_input__test_timing
+[ 48%] Built target aka_lcd__test_clip
+[ 50%] Built target aka_lcd__test_console
+[ 52%] Built target aka_lcd__test_flush
+[ 54%] Built target aka_lcd__test_nonblocking
+[ 55%] Built target aka_lcd__test_primitives
+[ 57%] Built target aka_lcd__test_spi_error
+[ 58%] Built target aka_lcd__test_text
+[ 60%] Built target aka_power__test_battery
+[ 61%] Built target aka_power__test_key
+[ 62%] Built target aka_sd__test_exfat
+[ 64%] Built target aka_sd__test_mount
+[ 65%] Built target aka_sd__test_path
+[ 66%] Built target aka_sd__test_read_retry
+[ 67%] Built target aka_sd__test_shutdown_unmount
+[ 76%] Built target aka_tags__test_corrupt
+[ 84%] Built target aka_tags__test_cover
+[ 92%] Built target aka_tags__test_formats
+[100%] Built target aka_tags__test_text
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a9ed20f0d89e35915/.job/tmp/host-build
+      Start  1: aka_codec.test_aiff
+ 1/49 Test  #1: aka_codec.test_aiff ..............   Passed    0.68 sec
+      Start  2: aka_codec.test_codec
+ 2/49 Test  #2: aka_codec.test_codec .............   Passed    0.38 sec
+      Start  3: aka_codec.test_decode
+ 3/49 Test  #3: aka_codec.test_decode ............   Passed    0.29 sec
+      Start  4: aka_codec.test_wav
+ 4/49 Test  #4: aka_codec.test_wav ...............   Passed    2.67 sec
+      Start  5: aka_console.test_execute
+ 5/49 Test  #5: aka_console.test_execute .........   Passed    0.00 sec
+      Start  6: aka_console.test_files
+ 6/49 Test  #6: aka_console.test_files ...........   Passed    0.00 sec
+      Start  7: aka_console.test_line
+ 7/49 Test  #7: aka_console.test_line ............   Passed    0.00 sec
+      Start  8: aka_console.test_log
+ 8/49 Test  #8: aka_console.test_log .............   Passed    0.00 sec
+      Start  9: aka_console.test_split
+ 9/49 Test  #9: aka_console.test_split ...........   Passed    0.00 sec
+      Start 10: aka_console.test_task_config
+10/49 Test #10: aka_console.test_task_config .....   Passed    0.00 sec
+      Start 11: aka_core.test_events
+11/49 Test #11: aka_core.test_events .............   Passed    0.00 sec
+      Start 12: aka_core.test_module_failure
+12/49 Test #12: aka_core.test_module_failure .....   Passed    0.00 sec
+      Start 13: aka_core.test_module_order
+13/49 Test #13: aka_core.test_module_order .......   Passed    0.00 sec
+      Start 14: aka_core.test_shutdown
+14/49 Test #14: aka_core.test_shutdown ...........   Passed    0.20 sec
+      Start 15: aka_core.test_shutdown_overlap
+15/49 Test #15: aka_core.test_shutdown_overlap ...   Passed    0.23 sec
+      Start 16: aka_cs43131.test_console
+16/49 Test #16: aka_cs43131.test_console .........   Passed    0.05 sec
+      Start 17: aka_cs43131.test_control
+17/49 Test #17: aka_cs43131.test_control .........   Passed    0.00 sec
+      Start 18: aka_cs43131.test_format
+18/49 Test #18: aka_cs43131.test_format ..........   Passed    0.00 sec
+      Start 19: aka_cs43131.test_load
+19/49 Test #19: aka_cs43131.test_load ............   Passed    0.00 sec
+      Start 20: aka_cs43131.test_power
+20/49 Test #20: aka_cs43131.test_power ...........   Passed    0.23 sec
+      Start 21: aka_input.test_console
+21/49 Test #21: aka_input.test_console ...........   Passed    0.00 sec
+      Start 22: aka_input.test_encoder
+22/49 Test #22: aka_input.test_encoder ...........   Passed    0.00 sec
+      Start 23: aka_input.test_key_map
+23/49 Test #23: aka_input.test_key_map ...........   Passed    0.00 sec
+      Start 24: aka_input.test_ladder
+24/49 Test #24: aka_input.test_ladder ............   Passed    0.00 sec
+      Start 25: aka_input.test_latency
+25/49 Test #25: aka_input.test_latency ...........   Passed    0.00 sec
+      Start 26: aka_input.test_lock
+26/49 Test #26: aka_input.test_lock ..............   Passed    0.22 sec
+      Start 27: aka_input.test_timing
+27/49 Test #27: aka_input.test_timing ............   Passed    0.00 sec
+      Start 28: aka_lcd.test_clip
+28/49 Test #28: aka_lcd.test_clip ................   Passed    0.00 sec
+      Start 29: aka_lcd.test_console
+29/49 Test #29: aka_lcd.test_console .............   Passed    0.00 sec
+      Start 30: aka_lcd.test_flush
+30/49 Test #30: aka_lcd.test_flush ...............   Passed    0.21 sec
+      Start 31: aka_lcd.test_nonblocking
+31/49 Test #31: aka_lcd.test_nonblocking .........   Passed    0.01 sec
+      Start 32: aka_lcd.test_primitives
+32/49 Test #32: aka_lcd.test_primitives ..........   Passed    0.22 sec
+      Start 33: aka_lcd.test_spi_error
+33/49 Test #33: aka_lcd.test_spi_error ...........   Passed    0.00 sec
+      Start 34: aka_lcd.test_text
+34/49 Test #34: aka_lcd.test_text ................   Passed    0.00 sec
+      Start 35: aka_power.test_battery
+35/49 Test #35: aka_power.test_battery ...........   Passed    0.00 sec
+      Start 36: aka_power.test_key
+36/49 Test #36: aka_power.test_key ...............   Passed    0.00 sec
+      Start 37: aka_sd.test_exfat
+37/49 Test #37: aka_sd.test_exfat ................   Passed    0.01 sec
+      Start 38: aka_sd.test_mount
+38/49 Test #38: aka_sd.test_mount ................   Passed    0.22 sec
+      Start 39: aka_sd.test_path
+39/49 Test #39: aka_sd.test_path .................   Passed    0.00 sec
+      Start 40: aka_sd.test_read_retry
+40/49 Test #40: aka_sd.test_read_retry ...........   Passed    0.00 sec
+      Start 41: aka_sd.test_shutdown_unmount
+41/49 Test #41: aka_sd.test_shutdown_unmount .....   Passed    0.00 sec
+      Start 42: aka_tags.test_corrupt
+42/49 Test #42: aka_tags.test_corrupt ............   Passed    1.37 sec
+      Start 43: aka_tags.test_cover
+43/49 Test #43: aka_tags.test_cover ..............   Passed    0.01 sec
+      Start 44: aka_tags.test_formats
+44/49 Test #44: aka_tags.test_formats ............   Passed    0.00 sec
+      Start 45: aka_tags.test_text
+45/49 Test #45: aka_tags.test_text ...............   Passed    0.24 sec
+      Start 46: fixtures.tools
+46/49 Test #46: fixtures.tools ...................   Passed   34.57 sec
+      Start 47: check_pins.board_pins
+47/49 Test #47: check_pins.board_pins ............   Passed    0.03 sec
+      Start 48: check_pins.bad_pins
+48/49 Test #48: check_pins.bad_pins ..............   Passed    0.03 sec
+      Start 49: check_pins.alias_pins
+49/49 Test #49: check_pins.alias_pins ............   Passed    0.03 sec
+
+100% tests passed out of 49
+
+Total Test time (real) =  42.46 sec
