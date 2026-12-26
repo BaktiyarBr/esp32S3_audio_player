@@ -1,6 +1,6 @@
 # 024: Library browse, queue and favourites screens
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Screens to browse the library by folder, artist, album, genre and track, to search, to view and edit the queue, and to mark favourites.
