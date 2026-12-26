@@ -1,0 +1,182 @@
+// The system information's text, the records kept over a reset and the choice
+// of the task that stalled.
+#include <string.h>
+
+#include "aka_diag_priv.h"
+#include "unity.h"
+
+void setUp(void)
+{
+}
+
+void tearDown(void)
+{
+}
+
+static const aka_diag_sysinfo_t INFO = {
+    .fw = "1.2.3",
+    .built = "Dec 27 2026 10:11:12",
+    .chip_major = 0,
+    .chip_minor = 2,
+    .flash_mb = 32,
+    .psram_mb = 16,
+    .sd_free_mb = 12345,
+    .batt_mv = 3912,
+    .batt_pct = 80,
+    .uptime_s = 3725,
+    .codec = "FLAC 24/96",
+    .dac_on = true,
+    .rate = 96000,
+    .bits = 24,
+    .volume_db = -30.0f,
+    .gain = "high",
+    .headphones = true,
+};
+
+static void test_console_lines(void)
+{
+    static const char *const EXPECTED[AKA_DIAG_SYSINFO_LINES] = {
+        "sysinfo: fw=1.2.3",
+        "sysinfo: built=Dec 27 2026 10:11:12",
+        "sysinfo: sd_free_mb=12345",
+        "sysinfo: batt_mv=3912",
+        "sysinfo: batt_pct=80",
+        "sysinfo: chip=ESP32-S3 rev=0.2",
+        "sysinfo: flash_mb=32",
+        "sysinfo: psram_mb=16",
+        "sysinfo: uptime_s=3725",
+        "sysinfo: codec=FLAC 24/96",
+        "sysinfo: dac=on rate=96000 bits=24 gain=high volume_db=-30.0 hp=plugged",
+    };
+    char line[128];
+    for (int i = 0; i < AKA_DIAG_SYSINFO_LINES; i++) {
+        TEST_ASSERT_TRUE(aka_diag_sysinfo_line(&INFO, i, line, sizeof(line)));
+        TEST_ASSERT_EQUAL_STRING(EXPECTED[i], line);
+    }
+    TEST_ASSERT_FALSE(aka_diag_sysinfo_line(&INFO, AKA_DIAG_SYSINFO_LINES, line, sizeof(line)));
+}
+
+static aka_diag_sysinfo_t unknown(void)
+{
+    aka_diag_sysinfo_t info = INFO;
+    info.sd_free_mb = AKA_DIAG_UNKNOWN;
+    info.batt_mv = AKA_DIAG_UNKNOWN;
+    info.batt_pct = AKA_DIAG_UNKNOWN;
+    info.dac_on = false;
+    return info;
+}
+
+static void test_missing_values(void)
+{
+    const aka_diag_sysinfo_t info = unknown();
+    char line[128];
+    aka_diag_sysinfo_line(&info, 2, line, sizeof(line));
+    TEST_ASSERT_EQUAL_STRING("sysinfo: sd_free_mb=n/a", line);
+    aka_diag_sysinfo_line(&info, 3, line, sizeof(line));
+    TEST_ASSERT_EQUAL_STRING("sysinfo: batt_mv=n/a", line);
+    aka_diag_sysinfo_line(&info, 10, line, sizeof(line));
+    TEST_ASSERT_EQUAL_STRING("sysinfo: dac=off", line);
+    aka_diag_sysinfo_row(&info, 2, line, sizeof(line));
+    TEST_ASSERT_EQUAL_STRING("SD free n/a", line);
+    aka_diag_sysinfo_row(&info, 3, line, sizeof(line));
+    TEST_ASSERT_EQUAL_STRING("Battery n/a", line);
+    aka_diag_sysinfo_row(&info, 8, line, sizeof(line));
+    TEST_ASSERT_EQUAL_STRING("DAC off", line);
+}
+
+static void test_screen_rows(void)
+{
+    static const char *const EXPECTED[AKA_DIAG_SYSINFO_ROWS] = {
+        "FW 1.2.3",           "Dec 27 2026 10:11:12", "SD free 12345 MB",
+        "Battery 3.91V 80%",  "ESP32-S3 rev 0.2",     "PSRAM 16M fl 32M",
+        "Up 1h 02m 05s",      "Codec FLAC 24/96",     "DAC 96000/24 -30dB",
+    };
+    char row[AKA_DIAG_ROW_BYTES];
+    for (int i = 0; i < AKA_DIAG_SYSINFO_ROWS; i++) {
+        TEST_ASSERT_TRUE(aka_diag_sysinfo_row(&INFO, i, row, sizeof(row)));
+        TEST_ASSERT_EQUAL_STRING(EXPECTED[i], row);
+    }
+    TEST_ASSERT_FALSE(aka_diag_sysinfo_row(&INFO, AKA_DIAG_SYSINFO_ROWS, row, sizeof(row)));
+}
+
+static void test_rows_are_cut_to_the_display(void)
+{
+    aka_diag_sysinfo_t info = INFO;
+    snprintf(info.fw, sizeof(info.fw), "v0.1-123-g343c78f-dirty");
+    char row[AKA_DIAG_ROW_BYTES];
+    aka_diag_sysinfo_row(&info, 0, row, sizeof(row));
+    TEST_ASSERT_EQUAL_size_t(20, strlen(row));
+}
+
+static aka_diag_record_t record(uint32_t uptime_s, const char *fw)
+{
+    aka_diag_record_t made = {.magic = AKA_DIAG_RECORD_MAGIC, .uptime_s = uptime_s};
+    snprintf(made.fw, sizeof(made.fw), "%s", fw);
+    return made;
+}
+
+static void test_records_over_resets(void)
+{
+    const aka_diag_record_t now = record(0, "new");
+    aka_diag_records_t before = {.current = record(500, "old")};
+
+    // Right after a crash the run that ended is the one that left the dump.
+    aka_diag_records_t next = aka_diag_records_boot(before, true, true, &now);
+    TEST_ASSERT_EQUAL_UINT32(500, next.crashed.uptime_s);
+    TEST_ASSERT_EQUAL_STRING("new", next.current.fw);
+
+    // Without a card it waits, over later restarts too.
+    next.current.uptime_s = 40;
+    next = aka_diag_records_boot(next, true, false, &now);
+    TEST_ASSERT_EQUAL_UINT32(500, next.crashed.uptime_s);
+
+    // Once the dump is written and erased there is nothing to keep.
+    next = aka_diag_records_boot(next, false, false, &now);
+    TEST_ASSERT_EQUAL_UINT32(0, next.crashed.magic);
+}
+
+static void test_records_after_a_power_cut_are_empty(void)
+{
+    const aka_diag_record_t now = record(0, "new");
+    const aka_diag_records_t noise = {.current = {.magic = 0x12345678, .uptime_s = 9},
+                                      .crashed = {.magic = 0xFFFFFFFF}};
+    const aka_diag_records_t next = aka_diag_records_boot(noise, true, true, &now);
+    TEST_ASSERT_EQUAL_UINT32(0, next.crashed.magic);
+}
+
+static void test_the_silent_task_is_named(void)
+{
+    aka_diag_beat_t beats[] = {
+        {.name = "audio_feed", .watched = false, .beat_ms = 0},
+        {.name = "player", .watched = true, .beat_ms = 19990},
+        {.name = "ui", .watched = true, .beat_ms = 10500},
+    };
+    TEST_ASSERT_EQUAL_STRING("ui", aka_diag_wdt_culprit(beats, 3, 20000, 10000));
+    beats[1].beat_ms = 9000;
+    TEST_ASSERT_EQUAL_STRING("player", aka_diag_wdt_culprit(beats, 3, 20000, 10000));
+}
+
+// The watchdog also fires for an idle task that is kept off its core.
+static void test_no_task_of_ours_is_silent(void)
+{
+    const aka_diag_beat_t beats[] = {
+        {.name = "audio_feed", .watched = false, .beat_ms = 0},
+        {.name = "player", .watched = true, .beat_ms = 15000},
+        {.name = "ui", .watched = true, .beat_ms = 19500},
+    };
+    TEST_ASSERT_NULL(aka_diag_wdt_culprit(beats, 3, 20000, 10000));
+}
+
+int main(void)
+{
+    UNITY_BEGIN();
+    RUN_TEST(test_console_lines);
+    RUN_TEST(test_missing_values);
+    RUN_TEST(test_screen_rows);
+    RUN_TEST(test_rows_are_cut_to_the_display);
+    RUN_TEST(test_records_over_resets);
+    RUN_TEST(test_records_after_a_power_cut_are_empty);
+    RUN_TEST(test_the_silent_task_is_named);
+    RUN_TEST(test_no_task_of_ours_is_silent);
+    return UNITY_END();
+}
