@@ -1,0 +1,11 @@
+menu "aka_codec_vorbis"
+
+    config AKA_CODEC_VORBIS
+        bool "Ogg Vorbis, Opus and Matroska audio decoder"
+        default y
+        help
+            Plays .ogg, .opus and .mka files: Vorbis with Tremor and Opus with
+            libopus (both BSD), and FLAC in Matroska with the decoder of
+            aka_codec_flac. Say n to leave the decoder out of the build.
+
+endmenu

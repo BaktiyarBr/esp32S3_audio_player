@@ -1,0 +1,50 @@
+$ ctest --test-dir $TMPDIR/host-build -R "aka_codec_vorbis\.test_decoder" -V   (E-7 inputs: valid header, empty, random, cut in half)
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/.job/tmp/tester/host-build/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/.job/tmp/tester/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 17
+    Start 17: aka_codec_vorbis.test_decoder
+
+17: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/.job/tmp/tester/host-build/aka_codec_vorbis__test_decoder
+17: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/.job/tmp/tester/host-build
+17: Test timeout computed to be: 30
+17: W codec: ext mismatch hint=flac decoder=vorbis
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:429:test_valid_headers_are_recognised_by_extension_and_magic:PASS
+17: E codec: error empty
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:430:test_an_empty_stream_is_an_error:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:431:test_random_bytes_are_an_error:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:432:test_a_header_cut_in_half_is_an_error:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:433:test_vorbis_decodes_to_the_source:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:434:test_opus_decodes_to_the_source_behind_its_delay:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:435:test_flac_in_matroska_is_bit_exact:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:436:test_vorbis_and_opus_in_matroska_decode_as_in_ogg:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:437:test_mono_comes_out_on_both_channels:PASS
+17: W codec: warn downmix channels=6
+17: W codec: warn downmix channels=6
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:438:test_more_than_two_channels_play_the_first_two:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:439:test_seeks_land_on_the_frame_asked_for:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:440:test_a_seek_beyond_the_end_stops_there:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:441:test_seeks_in_appended_flac_land_where_they_say:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:442:test_a_first_seek_into_the_appended_part_lands_there:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:443:test_a_source_that_cannot_seek_plays_and_does_not_seek:PASS
+17: W codec: warn downmix channels=6
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:444:test_decoding_does_not_allocate:PASS
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/firmware/aka_walkman/components/aka_codec_vorbis/host_tests/test_decoder.c:445:test_running_out_of_memory_is_an_error:PASS
+17: 
+17: -----------------------
+17: 17 Tests 0 Failures 0 Ignored 
+17: OK
+1/1 Test #17: aka_codec_vorbis.test_decoder ....   Passed    0.42 sec
+
+The following tests passed:
+	aka_codec_vorbis.test_decoder
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.42 sec
+exit=0

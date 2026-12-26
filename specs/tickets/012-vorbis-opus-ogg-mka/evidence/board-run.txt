@@ -1,0 +1,198 @@
+$ HWLOG_LOCK_TIMEOUT=1200 firmware/aka_walkman/tools/hwlog.sh -f 90 "status" "decode /sdcard/test/opus_48000.opus" "@wait 10" "status" "decode /sdcard/test/vorbis_44100.ogg" "@wait 10" "decode /sdcard/test/opus_48000.opus seek 220500" "@wait 10" "decode /sdcard/test/mka_flac.mka" "@wait 12" "status" "ls /sdcard" "ls /sdcard/test" "help"
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 26 2026 23:37:47
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c0b0020 size=5d7e0h (382944) map
+I (222) esp_image: segment 1: paddr=0017d808 vaddr=3fc97300 size=02810h ( 10256) load
+I (225) esp_image: segment 2: paddr=00180020 vaddr=42000020 size=aaf44h (700228) map
+I (399) esp_image: segment 3: paddr=0022af6c vaddr=3fc99b10 size=02180h (  8576) load
+I (407) esp_image: segment 4: paddr=0022d0f4 vaddr=40374000 size=132bch ( 78524) load
+I (430) esp_image: segment 5: paddr=002403b8 vaddr=50000000 size=00024h (    36) load
+I (438) boot: Loaded app from partition at offset 0x120000
+I (439) boot: Disabling RNG early entropy source...
+I (449) MSPI Timing: Enter flash timing tuning
+I (450) octal_psram: vendor id    : 0x0d (AP)
+I (450) octal_psram: dev id       : 0x03 (generation 4)
+I (451) octal_psram: density      : 0x05 (128 Mbit)
+I (456) octal_psram: good-die     : 0x01 (Pass)
+I (460) octal_psram: Latency      : 0x01 (Fixed)
+I (464) octal_psram: VCC          : 0x00 (1.8V)
+I (468) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (473) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (478) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (483) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (488) octal_psram: DriveStrength: 0x00 (1/1)
+I (492) MSPI Timing: Enter psram timing tuning
+I (497) esp_psram: Found 16MB PSRAM device
+I (500) esp_psram: Speed: 80MHz
+I (503) cpu_start: Multicore app
+I (1358) esp_psram: SPI SRAM memory test OK
+I (1366) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1367) cpu_start: Pro cpu start user code
+I (1367) cpu_start: cpu freq: 240000000 Hz
+I (1369) app_init: Application information:
+I (1373) app_init: Project name:     aka_walkman
+I (1377) app_init: App version:      b3f6adb
+I (1381) app_init: Compile time:     Dec 27 2026 01:00:01
+I (1386) app_init: ELF file SHA256:  5f25e3c7a...
+I (1391) app_init: ESP-IDF:          v6.1
+I (1394) efuse_init: Min chip rev:     v0.0
+I (1398) efuse_init: Max chip rev:     v0.99 
+I (1402) efuse_init: Chip rev:         v0.2
+I (1406) heap_init: Initializing. RAM available for dynamic allocation:
+I (1413) heap_init: At 3FCA1430 len 000482E0 (288 KiB): RAM
+I (1418) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1423) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1428) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (1434) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+I (1441) spi_flash: detected chip: mxic (opi)
+I (1445) spi_flash: flash io: opi_dtr
+I (1448) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1454) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1473) main_task: Started on CPU0
+I (1473) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1474) main_task: Calling app_main()
+I (1477) core: module events init rc=ESP_OK
+I (1485) core: assets mounted files=1
+I (1485) core: module assets init rc=ESP_OK
+I (1488) core: module aka_sd init rc=ESP_OK
+I (1492) SD_HOST: src_freq_hz: 160000000
+W (1537) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1539) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1541) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1544) core: module aka_sd_mount init rc=ESP_OK
+I (1561) core: module lcd init rc=ESP_OK
+I (1562) core: module power init rc=ESP_OK
+I (1563) core: module input init rc=ESP_OK
+I (1606) cs43131: id=0x43131 rev=A1
+I (1623) core: module cs43131 init rc=ESP_OK
+I (1623) core: module aka_library init rc=ESP_OK
+I (1626) lib: loaded tracks=33
+I (1626) core: module aka_library_load init rc=ESP_OK
+I (1628) audio: ring_kb=4096 psram=1 feed core=1
+I (1632) core: module audio init rc=ESP_OK
+I (1636) core: module ui init rc=ESP_OK
+I (1639) core: module power_monitor init rc=ESP_OK
+I (1644) core: module console init rc=ESP_OK
+I (1644) aka_walkman: fw=b3f6adb idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1645) aka_walkman: boot ok
+I (1645) main_task: Returned from app_main()
+aka> status
+status: uptime_s=0 heap_int_free=266847 heap_psram_free=12570420 tasks=12
+OK
+aka> decode /sdcard/test/opus_48000.opus
+codec: file=opus_48000.opus rate=48000 bits=16 ch=2 frames=480312 decode_ms=2497 crc32=27f4cc46 rms_l=-9.01 rms_r=-8.99
+OK
+aka> status
+status: uptime_s=12 heap_int_free=266847 heap_psram_free=12570420 tasks=12
+OK
+aka> decode /sdcard/test/vorbis_44100.ogg
+codec: file=vorbis_44100.ogg rate=44100 bits=16 ch=2 frames=441000 decode_ms=1271 crc32=61b2648b rms_l=-8.95 rms_r=-8.97
+OK
+aka> decode /sdcard/test/opus_48000.opus seek 220500
+I (25904) codec: seek req=220500 got=220500
+codec: file=opus_48000.opus rate=48000 bits=16 ch=2 frames=259812 decode_ms=1554 crc32=a2fa6f44 rms_l=-9.01 rms_r=-8.99
+OK
+aka> decode /sdcard/test/mka_flac.mka
+codec: file=mka_flac.mka rate=44100 bits=16 ch=2 frames=441000 decode_ms=683 crc32=bb31c410 rms_l=-9.01 rms_r=-9.01
+OK
+aka> status
+status: uptime_s=48 heap_int_free=266847 heap_psram_free=12570420 tasks=12
+OK
+aka> ls /sdcard
+ls: 0 System Volume Information
+ls: 0 test
+ls: 6308571 test.flac
+ls: 1070 test.lrc
+ls: 3117646 123.mp3
+ls: 5404 tag_cover_ref.jpg
+ls: 14274 manifest.json
+ls: 0 Podcasts
+ls: 0 .aka
+OK
+aka> ls /sdcard/test
+ls: 1764044 wav_44100_16.wav
+ls: 5760044 wav_96000_24.wav
+ls: 11520044 wav_192000_24.wav
+ls: 1764054 aiff_44100_16.aiff
+ls: 532792 flac_44100_16.flac
+ls: 2132875 flac_96000_24.flac
+ls: 2383472 flac_192000_24.flac
+ls: 160913 mp3_44100.mp3
+ls: 163011 aac_44100.m4a
+ls: 3264997 alac_96000_24.m4a
+ls: 43650 vorbis_44100.ogg
+ls: 274509 opus_48000.opus
+ls: 173244 wma_44100.wma
+ls: 316722 mka_flac.mka
+ls: 7061596 dsd64.dsf
+ls: 7056130 dsd64.dff
+ls: 14114908 dsd128.dsf
+ls: 16634638 flac_192000_24_long.flac
+ls: 475 autoeq_sample.txt
+ls: 738402 wv_44100_16.wv
+ls: 264393 gapless_a.flac
+ls: 264393 gapless_b.flac
+ls: 284338 gapless_c_48k.flac
+ls: 166551 tag_id3.mp3
+ls: 6314116 tag_vorbis.flac
+ls: 168574 tag_mp4.m4a
+ls: 149 list.m3u8
+ls: 211 list.pls
+ls: 1345638 album.flac
+ls: 243 album.cue
+ls: 213116 corrupt_truncated.flac
+ls: 0 empty.mp3
+ls: 532792 名前_ünï_ñ.flac
+ls: 532792 long_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.flac
+OK
+aka> help
+aswitch    aswitch: 1 s each at 44100, 96000, 192000, 48000 Hz
+audio      audio: engine state, underruns and buffer
+batt       battery charge, voltage, rate and charge state
+cat        cat <path>: print the start of a text file
+dac        DAC: dac id | dac vol <db> | dac mute <0|1> | dac gain <low|mid|high> | dac regs | dac fmt <rate> <bits> | dac off | dac on | dac hp | dac load
+decode     decode <path> [seek <frame>]: decode a file without playing it
+dsd        dsd <path>: play a DSF or DFF file (DSD64 or DSD128)
+help       list the commands
+input      keys and knob: log on|off, inject <key> <evt> [val]
+lcd        display: test text clear flush dump bl contrast
+lib        lib scan|artists|albums|tracks|genres|folder|search|stats|clear
+ls         ls <path>: list a folder
+power      power off [dry]: shut down and cut the power
+reboot     restart the player
+status     uptime, free heap and task count
+tags       tags <path>: print the tags and the cover checksum
+tone       tone <hz> <rate> <bits> <seconds> [l|r|both]: sine at -12 dBFS
+ui         screens: show <name>, back, key <name> <evt> [val], toast <text>
+version    firmware and ESP-IDF version
+OK
+aka> exit=0

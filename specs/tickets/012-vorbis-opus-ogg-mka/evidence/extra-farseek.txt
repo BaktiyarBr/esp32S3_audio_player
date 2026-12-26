@@ -1,0 +1,19 @@
+$ HWLOG_LOCK_TIMEOUT=1200 firmware/aka_walkman/tools/hwlog.sh -f 45 "decode /sdcard/test/opus_48000.opus seek 479000" ... "decode /sdcard/test/wav_192000_24.wav"
+# build b3f6adb; lines extracted from the capture
+
+I (1988) codec: seek req=479000 got=479000
+codec: file=opus_48000.opus rate=48000 bits=16 ch=2 frames=1312 decode_ms=320 crc32=19d10f7d rms_l=-8.99 rms_r=-8.98
+I (7011) codec: seek req=479000 got=479000
+codec: file=opus_48000.opus rate=48000 bits=16 ch=2 frames=1312 decode_ms=320 crc32=19d10f7d rms_l=-8.99 rms_r=-8.98
+I (11758) codec: seek req=0 got=0
+codec: file=opus_48000.opus rate=48000 bits=16 ch=2 frames=480312 decode_ms=2498 crc32=27f4cc46 rms_l=-9.01 rms_r=-8.99
+codec: file=wav_192000_24.wav rate=192000 bits=24 ch=2 frames=1920000 decode_ms=919 crc32=2aa15758 rms_l=-9.01 rms_r=-9.01
+
+# What this shows, and what it does not
+# - The longest Ogg file on the card is test/opus_48000.opus (10 s, 274509 bytes).
+#   A seek to 9.98 s takes 320 ms for open, page walk, pre-roll and the last
+#   1312 frames. It is too short a file to measure the walk of a long one.
+# - The card gave 11520044 bytes in 919 ms (read, conversion and CRC), 12.5 MB/s.
+#   The file source reads each 32 KB chunk once, so a first seek to the end of a
+#   1 h Ogg file at 96 kbit/s (about 43 MB) would take about 3.5 s. This is an
+#   estimate from that rate, not a measurement; 1-bit SD mode would be slower.
