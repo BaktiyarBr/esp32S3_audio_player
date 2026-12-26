@@ -1,0 +1,12 @@
+E-2 PASS (round 2)
+$ HWLOG_LOCK_TIMEOUT=500 firmware/aka_walkman/tools/hwlog.sh -f 25 "decode /sdcard/test/aiff_44100_16.aiff"
+exit 0
+local sha256sum build/aka_walkman.elf: e3c7b2f9446b884b1ef3ffa97d04652dee92b7769f6b9e08bc33d15de1ca4e98
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1193) app_init: ELF file SHA256:  e3c7b2f94...
+I (1369) aka_walkman: fw=98be549 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1369) aka_walkman: boot ok
+aka> decode /sdcard/test/aiff_44100_16.aiff
+codec: file=aiff_44100_16.aiff rate=44100 bits=16 ch=2 frames=441000 decode_ms=162 crc32=bb31c410 rms_l=-9.01 rms_r=-9.01
+OK
+manifest pcm_crc32_s32: aiff_44100_16=bb31c410

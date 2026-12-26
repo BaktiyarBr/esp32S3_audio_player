@@ -1,0 +1,7 @@
+R-1 PASS (round 2)
+$ cmake -S firmware/aka_walkman/tests/host -B /tmp/claude-1000/s/585709054925/scratchpad/tester-008/host-build && cmake --build /tmp/claude-1000/s/585709054925/scratchpad/tester-008/host-build && ctest --test-dir /tmp/claude-1000/s/585709054925/scratchpad/tester-008/host-build --output-on-failure
+exit 0
+
+100% tests passed out of 33
+
+Total Test time (real) =  32.63 sec
