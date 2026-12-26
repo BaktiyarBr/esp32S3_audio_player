@@ -16,7 +16,7 @@
 | 014 | DSD (DSF/DFF) playback via DoP | ready | solo | waits for 006, 008: needs audio engine and its hooks, decoder framework |
 | 015 | Playback engine: queue, transport, playlists | ready | solo | waits for 006, 007, 009: needs audio engine and its hooks, power key and fuel gauge, FLAC |
 | 016 | Gapless playback | ready | solo | waits for 010, 011, 015: needs MP3, AAC/ALAC, player and session interface |
-| 017 | Tags and cover art | ready | solo | waits for 008: needs decoder framework |
+| 017 | Tags and cover art | done | solo | waits for 008: needs decoder framework |
 | 018 | Library index and search | ready | solo | waits for 017: needs tags and cover |
 | 019 | DSP: volume curve, ReplayGain and parametric EQ | ready | solo | waits for 015, 017: needs player and session interface, tags and cover |
 | 020 | Nokia 5110 LCD driver | done | solo | waits for 004: needs console |

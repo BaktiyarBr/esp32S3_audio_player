@@ -1,6 +1,6 @@
 # 017: Tags and cover art
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_tags` reads metadata and cover art from audio files and exposes them to the player, the library and the UI; cover art is decoded, scaled to 32×32 and dithered to 1-bit for the 84×48 LCD.
