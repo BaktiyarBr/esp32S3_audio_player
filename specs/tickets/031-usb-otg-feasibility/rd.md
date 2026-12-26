@@ -1,6 +1,6 @@
 # 031: USB OTG wiring feasibility report
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Read the schematic and netlist and write `docs/usb-feasibility.md`: do the ESP32-S3's native USB pins (IO19/IO20) reach the USB-C connector, how are they shared with the CP2102N, what is needed for device audio, mass storage and host modes, and what changes if not.
