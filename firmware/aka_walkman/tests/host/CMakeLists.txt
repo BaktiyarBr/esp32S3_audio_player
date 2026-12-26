@@ -65,7 +65,12 @@ foreach(test_file ${test_files})
     target_compile_options(${target} PRIVATE -Wall -Wextra)
     target_link_libraries(${target} PRIVATE aka_core_host unity ${AKA_TEST_LIBS})
     add_test(NAME "${component}.${stem}" COMMAND ${target})
-    set_tests_properties("${component}.${stem}" PROPERTIES TIMEOUT 30)
+    # Tests create files by relative names (player_a.wav, ./cut.aiff), so each
+    # runs in its own folder: with ctest -j they would overwrite each other's.
+    set(run_dir "${CMAKE_CURRENT_BINARY_DIR}/run/${target}")
+    file(MAKE_DIRECTORY "${run_dir}")
+    set_tests_properties("${component}.${stem}" PROPERTIES
+                         TIMEOUT 30 WORKING_DIRECTORY "${run_dir}")
 endforeach()
 
 # SD fixture pack tools (tools/make_fixtures.py and friends).
