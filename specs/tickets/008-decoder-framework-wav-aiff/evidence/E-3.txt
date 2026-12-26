@@ -1,0 +1,30 @@
+E-3 PASS (round 2)
+$ ctest --test-dir /tmp/claude-1000/s/585709054925/scratchpad/tester-008/host-build -R aka_codec -V   (exit 0)
+fake decoder opens x.fake; renamed.bin opens with 'ext mismatch'; unknown magic is ESP_ERR_NOT_SUPPORTED/'unsupported';
+non-seekable stream_of() with hint audio/wav gives the same samples as the file
+
+    Start 2: aka_codec.test_codec
+2: Test command: /tmp/claude-1000/s/585709054925/scratchpad/tester-008/host-build/aka_codec__test_codec
+2: Working Directory: /tmp/claude-1000/s/585709054925/scratchpad/tester-008/host-build
+2: Test timeout computed to be: 30
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a8403aaaee3e48867/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c:206:test_a_registered_decoder_opens_its_extension:PASS
+2: W codec: ext mismatch hint=bin decoder=wav
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a8403aaaee3e48867/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c:207:test_a_renamed_wav_opens_with_a_mismatch_log:PASS
+2: W codec: ext mismatch hint=fake decoder=wav
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a8403aaaee3e48867/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c:208:test_the_probe_beats_a_wrong_hint_of_another_decoder:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a8403aaaee3e48867/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c:209:test_extensions_and_mime_types_are_hints_in_any_case:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a8403aaaee3e48867/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c:210:test_unknown_magic_is_unsupported:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a8403aaaee3e48867/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c:211:test_a_stream_is_closed_when_nothing_opens_it:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a8403aaaee3e48867/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c:212:test_a_source_that_cannot_seek_gives_the_same_samples:PASS
+2: E codec: error empty
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a8403aaaee3e48867/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c:213:test_an_empty_file_is_truncated:PASS
+2: E codec: open errno=2
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a8403aaaee3e48867/firmware/aka_walkman/components/aka_codec/host_tests/test_codec.c:214:test_a_missing_file_is_not_found:PASS
+2: 
+2: -----------------------
+2: 9 Tests 0 Failures 0 Ignored 
+2: OK
+1/1 Test #2: aka_codec.test_codec .............   Passed    0.00 sec
+The following tests passed:
+	aka_codec.test_codec
+100% tests passed out of 1
