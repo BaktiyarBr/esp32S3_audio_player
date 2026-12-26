@@ -1,0 +1,79 @@
+$ same host test command, run again -> see exit code below
+Test project <tmp>/host-build
+      Start  1: aka_console.test_execute
+ 1/36 Test  #1: aka_console.test_execute .........   Passed    0.00 sec
+      Start  2: aka_console.test_files
+ 2/36 Test  #2: aka_console.test_files ...........   Passed    0.00 sec
+      Start  3: aka_console.test_line
+ 3/36 Test  #3: aka_console.test_line ............   Passed    0.00 sec
+      Start  4: aka_console.test_log
+ 4/36 Test  #4: aka_console.test_log .............   Passed    0.00 sec
+      Start  5: aka_console.test_split
+ 5/36 Test  #5: aka_console.test_split ...........   Passed    0.00 sec
+      Start  6: aka_console.test_task_config
+ 6/36 Test  #6: aka_console.test_task_config .....   Passed    0.00 sec
+      Start  7: aka_core.test_events
+ 7/36 Test  #7: aka_core.test_events .............   Passed    0.00 sec
+      Start  8: aka_core.test_module_failure
+ 8/36 Test  #8: aka_core.test_module_failure .....   Passed    0.00 sec
+      Start  9: aka_core.test_module_order
+ 9/36 Test  #9: aka_core.test_module_order .......   Passed    0.00 sec
+      Start 10: aka_core.test_shutdown
+10/36 Test #10: aka_core.test_shutdown ...........   Passed    0.20 sec
+      Start 11: aka_core.test_shutdown_overlap
+11/36 Test #11: aka_core.test_shutdown_overlap ...   Passed    0.20 sec
+      Start 12: aka_input.test_console
+12/36 Test #12: aka_input.test_console ...........   Passed    0.00 sec
+      Start 13: aka_input.test_encoder
+13/36 Test #13: aka_input.test_encoder ...........   Passed    0.00 sec
+      Start 14: aka_input.test_key_map
+14/36 Test #14: aka_input.test_key_map ...........   Passed    0.00 sec
+      Start 15: aka_input.test_ladder
+15/36 Test #15: aka_input.test_ladder ............   Passed    0.00 sec
+      Start 16: aka_input.test_latency
+16/36 Test #16: aka_input.test_latency ...........   Passed    0.00 sec
+      Start 17: aka_input.test_lock
+17/36 Test #17: aka_input.test_lock ..............   Passed    0.00 sec
+      Start 18: aka_input.test_timing
+18/36 Test #18: aka_input.test_timing ............   Passed    0.00 sec
+      Start 19: aka_lcd.test_clip
+19/36 Test #19: aka_lcd.test_clip ................   Passed    0.00 sec
+      Start 20: aka_lcd.test_console
+20/36 Test #20: aka_lcd.test_console .............   Passed    0.00 sec
+      Start 21: aka_lcd.test_flush
+21/36 Test #21: aka_lcd.test_flush ...............   Passed    0.00 sec
+      Start 22: aka_lcd.test_nonblocking
+22/36 Test #22: aka_lcd.test_nonblocking .........   Passed    0.01 sec
+      Start 23: aka_lcd.test_primitives
+23/36 Test #23: aka_lcd.test_primitives ..........   Passed    0.00 sec
+      Start 24: aka_lcd.test_spi_error
+24/36 Test #24: aka_lcd.test_spi_error ...........   Passed    0.00 sec
+      Start 25: aka_lcd.test_text
+25/36 Test #25: aka_lcd.test_text ................   Passed    0.00 sec
+      Start 26: aka_power.test_battery
+26/36 Test #26: aka_power.test_battery ...........   Passed    0.00 sec
+      Start 27: aka_power.test_key
+27/36 Test #27: aka_power.test_key ...............   Passed    0.00 sec
+      Start 28: aka_sd.test_exfat
+28/36 Test #28: aka_sd.test_exfat ................   Passed    0.02 sec
+      Start 29: aka_sd.test_mount
+29/36 Test #29: aka_sd.test_mount ................   Passed    0.00 sec
+      Start 30: aka_sd.test_path
+30/36 Test #30: aka_sd.test_path .................   Passed    0.00 sec
+      Start 31: aka_sd.test_read_retry
+31/36 Test #31: aka_sd.test_read_retry ...........   Passed    0.00 sec
+      Start 32: aka_sd.test_shutdown_unmount
+32/36 Test #32: aka_sd.test_shutdown_unmount .....   Passed    0.00 sec
+      Start 33: fixtures.tools
+33/36 Test #33: fixtures.tools ...................   Passed   31.54 sec
+      Start 34: check_pins.board_pins
+34/36 Test #34: check_pins.board_pins ............   Passed    0.06 sec
+      Start 35: check_pins.bad_pins
+35/36 Test #35: check_pins.bad_pins ..............   Passed    0.06 sec
+      Start 36: check_pins.alias_pins
+36/36 Test #36: check_pins.alias_pins ............   Passed    0.05 sec
+
+100% tests passed out of 36
+
+Total Test time (real) =  32.19 sec
+exit 0

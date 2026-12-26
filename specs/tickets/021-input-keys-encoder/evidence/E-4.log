@@ -1,0 +1,7 @@
+$ host-build/aka_input__test_key_map
+host_tests/test_key_map.c:31:test_default_map:PASS
+
+-----------------------
+1 Tests 0 Failures 0 Ignored 
+OK
+exit 0

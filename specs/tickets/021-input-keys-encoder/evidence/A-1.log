@@ -1,0 +1,16 @@
+$ cd firmware/aka_walkman && idf.py build   -> exit 0
+Project build complete. To flash, run:
+ idf.py flash
+
+$ idf.py -B <tmp>/idf-clean-build-r2 build   (supplemental full recompile into an empty folder, to expose warnings) -> exit 0
+C objects compiled: 1074; aka_input objects: 7
+compiler warnings (file:line:col: warning): 0
+other warnings, none from a compiler:
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at ~/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
