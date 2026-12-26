@@ -45,6 +45,7 @@ struct aka_vbs_track {
     uint64_t total_frames;   // 0 if unknown
     bool total_exact;        // nothing can come behind total_frames
     bool timed;              // packets carry timestamps and a seek relies on them
+    uint32_t tick;           // frames in one step of those timestamps
 };
 
 // Reads the headers from the source's position and opens the codec.

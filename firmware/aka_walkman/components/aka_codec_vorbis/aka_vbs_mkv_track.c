@@ -32,6 +32,7 @@
 // lacing gives only one per block.
 #define SEEK_MARGIN_NS 500000000.0
 #define NS_PER_S 1000000000.0
+#define FRAMES_LIMIT 1e15
 
 typedef struct {
     aka_vbs_track_t base;
@@ -62,11 +63,13 @@ static bool is_segment_child(uint32_t id)
            || id == AKA_VBS_MKV_SEGMENT || id == AKA_VBS_MKV_EBML;
 }
 
-// A timestamp as a position, in frames of the codec.
+// A timestamp as a position, in frames of the codec. A damaged one can be any
+// number; it is kept where sums of positions cannot overflow.
 static int64_t position_of(const mkv_track_t *track, int64_t ticks)
 {
     const double ns = (double)ticks * (double)track->head.scale_ns;
-    return llround(ns * track->base.codec->sample_rate / NS_PER_S);
+    const double frames = ns * track->base.codec->sample_rate / NS_PER_S;
+    return llround(fmin(fmax(frames, -FRAMES_LIMIT), FRAMES_LIMIT));
 }
 
 static esp_err_t load(mkv_track_t *track, size_t len)
@@ -403,12 +406,15 @@ static esp_err_t look_at_cluster(mkv_track_t *track, const aka_vbs_element_t *cl
     return ESP_OK;
 }
 
-// The last cluster that starts at or before `ticks`. Damage ends the search;
-// decoding from there then runs into it.
+// The cluster before the last one that starts at or before `ticks`, or the
+// first. Decoding from there to the frame asked for always goes from one cluster
+// into the next, where the count shows whether a timestamp was wrong. Damage
+// ends the search; decoding from there then runs into it.
 static uint64_t find_cluster(mkv_track_t *track, double ticks)
 {
     aka_src_t *src = track->src;
     uint64_t best = track->head.first_cluster;
+    uint64_t before = best;
     uint64_t at = best;
     while (track->head.segment_end == AKA_VBS_EBML_UNKNOWN || at < track->head.segment_end) {
         aka_vbs_element_t element;
@@ -423,6 +429,7 @@ static uint64_t find_cluster(mkv_track_t *track, double ticks)
                 || (double)time > ticks) {
                 break;
             }
+            before = best;
             best = at;
         }
         if (next == AKA_VBS_EBML_UNKNOWN || next <= at) {
@@ -430,7 +437,7 @@ static uint64_t find_cluster(mkv_track_t *track, double ticks)
         }
         at = next;
     }
-    return best;
+    return before;
 }
 
 static esp_err_t mkv_seek(aka_vbs_track_t *base, int64_t aim, int64_t *position)
@@ -484,6 +491,9 @@ static esp_err_t prepare(mkv_track_t *track)
         return err;
     }
     const aka_vbs_codec_t *codec = track->base.codec;
+    track->base.tick = (uint32_t)llround(fmin((double)track->head.scale_ns
+                                                  * codec->sample_rate / NS_PER_S,
+                                              codec->sample_rate / 20.0));
     track->capacity = block_capacity(codec->packet_bytes);
     track->block = aka_vbs_alloc(track->capacity);
     if (track->head.strip_len > 0) {

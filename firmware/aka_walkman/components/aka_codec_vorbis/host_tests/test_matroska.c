@@ -17,6 +17,10 @@
 
 static uint8_t file[64 * 1024];
 static size_t length;
+// Where the audio has got to: blocks say when their first packet is due.
+static unsigned audio_track;
+static unsigned due_ms;
+static unsigned cluster_ms;
 
 void setUp(void)
 {
@@ -113,6 +117,8 @@ static void track(unsigned number, unsigned type, const char *codec, const track
 static size_t start(const tracks_t *options)
 {
     length = 0;
+    due_ms = 0;
+    audio_track = options->video_first ? 3 : 1;
     const size_t header = open_element(0x1a45dfa3);
     element(0x4282, "matroska", 8);
     close_element(header);
@@ -134,6 +140,7 @@ static size_t cluster(unsigned time)
 {
     const size_t body = open_element(0x1f43b675);
     number_element(0xe7, time);
+    cluster_ms = time;
     return body;
 }
 
@@ -151,7 +158,10 @@ static void block_body(unsigned number, unsigned lacing, unsigned count, const s
 {
     // A stripped packet lacks its first byte, and its listed size is without it.
     put_byte(0x80 | number);
-    put("\0\0", 2); // time, relative to the cluster
+    const unsigned time = due_ms - cluster_ms; // relative to the cluster
+    put_byte(time >> 8);
+    put_byte(time & 0xff);
+    due_ms += number == audio_track ? 20 * count : 0;
     put_byte(0x80 | lacing);
     if (lacing != LACING_NONE) {
         put_byte(count - 1);
@@ -330,6 +340,7 @@ static void test_clusters_without_a_size(void)
     for (unsigned c = 0; c < 3; c++) {
         put(unknown, sizeof(unknown));
         number_element(0xe7, 20 * c);
+        cluster_ms = 20 * c;
         simple_block(1, LACING_NONE, 1, sizes);
     }
     element(0x1c53bb6b, "cues", 4);
