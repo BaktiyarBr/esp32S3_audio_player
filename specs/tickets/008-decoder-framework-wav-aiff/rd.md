@@ -1,6 +1,6 @@
 # 008: Decoder framework with WAV and AIFF
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_codec` defines the decoder interface and registry used by all file decoders, the `decode` console command, and implements PCM WAV and AIFF.
