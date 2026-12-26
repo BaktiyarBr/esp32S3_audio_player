@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "aka_queue.h"
+#include "aka_session.h"
 #include "browse_port.h"
 #include "browse_view.h"
 
@@ -244,6 +245,11 @@ void aka_browse_sync(void)
     if (level == NULL || level->type != AKA_BROWSE_LIST) {
         return;
     }
+    // Others change the queue, and an empty list may only have been early: the
+    // library may still have been loading.
+    if (level->kind == AKA_BROWSE_QUEUE || level->list.count == 0) {
+        browser.loaded = false;
+    }
     if (!at_hand(&level->list)) {
         read_page(level, page_offset(&level->list));
         // The list got shorter and the rows to show are before the page.
@@ -298,13 +304,26 @@ static void draw_message(const char *message)
     aka_lcd_text((AKA_LCD_WIDTH - width) / 2, MESSAGE_Y, AKA_LCD_FONT_6X8, message);
 }
 
-// The queue marks the entry that plays, or that play would start with.
+// The entry that `>` marks, or -1: the current one. With none, play starts at
+// the first, so that one is marked; but not while something else plays, or when
+// shuffle decides which entry is first.
+static int marked_entry(void)
+{
+    static aka_session_info_t session; // large
+    const int current = aka_queue_current();
+    if (current >= 0 || aka_queue_shuffle()) {
+        return current;
+    }
+    const bool stopped =
+        aka_session_info(&session) != ESP_OK || session.state == AKA_SESSION_STOPPED;
+    return stopped ? 0 : -1;
+}
+
 static void label_row(const aka_browse_level_t *level, int index, char *out)
 {
     const aka_library_item_t *item = &browser.rows[(size_t)index - browser.offset];
     if (level->kind == AKA_BROWSE_QUEUE) {
-        const int current = aka_queue_current();
-        const char mark = index == (current < 0 ? 0 : current) ? '>' : ' ';
+        const char mark = index == marked_entry() ? '>' : ' ';
         if (item->track > 0) { // a CUE track: the number first, it is what differs
             snprintf(out, LABEL_BYTES, "%c%u %.100s", mark, item->track, item->name);
         } else {

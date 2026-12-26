@@ -192,6 +192,49 @@ static void test_queue_marks_the_current_entry(void)
     ASSERT_ROW(1, ">Teardrop");
 }
 
+static void test_queue_marks_nothing_it_cannot_know(void)
+{
+    small_library();
+    queue_file("Music/a1.flac");
+    queue_file("Music/a2.flac");
+    player.state = AKA_SESSION_PLAYING; // a file outside the queue
+    command("ui show queue");
+    ASSERT_ROW(0, " Angel");
+    ASSERT_ROW(1, " Teardrop");
+
+    player.state = AKA_SESSION_STOPPED;
+    aka_queue_set_shuffle(true, 5);
+    turn(1);
+    ASSERT_ROW(0, " Angel");
+    ASSERT_ROW(1, " Teardrop");
+    aka_queue_set_shuffle(false, 0);
+    turn(-1);
+    ASSERT_ROW(0, ">Angel");
+}
+
+static void test_queue_is_read_again_at_a_key(void)
+{
+    small_library();
+    queue_file("Music/a1.flac");
+    command("ui show queue");
+    queue_file("Music/a2.flac"); // from the console, say
+    turn(1);
+    ASSERT_HEADER("QUEUE      2/2");
+    ASSERT_ROW(1, " Teardrop");
+    aka_queue_clear();
+    turn(1);
+    ASSERT_HEADER("QUEUE      0/0");
+}
+
+static void test_a_list_opened_before_the_library_loaded_fills_at_a_key(void)
+{
+    command("ui show albums");
+    TEST_ASSERT_TRUE(shows_message("No music"));
+    small_library();
+    turn(1);
+    ASSERT_HEADER("ALBUMS     2/4"); // read, then turned
+}
+
 static void test_queue_long_press_deletes_after_the_popup(void)
 {
     small_library();
@@ -456,6 +499,9 @@ static void test_no_card(void)
         RUN_TEST(test_queue_marks_the_entry_play_would_start_with);   \
         RUN_TEST(test_queue_marks_the_current_entry);                 \
         RUN_TEST(test_queue_long_press_deletes_after_the_popup);      \
+        RUN_TEST(test_queue_marks_nothing_it_cannot_know);            \
+        RUN_TEST(test_queue_is_read_again_at_a_key);                  \
+        RUN_TEST(test_a_list_opened_before_the_library_loaded_fills_at_a_key); \
         RUN_TEST(test_empty_queue);                                   \
         RUN_TEST(test_queue_delete_is_refused_when_the_queue_changed); \
         RUN_TEST(test_search_submits_the_typed_text_once);            \

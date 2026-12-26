@@ -166,6 +166,33 @@ static void test_entries_in_the_playlist_folder_stay_relative(void)
     TEST_ASSERT_EQUAL_STRING("/Playlists/#1.mp3;", seen);
 }
 
+static void test_a_playlist_whose_rename_was_cut_is_kept(void)
+{
+    test_file("Playlists/cut.m3u8.tmp", "a.mp3\n");
+    aka_browse_names_t names;
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_browse_pl_list(&names));
+    TEST_ASSERT_EQUAL_size_t(1, names.count);
+    TEST_ASSERT_EQUAL_STRING("cut", names.names[0]);
+    aka_browse_names_free(&names);
+
+    seen[0] = '\0';
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_browse_pl_each("cut", collect, NULL));
+    TEST_ASSERT_EQUAL_STRING("/Playlists/a.mp3;", seen);
+    TEST_ASSERT_EQUAL_STRING("a.mp3\n", test_content("Playlists/cut.m3u8"));
+}
+
+static void test_a_deleted_playlist_stays_deleted(void)
+{
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_browse_pl_create("p"));
+    test_file("Playlists/p.m3u8.tmp", "half"); // a write that was cut
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_browse_pl_delete("p"));
+
+    aka_browse_names_t names;
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_browse_pl_list(&names));
+    TEST_ASSERT_EQUAL_size_t(0, names.count);
+    aka_browse_names_free(&names);
+}
+
 static void test_add_needs_the_playlist_and_the_file(void)
 {
     TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_FOUND, aka_browse_pl_add("none", test_path("test.flac")));
@@ -187,6 +214,8 @@ int main(void)
     RUN_TEST(test_entries_resolve_as_written_on_a_computer);
     RUN_TEST(test_remove_takes_the_extinf_line_with_the_entry);
     RUN_TEST(test_entries_in_the_playlist_folder_stay_relative);
+    RUN_TEST(test_a_playlist_whose_rename_was_cut_is_kept);
+    RUN_TEST(test_a_deleted_playlist_stays_deleted);
     RUN_TEST(test_add_needs_the_playlist_and_the_file);
     return UNITY_END();
 }

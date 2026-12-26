@@ -66,9 +66,7 @@ static bool temp_path(const char *path, char *out, size_t size)
     return (size_t)snprintf(out, size, "%s" TEMP_SUFFIX, path) < size;
 }
 
-// A power cut between removing the old file and renaming the new one leaves
-// only the new one, which is complete.
-static void recover(const char *path)
+void aka_browse_lines_recover(const char *path)
 {
     char temp[FILE_PATH_BYTES];
     if (!exists(path) && temp_path(path, temp, sizeof(temp)) && exists(temp)
@@ -124,7 +122,7 @@ static void pass(FILE *in, FILE *out, char *line, aka_browse_line_fn fn,
 
 esp_err_t aka_browse_lines_read(const char *path, aka_browse_line_fn fn, void *ctx)
 {
-    recover(path);
+    aka_browse_lines_recover(path);
     FILE *file = fopen(path, "r");
     if (file == NULL) {
         return errno == ENOENT ? ESP_OK : ESP_FAIL;
@@ -179,18 +177,22 @@ esp_err_t aka_browse_lines_rewrite(const char *path, aka_browse_keep_fn keep, vo
     if (!temp_path(path, temp, sizeof(temp))) {
         return ESP_ERR_INVALID_SIZE;
     }
-    recover(path);
-    esp_err_t err = write_temp(path, temp, keep, ctx, add);
-    // FAT cannot rename over a file, so the old one goes first.
-    if (err == ESP_OK
-        && ((unlink(path) != 0 && errno != ENOENT) || rename(temp, path) != 0)) {
-        err = ESP_FAIL;
-    }
+    aka_browse_lines_recover(path);
+    const esp_err_t err = write_temp(path, temp, keep, ctx, add);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "write errno=%d", errno);
-        if (exists(path)) {
-            (void)unlink(temp); // the old file is still there
-        }
+        (void)unlink(temp); // not complete: it must never be recovered
+        return err;
     }
-    return err;
+    // FAT cannot rename over a file, so the old one goes first.
+    if (unlink(path) != 0 && errno != ENOENT) {
+        ESP_LOGE(TAG, "replace errno=%d", errno);
+        (void)unlink(temp);
+        return ESP_FAIL;
+    }
+    if (rename(temp, path) != 0) {
+        ESP_LOGE(TAG, "rename errno=%d", errno); // the new file is the only one now
+        return ESP_FAIL;
+    }
+    return ESP_OK;
 }

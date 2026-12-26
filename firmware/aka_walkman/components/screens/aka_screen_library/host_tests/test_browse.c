@@ -8,6 +8,7 @@
 #include "aka_lib_priv.h"
 #include "aka_player_port.h"
 #include "aka_queue.h"
+#include "aka_session.h"
 #include "browse_play.h"
 #include "browse_port.h"
 #include "browse_store.h"
@@ -107,7 +108,14 @@ static void big_library(int count)
 static struct {
     int starts;
     esp_err_t result;
+    aka_session_state_t state;
 } player;
+
+esp_err_t aka_session_info(aka_session_info_t *out)
+{
+    *out = (aka_session_info_t){.state = player.state};
+    return ESP_OK;
+}
 
 esp_err_t aka_player_play_queue(void)
 {

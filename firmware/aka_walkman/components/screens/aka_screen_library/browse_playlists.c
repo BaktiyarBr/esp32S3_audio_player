@@ -15,6 +15,7 @@
 #define FOLDER "Playlists"
 #define EXTENSION ".m3u8"
 #define EXTINF "#EXTINF"
+#define TEMP_SUFFIX ".tmp" // of browse_lines.c
 #define FILE_PATH_BYTES 300
 #define ENTRY_PATH_BYTES 600 // before "." and ".." are taken out
 #define NO_LINE SIZE_MAX
@@ -52,6 +53,20 @@ static bool is_file(const char *path)
     return stat(path, &info) == 0 && S_ISREG(info.st_mode);
 }
 
+static bool is_playlist(const char *path)
+{
+    aka_browse_lines_recover(path);
+    return is_file(path);
+}
+
+// What a cut write left behind must not bring back a playlist that is gone.
+static void drop_leftover(const char *path)
+{
+    char temp[FILE_PATH_BYTES + sizeof(TEMP_SUFFIX)];
+    snprintf(temp, sizeof(temp), "%s" TEMP_SUFFIX, path);
+    (void)unlink(temp); // there is none, as a rule
+}
+
 static esp_err_t create_locked(const char *path)
 {
     char folder[FILE_PATH_BYTES];
@@ -59,7 +74,7 @@ static esp_err_t create_locked(const char *path)
     if (mkdir(folder, 0755) != 0 && errno != EEXIST) {
         return ESP_FAIL;
     }
-    if (is_file(path)) {
+    if (is_playlist(path)) {
         return ESP_ERR_INVALID_STATE;
     }
     return aka_browse_lines_rewrite(path, NULL, NULL, NULL);
@@ -105,7 +120,7 @@ esp_err_t aka_browse_pl_add(const char *name, const char *path)
     }
     relative(path, entry, sizeof(entry));
     aka_browse_port_lock();
-    const esp_err_t err = is_file(list) ? aka_browse_lines_rewrite(list, NULL, NULL, entry)
+    const esp_err_t err = is_playlist(list) ? aka_browse_lines_rewrite(list, NULL, NULL, entry)
                                         : ESP_ERR_NOT_FOUND;
     aka_browse_port_unlock();
     return err;
@@ -176,7 +191,7 @@ esp_err_t aka_browse_pl_remove(const char *name, size_t index)
         return ESP_ERR_INVALID_ARG;
     }
     aka_browse_port_lock();
-    const esp_err_t err = is_file(list) ? remove_locked(list, index) : ESP_ERR_NOT_FOUND;
+    const esp_err_t err = is_playlist(list) ? remove_locked(list, index) : ESP_ERR_NOT_FOUND;
     aka_browse_port_unlock();
     return err;
 }
@@ -185,13 +200,17 @@ esp_err_t aka_browse_pl_remove(const char *name, size_t index)
 
 static esp_err_t rename_locked(const char *from, const char *to, bool same_file)
 {
-    if (!is_file(from)) {
+    if (!is_playlist(from)) {
         return ESP_ERR_NOT_FOUND;
     }
-    if (!same_file && is_file(to)) {
+    if (!same_file && is_playlist(to)) {
         return ESP_ERR_INVALID_STATE;
     }
-    return rename(from, to) == 0 ? ESP_OK : ESP_FAIL;
+    if (rename(from, to) != 0) {
+        return ESP_FAIL;
+    }
+    drop_leftover(from);
+    return ESP_OK;
 }
 
 esp_err_t aka_browse_pl_rename(const char *from, const char *to)
@@ -216,8 +235,11 @@ esp_err_t aka_browse_pl_delete(const char *name)
     }
     aka_browse_port_lock();
     esp_err_t err = ESP_OK;
+    aka_browse_lines_recover(path);
     if (unlink(path) != 0) {
         err = errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
+    } else {
+        drop_leftover(path);
     }
     aka_browse_port_unlock();
     return err;
@@ -306,7 +328,7 @@ esp_err_t aka_browse_pl_each(const char *name, aka_browse_line_fn fn, void *ctx)
     entries->ctx = ctx;
     aka_browse_port_lock();
     const esp_err_t err =
-        is_file(list) ? aka_browse_lines_read(list, each_entry, entries) : ESP_ERR_NOT_FOUND;
+        is_playlist(list) ? aka_browse_lines_read(list, each_entry, entries) : ESP_ERR_NOT_FOUND;
     aka_browse_port_unlock();
     aka_browse_port_free(entries);
     return err;
@@ -318,25 +340,38 @@ void aka_browse_pl_default_name(char *out, size_t size)
     // The limit is only there to end the loop if the card answers oddly.
     for (int n = 1; n <= AKA_BROWSE_PLAYLISTS_MAX + 1; n++) {
         snprintf(out, size, "Playlist %d", n);
-        if (!file_path(path, sizeof(path), out) || !is_file(path)) {
+        if (!file_path(path, sizeof(path), out) || !is_playlist(path)) {
             return;
         }
     }
 }
 
-// Adds the playlist that the file name `file` is, if it is one.
+static bool ends_in(const char *text, size_t length, const char *end)
+{
+    const size_t n = strlen(end);
+    return length > n && strncasecmp(text + length - n, end, n) == 0;
+}
+
+// Adds the playlist that the file name `file` is, if it is one. So is one that
+// a cut rename left as "<name>.m3u8.tmp" only; opening it finishes the rename.
 static void take_name(aka_browse_names_t *names, const char *file)
 {
-    const size_t length = strlen(file);
-    const size_t extension = strlen(EXTENSION);
-    if (names->count >= AKA_BROWSE_PLAYLISTS_MAX || file[0] == '.' || length <= extension
-        || length - extension >= AKA_BROWSE_NAME_BYTES
-        || strcasecmp(file + length - extension, EXTENSION) != 0) {
+    size_t length = strlen(file);
+    const bool cut = ends_in(file, length, EXTENSION TEMP_SUFFIX);
+    length -= cut ? strlen(TEMP_SUFFIX) : 0;
+    if (names->count >= AKA_BROWSE_PLAYLISTS_MAX || file[0] == '.'
+        || !ends_in(file, length, EXTENSION)
+        || length - strlen(EXTENSION) >= AKA_BROWSE_NAME_BYTES) {
         return;
     }
-    memcpy(names->names[names->count], file, length - extension);
-    names->names[names->count][length - extension] = '\0';
-    names->count++;
+    length -= strlen(EXTENSION);
+    char *name = names->names[names->count];
+    memcpy(name, file, length);
+    name[length] = '\0';
+    char path[FILE_PATH_BYTES];
+    if (!cut || (file_path(path, sizeof(path), name) && !is_file(path))) {
+        names->count++;
+    }
 }
 
 static int compare_names(const void *a, const void *b)

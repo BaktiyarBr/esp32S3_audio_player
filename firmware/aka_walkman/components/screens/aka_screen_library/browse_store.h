@@ -24,6 +24,10 @@ void aka_browse_copy(char *out, size_t size, const char *text);
 typedef void (*aka_browse_line_fn)(void *ctx, const char *line);
 typedef bool (*aka_browse_keep_fn)(void *ctx, const char *line);
 
+// A power cut between removing the old file and renaming the new one leaves
+// only the new one, which is complete: this puts it in its place. Reading and
+// rewriting do it themselves.
+void aka_browse_lines_recover(const char *path);
 // Calls `fn` for every line. A missing file has none. ESP_FAIL, ESP_ERR_NO_MEM.
 esp_err_t aka_browse_lines_read(const char *path, aka_browse_line_fn fn, void *ctx);
 // Writes the file again with the lines `keep` wants (NULL: all), then `add`

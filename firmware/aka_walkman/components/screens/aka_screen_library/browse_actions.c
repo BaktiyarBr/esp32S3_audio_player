@@ -385,6 +385,7 @@ bool aka_browse_on_event(const aka_event_key_t *key)
     const bool knob = key->key == AKA_KEY_ENC
                       && (key->action == AKA_KEY_PUSH || key->action == AKA_KEY_LONG);
     if (steps != 0) {
+        aka_browse_sync(); // the knob moves in the list as it is now
         turn(level, steps);
     } else if (knob && key->action == AKA_KEY_PUSH) {
         push_knob(level);
