@@ -64,14 +64,15 @@ static bool is_one_of(const char *name, const char *const *names)
 static const char *codec_name(const char *extension, aka_np_kind_t kind, bool *lossless)
 {
     static const char *const mp4[] = {"M4A", "MP4", "M4B", NULL};
-    static const char *const lossy[] = {"MP3", "AAC", "OPUS", "VORBIS", "WMA", "OGG", "MKA", NULL};
+    static const char *const lossy[] = {"MP3", "AAC", "OPUS", "VORBIS", "WMA", NULL};
     static const char *const aiff[] = {"AIFF", "AIF", "AIFC", NULL};
     static const char *const wav[] = {"WAV", "WAVE", NULL};
+    static const char *const containers[] = {"OGG", "OGA", "MKA", NULL};
 
     const char *name = extension;
     if (is_one_of(extension, mp4)) {
         name = kind == AKA_NP_KIND_ALAC ? "ALAC" : kind == AKA_NP_KIND_AAC ? "AAC" : extension;
-    } else if (strcmp(extension, "OGG") == 0) {
+    } else if (is_one_of(extension, containers)) {
         name = kind == AKA_NP_KIND_OPUS     ? "OPUS"
                : kind == AKA_NP_KIND_VORBIS ? "VORBIS"
                : kind == AKA_NP_KIND_FLAC   ? "FLAC"
@@ -81,8 +82,8 @@ static const char *codec_name(const char *extension, aka_np_kind_t kind, bool *l
     } else if (is_one_of(extension, wav)) {
         name = "WAV";
     }
-    // An MP4 that was not looked into yet may be lossy: no numbers.
-    *lossless = !is_one_of(name, lossy) && !is_one_of(name, mp4);
+    // A container that was not looked into yet may hold a lossy codec: no numbers.
+    *lossless = !is_one_of(name, lossy) && !is_one_of(name, mp4) && !is_one_of(name, containers);
     return name;
 }
 

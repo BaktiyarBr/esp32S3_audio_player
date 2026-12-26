@@ -39,8 +39,8 @@ void aka_np_bar(char *out, size_t size, int inner, uint32_t position_ms, uint32_
 
 // ---------------- what kind of file (aka_np_sniff.c) ----------------
 
-// AAC or ALAC in an MP4, the codec in an Ogg; AKA_NP_KIND_UNKNOWN for any other
-// file and for one that cannot be read. Reads the card.
+// AAC or ALAC in an MP4, the codec in an Ogg or a Matroska; AKA_NP_KIND_UNKNOWN
+// for any other file and for one that cannot be read. Reads the card.
 aka_np_kind_t aka_np_sniff(const char *path);
 
 // ---------------- tags and cover (aka_np_media.c) ----------------

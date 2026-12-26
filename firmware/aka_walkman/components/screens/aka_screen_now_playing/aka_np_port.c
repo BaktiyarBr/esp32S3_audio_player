@@ -1,5 +1,6 @@
-// The now-playing screen on the board: the task that reads tags and covers and
-// notices changes, the events, and the module that makes this the main screen.
+// The now-playing screen on the board: the task that reads tags and covers, the
+// one that notices changes, the events, and the module that makes this the main
+// screen.
 #include <stdatomic.h>
 
 #include "aka_events.h"
@@ -15,10 +16,12 @@
 // A feature: after the player, and after the boot splash, which stays on top of
 // a screen that takes the first place while it is up.
 #define MODULE_PRIORITY 310
-// Below the UI, and on its core: audio never waits for it.
+// Both below the UI, and on its core: audio never waits for them. Reading a
+// large cover takes a while, so the position has a task of its own.
 #define TASK_PRIORITY 2
 #define TASK_CORE 0
-#define TASK_STACK_BYTES (16 * 1024) // as for the library, which reads tags too
+#define READER_STACK_BYTES (16 * 1024) // as for the library, which reads tags too
+#define TICKER_STACK_BYTES 4096
 // How often the session is looked at while the screen is visible: a change that
 // no event tells of, such as the position, is on the screen this much later.
 #define TICK_MS 200
@@ -26,7 +29,8 @@
 static const char *TAG = "now";
 
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
-static TaskHandle_t task;
+static TaskHandle_t reader;
+static TaskHandle_t ticker;
 static atomic_bool visible;
 
 void aka_np_port_lock(void)
@@ -39,17 +43,20 @@ void aka_np_port_unlock(void)
     taskEXIT_CRITICAL(&lock);
 }
 
+// Before the reader exists there is nobody to wake; it looks when it starts.
 void aka_np_port_wake(void)
 {
-    if (task != NULL) {
-        xTaskNotifyGive(task);
+    if (reader != NULL) {
+        xTaskNotifyGive(reader);
     }
 }
 
 void aka_np_port_visible(bool now_visible)
 {
     atomic_store(&visible, now_visible);
-    aka_np_port_wake();
+    if (ticker != NULL) {
+        xTaskNotifyGive(ticker);
+    }
 }
 
 // The player says which file it plays nowhere in its interface, and the screen
@@ -81,11 +88,19 @@ static void redraw_if_changed(void)
     }
 }
 
-static void screen_task(void *arg)
+static void reader_task(void *arg)
 {
     (void)arg;
     for (;;) {
         aka_np_media_serve();
+        (void)ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    }
+}
+
+static void ticker_task(void *arg)
+{
+    (void)arg;
+    for (;;) {
         if (atomic_load(&visible)) {
             redraw_if_changed();
         }
@@ -114,13 +129,22 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     }
 }
 
+// NULL if there is no memory for it.
+static TaskHandle_t start_task(TaskFunction_t run, const char *name, uint32_t stack_bytes)
+{
+    TaskHandle_t started = NULL;
+    if (xTaskCreatePinnedToCore(run, name, stack_bytes, NULL, TASK_PRIORITY, &started,
+                                TASK_CORE) != pdPASS) {
+        ESP_LOGE(TAG, "no task %s", name);
+        return NULL;
+    }
+    return started;
+}
+
 static esp_err_t now_init(void)
 {
-    if (xTaskCreatePinnedToCore(screen_task, "now", TASK_STACK_BYTES, NULL, TASK_PRIORITY, &task,
-                                TASK_CORE) != pdPASS) {
-        task = NULL;
-        ESP_LOGE(TAG, "no task: no tags, covers or position updates");
-    }
+    reader = start_task(reader_task, "now_tags", READER_STACK_BYTES);
+    ticker = start_task(ticker_task, "now", TICKER_STACK_BYTES);
     const esp_err_t handler =
         esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
     if (handler != ESP_OK) {
@@ -132,7 +156,7 @@ static esp_err_t now_init(void)
         ESP_LOGE(TAG, "not shown rc=%s", esp_err_to_name(shown));
         return shown;
     }
-    return task != NULL ? handler : ESP_ERR_NO_MEM;
+    return reader != NULL && ticker != NULL ? handler : ESP_ERR_NO_MEM;
 }
 
 AKA_MODULE(aka_screen_now_playing, now_init, MODULE_PRIORITY);

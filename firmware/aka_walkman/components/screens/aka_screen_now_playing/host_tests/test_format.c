@@ -45,6 +45,11 @@ static void test_badges_that_need_a_look_into_the_file(void)
     assert_badge("OPUS", "OPUS 16/48", AKA_NP_KIND_UNKNOWN);
     assert_badge("VORBIS", "OGG 16/44.1", AKA_NP_KIND_VORBIS);
     assert_badge("FLAC 16/44", "OGG 16/44.1", AKA_NP_KIND_FLAC);
+    assert_badge("OGA", "OGA 16/48", AKA_NP_KIND_UNKNOWN);
+    assert_badge("OPUS", "OGA 16/48", AKA_NP_KIND_OPUS);
+    assert_badge("MKA", "MKA 16/48", AKA_NP_KIND_UNKNOWN);
+    assert_badge("OPUS", "MKA 16/48", AKA_NP_KIND_OPUS);
+    assert_badge("FLAC 24/96", "MKA 24/96", AKA_NP_KIND_FLAC);
 }
 
 static void test_a_format_of_another_shape_is_kept(void)
@@ -216,6 +221,24 @@ static void test_sniff_ogg(void)
     TEST_ASSERT_EQUAL(AKA_NP_KIND_UNKNOWN, sniff_ogg("Speex   ", 8));
 }
 
+// The id `before` bytes into the file, so that it can lie across two reads.
+static aka_np_kind_t sniff_mka(const char *id, size_t before)
+{
+    static const uint8_t zeros[sizeof(file_bytes)];
+    file_size = 0;
+    put(zeros, before);
+    put(id, strlen(id));
+    return sniff_built("np_test.mka");
+}
+
+static void test_sniff_mka(void)
+{
+    TEST_ASSERT_EQUAL(AKA_NP_KIND_OPUS, sniff_mka("A_OPUS", 40));
+    TEST_ASSERT_EQUAL(AKA_NP_KIND_VORBIS, sniff_mka("A_VORBIS", 253));
+    TEST_ASSERT_EQUAL(AKA_NP_KIND_FLAC, sniff_mka("A_FLAC", 300));
+    TEST_ASSERT_EQUAL(AKA_NP_KIND_UNKNOWN, sniff_mka("A_AC3", 40));
+}
+
 static void test_sniff_opens_only_what_it_can_read(void)
 {
     TEST_ASSERT_EQUAL(AKA_NP_KIND_UNKNOWN, aka_np_sniff("no/such.m4a"));
@@ -236,6 +259,7 @@ int main(void)
     RUN_TEST(test_sniff_mp4);
     RUN_TEST(test_sniff_broken_mp4);
     RUN_TEST(test_sniff_ogg);
+    RUN_TEST(test_sniff_mka);
     RUN_TEST(test_sniff_opens_only_what_it_can_read);
     return UNITY_END();
 }
