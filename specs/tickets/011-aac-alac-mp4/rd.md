@@ -1,6 +1,6 @@
 # 011: AAC, ALAC and MP4 container decoder
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 MP4/M4A demuxer (moov/mdat, sample tables, edit lists), AAC-LC and HE-AAC v1/v2, raw ADTS `.aac`, and Apple Lossless (ALAC) bit-exact.

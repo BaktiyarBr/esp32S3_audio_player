@@ -10,7 +10,7 @@
 | 008 | Decoder framework with WAV and AIFF | done | solo | waits for 003, 004: needs SD mount, console |
 | 009 | FLAC decoder | ready | solo | waits for 008: needs decoder framework |
 | 010 | MP3 decoder | done | solo | waits for 008: needs decoder framework |
-| 011 | AAC, ALAC and MP4 container decoder | ready | solo | waits for 008: needs decoder framework |
+| 011 | AAC, ALAC and MP4 container decoder | done | solo | waits for 008: needs decoder framework |
 | 012 | Ogg Vorbis, Opus and Matroska audio decoder | ready | solo | waits for 009: needs FLAC |
 | 013 | WavPack, APE and WMA decoders | done | solo | waits for 008: needs decoder framework |
 | 014 | DSD (DSF/DFF) playback via DoP | ready | solo | waits for 006, 008: needs audio engine and its hooks, decoder framework |
