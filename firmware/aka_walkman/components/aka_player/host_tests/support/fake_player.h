@@ -23,6 +23,7 @@ typedef struct {
     uint64_t written;     // frames taken by write() since the reset
     uint32_t underruns;
     bool start_fails;     // the output does not start: write() keeps the frames
+    uint32_t stop_ms;     // what stopping the output costs beyond the frames
     int opens;
     int closes;
     int flushes;

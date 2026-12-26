@@ -4,6 +4,7 @@
 // aka_queue.h, the now-playing information in aka_session.h.
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -33,6 +34,11 @@ esp_err_t aka_player_prev(void);
 // In the current track. Past the end: on to the next one.
 // ESP_ERR_NOT_SUPPORTED for a source that cannot seek.
 esp_err_t aka_player_seek(uint32_t ms);
+
+// On (the default), the next entry of the queue is opened before the current one
+// ends and follows it without a gap if rate and bit depth are the same. Off,
+// every track starts anew.
+esp_err_t aka_player_set_gapless(bool on);
 
 // Changes a block of stereo frames (two left-aligned int32_t each) before it
 // enters the ring buffer: reads `n` frames of `in`, writes at most `out_max` to

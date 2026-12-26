@@ -29,6 +29,7 @@ typedef enum {
     AKA_PLAYER_OP_PREV,
     AKA_PLAYER_OP_SEEK,
     AKA_PLAYER_OP_TRANSFORM,
+    AKA_PLAYER_OP_GAPLESS,
     AKA_PLAYER_OP_SHUTDOWN,
 } aka_player_op_t;
 
@@ -40,6 +41,7 @@ typedef struct {
     const char *hint;
     const aka_session_info_t *info;
     uint32_t ms;
+    bool on; // gapless
     aka_player_transform_fn transform;
     void *transform_ctx;
 } aka_player_cmd_t;
@@ -60,6 +62,8 @@ uint32_t aka_player_engine_step(uint32_t now_ms);
 bool aka_player_queue_first(aka_queue_entry_t *out);
 // `natural`: the track ran out, so repeat one gives it again.
 bool aka_player_queue_next(bool natural, aka_queue_entry_t *out);
+// What _next() would give, without moving.
+bool aka_player_queue_peek(bool natural, aka_queue_entry_t *out);
 bool aka_player_queue_prev(aka_queue_entry_t *out);
 // Something outside the queue plays: no entry is current any more.
 void aka_player_queue_leave(void);

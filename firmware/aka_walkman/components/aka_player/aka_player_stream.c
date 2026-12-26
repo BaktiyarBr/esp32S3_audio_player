@@ -8,6 +8,15 @@
 #define START_FRACTION 10 // of a second: what the engine buffers before it starts
 #define CHUNK_BYTES (AKA_PLAYER_CHUNK_FRAMES * AKA_CODEC_CHANNELS_MAX * sizeof(int32_t))
 
+// What one track has in the output, to know where in it the listener is.
+typedef struct {
+    uint64_t pushed;   // frames put into the ring buffer
+    uint64_t consumed; // source frames they stand for
+    uint64_t base_out; // the engine's frames_out at the start
+    uint32_t base_ms;
+    uint32_t rate;
+} span_t;
+
 // Used by the player task only.
 static struct {
     int32_t *chunk;  // decoded
@@ -20,10 +29,9 @@ static struct {
     size_t pending_source; // and the source frames they stand for
     bool decoded;          // the track has nothing more
     bool drained;          // and neither has the transform
-    uint64_t pushed;       // frames put into the ring buffer
-    uint64_t consumed;     // source frames they stand for
-    uint64_t base_out;     // the engine's frames_out at the start
-    uint32_t base_ms;
+    span_t span;           // of the track being decoded
+    span_t before;         // and of the one still heard, while joined
+    bool joined;
 } stream;
 
 esp_err_t aka_player_stream_init(void)
@@ -45,17 +53,39 @@ static uint64_t frames_out(void)
     return aka_audio_stats(&stats) == ESP_OK ? stats.frames_out : 0;
 }
 
-void aka_player_stream_begin(aka_player_track_t *track, uint32_t position_ms)
+// Decodes `track` next, its first frame `position_ms` in, at `base_out`.
+static void start_span(aka_player_track_t *track, uint32_t position_ms, uint64_t base_out)
 {
     stream.track = track;
     stream.pending_frames = 0;
     stream.pending_source = 0;
     stream.decoded = false;
     stream.drained = false;
-    stream.pushed = 0;
-    stream.consumed = 0;
-    stream.base_out = frames_out();
-    stream.base_ms = position_ms;
+    stream.span = (span_t){
+        .base_out = base_out, .base_ms = position_ms, .rate = track->info.sample_rate};
+}
+
+void aka_player_stream_begin(aka_player_track_t *track, uint32_t position_ms)
+{
+    stream.joined = false;
+    start_span(track, position_ms, frames_out());
+}
+
+void aka_player_stream_join(aka_player_track_t *track)
+{
+    stream.before = stream.span;
+    stream.joined = true;
+    start_span(track, 0, stream.span.base_out + stream.span.pushed);
+}
+
+bool aka_player_stream_join_heard(void)
+{
+    return stream.joined && frames_out() >= stream.span.base_out;
+}
+
+void aka_player_stream_hand_over(void)
+{
+    stream.joined = false;
 }
 
 esp_err_t aka_player_stream_set_transform(aka_player_transform_fn fn, void *ctx)
@@ -138,10 +168,10 @@ static bool push(aka_player_pump_t *why)
             *why = full ? AKA_PLAYER_PUMP_FULL : AKA_PLAYER_PUMP_STUCK;
             return false;
         }
-        stream.pushed += stream.pending_frames;
+        stream.span.pushed += stream.pending_frames;
         stream.pending_frames = 0;
     }
-    stream.consumed += stream.pending_source;
+    stream.span.consumed += stream.pending_source;
     stream.pending_source = 0;
     return true;
 }
@@ -165,7 +195,7 @@ aka_player_pump_t aka_player_stream_prefill(esp_err_t *failed)
     const uint64_t wanted = stream.track->info.sample_rate / START_FRACTION;
     esp_err_t damage = ESP_OK;
     aka_player_pump_t result = AKA_PLAYER_PUMP_MORE;
-    while (result == AKA_PLAYER_PUMP_MORE && stream.pushed <= wanted) {
+    while (result == AKA_PLAYER_PUMP_MORE && stream.span.pushed <= wanted) {
         esp_err_t now = ESP_OK;
         result = aka_player_stream_pump(&now);
         damage = damage == ESP_OK ? now : damage;
@@ -176,14 +206,14 @@ aka_player_pump_t aka_player_stream_prefill(esp_err_t *failed)
 
 uint32_t aka_player_stream_position_ms(void)
 {
-    if (stream.track == NULL || stream.track->info.sample_rate == 0) {
+    const span_t *span = stream.joined ? &stream.before : &stream.span;
+    if (span->rate == 0) {
         return 0;
     }
     const uint64_t out = frames_out();
-    uint64_t heard = out > stream.base_out ? out - stream.base_out : 0;
-    heard = heard < stream.pushed ? heard : stream.pushed;
-    const uint64_t source = stream.pushed > 0 ? heard * stream.consumed / stream.pushed : 0;
-    const uint64_t ms =
-        stream.base_ms + source * MS_PER_SECOND / stream.track->info.sample_rate;
+    uint64_t heard = out > span->base_out ? out - span->base_out : 0;
+    heard = heard < span->pushed ? heard : span->pushed;
+    const uint64_t source = span->pushed > 0 ? heard * span->consumed / span->pushed : 0;
+    const uint64_t ms = span->base_ms + source * MS_PER_SECOND / span->rate;
     return ms < UINT32_MAX ? (uint32_t)ms : UINT32_MAX;
 }
