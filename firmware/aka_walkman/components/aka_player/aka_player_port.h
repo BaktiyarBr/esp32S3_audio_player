@@ -22,6 +22,8 @@ void *aka_player_port_alloc(size_t bytes);
 void aka_player_port_free(void *memory); // NULL is allowed
 
 uint32_t aka_player_port_random(void);
+// A clock that only goes forward.
+uint32_t aka_player_port_now_ms(void);
 
 // On the default event loop, base AKA_EVENT.
 void aka_player_port_post(aka_event_id_t id, const void *payload, size_t size);

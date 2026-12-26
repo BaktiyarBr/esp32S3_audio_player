@@ -24,6 +24,14 @@ void aka_player_stream_begin(aka_player_track_t *track, uint32_t position_ms);
 aka_player_pump_t aka_player_stream_pump(esp_err_t *failed);
 // Pumps until the output has what it needs to start.
 aka_player_pump_t aka_player_stream_prefill(esp_err_t *failed);
+// The open track `track` follows the one whose pump said DONE, in the same
+// output with nothing in between. The former is still what is heard, and what
+// _position_ms() is about, until _join_heard().
+void aka_player_stream_join(aka_player_track_t *track);
+// The first frame of the joined track has reached the output.
+bool aka_player_stream_join_heard(void);
+// From now on the position is that of the joined track.
+void aka_player_stream_hand_over(void);
 // Position in the track of what is being heard.
 uint32_t aka_player_stream_position_ms(void);
 esp_err_t aka_player_stream_set_transform(aka_player_transform_fn fn, void *ctx);

@@ -1,9 +1,12 @@
 // Plain C, tested on the host.
 #include <inttypes.h>
+#include <stdio.h>
+#include <string.h>
 
 #include "aka_audio.h"
 #include "aka_player_priv.h"
 #include "aka_player_track.h"
+#include "aka_player_trim.h"
 #include "esp_log.h"
 
 #define MS_PER_SECOND 1000
@@ -27,10 +30,39 @@ static esp_err_t seek_frame(aka_player_track_t *track, uint64_t frame)
     return err;
 }
 
-static void set_up(aka_player_track_t *track, bool seekable)
+// Puts the just-opened track on the part of its stream that `entry` plays
+// (NULL: all of it), in frames of the recording: what the encoder added is not
+// counted.
+static esp_err_t set_up(aka_player_track_t *track, bool seekable,
+                        const aka_queue_entry_t *entry, const char *hint)
 {
+    static uint32_t opened; // the player task's, like every track
+    track->serial = ++opened;
     track->info = *aka_codec_info(track->codec);
     track->seekable = seekable;
+    const aka_player_trim_t trim = aka_player_trim(&track->info, hint);
+    const uint64_t start = entry != NULL ? ms_to_frames(track, entry->start_ms) : 0;
+    const uint64_t stop = entry != NULL ? ms_to_frames(track, entry->end_ms) : 0;
+    track->first = trim.first + start;
+    track->end = trim.end;
+    if (stop > 0 && (trim.end == 0 || trim.first + stop < trim.end)) {
+        track->end = trim.first + stop;
+    }
+    if (start > 0) {
+        return seek_frame(track, track->first);
+    }
+    // At the very start the reads drop the delay themselves: no seek needed.
+    track->next = track->first;
+    track->skip = track->first;
+    return ESP_OK;
+}
+
+// The part after the last dot of the file name, or NULL.
+static const char *extension_of(const char *path)
+{
+    const char *slash = strrchr(path, '/');
+    const char *dot = strrchr(slash != NULL ? slash : path, '.');
+    return dot != NULL ? dot + 1 : NULL;
 }
 
 esp_err_t aka_player_track_open(aka_player_track_t *track, const aka_queue_entry_t *entry)
@@ -40,14 +72,10 @@ esp_err_t aka_player_track_open(aka_player_track_t *track, const aka_queue_entry
     if (err != ESP_OK) {
         return err;
     }
-    set_up(track, true);
-    track->first = ms_to_frames(track, entry->start_ms);
-    track->end = ms_to_frames(track, entry->end_ms);
-    if (track->first > 0) {
-        err = seek_frame(track, track->first);
-        if (err != ESP_OK) {
-            aka_player_track_close(track);
-        }
+    snprintf(track->path, sizeof(track->path), "%s", entry->path);
+    err = set_up(track, true, entry, extension_of(entry->path));
+    if (err != ESP_OK) {
+        aka_player_track_close(track);
     }
     return err;
 }
@@ -56,9 +84,9 @@ esp_err_t aka_player_track_open_src(aka_player_track_t *track, aka_src_t *src, c
 {
     *track = (aka_player_track_t){0};
     const bool seekable = src->seekable;
-    const esp_err_t err = aka_codec_open_src(src, hint, &track->codec);
+    esp_err_t err = aka_codec_open_src(src, hint, &track->codec);
     if (err == ESP_OK) {
-        set_up(track, seekable);
+        err = set_up(track, seekable, NULL, hint);
     }
     return err;
 }

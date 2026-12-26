@@ -1,0 +1,16 @@
+$ firmware/aka_walkman/tools/hwlog.sh -f 40 "gapless off" "queue clear" "queue add /sdcard/test/gapless_a.flac" "queue add /sdcard/test/gapless_b.flac" "play-queue"      (exit 0, commit f2e90b9)
+I (1336) app_init: App version:      f2e90b9
+I (1345) app_init: ELF file SHA256:  2560f7e48...
+I (1607) aka_walkman: boot ok
+aka> gapless off
+I (5702) play: start file=/sdcard/test/gapless_a.flac rate=44100 bits=16
+I (5702) play: event track changed
+I (5702) play: event started
+I (15790) play: end file=/sdcard/test/gapless_a.flac
+I (15816) play: start file=/sdcard/test/gapless_b.flac rate=44100 bits=16
+I (15817) play: event track changed
+I (15817) play: gap_ms=135
+I (25604) play: pos_ms=9795 underruns=0
+I (25905) play: end file=/sdcard/test/gapless_b.flac
+I (25905) play: queue end
+I (25906) play: event stopped

@@ -68,6 +68,12 @@ esp_err_t aka_player_seek(uint32_t ms)
     return aka_player_port_call(&command);
 }
 
+esp_err_t aka_player_set_gapless(bool on)
+{
+    const aka_player_cmd_t command = {.op = AKA_PLAYER_OP_GAPLESS, .on = on};
+    return aka_player_port_call(&command);
+}
+
 esp_err_t aka_player_set_transform(aka_player_transform_fn fn, void *ctx)
 {
     const aka_player_cmd_t command = {

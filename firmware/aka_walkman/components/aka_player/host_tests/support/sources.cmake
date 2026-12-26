@@ -4,7 +4,7 @@ set(player_dir "${AKA_COMPONENT_DIR}")
 set(AKA_COMPONENT_DIR "${player_dir}/../aka_codec")
 include("${AKA_COMPONENT_DIR}/host_tests/support/sources.cmake")
 set(AKA_COMPONENT_DIR "${player_dir}")
-foreach(name api engine report stream track)
+foreach(name ahead api engine report stream track trim)
     list(APPEND AKA_TEST_SOURCES "${player_dir}/aka_player_${name}.c")
 endforeach()
 list(APPEND AKA_TEST_SOURCES

@@ -1,0 +1,6 @@
+$ firmware/aka_walkman/tools/hwlog.sh -f 12      (exit 0, commit f2e90b9, default build)
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1341) app_init: App version:      f2e90b9
+I (1350) app_init: ELF file SHA256:  2560f7e48...
+I (1613) aka_walkman: boot ok
+Guru Meditation / abort() / panic / Backtrace lines: 0 (the rst:0x1 line is the normal power-on reset from hwlog, not a panic)

@@ -1,4 +1,5 @@
 idf_component_register(SRCS
+        aka_player_ahead.c
         aka_player_api.c
         aka_player_console.c
         aka_player_engine.c
@@ -6,6 +7,7 @@ idf_component_register(SRCS
         aka_player_rtos.c
         aka_player_stream.c
         aka_player_track.c
+        aka_player_trim.c
         aka_playlist.c
         aka_queue.c
         aka_session.c
