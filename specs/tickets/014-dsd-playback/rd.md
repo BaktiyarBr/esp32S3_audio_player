@@ -1,6 +1,6 @@
 # 014: DSD (DSF/DFF) playback via DoP
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Parse DSF and DFF files (DSD64 and DSD128) and play them through the CS43131 using DSD-over-PCM (DoP) at 176.4 kHz or 352.8 kHz carrier rate. Native DSD is not possible on this board: the DAC's DSD pins are unconnected.
