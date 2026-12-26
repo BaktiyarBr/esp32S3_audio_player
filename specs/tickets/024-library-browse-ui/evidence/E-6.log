@@ -1,0 +1,33 @@
+# E-6 (automated): host test, commit 37c9c5d
+test_search_submits_the_typed_text_once:PASS
+75/80 Test #75: aka_screen_library.test_browse ...   Passed    0.20 sec
+# extra, on the board: ui show search, rot 1, push, rot -1, push, lcd dump
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1621) aka_walkman: fw=37c9c5d idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1621) aka_walkman: boot ok
+aka> ui show search
+I (4678) ui: screen=search
+OK
+aka> ui key enc rot 1
+OK
+aka> ui key enc push
+OK
+aka> ui key enc rot -1
+OK
+aka> ui key enc push
+I (8690) lib: query=search results=20 ms=0
+OK
+aka> lcd dump
+lcd: dump begin
+lcd: dump end
+OK
+aka> 
+# lines with 'lib: query=search' in this boot: 1
+# decoded (lcdread.py)
+--- dump 6x8
+  0: 'RESULTS   1/20'
+  1: 'Test Title'
+  2: 'Test Title'
+  3: 'Test Title'
+  4: 'aac_44100'
+  5: 'aiff_44100_16'

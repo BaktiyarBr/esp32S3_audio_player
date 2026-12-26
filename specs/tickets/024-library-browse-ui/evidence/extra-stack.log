@@ -1,0 +1,7 @@
+# UI task free stack (lowest seen, bytes). Measured with a temporary, uncommitted log line in aka_browse_view_draw on the code of 37c9c5d; the fw line says 2570cbc because that code was not committed yet.
+# Before: 3188137 overflowed (360 free, then a crash); 2570cbc had 792. Script: folders, track menu, add to playlist, new playlist, queue remove, rename, delete, search, artists, play album.
+I (1621) aka_walkman: fw=2570cbc idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+W (3678) probe: ui_stack_free=2328 depth=1
+W (17661) probe: ui_stack_free=2296 depth=5
+W (18739) probe: ui_stack_free=1928 depth=2
+# end: no overflow or panic line above means none

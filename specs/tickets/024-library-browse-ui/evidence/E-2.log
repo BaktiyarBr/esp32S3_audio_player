@@ -1,0 +1,64 @@
+# E-2: hwlog.sh -f 40 "ui show tracks" "ui key enc push" "queue list"  (commit 37c9c5d)
+# Tracks list: 33 entries. queue list: 32 entries (0..31). Missing: /sdcard/test/long_xxx...x.flac (255-byte name, 268-byte path),
+# see the "browse: not queued, path too long: 268 bytes" line and the card listing in pre-look.log.
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1621) aka_walkman: fw=37c9c5d idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1621) aka_walkman: boot ok
+aka> ui show tracks
+I (1649) ui: screen=tracks
+I (1651) lib: query=search results=33 ms=1
+OK
+aka> ui key enc push
+I (2667) lib: query=search results=1 ms=0
+I (2677) codec: mp3 delay=576 padding=792
+I (2726) cs43131: format rate=44100 bits=16 clk=pll
+I (2739) play: start file=/sdcard/test/tag_id3.mp3 rate=44100 bits=16
+I (2740) play: event track changed
+I (2740) play: event started
+I (2742) lib: query=search results=32 ms=1
+W (2742) browse: not queued, path too long: 268 bytes
+OK
+aka> queue list
+queue: 0 /sdcard/test/tag_id3.mp3
+queue: 1 /sdcard/test/tag_mp4.m4a
+queue: 2 /sdcard/test/tag_vorbis.flac
+queue: 3 /sdcard/123.mp3
+queue: 4 /sdcard/test/aac_44100.m4a
+queue: 5 /sdcard/test/aiff_44100_16.aiff
+queue: 6 /sdcard/test/alac_96000_24.m4a
+queue: 7 /sdcard/test/album.flac
+queue: 8 /sdcard/test/corrupt_truncated.flac
+queue: 9 /sdcard/test/dsd128.dsf
+queue: 10 /sdcard/test/dsd64.dff
+queue: 11 /sdcard/test/dsd64.dsf
+queue: 12 /sdcard/test/empty.mp3
+queue: 13 /sdcard/test/flac_192000_24.flac
+queue: 14 /sdcard/test/flac_192000_24_long.flac
+queue: 15 /sdcard/test/flac_44100_16.flac
+queue: 16 /sdcard/test/flac_96000_24.flac
+queue: 17 /sdcard/test/gapless_a.flac
+queue: 18 /sdcard/test/gapless_b.flac
+queue: 19 /sdcard/test/gapless_c_48k.flac
+queue: 20 /sdcard/test/mka_flac.mka
+queue: 21 /sdcard/test/mp3_44100.mp3
+queue: 22 /sdcard/test/opus_48000.opus
+queue: 23 /sdcard/test.flac
+queue: 24 /sdcard/Podcasts/test.flac
+queue: 25 /sdcard/test/vorbis_44100.ogg
+queue: 26 /sdcard/test/wav_192000_24.wav
+queue: 27 /sdcard/test/wav_44100_16.wav
+queue: 28 /sdcard/test/wav_96000_24.wav
+queue: 29 /sdcard/test/wma_44100.wma
+queue: 30 /sdcard/test/wv_44100_16.wv
+queue: 31 /sdcard/test/名前_ünï_ñ.flac
+OK
+I (12861) play: end file=/sdcard/test/tag_id3.mp3
+I (12936) cs43131: format rate=44100 bits=16 clk=pll
+I (12948) play: start file=/sdcard/test/tag_mp4.m4a rate=44100 bits=16
+I (12949) play: event track changed
+I (22668) play: pos_ms=9730 underruns=0
+I (23048) play: end file=/sdcard/test/tag_mp4.m4a
+I (23066) cs43131: format rate=44100 bits=16 clk=pll
+I (23079) play: start file=/sdcard/test/tag_vorbis.flac rate=44100 bits=16
+I (23080) play: event track changed
+I (32848) play: pos_ms=9774 underruns=0
