@@ -188,7 +188,7 @@ whether the player may receive its notifications.
   the keys back.
 - `Phone idle` means that the iPhone plays nothing, or none is connected.
 - Calls and messages show for 5 s with the app's name; any key closes the
-  notice. `Call alert`, `Msg alert`, `Mail alert` and `Other alert` in the
+  notice. A message does not replace a ringing call's notice, it follows it. `Call alert`, `Msg alert`, `Mail alert` and `Other alert` in the
   settings menu choose what is shown (mail and other are off at first).
 - The knob does nothing on the iPhone in the direction in which the player's own
   volume is already at its end (0 or 100).

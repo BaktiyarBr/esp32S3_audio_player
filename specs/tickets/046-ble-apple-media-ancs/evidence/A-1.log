@@ -1,0 +1,4 @@
+idf.py build, code of 8cd69e9, sdkconfig made from the defaults by a clean build (.job/verify.sh)
+Project build complete. To flash, run:
+compiler warnings: 0
+# CONFIG_AKA_ANCS_LOG_TEXT is not set
