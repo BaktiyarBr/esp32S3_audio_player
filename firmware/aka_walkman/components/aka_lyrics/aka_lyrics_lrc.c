@@ -130,7 +130,8 @@ static line_t split(const char *at, const char *end)
 static void strip_words(const char *at, const char *end, aka_lyrics_buffer_t *out)
 {
     aka_lyrics_buffer_clear(out);
-    while (at < end) {
+    // Once the line is full the rest, however long, is of no interest.
+    while (at < end && out->chars < AKA_LYRICS_LINE_CHARS) {
         const char *open = memchr(at, '<', (size_t)(end - at));
         const char *stop = open != NULL ? open : end;
         aka_lyrics_buffer_add(out, at, (size_t)(stop - at));

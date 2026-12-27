@@ -30,6 +30,7 @@ static struct {
 } scrolling;
 
 static atomic_uint pressed_at; // of MX4, 0: not waiting
+static atomic_bool entered;    // nothing of this visit has been compared yet
 
 // What a frame shows, to know when to draw the next one; the lyrics task's.
 typedef struct {
@@ -140,8 +141,9 @@ static void watch(uint32_t now_ms)
                            .line = view.line,
                            .offset = view.lyrics->count > 0 ? scroll_offset(&view) : 0};
     aka_lyrics_unlock();
-    if (frame.serial != seen.serial || frame.count != seen.count || frame.line != seen.line
-        || frame.offset != seen.offset) {
+    // What was seen on an earlier visit says nothing about what is drawn now.
+    if (atomic_exchange(&entered, false) || frame.serial != seen.serial
+        || frame.count != seen.count || frame.line != seen.line || frame.offset != seen.offset) {
         seen = frame;
         aka_ui_redraw();
     }
@@ -160,6 +162,7 @@ static void on_enter(void)
 {
     atomic_store(&pressed_at, 0);
     scrolling.running = false;
+    atomic_store(&entered, true);
     aka_lyrics_watch(watch);
 }
 
