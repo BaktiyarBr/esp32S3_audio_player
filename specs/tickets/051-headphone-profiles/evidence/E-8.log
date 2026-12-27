@@ -1,0 +1,6 @@
+E-8 round 2: test_logic.c
+53: test_logic.c:599:test_plug_while_idle_measures_once:PASS
+53: test_logic.c:600:test_plug_while_playing_pauses_measures_resumes:PASS
+53: test_logic.c:601:test_unplug_while_playing_pauses_and_goes_low:PASS
+53: test_logic.c:603:test_unplug_during_measurement_is_dropped:PASS
+53: test_logic.c:604:test_bouncing_plug:PASS

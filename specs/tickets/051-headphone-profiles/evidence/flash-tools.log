@@ -1,0 +1,7 @@
+86ab4f3d6ba296f5e2e987486a3b7bb0bd5bc6c13eda531625f05e69231018db  /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aa7969c930849fa88/.job/images/tools/aka_walkman.bin
+Flash will be erased from 0x00120000 to 0x00279fff...
+Wrote 1416736 bytes (954837 compressed) at 0x00120000 in 14.1 seconds (802.9 kbit/s).
+Hash of data verified.
+Flash will be erased from 0x0000f000 to 0x00010fff...
+Wrote 8192 bytes (43 compressed) at 0x0000f000 in 0.1 seconds (1261.0 kbit/s).
+Hash of data verified.
