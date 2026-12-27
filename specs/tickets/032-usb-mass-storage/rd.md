@@ -1,6 +1,6 @@
 # 032: USB mass storage of the SD card
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Expose the SD card to a computer as a USB drive (TinyUSB MSC) so music can be copied, with safe hand-over between the player and the host.

@@ -31,7 +31,7 @@
 | 029 | OTA update, recovery app and SD card update | done | solo | waits for 026: needs event, progress and error screens |
 | 030 | BLE core, pairing manager and BLE DFU | done | solo | waits for 025, 029: needs settings registry, OTA |
 | 031 | USB OTG wiring feasibility report | done | solo | waits for 001: needs the skeleton for its build and test checks |
-| 032 | USB mass storage of the SD card | ready | solo | waits for 018, 031, 035: needs library, USB verdict, mode manager |
+| 032 | USB mass storage of the SD card | done | solo | waits for 018, 031, 035: needs library, USB verdict, mode manager |
 | 033 | USB audio device (DAC mode) for iPhone 15+ and computers | done | solo | waits for 031, 035: needs USB verdict, mode manager |
 | 035 | Runtime mode manager | done | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
 | 036 | Wi-Fi manager, setup portal, mDNS and time | done | solo | waits for 035: needs mode manager |
