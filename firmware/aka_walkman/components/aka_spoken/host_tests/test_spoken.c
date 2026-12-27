@@ -523,12 +523,26 @@ static void test_a_chapter_outside_the_entry_is_reached(void)
     queue_entry(book, 30000, 60000);
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play_queue());
     run(300);
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_spoken_chapter_go(0));
-    run(300);
-    TEST_ASSERT_UINT32_WITHIN(400, 300, position());
+    // Two steps back with no time between them: the second counts from the
+    // place the first went to.
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_spoken_chapter_step(-1));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_spoken_chapter_step(-1));
+    TEST_ASSERT_UINT32_WITHIN(400, 0, position());
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_spoken_chapter_go(2));
     run(300);
     TEST_ASSERT_UINT32_WITHIN(400, 60300, position());
+}
+
+// Repeating an entry plays it from its start, not its last seconds again.
+static void test_an_entry_left_near_its_end_is_not_resumed_there(void)
+{
+    char book[320];
+    snprintf(book, sizeof(book), "%s", wav("Podcasts/book.wav", RATE, 90, true));
+    remember(book, 39000, 90000);
+    queue_entry(book, 0, 40000);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play_queue());
+    run(300);
+    TEST_ASSERT_UINT32_WITHIN(400, 300, position());
 }
 
 // A task that was held up must not take the file for one that was moved.
@@ -603,6 +617,7 @@ int main(void)
     RUN_TEST(test_nothing_to_skip_when_stopped);
     RUN_TEST(test_an_entry_resumes_only_within_itself);
     RUN_TEST(test_a_chapter_outside_the_entry_is_reached);
+    RUN_TEST(test_an_entry_left_near_its_end_is_not_resumed_there);
     RUN_TEST(test_a_late_task_still_resumes);
     RUN_TEST(test_the_list_shows_progress_and_what_is_new);
     return UNITY_END();

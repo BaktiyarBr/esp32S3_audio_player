@@ -201,10 +201,14 @@ static esp_err_t seek_to(uint32_t ms)
     return err;
 }
 
-// Whether `ms` of the file lies within the entry, past its start.
-static bool within(const told_t *entry, uint32_t ms)
+// Whether a resume at `ms` of the file belongs to the entry: past its start,
+// and for a CUE entry that ends before the file does, not in its last 30 s
+// (else it would be resumed there again and again when it repeats).
+static bool resumable(const told_t *entry, uint32_t ms)
 {
-    return ms > entry->start_ms && (entry->end_ms == 0 || ms < entry->end_ms);
+    return ms > entry->start_ms
+           && (entry->end_ms == 0
+               || (uint64_t)ms + SPK_FINISHED_MS - SPK_RESUME_REWIND_MS < entry->end_ms);
 }
 
 // Puts the right transform in for the loaded track. true: the speed stage is
@@ -244,7 +248,7 @@ static void place(const told_t *next, bool spoken, uint32_t resume_ms)
     // fast as the clock: then somebody else has put it there.
     const uint32_t since = (uint32_t)(spk_port_now_us() / 1000) - next->at_ms;
     const bool fresh = info.position_ms < STARTED_MS + 2 * since;
-    const bool resume = !engine.placed && fresh && within(next, resume_ms)
+    const bool resume = !engine.placed && fresh && resumable(next, resume_ms)
                         && resume_ms - next->start_ms > info.position_ms;
     if (resume && seek_to(resume_ms - next->start_ms) == ESP_OK) {
         ESP_LOGI("play", "start resume file=%s pos_ms=%" PRIu32, next->path, resume_ms);
@@ -467,7 +471,10 @@ static esp_err_t go_locked(uint32_t start_ms)
     if (err != ESP_OK) {
         return err;
     }
+    // Followed at once, so that the next step counts from the whole file.
     engine.placed = true; // not to where it was left
+    const told_t whole = told_now();
+    open_track(&whole);
     return seek_to(start_ms);
 }
 
@@ -493,7 +500,7 @@ esp_err_t aka_spoken_chapter_step(int step)
     esp_err_t err = ESP_ERR_INVALID_STATE;
     if (local(&info)) {
         spk_port_lock(SPK_LOCK_VIEW);
-        const bool chapters = view.count > 0;
+        const bool chapters = view.count > 0 && told_now().serial == engine.track.serial;
         const int to = chapters ? spk_chapter_step(view.chapters, view.count,
                                                    engine.track.start_ms + info.position_ms, step)
                                 : -1;
