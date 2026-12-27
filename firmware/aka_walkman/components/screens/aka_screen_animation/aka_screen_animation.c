@@ -7,6 +7,7 @@
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
 
+#define ABOUT_SCREEN "settings_about" // where the key sequence is entered
 #define FRAME_MS 100
 #define FRAME_BYTES ((AKA_LCD_WIDTH + 7) / 8 * AKA_LCD_HEIGHT)
 
@@ -20,6 +21,15 @@ static void on_enter(void)
     start_ms = aka_ui_now_ms();
 }
 
+// Shows About instead of going one screen back: SRC also opens the source picker,
+// and two keys can be waiting before the first has had its effect.
+static void leave(void)
+{
+    if (aka_ui_show(ABOUT_SCREEN) == ESP_ERR_NOT_FOUND) {
+        (void)aka_ui_pop(); // a build without the settings screens
+    }
+}
+
 static bool on_event(const aka_event_key_t *key)
 {
     if (key->key == AKA_KEY_MX4) {
@@ -27,7 +37,7 @@ static bool on_event(const aka_event_key_t *key)
     }
     if (key->action == AKA_KEY_PRESS || key->action == AKA_KEY_PUSH ||
         key->action == AKA_KEY_ROTATE) {
-        (void)aka_ui_pop(); // a lost message is logged by the UI
+        leave(); // a lost message is logged by the UI
     }
     return true;
 }

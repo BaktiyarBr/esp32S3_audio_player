@@ -16,11 +16,23 @@ __asm__(".section .rodata\n"
 #define FRAME_MS 100
 #define LOOP_MS (20 * FRAME_MS)
 
+// Stand in for the screen it is opened from and for the source picker.
+static void blank_draw(void) {}
+static const aka_screen_ops_t BLANK_OPS = {.draw = blank_draw};
+AKA_SCREEN(settings_about, BLANK_OPS);
+AKA_SCREEN(sources, BLANK_OPS);
+
+static void open_from_about(void)
+{
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("settings_about"));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_push("animation"));
+    fake_ui_pump();
+}
+
 void setUp(void)
 {
     fake_ui_start();
-    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_push("animation"));
-    fake_ui_pump();
+    open_from_about();
 }
 
 void tearDown(void) {}
@@ -57,18 +69,42 @@ static void test_any_key_leaves(void)
         {.key = AKA_KEY_ENC, .action = AKA_KEY_ROTATE, .value = -1},
     };
     for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
-        TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("animation"));
-        fake_ui_pump();
+        open_from_about();
         fake_ui_key(keys[i].key, keys[i].action, keys[i].value);
-        TEST_ASSERT_EQUAL_STRING("home", top());
+        TEST_ASSERT_EQUAL_STRING("settings_about", top());
     }
+}
+
+// Queues a press without handling it, as the input task's events arrive.
+static void queue_press(aka_key_id_t key)
+{
+    const aka_ui_msg_t msg = {.type = AKA_UI_MSG_KEY,
+                              .key = {.key = key, .action = AKA_KEY_PRESS}};
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_port_send(&msg));
+}
+
+static void test_two_keys_at_once_leave_one_screen(void)
+{
+    queue_press(AKA_KEY_MX1);
+    queue_press(AKA_KEY_MX2);
+    fake_ui_pump();
+    TEST_ASSERT_EQUAL_STRING("settings_about", top());
+}
+
+// On the board SRC also opens the source picker, before the key is handled here.
+static void test_src_ends_on_about_despite_the_source_picker(void)
+{
+    queue_press(AKA_KEY_SRC);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("sources"));
+    fake_ui_pump();
+    TEST_ASSERT_EQUAL_STRING("settings_about", top());
 }
 
 static void test_back_leaves_one_screen_only(void)
 {
     fake_ui_key(AKA_KEY_MX4, AKA_KEY_PRESS, 0);
     fake_ui_key(AKA_KEY_MX4, AKA_KEY_RELEASE, 0);
-    TEST_ASSERT_EQUAL_STRING("home", top());
+    TEST_ASSERT_EQUAL_STRING("settings_about", top());
 }
 
 int main(void)
@@ -78,5 +114,7 @@ int main(void)
     RUN_TEST(test_frames_change_and_loop);
     RUN_TEST(test_any_key_leaves);
     RUN_TEST(test_back_leaves_one_screen_only);
+    RUN_TEST(test_two_keys_at_once_leave_one_screen);
+    RUN_TEST(test_src_ends_on_about_despite_the_source_picker);
     return UNITY_END();
 }

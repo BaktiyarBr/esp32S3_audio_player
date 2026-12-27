@@ -3,7 +3,8 @@
 
 #include <stddef.h>
 
-typedef enum { STEP_NONE, STEP_UP, STEP_DOWN, STEP_LEFT, STEP_RIGHT, STEP_B, STEP_A } step_t;
+typedef enum { STEP_NONE, STEP_UP, STEP_DOWN, STEP_LEFT, STEP_RIGHT, STEP_B, STEP_A,
+               STEP_WRONG } step_t;
 
 static const step_t CODE[] = {STEP_UP,   STEP_UP,    STEP_DOWN, STEP_DOWN,  STEP_LEFT,
                               STEP_RIGHT, STEP_LEFT, STEP_RIGHT, STEP_B,    STEP_A};
@@ -35,7 +36,7 @@ static step_t step_of(aka_konami_t state, const aka_event_key_t *key)
     case AKA_KEY_MX3:
         return STEP_RIGHT;
     default:
-        return STEP_NONE;
+        return STEP_WRONG; // SRC and MX4 are not in the code
     }
 }
 

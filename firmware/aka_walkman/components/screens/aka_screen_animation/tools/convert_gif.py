@@ -4,7 +4,7 @@
     convert_gif.py in.gif ../local/animation.1bpp
 
 Each frame fills the 84 x 48 display; what does not fit is cut off evenly. Dark
-pixels become 1 (dark on the LCD). Silhouettes and
+pixels become 1 (dark on the LCD), transparent ones stay light. Silhouettes and
 other high-contrast pictures work best. Needs Pillow. The player shows
 10 frames a second (FRAME_MS in aka_screen_animation.c), so frames are repeated
 or left out to keep the GIF's speed.
@@ -21,7 +21,9 @@ DEFAULT_DURATION_MS = 100  # of a GIF frame that does not say
 
 
 def pack(frame):
-    fitted = ImageOps.fit(frame.convert("L"), SIZE, Image.Resampling.LANCZOS)
+    rgba = frame.convert("RGBA")
+    on_white = Image.alpha_composite(Image.new("RGBA", rgba.size, "white"), rgba)
+    fitted = ImageOps.fit(on_white.convert("L"), SIZE, Image.Resampling.LANCZOS)
     dark = fitted.point(lambda level: 255 if level < THRESHOLD else 0)
     return dark.convert("1", dither=Image.Dither.NONE).tobytes()
 

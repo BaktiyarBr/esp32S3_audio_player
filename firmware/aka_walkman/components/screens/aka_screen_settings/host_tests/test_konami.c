@@ -1,5 +1,5 @@
 // The code's matcher. Keys are written as letters: + and - are knob notches,
-// L R B are MX2 MX3 MX1, A is the knob push.
+// L R B are MX2 MX3 MX1, A is the knob push; S and M are SRC and MX4.
 #include "aka_konami.h"
 #include "unity.h"
 
@@ -19,6 +19,10 @@ static aka_event_key_t key_of(char letter)
         return (aka_event_key_t){.key = AKA_KEY_MX3, .action = AKA_KEY_PRESS};
     case 'B':
         return (aka_event_key_t){.key = AKA_KEY_MX1, .action = AKA_KEY_PRESS};
+    case 'S':
+        return (aka_event_key_t){.key = AKA_KEY_SRC, .action = AKA_KEY_PRESS};
+    case 'M':
+        return (aka_event_key_t){.key = AKA_KEY_MX4, .action = AKA_KEY_PRESS};
     default:
         return (aka_event_key_t){.key = AKA_KEY_ENC, .action = AKA_KEY_PUSH};
     }
@@ -61,6 +65,9 @@ static void test_a_mistake_starts_over(void)
     TEST_ASSERT_TRUE(opens("++--LRR++--LRLRBA"));
     TEST_ASSERT_TRUE(opens("-++--LRLRBA"));
     TEST_ASSERT_TRUE(opens("++-++--LRLRBA"));
+    TEST_ASSERT_FALSE(opens("++--LRSLRBA"));
+    TEST_ASSERT_FALSE(opens("++--LRLRBMA"));
+    TEST_ASSERT_TRUE(opens("++S++--LRLRBA"));
 }
 
 int main(void)
