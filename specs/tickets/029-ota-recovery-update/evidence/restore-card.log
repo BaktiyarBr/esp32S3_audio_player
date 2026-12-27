@@ -1,12 +1,18 @@
+$ put_update.py stat (before)
+put_update: version: fw=0.0.2 idf=v6.1
+put_update: bin: 1399632 bytes crc=7a8fb7be
+put_update: sig: 124 bytes crc=13db5322
+put_update: bin.done: 3145728 bytes crc=cca89120
+put_update: sig.done: 124 bytes crc=99320225
+$ put_update.py rm
 put_update: version: fw=0.0.2 idf=v6.1
 put_update: removed bin
 put_update: removed sig
 put_update: removed bin.done
 put_update: removed sig.done
+$ put_update.py stat (after)
 put_update: version: fw=0.0.2 idf=v6.1
 put_update: bin: absent
 put_update: sig: absent
 put_update: bin.done: absent
 put_update: sig.done: absent
-   0.31s ls /sdcard/update
-   0.31s OK

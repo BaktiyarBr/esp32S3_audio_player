@@ -7,74 +7,74 @@ Updating test list for fixtures
 Added 0 tests to meet fixture requirements
 Checking test dependency graph...
 Checking test dependency graph end
-test 71
-    Start 71: aka_ota.test_image
-
-71: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/aka_ota__test_image
-71: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/run/aka_ota__test_image
-71: Test timeout computed to be: 30
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:367:sign_then_verify:PASS
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:368:any_changed_byte_of_the_sig_is_refused:PASS
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:369:signature_missing:PASS
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:370:board_mismatch:PASS
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:371:version_must_be_newer_unless_forced:PASS
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:372:version_order:PASS
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:373:only_a_plain_version_is_a_release:PASS
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:374:card_removed_while_copying:PASS
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:375:nothing_boots_after_a_broken_write:PASS
-71: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:376:no_file_and_wrong_size:PASS
-71: 
-71: -----------------------
-71: 10 Tests 0 Failures 0 Ignored 
-71: OK
-1/3 Test #71: aka_ota.test_image ...............   Passed    1.35 sec
 test 72
-    Start 72: aka_ota.test_put
+    Start 72: aka_ota.test_image
 
-72: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/aka_ota__test_put
-72: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/run/aka_ota__test_put
+72: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/aka_ota__test_image
+72: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/run/aka_ota__test_image
 72: Test timeout computed to be: 30
-72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:180:crc_is_zlibs:PASS
-72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:181:a_file_arrives_whole:PASS
-72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:182:a_file_it_did_not_create_stays:PASS
-72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:183:broken_transfers_leave_nothing:PASS
-72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:184:only_the_update_files_in_their_sizes:PASS
-72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:185:remove_needs_the_right_crc:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:367:sign_then_verify:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:368:any_changed_byte_of_the_sig_is_refused:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:369:signature_missing:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:370:board_mismatch:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:371:version_must_be_newer_unless_forced:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:372:version_order:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:373:only_a_plain_version_is_a_release:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:374:card_removed_while_copying:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:375:nothing_boots_after_a_broken_write:PASS
+72: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_image.c:376:no_file_and_wrong_size:PASS
 72: 
 72: -----------------------
-72: 6 Tests 0 Failures 0 Ignored 
+72: 10 Tests 0 Failures 0 Ignored 
 72: OK
-2/3 Test #72: aka_ota.test_put .................   Passed    0.01 sec
+1/3 Test #72: aka_ota.test_image ...............   Passed    1.24 sec
 test 73
-    Start 73: aka_ota.test_slots
+    Start 73: aka_ota.test_put
 
-73: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/aka_ota__test_slots
-73: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/run/aka_ota__test_slots
+73: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/aka_ota__test_put
+73: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/run/aka_ota__test_put
 73: Test timeout computed to be: 30
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:329:crc_is_the_bootloaders:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:330:install_switches_slot_on_trial:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:331:install_alternates_the_sequence:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:332:confirmed_image_stays:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:333:reset_during_trial_rolls_back_and_says_so_once:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:334:image_that_never_started_counts_as_rollback:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:335:serial_flashed_image_is_never_on_trial:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:336:trial_is_only_for_the_running_slot:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:337:a_bootloader_with_rollback_is_handled_too:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:338:recovery_is_entered_once:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:339:restore_leaves_rolled_back_entries_alone:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:340:update_while_the_selected_slot_is_broken:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:341:the_way_back_is_recorded_first:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:342:with_no_way_back_a_failed_trial_ends_in_recovery:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:343:the_slot_to_keep:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:344:a_single_entry_survives_power_cuts_around_recovery:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:345:the_running_image_survives_power_cuts_around_recovery:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:346:boot_decision:PASS
-73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:347:only_a_clear_mx1_reading_counts:PASS
+73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:180:crc_is_zlibs:PASS
+73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:181:a_file_arrives_whole:PASS
+73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:182:a_file_it_did_not_create_stays:PASS
+73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:183:broken_transfers_leave_nothing:PASS
+73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:184:only_the_update_files_in_their_sizes:PASS
+73: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_put.c:185:remove_needs_the_right_crc:PASS
 73: 
 73: -----------------------
-73: 19 Tests 0 Failures 0 Ignored 
+73: 6 Tests 0 Failures 0 Ignored 
 73: OK
-3/3 Test #73: aka_ota.test_slots ...............   Passed    0.00 sec
+2/3 Test #73: aka_ota.test_put .................   Passed    0.00 sec
+test 74
+    Start 74: aka_ota.test_slots
+
+74: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/aka_ota__test_slots
+74: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/.job/tmp/host-build/run/aka_ota__test_slots
+74: Test timeout computed to be: 30
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:329:crc_is_the_bootloaders:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:330:install_switches_slot_on_trial:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:331:install_alternates_the_sequence:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:332:confirmed_image_stays:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:333:reset_during_trial_rolls_back_and_says_so_once:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:334:image_that_never_started_counts_as_rollback:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:335:serial_flashed_image_is_never_on_trial:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:336:trial_is_only_for_the_running_slot:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:337:a_bootloader_with_rollback_is_handled_too:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:338:recovery_is_entered_once:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:339:restore_leaves_rolled_back_entries_alone:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:340:update_while_the_selected_slot_is_broken:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:341:the_way_back_is_recorded_first:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:342:with_no_way_back_a_failed_trial_ends_in_recovery:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:343:the_slot_to_keep:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:344:a_single_entry_survives_power_cuts_around_recovery:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:345:the_running_image_survives_power_cuts_around_recovery:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:346:boot_decision:PASS
+74: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aac079a8a512d2491/firmware/aka_walkman/components/aka_ota/host_tests/test_slots.c:347:only_a_clear_mx1_reading_counts:PASS
+74: 
+74: -----------------------
+74: 19 Tests 0 Failures 0 Ignored 
+74: OK
+3/3 Test #74: aka_ota.test_slots ...............   Passed    0.00 sec
 
 The following tests passed:
 	aka_ota.test_image
@@ -83,4 +83,5 @@ The following tests passed:
 
 100% tests passed out of 3
 
-Total Test time (real) =   1.36 sec
+Total Test time (real) =   1.25 sec
+exit 0

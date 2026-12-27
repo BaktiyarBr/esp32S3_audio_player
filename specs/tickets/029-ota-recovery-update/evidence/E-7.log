@@ -1,6 +1,6 @@
 $ test -f docs/ota.md && grep -c -i 'secure boot' docs/ota.md
 3
 exit 0
-222:## Secure boot and flash encryption
-224:**Secure boot and flash encryption are not enabled.** The signature check above
-229:can leave a board that accepts no new firmware. Read ESP-IDF's *Secure Boot V2*
+218:## Secure boot and flash encryption
+220:**Secure boot and flash encryption are not enabled.** The signature check above
+225:can leave a board that accepts no new firmware. Read ESP-IDF's *Secure Boot V2*

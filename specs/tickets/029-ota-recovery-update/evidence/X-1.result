@@ -1,1 +1,1 @@
-X-1 | FAIL | specs/tickets/029-ota-recovery-update/evidence/X-1.log: after playback 'ota sd' gave 'ota: signature invalid' (E (238736)) for the signed 0.0.4; no 'update ok', no reboot
+X-1 | PASS | specs/tickets/029-ota-recovery-update/evidence/X-1-diagnosis.log (extra check: install after playback accepted, run r12)

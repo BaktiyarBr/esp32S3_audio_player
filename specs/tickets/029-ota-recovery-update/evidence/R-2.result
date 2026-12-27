@@ -1,1 +1,1 @@
-R-2 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/R-2.log (waiting for board turn; passed on the earlier build)
+R-2 | PASS | specs/tickets/029-ota-recovery-update/evidence/R-2.log (`boot ok`, no Guru Meditation, abort() or panic line)

@@ -1,0 +1,110 @@
+# Excerpts of the board runs that found the cause (test builds, the refused v004 image).
+
+== r1: original sequence, fresh flash (diag build)
+  61.40s I (211011) play: start file=/sdcard/test.flac rate=44100 bits=16
+  71.38s audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11834
+  72.38s I (221997) ota: update task start heap_int=64419 largest=31744
+  72.52s I (222126) ota: update start slot=ota_1 buffer=16384 heap_int=71031 largest=15360
+  73.03s E (222643) ota: verify psa=-149 digest=16fc2259a80faac9
+  73.66s E (223270) ota: diag crc=de56f21b bytes=1388252 sig=3ef27676 key=304a9953 again=-149 known=0 heap=ok
+  73.67s E (223271) ota: signature invalid
+  73.68s I (223273) ota: update task done stack_free=4664
+
+== r3: original sequence again, fresh flash
+  61.43s I (204206) play: start file=/sdcard/test.flac rate=44100 bits=16
+  71.41s audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11834
+  72.41s I (215193) ota: update task start heap_int=31639 largest=20480
+  72.54s I (215321) ota: update start slot=ota_1 buffer=16384 heap_int=71031 largest=16384
+  73.05s E (215835) ota: verify psa=-149 digest=eca8352114a02ec2
+  73.69s E (216463) ota: diag crc=de56f21b bytes=1388252 sig=3ef27676 key=304a9953 again=-149 known=0 heap=ok
+  73.69s E (216464) ota: signature invalid
+  73.70s I (216466) ota: update task done stack_free=4736
+
+== r5: SHA first used before any music (a corrupted-signature update), then the original sequence
+   0.31s I (144158) ota: update task start heap_int=62815 largest=31744
+   0.32s I (144163) ota: update start slot=ota_1 buffer=16384 heap_int=71055 largest=31744
+   0.83s E (144680) ota: verify psa=-149 digest=e700029763e5a83a
+   1.46s E (145308) ota: diag crc=160d264e bytes=1400652 sig=1d6ba86d key=304a9953 again=-149 known=0 heap=ok
+   1.47s E (145308) ota: signature invalid
+   1.48s I (145310) ota: update task done stack_free=4668
+   1.39s I (291585) play: start file=/sdcard/test.flac rate=44100 bits=16
+  10.40s audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11863
+  11.41s I (301604) ota: update task start heap_int=30451 largest=16384
+  11.54s I (301732) ota: update start slot=ota_1 buffer=16384 heap_int=69859 largest=16384
+  18.96s I (309154) ota: update ok version=0.0.4 slot=ota_1
+  21.80s I (1818) play: start file=/sdcard/test.flac rate=44100 bits=16
+  52.00s I (32013) ota: update task start heap_int=63919 largest=31744
+  52.02s I (32037) ota: update task done stack_free=6812
+
+== r6: no music at all, install 214 s after start
+  71.34s I (213850) ota: update task start heap_int=62683 largest=31744
+  71.35s I (213855) ota: update start slot=ota_1 buffer=16384 heap_int=70923 largest=31744
+  78.77s I (221281) ota: update ok version=0.0.4 slot=ota_1
+  81.61s I (1818) play: start file=/sdcard/test.flac rate=44100 bits=16
+
+== r9: original sequence, DMA channel FIFO logged
+  61.44s I (204109) play: start file=/sdcard/test.flac rate=44100 bits=16
+  71.46s audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11791
+  72.46s I (215137) ota: update task start heap_int=31523 largest=20480
+  72.59s I (215268) ota: update start slot=ota_1 buffer=16384 heap_int=70915 largest=16384
+  72.60s W (215275) ota: diag sha ch=1 n=0 holds l1=16 l2=16 l3=12
+  72.61s W (215275) ota: diag sha ch=1 n=1 holds l1=16 l2=16 l3=16
+  72.61s W (215275) ota: diag sha ch=1 n=2 holds l1=16 l2=16 l3=16
+  72.62s W (215275) ota: diag sha ch=1 n=3 holds l1=16 l2=16 l3=16
+  73.11s E (215785) ota: verify psa=-149 digest=614ce765c449374e
+  73.74s E (216416) ota: diag crc=de56f21b bytes=1388252 sig=3ef27676 key=304a9953 again=-149 known=0 heap=ok
+  73.75s E (216416) ota: signature invalid
+  73.76s I (216418) ota: update task done stack_free=4656
+
+== r10: same boot as r9, typed again
+   2.35s I (269071) ota: update task start heap_int=94443 largest=32768
+   2.36s I (269074) ota: update start slot=ota_1 buffer=16384 heap_int=69755 largest=31744
+   2.36s W (269080) ota: diag sha ch=1 n=0 holds l1=0 l2=0 l3=0
+   2.37s W (269081) ota: diag sha ch=1 n=1 holds l1=0 l2=0 l3=0
+   2.37s W (269081) ota: diag sha ch=1 n=2 holds l1=0 l2=0 l3=0
+   2.37s W (269081) ota: diag sha ch=1 n=3 holds l1=0 l2=0 l3=0
+   7.13s W (273851) ota: diag sha ch=1 n=0 holds l1=0 l2=0 l3=0
+   7.13s W (273851) ota: diag sha ch=1 n=1 holds l1=0 l2=0 l3=0
+   7.14s W (273851) ota: diag sha ch=1 n=2 holds l1=0 l2=0 l3=0
+   7.14s W (273851) ota: diag sha ch=1 n=3 holds l1=0 l2=0 l3=0
+   9.79s I (276507) ota: update ok version=0.0.4 slot=ota_1
+  12.63s I (1820) play: start file=/sdcard/test.flac rate=44100 bits=16
+  14.46s I (3643) ota: update task start heap_int=63919 largest=31744
+  14.47s I (3647) ota: update task done stack_free=5548
+
+== r11: original sequence with the DMA reset added to the logging build
+  61.40s I (203895) play: start file=/sdcard/test.flac rate=44100 bits=16
+  71.42s audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11791
+  72.42s I (214920) ota: update task start heap_int=31503 largest=20480
+  72.56s I (215054) ota: update start slot=ota_1 buffer=16384 heap_int=70915 largest=16384
+  72.56s W (215060) ota: diag sha dma ch=1 holds l1=0 l2=0 l3=0
+  80.01s I (222501) ota: update ok version=0.0.4 slot=ota_1
+  82.85s I (1818) play: start file=/sdcard/test.flac rate=44100 bits=16
+ 113.49s I (32456) ota: update task start heap_int=63919 largest=31744
+ 113.51s I (32481) ota: update task done stack_free=6812
+
+== r12: original sequence, final fix, no diagnostics
+  61.40s I (206703) play: start file=/sdcard/test.flac rate=44100 bits=16
+  71.42s audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11791
+  72.43s I (217733) ota: update task start heap_int=31535 largest=20480
+  72.56s I (217862) ota: update start slot=ota_1 buffer=16384 heap_int=70931 largest=16384
+  79.82s I (225121) ota: update ok version=0.0.4 slot=ota_1
+  82.66s I (1818) play: start file=/sdcard/test.flac rate=44100 bits=16
+ 113.16s I (32315) ota: update task start heap_int=63919 largest=31744
+ 113.19s I (32341) ota: update task done stack_free=6844
+
+== r7: original sequence with another image (1400652 bytes), DMA channel FIFO logged
+  61.42s I (207350) play: start file=/sdcard/test.flac rate=44100 bits=16
+  71.40s audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11824
+  72.41s I (218339) ota: update task start heap_int=31519 largest=20480
+  72.53s I (218465) ota: update start slot=ota_1 buffer=16384 heap_int=70915 largest=16384
+  72.54s W (218472) ota: diag sha dma ch=1 holds l1=16 l2=16 l3=12
+  72.54s W (218472) ota: diag sha dma ch=1 holds l1=16 l2=16 l3=16
+  72.55s W (218472) ota: diag sha dma ch=1 holds l1=16 l2=16 l3=16
+  72.56s W (218472) ota: diag sha dma ch=1 holds l1=16 l2=16 l3=16
+  72.56s W (218473) ota: diag sha dma ch=1 holds l1=16 l2=16 l3=16
+  72.57s W (218475) ota: diag sha dma ch=1 holds l1=16 l2=16 l3=12
+  73.05s E (218981) ota: verify psa=-149 digest=da4e063d7f183a43
+  73.68s E (219612) ota: diag crc=e2a4fd15 bytes=1400652 sig=98cfd57e key=304a9953 again=-149 known=0 heap=ok
+  73.69s E (219612) ota: signature invalid
+  73.70s I (219614) ota: update task done stack_free=4656

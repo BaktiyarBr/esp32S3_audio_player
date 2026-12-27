@@ -1,1 +1,1 @@
-E-2 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/E-2.log (waiting for board turn; passed on the earlier build)
+E-2 | PASS | specs/tickets/029-ota-recovery-update/evidence/E-2.log (0.0.1 flashed, `update ok version=0.0.2 slot=ota_1`, after the reboot `fw=0.0.2`)
