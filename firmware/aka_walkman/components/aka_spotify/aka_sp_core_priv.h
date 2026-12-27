@@ -68,6 +68,7 @@ struct aka_sp_core {
     bool loaded;       // the player has our track
     bool start_paused; // of the load under way
     bool reload;       // the connection went during a load: load again
+    uint32_t lost_at;  // when it went
     uint32_t begun_ms; // where the sound last started
     aka_sp_load_t load;
     uint32_t load_at;

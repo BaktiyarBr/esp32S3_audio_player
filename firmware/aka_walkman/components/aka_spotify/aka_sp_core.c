@@ -43,7 +43,10 @@ static void disconnect(aka_sp_core_t *core)
     core->welcomed = false;
     core->ap.secure = false;
     // What was on its way is asked for again after the next login.
-    core->reload = core->reload || core->load != AKA_SP_LOAD_NONE;
+    if (core->load != AKA_SP_LOAD_NONE) {
+        core->reload = true;
+        core->lost_at = aka_sp_core_now(core);
+    }
     core->load = AKA_SP_LOAD_NONE;
     aka_sp_mercury_reset(&core->mercury);
 }

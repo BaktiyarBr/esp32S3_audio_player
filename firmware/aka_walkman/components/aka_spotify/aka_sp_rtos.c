@@ -11,6 +11,7 @@
 #include "aka_events.h"
 #include "aka_mode.h"
 #include "aka_module.h"
+#include "aka_player.h"
 #include "aka_sp_core.h"
 #include "aka_sp_crypto.h"
 #include "aka_sp_jpeg.h"
@@ -330,10 +331,24 @@ static void watch_player(void)
 
 // ---------------- the session task ----------------
 
+// Whether the player has a file of its own loaded, paused or not.
+static bool local_file(void)
+{
+    char path[2]; // only whether there is one counts
+    const esp_err_t err = aka_player_current_path(path, sizeof(path));
+    return err == ESP_OK || err == ESP_ERR_INVALID_SIZE;
+}
+
 static void take(aka_sp_core_t *core, const cmd_t *command)
 {
     switch (command->kind) {
-    case CMD_EVENT: aka_sp_core_event(core, command->event, command->value); break;
+    case CMD_EVENT:
+        aka_sp_core_event(core,
+                          command->event == AKA_SP_EVENT_RESUMED && local_file()
+                              ? AKA_SP_EVENT_LOCAL
+                              : command->event,
+                          command->value);
+        break;
     case CMD_PLAYER:
         if (aka_sp_player_current(command->value)) {
             aka_sp_core_event(core, command->event, 0);

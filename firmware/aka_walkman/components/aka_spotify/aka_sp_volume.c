@@ -24,11 +24,22 @@ int aka_sp_volume_remote(aka_sp_volume_t *v, int level)
     return v->applied;
 }
 
+// A level set on the player by someone else. Raised, it is the user's from now
+// on. Lowered, it may be the limit of a low battery, so it never raises the level
+// that was remembered as the user's: leaving is never louder than what they chose.
+static void outside(aka_sp_volume_t *v, int actual)
+{
+    const int at = clamped(actual);
+    const int user = at > v->applied || at < v->user ? at : v->user;
+    v->user = user;
+    v->wanted = at;
+    v->applied = at;
+}
+
 int aka_sp_volume_step(aka_sp_volume_t *v, int actual, bool heard, uint32_t now_ms)
 {
     if (clamped(actual) != v->applied) {
-        // Set on the player: it counts from now on.
-        aka_sp_volume_start(v, actual);
+        outside(v, actual); // set on the player: it counts from now on
         v->stepped_ms = now_ms;
         return -1;
     }
@@ -47,7 +58,7 @@ int aka_sp_volume_step(aka_sp_volume_t *v, int actual, bool heard, uint32_t now_
 void aka_sp_volume_sync(aka_sp_volume_t *v, int actual)
 {
     if (clamped(actual) != v->applied) {
-        aka_sp_volume_start(v, actual);
+        outside(v, actual);
     }
 }
 

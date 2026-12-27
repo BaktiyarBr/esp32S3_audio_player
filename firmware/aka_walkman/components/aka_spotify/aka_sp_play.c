@@ -16,6 +16,7 @@
 #define REFUSED_TEXT "Spotify refused this account"
 #define BLOCKED_TEXT "Spotify: turn Bluetooth off"
 #define LOAD_WAIT_MS 10000
+#define RELOAD_WITHIN_MS 60000 // later, a sudden start would surprise
 #define PREV_RESTARTS_MS 3000
 #define SKIPS_MAX 3
 #define STARVES_MAX 3
@@ -658,6 +659,13 @@ void aka_sp_core_event(aka_sp_core_t *core, aka_sp_event_t event, uint32_t value
             notify(core);
         }
         break;
+    case AKA_SP_EVENT_LOCAL:
+        // With our track in the player, its closing tells (TAKEN). Without it
+        // (paused, loading or waiting to load) this is all there is to hear.
+        if (core->active && !core->loaded && core->status != AKA_SP_STATUS_STOP) {
+            hand_over(core);
+        }
+        break;
     case AKA_SP_EVENT_BLOCKED:
         if (core->loaded || core->load != AKA_SP_LOAD_NONE || core->reload) {
             give_up(core, BLOCKED_TEXT);
@@ -692,6 +700,13 @@ void aka_sp_play_step(aka_sp_core_t *core)
         ESP_LOGW(TAG, "no answer to %s",
                  core->load == AKA_SP_LOAD_KEY ? "the key request" : "the metadata request");
         give_up(core, "Spotify: no answer");
+    }
+    if (core->reload && now - core->lost_at > RELOAD_WITHIN_MS) {
+        core->reload = false;
+        set_status(core, AKA_SP_STATUS_PAUSE, core->position_ms);
+        if (core->info.title[0] != '\0') {
+            publish(core);
+        }
     }
     if (core->reload && core->welcomed) {
         start_load(core, core->position_ms, core->start_paused);

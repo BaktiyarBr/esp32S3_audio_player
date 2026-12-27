@@ -647,6 +647,63 @@ static void test_a_level_just_lowered_on_the_player_is_not_undone(void)
     TEST_ASSERT_EQUAL(10, aka_sp_core_user_volume(core));
 }
 
+static void test_a_local_file_takes_a_paused_track_over(void)
+{
+    log_in();
+    send(AKA_SP_FRAME_LOAD, 1, 0, 0, AKA_SP_STATUS_PAUSE);
+    aka_sp_core_event(core, AKA_SP_EVENT_LOCAL, 0);
+    run(4);
+    TEST_ASSERT_FALSE(fake.shown);
+    TEST_ASSERT_FALSE(sp_server.active);
+    TEST_ASSERT_EQUAL(0, fake.plays);
+}
+
+static void test_a_local_file_cancels_the_load_after_a_lost_connection(void)
+{
+    sp_server.silent = true;
+    log_in();
+    load(1);
+    sp_server_drop();
+    run(20);
+    aka_sp_core_event(core, AKA_SP_EVENT_LOCAL, 0);
+    sp_server.silent = false;
+    run(400);
+    TEST_ASSERT_EQUAL(AKA_SP_ONLINE, aka_sp_core_state(core));
+    TEST_ASSERT_EQUAL(0, fake.plays);
+    TEST_ASSERT_FALSE(fake.shown);
+}
+
+static void test_a_load_is_not_made_again_long_after(void)
+{
+    sp_server.silent = true;
+    log_in();
+    load(1);
+    aka_sp_core_network(core, false);
+    run(1300); // over a minute
+    sp_server.silent = false;
+    aka_sp_core_network(core, true);
+    run(400);
+    TEST_ASSERT_EQUAL(AKA_SP_ONLINE, aka_sp_core_state(core));
+    TEST_ASSERT_EQUAL(0, fake.plays);
+    // The user can still ask for it.
+    send(AKA_SP_FRAME_PLAY, 0, 0, 0, 0);
+    run(8);
+    TEST_ASSERT_EQUAL(1, fake.plays);
+}
+
+static void test_a_limit_that_comes_while_loud_is_not_the_users_level(void)
+{
+    log_in();
+    load(1);
+    app_volume(65535);
+    run(1500);
+    TEST_ASSERT_GREATER_THAN(80, fake.volume);
+    fake.limit = 80;
+    fake.volume = 80; // set by the battery's task
+    run(20);
+    TEST_ASSERT_EQUAL(30, aka_sp_core_user_volume(core));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -670,6 +727,10 @@ int main(void)
     RUN_TEST(test_another_device_takes_over);
     RUN_TEST(test_a_ping_is_answered_and_a_lost_connection_is_made_again);
     RUN_TEST(test_forget_logs_out);
+    RUN_TEST(test_a_local_file_takes_a_paused_track_over);
+    RUN_TEST(test_a_local_file_cancels_the_load_after_a_lost_connection);
+    RUN_TEST(test_a_load_is_not_made_again_long_after);
+    RUN_TEST(test_a_limit_that_comes_while_loud_is_not_the_users_level);
     RUN_TEST(test_a_load_cut_by_the_connection_is_made_again);
     RUN_TEST(test_a_track_handed_over_paused_makes_no_sound);
     RUN_TEST(test_a_refused_newcomer_leaves_the_stored_login);

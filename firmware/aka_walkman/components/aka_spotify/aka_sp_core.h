@@ -77,6 +77,7 @@ typedef enum {
     AKA_SP_EVENT_STARVED, // it stopped for want of data
     AKA_SP_EVENT_TAKEN,   // another source took the player
     AKA_SP_EVENT_BLOCKED, // Bluetooth came on
+    AKA_SP_EVENT_LOCAL,   // a file of the player's own started
 } aka_sp_event_t;
 
 typedef enum {

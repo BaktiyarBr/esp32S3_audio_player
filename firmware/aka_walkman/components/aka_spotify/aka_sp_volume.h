@@ -23,8 +23,9 @@ void aka_sp_volume_start(aka_sp_volume_t *v, int level);
 int aka_sp_volume_remote(aka_sp_volume_t *v, int level);
 
 // Called all the time with the player's level as it is, and whether sound is
-// heard. A level that nothing here has set is the user's and is kept. The
-// returned level is to be set now; -1: none.
+// heard. A level that nothing here has set counts from then on; raised, or
+// lowered below the user's own, it is kept as the user's. The returned level is
+// to be set now; -1: none.
 int aka_sp_volume_step(aka_sp_volume_t *v, int actual, bool heard, uint32_t now_ms);
 
 // Takes in a level that was set on the player since the last step.

@@ -1,6 +1,7 @@
 // The crypto the protocol needs, on the chip: PSA Crypto. The host tests have
 // their own, on OpenSSL.
 #include "aka_sp_crypto.h"
+#include "esp_log.h"
 #include "esp_random.h"
 #include "psa/crypto.h"
 
@@ -73,6 +74,9 @@ bool aka_sp_aes192_ecb_decrypt(const uint8_t key[24], uint8_t *data, size_t len)
     }
     (void)psa_cipher_abort(&operation);
     (void)psa_destroy_key(id);
+    if (!ok) {
+        ESP_LOGE("spotify", "AES-192 failed");
+    }
     return ok;
 }
 
