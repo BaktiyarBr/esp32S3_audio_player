@@ -42,6 +42,8 @@ static void disconnect(aka_sp_core_t *core)
     core->connected = false;
     core->welcomed = false;
     core->ap.secure = false;
+    // What was on its way is asked for again after the next login.
+    core->reload = core->reload || core->load != AKA_SP_LOAD_NONE;
     core->load = AKA_SP_LOAD_NONE;
     aka_sp_mercury_reset(&core->mercury);
 }
@@ -54,9 +56,26 @@ static void log_out(aka_sp_core_t *core, bool forget)
     memset(&core->creds, 0, sizeof(core->creds));
     core->state = AKA_SP_LOGGED_OUT;
     core->refusals = 0;
+    core->unsaved = false;
     if (forget) {
+        memset(&core->kept, 0, sizeof(core->kept));
         core->port.save(core->port.ctx, NULL);
     }
+}
+
+static void keep(aka_sp_core_t *core)
+{
+    core->unsaved = false;
+    core->kept = core->creds;
+    core->port.save(core->port.ctx, &core->creds);
+}
+
+// A login that the server does not want. Only the refused user's own stored
+// login goes: anyone at home can try one of theirs.
+static void refuse_out(aka_sp_core_t *core)
+{
+    log_out(core,
+            core->kept.auth_len == 0 || strcmp(core->kept.user, core->creds.user) == 0);
 }
 
 // The connection is of no more use: again later, waiting longer each time. What
@@ -75,13 +94,13 @@ static void login_refused(aka_sp_core_t *core, int code)
     if (code == AKA_SP_LOGIN_PREMIUM_REQUIRED) {
         ESP_LOGW(TAG, "premium required");
         toast(core, "spotify: premium required");
-        log_out(core, true);
+        refuse_out(core);
         return;
     }
     if (code == AKA_SP_LOGIN_BAD_CREDENTIALS) {
-        ESP_LOGW(TAG, "login revoked, credentials cleared");
+        ESP_LOGW(TAG, "login revoked");
         toast(core, "Spotify: log in again");
-        log_out(core, true);
+        refuse_out(core);
         return;
     }
     if (code == AKA_SP_LOGIN_TRY_ANOTHER_AP) {
@@ -205,12 +224,13 @@ static void welcome(aka_sp_core_t *core, const uint8_t *data, size_t len)
         retry(core);
         return;
     }
-    const bool changed = memcmp(&reusable, &core->creds, sizeof(reusable)) != 0;
     core->creds = reusable;
-    if (changed) {
-        core->port.save(core->port.ctx, &core->creds);
-    }
     memset(&reusable, 0, sizeof(reusable));
+    if (core->kept.auth_len > 0 && strcmp(core->kept.user, core->creds.user) != 0) {
+        core->unsaved = true;
+    } else if (memcmp(&core->kept, &core->creds, sizeof(core->kept)) != 0) {
+        keep(core);
+    }
     core->welcomed = true;
     core->state = AKA_SP_ONLINE;
     core->retry_ms = RETRY_FIRST_MS;
@@ -231,6 +251,8 @@ static void product(aka_sp_core_t *core, const uint8_t *data, size_t len)
         const size_t left = len - i - open;
         if (left < 8 || memcmp(data + i + open, "premium<", 8) != 0) {
             login_refused(core, AKA_SP_LOGIN_PREMIUM_REQUIRED);
+        } else if (core->unsaved) {
+            keep(core);
         }
         return;
     }
@@ -380,11 +402,18 @@ void aka_sp_core_login(aka_sp_core_t *core, const aka_sp_creds_t *creds)
     }
     aka_sp_play_reset(core);
     disconnect(core);
+    core->unsaved = false;
     core->creds = *creds;
     core->state = AKA_SP_CONNECTING;
     core->retry_at = aka_sp_core_now(core);
     core->retry_ms = RETRY_FIRST_MS;
     core->refusals = 0;
+}
+
+void aka_sp_core_resume(aka_sp_core_t *core, const aka_sp_creds_t *stored)
+{
+    core->kept = *stored;
+    aka_sp_core_login(core, stored);
 }
 
 void aka_sp_core_forget(aka_sp_core_t *core)

@@ -43,11 +43,10 @@ typedef struct {
     // answer does not fit.
     bool (*https)(void *ctx, const aka_sp_https_t *request, int *status, uint8_t *out,
                   size_t size, size_t *len);
-    // Starts the file at `position_ms`, or holds it there if `paused`.
+    // Starts the file at `position_ms`.
     aka_sp_play_result_t (*play)(void *ctx, const char *url,
                                  const uint8_t key[AKA_SP_KEY_BYTES],
-                                 const aka_session_info_t *info, uint32_t position_ms,
-                                 bool paused);
+                                 const aka_session_info_t *info, uint32_t position_ms);
     bool (*pause)(void *ctx, bool pause);
     bool (*seek)(void *ctx, uint32_t ms);
     // Lets go of what play() started; its end is then not reported.
@@ -72,7 +71,6 @@ typedef enum {
     AKA_SP_EVENT_NEXT,
     AKA_SP_EVENT_PREV,
     AKA_SP_EVENT_SEEK,   // value: milliseconds
-    AKA_SP_EVENT_VOLUME, // value: 0..100, set by a key
     AKA_SP_EVENT_PAUSED, // the player was paused or resumed by someone else
     AKA_SP_EVENT_RESUMED,
     AKA_SP_EVENT_ENDED,   // the track was heard to its end
@@ -97,6 +95,8 @@ void aka_sp_core_free(aka_sp_core_t *core);
 
 // Logs in with these from the next step on, over any login there is.
 void aka_sp_core_login(aka_sp_core_t *core, const aka_sp_creds_t *creds);
+// The same with the stored credentials, at the start.
+void aka_sp_core_resume(aka_sp_core_t *core, const aka_sp_creds_t *stored);
 // Logs out and forgets the stored credentials.
 void aka_sp_core_forget(aka_sp_core_t *core);
 

@@ -37,6 +37,11 @@ void aka_sp_net_quit(bool value)
     atomic_store(&quitting, value);
 }
 
+bool aka_sp_net_quitting(void)
+{
+    return atomic_load(&quitting);
+}
+
 static uint32_t now_ms(void)
 {
     return (uint32_t)(esp_timer_get_time() / 1000);

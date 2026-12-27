@@ -31,13 +31,13 @@ static struct {
     aka_session_info_t info;
     bool shown;
     uint32_t play_from;
-    bool play_paused;
     // the player
     bool loaded;
     bool paused;
     uint32_t position;
     int volume;
     int loudest;
+    int limit; // of a low battery; 0: none
 } fake;
 
 static aka_sp_core_t *core;
@@ -96,8 +96,7 @@ static bool port_https(void *ctx, const aka_sp_https_t *request, int *status, ui
 
 static aka_sp_play_result_t port_play(void *ctx, const char *url,
                                       const uint8_t key[AKA_SP_KEY_BYTES],
-                                      const aka_session_info_t *info, uint32_t position_ms,
-                                      bool paused)
+                                      const aka_session_info_t *info, uint32_t position_ms)
 {
     (void)ctx;
     (void)info;
@@ -106,10 +105,9 @@ static aka_sp_play_result_t port_play(void *ctx, const char *url,
     TEST_ASSERT_EQUAL_UINT8(0x4b, key[0]);
     if (fake.play_result == AKA_SP_PLAY_OK) {
         fake.loaded = true;
-        fake.paused = paused;
+        fake.paused = false;
         fake.position = position_ms;
         fake.play_from = position_ms;
-        fake.play_paused = paused;
     }
     return fake.play_result;
 }
@@ -171,6 +169,7 @@ static int port_volume(void *ctx) { (void)ctx; return fake.volume; }
 static void port_set_volume(void *ctx, int level)
 {
     (void)ctx;
+    level = fake.limit > 0 && level > fake.limit ? fake.limit : level;
     fake.volume = level;
     fake.loudest = level > fake.loudest ? level : fake.loudest;
 }
@@ -307,7 +306,7 @@ static void test_a_load_ends_in_sound(void)
     TEST_ASSERT_EQUAL(1, sp_server.key_requests);
     TEST_ASSERT_EQUAL(1, fake.plays);
     TEST_ASSERT_TRUE(fake.loaded);
-    TEST_ASSERT_FALSE(fake.play_paused);
+    TEST_ASSERT_FALSE(fake.paused);
     TEST_ASSERT_TRUE(fake.shown);
     TEST_ASSERT_EQUAL_STRING("spotify", fake.info.source);
     TEST_ASSERT_EQUAL_STRING("A title", fake.info.title);
@@ -557,6 +556,97 @@ static void test_forget_logs_out(void)
     TEST_ASSERT_EQUAL(1, fake.forgets);
 }
 
+// The app asks for a volume, as the protocol's 0..65535.
+static void app_volume(uint32_t wire)
+{
+    uint8_t frame[256];
+    size_t n = sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_VOLUME, DEVICE_ID, 0,
+                             0, 0, 0);
+    frame[n++] = 14 << 3;
+    for (; wire >= 0x80; wire >>= 7) {
+        frame[n++] = (uint8_t)(wire | 0x80);
+    }
+    frame[n++] = (uint8_t)wire;
+    sp_server_frame(frame, n);
+    run(2);
+}
+
+static void test_a_load_cut_by_the_connection_is_made_again(void)
+{
+    sp_server.silent = true; // the key request stays open
+    log_in();
+    load(1);
+    sp_server_drop();
+    run(20);
+    TEST_ASSERT_EQUAL(AKA_SP_CONNECTING, aka_sp_core_state(core));
+    sp_server.silent = false;
+    run(400);
+    TEST_ASSERT_EQUAL(1, fake.plays);
+    TEST_ASSERT_TRUE(fake.loaded);
+    TEST_ASSERT_FALSE(fake.paused);
+}
+
+static void test_a_track_handed_over_paused_makes_no_sound(void)
+{
+    log_in();
+    send(AKA_SP_FRAME_LOAD, 1, 0, 0, AKA_SP_STATUS_PAUSE);
+    TEST_ASSERT_EQUAL(0, fake.plays);
+    TEST_ASSERT_TRUE(fake.shown);
+    TEST_ASSERT_EQUAL(AKA_SESSION_PAUSED, fake.info.state);
+    TEST_ASSERT_EQUAL(AKA_SP_STATUS_PAUSE, sp_server.status);
+    send(AKA_SP_FRAME_PLAY, 0, 0, 0, 0);
+    TEST_ASSERT_EQUAL(1, fake.plays);
+    TEST_ASSERT_TRUE(fake.loaded);
+}
+
+static void test_a_refused_newcomer_leaves_the_stored_login(void)
+{
+    const aka_sp_creds_t owner = {.user = "the-owner", .auth_type = 1, .auth = {9},
+                                  .auth_len = 1};
+    aka_sp_core_resume(core, &owner);
+    // The server names another user in its welcome, one without Premium.
+    sp_server.product = "free";
+    run(20);
+    TEST_ASSERT_EQUAL_STRING("spotify: premium required", fake.toast);
+    TEST_ASSERT_EQUAL(0, fake.saves);
+    TEST_ASSERT_EQUAL(0, fake.forgets);
+}
+
+static void test_another_premium_user_is_stored(void)
+{
+    const aka_sp_creds_t owner = {.user = "the-owner", .auth_type = 1, .auth = {9},
+                                  .auth_len = 1};
+    aka_sp_core_resume(core, &owner);
+    sp_server.product = "premium";
+    run(20);
+    TEST_ASSERT_EQUAL(1, fake.saves);
+    TEST_ASSERT_EQUAL_STRING(SP_SERVER_USER, fake.saved.user);
+}
+
+static void test_a_volume_limit_is_not_taken_for_the_users_level(void)
+{
+    fake.limit = 80;
+    log_in();
+    load(1);
+    app_volume(65535);
+    run(1500);
+    TEST_ASSERT_EQUAL(80, fake.volume);
+    TEST_ASSERT_EQUAL(30, aka_sp_core_user_volume(core));
+}
+
+static void test_a_level_just_lowered_on_the_player_is_not_undone(void)
+{
+    log_in();
+    load(1);
+    app_volume(65535);
+    run(400);
+    TEST_ASSERT_GREATER_THAN(40, fake.volume);
+    fake.volume = 10; // a key, not yet seen
+    app_volume(32768);
+    TEST_ASSERT_LESS_OR_EQUAL(11, fake.volume);
+    TEST_ASSERT_EQUAL(10, aka_sp_core_user_volume(core));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -580,5 +670,11 @@ int main(void)
     RUN_TEST(test_another_device_takes_over);
     RUN_TEST(test_a_ping_is_answered_and_a_lost_connection_is_made_again);
     RUN_TEST(test_forget_logs_out);
+    RUN_TEST(test_a_load_cut_by_the_connection_is_made_again);
+    RUN_TEST(test_a_track_handed_over_paused_makes_no_sound);
+    RUN_TEST(test_a_refused_newcomer_leaves_the_stored_login);
+    RUN_TEST(test_another_premium_user_is_stored);
+    RUN_TEST(test_a_volume_limit_is_not_taken_for_the_users_level);
+    RUN_TEST(test_a_level_just_lowered_on_the_player_is_not_undone);
     return UNITY_END();
 }

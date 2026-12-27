@@ -67,6 +67,12 @@ static uint32_t now_ms(void *ctx)
     return (uint32_t)(esp_timer_get_time() / 1000);
 }
 
+static bool quitting(void *ctx)
+{
+    (void)ctx;
+    return aka_sp_net_quitting();
+}
+
 static void lock(void *ctx)
 {
     xSemaphoreTake(((track_t *)ctx)->lock, portMAX_DELAY);
@@ -137,7 +143,7 @@ static track_t *track_new(const char *url, const uint8_t key[AKA_SP_KEY_BYTES])
     track->lock = xSemaphoreCreateMutexStatic(&track->lock_memory);
     track->range = aka_sp_range_open(url);
     const aka_sp_audio_io_t io = {.fetch = fetch, .wait = pause_ms, .now_ms = now_ms,
-                                  .lock = lock, .unlock = unlock, .closed = closed,
+                                  .quit = quitting, .lock = lock, .unlock = unlock, .closed = closed,
                                   .freed = freed, .ctx = track};
     track->audio = track->range != NULL ? aka_sp_audio_new(&io, key) : NULL;
     if (track->audio == NULL) {
@@ -192,8 +198,7 @@ void aka_sp_player_stop(void *ctx)
 
 aka_sp_play_result_t aka_sp_player_play(void *ctx, const char *url,
                                         const uint8_t key[AKA_SP_KEY_BYTES],
-                                        const aka_session_info_t *info, uint32_t position_ms,
-                                        bool paused)
+                                        const aka_session_info_t *info, uint32_t position_ms)
 {
     aka_sp_player_stop(ctx);
     track_t *track = track_new(url, key);
@@ -220,9 +225,6 @@ aka_sp_play_result_t aka_sp_player_play(void *ctx, const char *url,
         base_ms = position_ms;
         err = aka_player_seek(position_ms);
     }
-    if (err == ESP_OK && paused) {
-        err = aka_player_pause();
-    }
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "play rc=%s", esp_err_to_name(err));
         aka_sp_player_stop(ctx);
@@ -235,6 +237,11 @@ bool aka_sp_player_pause(void *ctx, bool pause)
 {
     (void)ctx;
     return atomic_load(&ours) && (pause ? aka_player_pause() : aka_player_resume()) == ESP_OK;
+}
+
+bool aka_sp_player_toggle(void)
+{
+    return atomic_load(&ours) && aka_player_toggle() == ESP_OK;
 }
 
 bool aka_sp_player_seek(void *ctx, uint32_t ms)

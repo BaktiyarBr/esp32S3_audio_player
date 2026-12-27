@@ -12,6 +12,7 @@
 
 // From now on nothing new is started and waits end early (or again, with false).
 void aka_sp_net_quit(bool quitting);
+bool aka_sp_net_quitting(void);
 
 // One connection at a time, to "host:port".
 bool aka_sp_net_connect(const char *address, aka_sp_io_t *io);

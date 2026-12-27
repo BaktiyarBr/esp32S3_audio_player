@@ -158,17 +158,18 @@ static bool port_https(void *ctx, const aka_sp_https_t *request, int *status, ui
 
 static aka_sp_play_result_t port_play(void *ctx, const char *url,
                                       const uint8_t key[AKA_SP_KEY_BYTES],
-                                      const aka_session_info_t *info, uint32_t position_ms,
-                                      bool paused)
+                                      const aka_session_info_t *info, uint32_t position_ms)
 {
     return bluetooth_on() ? AKA_SP_PLAY_BLOCKED
-                          : aka_sp_player_play(ctx, url, key, info, position_ms, paused);
+                          : aka_sp_player_play(ctx, url, key, info, position_ms);
 }
 
 static esp_err_t session_toggle(void *ctx)
 {
     (void)ctx;
-    return post_event(AKA_SP_EVENT_PLAY_PAUSE, 0);
+    // At once while the player has the track, even with the session task held up
+    // by a connection: the player's event tells the core.
+    return aka_sp_player_toggle() ? ESP_OK : post_event(AKA_SP_EVENT_PLAY_PAUSE, 0);
 }
 
 static esp_err_t session_next(void *ctx)
@@ -192,9 +193,8 @@ static esp_err_t session_seek(void *ctx, uint32_t ms)
 static esp_err_t session_volume(void *ctx, int percent)
 {
     (void)ctx;
-    return percent >= 0 && percent <= 100
-               ? post_event(AKA_SP_EVENT_VOLUME, (uint32_t)percent)
-               : ESP_ERR_INVALID_ARG;
+    // Set here and now: the core takes a level that it did not set as the user's.
+    return percent >= 0 && percent <= 100 ? aka_dsp_set_volume(percent) : ESP_ERR_INVALID_ARG;
 }
 
 static void port_publish(void *ctx, const aka_session_info_t *info)
@@ -352,7 +352,7 @@ static void run(aka_sp_core_t *core)
 {
     aka_sp_creds_t *kept = aka_sp_malloc(sizeof(*kept));
     if (kept != NULL && aka_sp_store_load(kept)) {
-        aka_sp_core_login(core, kept);
+        aka_sp_core_resume(core, kept);
     }
     if (kept != NULL) {
         memset(kept, 0, sizeof(*kept));
@@ -444,8 +444,7 @@ static void serve(int listener, char *request, aka_sp_creds_t *creds)
 static void server_task(void *arg)
 {
     (void)arg;
-    aka_sp_random(identity->secret, sizeof(identity->secret));
-    aka_sp_dh_public(identity->secret, identity->public_key);
+    bool keyed = false;
     char *request = aka_sp_malloc(AKA_SP_ZC_REQUEST_MAX);
     aka_sp_creds_t *creds = aka_sp_malloc(sizeof(*creds));
     int listener = -1;
@@ -454,6 +453,12 @@ static void server_task(void *arg)
         if (!aka_wifi_is_up()) {
             vTaskDelay(pdMS_TO_TICKS(SERVE_MS));
             continue;
+        }
+        if (!keyed) {
+            // Only now: the radio is on, which makes the random numbers true ones.
+            aka_sp_random(identity->secret, sizeof(identity->secret));
+            aka_sp_dh_public(identity->secret, identity->public_key);
+            keyed = true;
         }
         if (listener < 0) {
             uint16_t port = PORT;

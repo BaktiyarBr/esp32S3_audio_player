@@ -27,6 +27,13 @@ int aka_sp_volume_remote(aka_sp_volume_t *v, int level);
 // returned level is to be set now; -1: none.
 int aka_sp_volume_step(aka_sp_volume_t *v, int actual, bool heard, uint32_t now_ms);
 
+// Takes in a level that was set on the player since the last step.
+void aka_sp_volume_sync(aka_sp_volume_t *v, int actual);
+
+// What the player made of a level that was set: a lower one (the limit of a low
+// battery) is where it ends, and no level of the user's.
+void aka_sp_volume_got(aka_sp_volume_t *v, int got);
+
 // The level to show in the app: what it asked for.
 int aka_sp_volume_shown(const aka_sp_volume_t *v);
 // The level to set when the mode is left: the user's.

@@ -167,21 +167,26 @@ bool aka_sp_store_load(aka_sp_creds_t *creds)
 
 void aka_sp_store_save(const aka_sp_creds_t *creds)
 {
-    job_t *job = job_new(WRITE_LOGIN);
+    const bool usable = creds != NULL && creds->auth_len > 0
+                        && creds->auth_len <= AKA_SP_AUTH_MAX && creds->auth_type <= UINT8_MAX;
+    // Only NULL writes the empty values that erase the login.
+    job_t *job = creds == NULL || usable ? job_new(WRITE_LOGIN) : NULL;
     if (job == NULL) {
         return;
     }
-    if (creds != NULL && creds->auth_len > 0 && creds->auth_len <= AKA_SP_AUTH_MAX
-        && creds->auth_type <= UINT8_MAX) {
+    if (usable) {
         uint8_t *packed = malloc(PACKED_MAX);
-        if (packed != NULL) {
-            packed[0] = (uint8_t)creds->auth_type;
-            memcpy(packed + 1, creds->auth, creds->auth_len);
-            aka_sp_base64_encode(packed, 1 + creds->auth_len, job->text, sizeof(job->text));
-            snprintf(job->user, sizeof(job->user), "%s", creds->user);
-            memset(packed, 0, PACKED_MAX);
-            free(packed);
+        if (packed == NULL) {
+            ESP_LOGW(TAG, "no memory to save");
+            free(job);
+            return;
         }
+        packed[0] = (uint8_t)creds->auth_type;
+        memcpy(packed + 1, creds->auth, creds->auth_len);
+        aka_sp_base64_encode(packed, 1 + creds->auth_len, job->text, sizeof(job->text));
+        snprintf(job->user, sizeof(job->user), "%s", creds->user);
+        memset(packed, 0, PACKED_MAX);
+        free(packed);
     }
     write(job);
 }

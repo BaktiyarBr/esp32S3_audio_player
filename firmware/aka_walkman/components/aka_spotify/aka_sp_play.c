@@ -20,6 +20,7 @@
 #define SKIPS_MAX 3
 #define STARVES_MAX 3
 #define PUBLISH_MS 1000
+#define STARVE_FORGOTTEN_MS 30000 // of sound after a reload
 #define HEARD_MS 500 // the position has moved this recently
 #define VOLUME_KEY_STEP 6
 #define TOKEN_MARGIN_S 60
@@ -110,6 +111,7 @@ static void drop(aka_sp_core_t *core)
         core->loaded = false;
     }
     core->load = AKA_SP_LOAD_NONE;
+    core->reload = false;
 }
 
 void aka_sp_play_halt(aka_sp_core_t *core)
@@ -129,7 +131,7 @@ static void give_up(aka_sp_core_t *core, const char *text)
 
 void aka_sp_play_reset(aka_sp_core_t *core)
 {
-    if (core->loaded || core->load != AKA_SP_LOAD_NONE) {
+    if (core->loaded || core->load != AKA_SP_LOAD_NONE || core->reload) {
         aka_sp_play_halt(core);
     }
     aka_sp_tracks_free(&core->tracks);
@@ -312,9 +314,18 @@ static void begin(aka_sp_core_t *core)
         return;
     }
     fetch_cover(core);
+    if (core->start_paused) {
+        // Nothing is given to the player, which would let a moment of it be
+        // heard: resuming loads it again from here.
+        memset(core->url, 0, sizeof(core->url));
+        core->failures = 0;
+        set_status(core, AKA_SP_STATUS_PAUSE, core->position_ms);
+        publish(core);
+        notify(core);
+        return;
+    }
     const aka_sp_play_result_t result =
-        core->port.play(core->port.ctx, core->url, core->key, &core->info, core->position_ms,
-                        core->start_paused);
+        core->port.play(core->port.ctx, core->url, core->key, &core->info, core->position_ms);
     memset(core->url, 0, sizeof(core->url));
     if (result == AKA_SP_PLAY_REFUSED) {
         refused(core, -1);
@@ -330,8 +341,8 @@ static void begin(aka_sp_core_t *core)
     }
     core->loaded = true;
     core->failures = 0;
-    set_status(core, core->start_paused ? AKA_SP_STATUS_PAUSE : AKA_SP_STATUS_PLAY,
-               core->position_ms);
+    set_status(core, AKA_SP_STATUS_PLAY, core->position_ms);
+    core->begun_ms = core->position_ms;
     core->seen_ms = core->position_ms;
     core->moved_at = now_ms(core) - HEARD_MS;
     publish(core);
@@ -436,7 +447,7 @@ static bool paused_now(const aka_sp_core_t *core)
 
 static void set_paused(aka_sp_core_t *core, bool pause)
 {
-    if (core->load != AKA_SP_LOAD_NONE) {
+    if (core->load != AKA_SP_LOAD_NONE || core->reload) {
         core->start_paused = pause;
         return;
     }
@@ -462,10 +473,14 @@ static void seek(aka_sp_core_t *core, uint32_t ms)
 {
     if (core->loaded && core->port.seek(core->port.ctx, ms)) {
         core->seen_ms = ms;
+        core->begun_ms = ms;
         set_status(core, core->status, ms);
         publish(core);
     } else {
         set_status(core, core->status, ms);
+        if (core->status == AKA_SP_STATUS_PAUSE) {
+            publish(core);
+        }
     }
     notify(core);
 }
@@ -489,12 +504,18 @@ static void previous(aka_sp_core_t *core)
     }
 }
 
+static void set_level(aka_sp_core_t *core, int level)
+{
+    core->port.set_volume(core->port.ctx, level);
+    aka_sp_volume_got(&core->volume, core->port.volume(core->port.ctx));
+}
+
 // A volume that the app asks for.
 static void remote_volume(aka_sp_core_t *core, int level)
 {
     const int now = aka_sp_volume_remote(&core->volume, level);
     if (now >= 0) {
-        core->port.set_volume(core->port.ctx, now);
+        set_level(core, now);
     }
     core->shown = aka_sp_volume_shown(&core->volume);
     notify(core);
@@ -544,6 +565,8 @@ void aka_sp_play_frame(aka_sp_core_t *core, const uint8_t *data, size_t len)
     if (!aka_sp_spirc_read(data, len, core->device_id, &frame) || !frame.for_us) {
         return;
     }
+    // A level just set on the player is the one to compare the app's with.
+    aka_sp_volume_sync(&core->volume, core->port.volume(core->port.ctx));
     switch (frame.type) {
     case AKA_SP_FRAME_HELLO:
     case AKA_SP_FRAME_PROBE:
@@ -603,10 +626,6 @@ void aka_sp_core_event(aka_sp_core_t *core, aka_sp_event_t event, uint32_t value
     case AKA_SP_EVENT_NEXT: next(core); break;
     case AKA_SP_EVENT_PREV: previous(core); break;
     case AKA_SP_EVENT_SEEK: seek(core, value); break;
-    case AKA_SP_EVENT_VOLUME:
-        core->port.set_volume(core->port.ctx, (int)value);
-        aka_sp_volume_start(&core->volume, (int)value);
-        break; // told by the step
     case AKA_SP_EVENT_PAUSED:
     case AKA_SP_EVENT_RESUMED:
         // Also heard after our own pause and resume: then nothing is new.
@@ -640,7 +659,7 @@ void aka_sp_core_event(aka_sp_core_t *core, aka_sp_event_t event, uint32_t value
         }
         break;
     case AKA_SP_EVENT_BLOCKED:
-        if (core->loaded || core->load != AKA_SP_LOAD_NONE) {
+        if (core->loaded || core->load != AKA_SP_LOAD_NONE || core->reload) {
             give_up(core, BLOCKED_TEXT);
         }
         break;
@@ -657,7 +676,7 @@ static void volume_step(aka_sp_core_t *core)
     const int level = aka_sp_volume_step(&core->volume, core->port.volume(core->port.ctx),
                                          heard, now);
     if (level >= 0) {
-        core->port.set_volume(core->port.ctx, level);
+        set_level(core, level);
     }
     const int shown = aka_sp_volume_shown(&core->volume);
     if (shown != core->shown) {
@@ -674,6 +693,9 @@ void aka_sp_play_step(aka_sp_core_t *core)
                  core->load == AKA_SP_LOAD_KEY ? "the key request" : "the metadata request");
         give_up(core, "Spotify: no answer");
     }
+    if (core->reload && core->welcomed) {
+        start_load(core, core->position_ms, core->start_paused);
+    }
     if (core->loaded && core->status == AKA_SP_STATUS_PLAY) {
         const uint32_t at = core->port.position_ms(core->port.ctx);
         if (at != core->seen_ms) {
@@ -681,6 +703,9 @@ void aka_sp_play_step(aka_sp_core_t *core)
             core->moved_at = now;
         }
         set_status(core, AKA_SP_STATUS_PLAY, at);
+        if (at > core->begun_ms + STARVE_FORGOTTEN_MS) {
+            core->starved = 0;
+        }
         if (now - core->published_at >= PUBLISH_MS) {
             publish(core);
         }

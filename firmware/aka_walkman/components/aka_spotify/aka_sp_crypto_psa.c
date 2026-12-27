@@ -56,19 +56,24 @@ bool aka_sp_aes192_ecb_decrypt(const uint8_t key[24], uint8_t *data, size_t len)
                        &id)) {
         return false;
     }
-    psa_status_t status = PSA_SUCCESS;
-    for (size_t at = 0; at < len && status == PSA_SUCCESS; at += ECB_PIECE) {
+    // In parts, not in one call: the chip has no AES-192, and the one call of the
+    // hardware driver logs an error before PSA goes on to do it in software.
+    psa_cipher_operation_t operation = PSA_CIPHER_OPERATION_INIT;
+    bool ok = psa_cipher_decrypt_setup(&operation, id, PSA_ALG_ECB_NO_PADDING) == PSA_SUCCESS;
+    for (size_t at = 0; ok && at < len; at += ECB_PIECE) {
         const size_t piece = len - at < ECB_PIECE ? len - at : ECB_PIECE;
         uint8_t plain[ECB_PIECE];
         size_t got = 0;
-        status = psa_cipher_decrypt(id, PSA_ALG_ECB_NO_PADDING, data + at, piece, plain,
-                                    sizeof(plain), &got);
-        for (size_t i = 0; i < got; i++) {
+        ok = psa_cipher_update(&operation, data + at, piece, plain, sizeof(plain), &got)
+                 == PSA_SUCCESS
+             && got == piece;
+        for (size_t i = 0; ok && i < got; i++) {
             data[at + i] = plain[i];
         }
     }
+    (void)psa_cipher_abort(&operation);
     (void)psa_destroy_key(id);
-    return status == PSA_SUCCESS;
+    return ok;
 }
 
 bool aka_sp_aes128_ctr(const uint8_t key[16], const uint8_t iv[16], uint8_t *data, size_t len)

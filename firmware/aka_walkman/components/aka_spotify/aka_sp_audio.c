@@ -166,7 +166,8 @@ esp_err_t aka_sp_audio_ready(aka_sp_audio_t *audio, uint32_t timeout_ms)
         if (failed) {
             return ESP_FAIL;
         }
-        if (audio->io.now_ms(audio->io.ctx) - since >= timeout_ms) {
+        if (audio->io.now_ms(audio->io.ctx) - since >= timeout_ms
+            || (audio->io.quit != NULL && audio->io.quit(audio->io.ctx))) {
             return ESP_ERR_TIMEOUT;
         }
         audio->io.wait(audio->io.ctx, WAIT_SLICE_MS);

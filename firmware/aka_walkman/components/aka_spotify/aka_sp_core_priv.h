@@ -30,6 +30,8 @@ struct aka_sp_core {
 
     // ---- connection (aka_sp_core.c) ----
     aka_sp_creds_t creds;
+    aka_sp_creds_t kept; // what is stored, as far as known; auth_len 0: nothing
+    bool unsaved;        // another user's login, stored once it is Premium
     aka_sp_state_t state;
     bool network;
     bool connected; // there is a socket
@@ -65,6 +67,8 @@ struct aka_sp_core {
     uint32_t frame_number;
     bool loaded;       // the player has our track
     bool start_paused; // of the load under way
+    bool reload;       // the connection went during a load: load again
+    uint32_t begun_ms; // where the sound last started
     aka_sp_load_t load;
     uint32_t load_at;
     uint64_t meta_sequence;

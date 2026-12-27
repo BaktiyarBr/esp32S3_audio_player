@@ -27,6 +27,7 @@ typedef struct {
                        uint64_t *total);
     void (*wait)(void *ctx, uint32_t ms);
     uint32_t (*now_ms)(void *ctx);
+    bool (*quit)(void *ctx); // stop waiting for the first piece; NULL: never
     void (*lock)(void *ctx);
     void (*unlock)(void *ctx);
     // The player closed the source, in its task. `ended`: the file was read to

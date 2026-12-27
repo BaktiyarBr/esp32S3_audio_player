@@ -44,6 +44,20 @@ int aka_sp_volume_step(aka_sp_volume_t *v, int actual, bool heard, uint32_t now_
     return v->applied;
 }
 
+void aka_sp_volume_sync(aka_sp_volume_t *v, int actual)
+{
+    if (clamped(actual) != v->applied) {
+        aka_sp_volume_start(v, actual);
+    }
+}
+
+void aka_sp_volume_got(aka_sp_volume_t *v, int got)
+{
+    if (clamped(got) < v->applied) {
+        v->applied = v->wanted = clamped(got);
+    }
+}
+
 int aka_sp_volume_shown(const aka_sp_volume_t *v)
 {
     return v->wanted;
