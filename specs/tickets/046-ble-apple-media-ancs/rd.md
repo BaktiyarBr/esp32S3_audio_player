@@ -1,6 +1,6 @@
 # 046: iPhone media remote and notifications over BLE (AMS and ANCS)
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Use the BLE link to a bonded iPhone: Apple Media Service (now-playing info and remote control of whatever the iPhone plays) and Apple Notification Center Service (incoming call and message alerts on the LCD).

@@ -1,0 +1,19 @@
+menu "aka_ams_ancs"
+
+    config AKA_AMS_ANCS
+        bool "iPhone media remote and notifications (AMS, ANCS)"
+        depends on AKA_BLE
+        default y
+        # The GATT client, which NimBLE only has with the central role. aka_ble
+        # turns that role off; the player still never connects to anything.
+        select BT_NIMBLE_ROLE_CENTRAL
+        select BT_NIMBLE_GATT_CLIENT
+
+    config AKA_ANCS_LOG_TEXT
+        bool "Debug: write notification texts to the serial log"
+        depends on AKA_AMS_ANCS
+        default n
+        help
+            Names and messages of notifications are private. Leave this off.
+
+endmenu
