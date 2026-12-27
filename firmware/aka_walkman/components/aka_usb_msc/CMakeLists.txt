@@ -9,6 +9,7 @@ if(CONFIG_AKA_USB_MSC)
         aka_msc_pm.c
         aka_msc_screen.c
         aka_msc_session.c
+        aka_msc_split.c
         aka_msc_usb.c
         aka_msc_writers.c)
 endif()

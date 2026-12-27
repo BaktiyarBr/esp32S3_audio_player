@@ -13,6 +13,7 @@
 #include "aka_msc_bot.h"
 #include "aka_msc_card.h"
 #include "aka_msc_session.h"
+#include "aka_msc_split.h"
 #include "aka_msc_usb.h"
 #include "aka_ui.h"
 #include "class/msc/msc.h"
@@ -70,6 +71,8 @@ static void (*on_ejected)(void);
 static aka_msc_bot_t bot;
 static uint8_t ep_in;
 static uint8_t ep_out;
+static aka_msc_split_t split_in; // the rest of the transfer under way, per direction
+static aka_msc_split_t split_out;
 
 // ---------------- the card and the endpoints for aka_msc_bot.c ----------------
 
@@ -88,13 +91,13 @@ static void queue_transfer(uint8_t endpoint, uint8_t *data, uint32_t bytes)
 static void op_receive(void *ctx, uint8_t *data, uint32_t bytes)
 {
     (void)ctx;
-    queue_transfer(ep_out, data, bytes);
+    queue_transfer(ep_out, data, aka_msc_split_start(&split_out, data, bytes));
 }
 
 static void op_send(void *ctx, uint8_t *data, uint32_t bytes)
 {
     (void)ctx;
-    queue_transfer(ep_in, data, bytes);
+    queue_transfer(ep_in, data, aka_msc_split_start(&split_in, data, bytes));
 }
 
 static void op_stall(void *ctx, bool in)
@@ -145,6 +148,13 @@ static const aka_msc_bot_ops_t BOT_OPS = {
     .ejected = op_ejected,
 };
 
+// A reset ends what was under way: its pieces are not carried on.
+static void forget_transfers(void)
+{
+    split_in = (aka_msc_split_t){0};
+    split_out = (aka_msc_split_t){0};
+}
+
 // ---------------- the class driver ----------------
 
 static void driver_init(void) {}
@@ -157,6 +167,7 @@ static bool driver_deinit(void)
 static void driver_reset(uint8_t rhport)
 {
     (void)rhport;
+    forget_transfers();
     aka_msc_bot_reset(&bot);
 }
 
@@ -191,6 +202,7 @@ static bool driver_control(uint8_t rhport, uint8_t stage, const tusb_control_req
         return false;
     }
     if (request->bRequest == MSC_REQUEST_RESET && request->wLength == 0) {
+        forget_transfers();
         aka_msc_bot_reset(&bot);
         return tud_control_status(rhport, request);
     }
@@ -205,7 +217,15 @@ static bool driver_xfer(uint8_t rhport, uint8_t endpoint, xfer_result_t result, 
 {
     (void)rhport;
     (void)result;
-    aka_msc_bot_done(&bot, endpoint == ep_in, bytes);
+    const bool in = endpoint == ep_in;
+    uint8_t *data = NULL;
+    uint32_t size = 0;
+    uint32_t total = 0;
+    if (aka_msc_split_next(in ? &split_in : &split_out, bytes, &data, &size, &total)) {
+        queue_transfer(endpoint, data, size);
+    } else {
+        aka_msc_bot_done(&bot, in, total);
+    }
     return true;
 }
 
@@ -367,7 +387,9 @@ static void phy_give_back(void)
     }
 }
 
-// Light sleep and a slower APB clock would both end the transfers.
+// Light sleep would end the transfers. A slower CPU clock halves them: the
+// controller is fed by an interrupt every 128 bytes, and with the clock free to
+// drop between two of them a read ran at 0.47 MB/s instead of 0.94.
 static void keep_awake(bool on)
 {
     if (no_sleep == NULL
@@ -375,7 +397,7 @@ static void keep_awake(bool on)
         no_sleep = NULL;
     }
     if (full_clock == NULL
-        && esp_pm_lock_create(ESP_PM_APB_FREQ_MAX, 0, "usb_msc", &full_clock) != ESP_OK) {
+        && esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX, 0, "usb_msc", &full_clock) != ESP_OK) {
         full_clock = NULL;
     }
     const esp_pm_lock_handle_t locks[] = {no_sleep, full_clock};
