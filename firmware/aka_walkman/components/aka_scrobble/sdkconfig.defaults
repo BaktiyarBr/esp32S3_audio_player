@@ -1,0 +1,4 @@
+# TLS's buffers (16 KB in, 4 KB out) and everything else mbedTLS takes come from
+# PSRAM: internal memory is scarce, and no submission may need a large block of
+# it. This holds for every user of mbedTLS in the program.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
