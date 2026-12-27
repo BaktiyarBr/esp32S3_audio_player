@@ -24,7 +24,8 @@
 #define AKA_STREAM_STARVE_MS 5000
 // Nor may the reads of a source wait this long in all for these many bytes: the
 // decoder asks until its window is full, and a trickle would hold the player.
-#define AKA_STREAM_BLOCK_MS 5000
+// Stations from 16 kbit/s up stay within it.
+#define AKA_STREAM_BLOCK_MS 6500
 #define AKA_STREAM_BLOCK_BYTES (12 * 1024)
 #define AKA_STREAM_STALL_MS 8000   // silent for this long, the connection is gone
 #define AKA_STREAM_BACKOFF_MAX_MS 8000

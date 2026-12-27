@@ -135,10 +135,12 @@ int aka_stream_net_read(aka_net_t *net, void *data, size_t len, uint32_t timeout
     there = there < len ? there : len;
     there = there < 1000 ? there : 1000;
     if (connection->trickle > 0) {
-        if (fake.now < connection->next_at) {
+        if (fake.now + timeout_ms < connection->next_at) {
             fake.now += timeout_ms;
             return AKA_NET_WAIT;
         }
+        // As select() would: back as soon as the bytes are there.
+        fake.now = fake.now < connection->next_at ? connection->next_at : fake.now;
         connection->next_at = fake.now + 100;
         there = there < connection->trickle ? there : connection->trickle;
     }
@@ -528,6 +530,24 @@ static void test_a_trickle_does_not_hold_the_reader(void)
     aka_stream_close(stream);
 }
 
+static void test_a_slow_station_is_not_cut(void)
+{
+    connection_t *connection = reply(0, LIVE, 400, false);
+    connection->len = strlen(LIVE) + 9000;
+    aka_stream_t *stream = open_stream("http://h/s");
+    TEST_ASSERT_EQUAL(ESP_OK, aka_stream_wait(stream, 5000));
+    aka_src_t *src = NULL;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_stream_source(stream, NULL, NULL, &src));
+    TEST_ASSERT_TRUE(src->read(src, got, sizeof(got)) > 0);
+    connection->trickle = 240; // about 16 kbit/s with the reader's waits
+    connection->len = strlen(LIVE) + 400 * MP3;
+    for (const uint32_t before = fake.now; fake.now - before < 30000;) {
+        TEST_ASSERT_TRUE(src->read(src, got, 1024) > 0);
+    }
+    src->close(src);
+    aka_stream_close(stream);
+}
+
 // A FLAC file cannot be taken up in the middle by a new decoder: after an
 // underrun it comes again from its top, also when it had all arrived meanwhile.
 static void test_a_flac_file_starts_over_after_an_underrun(void)
@@ -595,6 +615,7 @@ int main(void)
     RUN_TEST(test_the_simple_call);
     RUN_TEST(test_the_simple_call_fails_cleanly);
     RUN_TEST(test_a_trickle_does_not_hold_the_reader);
+    RUN_TEST(test_a_slow_station_is_not_cut);
     RUN_TEST(test_a_flac_file_starts_over_after_an_underrun);
     RUN_TEST(test_close_does_not_wait_for_the_task);
     return UNITY_END();
