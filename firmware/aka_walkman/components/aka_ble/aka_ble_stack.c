@@ -60,7 +60,7 @@ static struct {
     struct ble_store_value_sec theirs;
 } set_aside;
 
-static ble_store_write_fn *store_write; // NimBLE's, behind write_keys()
+static ble_store_write_fn *store_write; // NimBLE's, behind write_record()
 
 static int on_gap(struct ble_gap_event *event, void *arg);
 
@@ -300,28 +300,56 @@ static int on_repeat_pairing(uint16_t handle)
     return BLE_GAP_REPEAT_PAIRING_RETRY;
 }
 
-// NimBLE stores keys before it says how a pairing went, also those of one
-// without a passkey, which anyone can do. Such keys are never stored: they
-// would push out a bond, or replace one whose address they claim.
-static int write_keys(int obj_type, const union ble_store_value *value)
+static bool has_keys(const ble_addr_t *addr)
 {
-    const bool keys = obj_type == BLE_STORE_OBJ_TYPE_OUR_SEC ||
-                      obj_type == BLE_STORE_OBJ_TYPE_PEER_SEC;
-    if (keys && !value->sec.authenticated) {
-        return 0;
-    }
-    return store_write(obj_type, value);
+    union ble_store_key key = {0};
+    union ble_store_value value;
+    key.sec.peer_addr = *addr;
+    // NimBLE's read, not ble_store_read(): its lock is already held here.
+    return ble_hs_cfg.store_read_cb(BLE_STORE_OBJ_TYPE_PEER_SEC, &key, &value) == 0;
 }
 
-// NimBLE's own store of keys is full: the oldest of our list goes.
+// NimBLE stores records before it says how a pairing went, also for one without
+// a passkey, which anyone can do. Such keys are never stored, nor anything else
+// about a device without keys: records would fill the store, or replace those of
+// a device whose address they claim.
+static int write_record(int obj_type, const union ble_store_value *value)
+{
+    bool wanted = true;
+    switch (obj_type) {
+    case BLE_STORE_OBJ_TYPE_OUR_SEC:
+    case BLE_STORE_OBJ_TYPE_PEER_SEC:
+        wanted = value->sec.authenticated;
+        break;
+    case BLE_STORE_OBJ_TYPE_CCCD:
+        wanted = has_keys(&value->cccd.peer_addr);
+        break;
+    case BLE_STORE_OBJ_TYPE_CSFC:
+        wanted = has_keys(&value->csfc.peer_addr);
+        break;
+    case BLE_STORE_OBJ_TYPE_PEER_ADDR:
+        wanted = has_keys(&value->rpa_rec.peer_addr);
+        break;
+    default:
+        break; // nothing about another device
+    }
+    return wanted ? store_write(obj_type, value) : 0;
+}
+
+// NimBLE's store is full. Only for keys is room made: the oldest of our list
+// goes. Any other record is left out, because NimBLE's own way of making room
+// unpairs a device.
 static int on_store_status(struct ble_store_status_event *event, void *arg)
 {
-    const bool keys = event->event_code == BLE_STORE_EVENT_OVERFLOW &&
-                      (event->overflow.obj_type == BLE_STORE_OBJ_TYPE_OUR_SEC ||
-                       event->overflow.obj_type == BLE_STORE_OBJ_TYPE_PEER_SEC);
-    const aka_ble_bonds_t bonds = keys ? aka_ble_store_bonds() : (aka_ble_bonds_t){0};
-    if (bonds.count == 0) {
-        return ble_store_util_status_rr(event, arg);
+    (void)arg;
+    if (event->event_code != BLE_STORE_EVENT_OVERFLOW) {
+        return 0; // nearly full: go on
+    }
+    const bool keys = event->overflow.obj_type == BLE_STORE_OBJ_TYPE_OUR_SEC ||
+                      event->overflow.obj_type == BLE_STORE_OBJ_TYPE_PEER_SEC;
+    const aka_ble_bonds_t bonds = aka_ble_store_bonds();
+    if (!keys || bonds.count == 0) {
+        return BLE_HS_ESTORE_CAP;
     }
     char text[AKA_BLE_ADDR_TEXT_BYTES];
     aka_ble_addr_format(&bonds.addr[0], text);
@@ -579,7 +607,7 @@ esp_err_t aka_ble_stack_start(void)
     const int rc = aka_ble_gatt_register();
     ble_store_config_init();
     store_write = ble_hs_cfg.store_write_cb;
-    ble_hs_cfg.store_write_cb = write_keys;
+    ble_hs_cfg.store_write_cb = write_record;
     if (rc != 0) {
         ESP_LOGE(TAG, "services rc=%d", rc);
         release();

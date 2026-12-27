@@ -42,8 +42,9 @@ remove the player on that device too.
 A forgotten device is disconnected at once and has to pair again.
 
 A device that has lost its side of a pairing can simply pair again, with a new
-passkey; the old pairing stays on the player until the new one has succeeded.
-Keys from a pairing without a passkey are never stored.
+passkey; the old pairing stays on the player until the new one has succeeded
+(if the player loses power in the middle of that new pairing, pair again).
+Nothing from a pairing without a passkey is stored.
 
 Anyone within range can connect while Bluetooth is on and make the passkey
 screen appear. Without the passkey they get no further: the update service
