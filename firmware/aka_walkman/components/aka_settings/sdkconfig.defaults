@@ -1,0 +1,5 @@
+# Writing settings never blocks the audio task (ticket 025, NFR-1). A flash
+# write turns the flash cache off, which stalls every task that runs from flash
+# or reads PSRAM, for tens of milliseconds when NVS erases a page. With code and
+# constants run from PSRAM the cache stays on.
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y

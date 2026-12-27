@@ -1,0 +1,12 @@
+# UI task free stack with Settings, About and the reset popup opened (6144 byte stack)
+probe: int_free=127363 int_largest=46080 int_min=86608 psram_free=11256336 psram_largest=11010048 ui_stack_free=4000 settings_stack_free=3832
+I (4945) ui: screen=menu
+I (6924) ui: screen=settings
+I (13923) settings: ui stack free=2448
+I (13923) ui: screen=settings_about
+probe: int_free=127363 int_largest=46080 int_min=86608 psram_free=11256336 psram_largest=11010048 ui_stack_free=2448 settings_stack_free=3832
+I (16925) ui: screen=settings
+probe: int_free=127363 int_largest=46080 int_min=86608 psram_free=11256336 psram_largest=11010048 ui_stack_free=2448 settings_stack_free=3832
+I (23932) settings: ui stack free=2448
+I (23932) ui: screen=home
+probe: int_free=127363 int_largest=46080 int_min=86608 psram_free=11256336 psram_largest=11010048 ui_stack_free=2448 settings_stack_free=3832

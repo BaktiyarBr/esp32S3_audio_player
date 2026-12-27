@@ -1,0 +1,53 @@
+$ export HWLOG_LOCK_TIMEOUT=1200; firmware/aka_walkman/tools/hwlog.sh -f 14 "settings set backlight 70" "settings get backlight" "settings get nosuchkey"
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1513) main_task: Calling app_main()
+I (1517) core: module events init rc=ESP_OK
+I (1523) core: assets mounted files=1
+I (1524) core: module assets init rc=ESP_OK
+I (1528) core: module aka_sd init rc=ESP_OK
+I (1532) SD_HOST: src_freq_hz: 160000000
+W (1577) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1578) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1580) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1584) core: module aka_sd_mount init rc=ESP_OK
+I (1601) core: module lcd init rc=ESP_OK
+I (1602) core: module power init rc=ESP_OK
+I (1603) core: module input init rc=ESP_OK
+I (1646) cs43131: id=0x43131 rev=A1
+I (1662) core: module cs43131 init rc=ESP_OK
+I (1662) core: module aka_library init rc=ESP_OK
+I (1665) lib: loaded tracks=33
+I (1665) core: module aka_library_load init rc=ESP_OK
+I (1667) audio: ring_kb=4096 psram=1 feed core=1
+I (1671) core: module audio init rc=ESP_OK
+I (1675) core: module ui init rc=ESP_OK
+I (1678) core: module aka_player init rc=ESP_OK
+I (1684) dsp: vol=30 db=-30.0
+I (1685) core: module aka_dsp init rc=ESP_OK
+I (1694) settings: restored volume=19
+I (1694) core: module aka_settings init rc=ESP_OK
+I (1697) core: module aka_screen_settings init rc=ESP_OK
+I (1753) play: start file=/sdcard/test/flac_192000_24_long.flac rate=192000 bits=24
+I (1753) play: event track changed
+I (1753) play: event started
+I (1933) play: event paused
+I (1940) play: seek ms=54267
+I (2868) settings: resume file=/sdcard/test/flac_192000_24_long.flac pos_ms=54267
+I (2868) settings: resume state=paused
+I (2868) settings: task stack free=3832
+I (2871) core: module aka_settings_resume init rc=ESP_OK
+I (2876) core: module power_monitor init rc=ESP_OK
+I (2881) core: module console init rc=ESP_OK
+I (2881) aka_walkman: fw=f894989 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2882) aka_walkman: boot ok
+I (2882) main_task: Returned from app_main()
+aka> settings set backlight 70
+settings: backlight=70
+OK
+aka> settings get backlight
+settings: backlight=70
+OK
+aka> settings get nosuchkey
+ERR unknown key
+aka> 
+exit=0
