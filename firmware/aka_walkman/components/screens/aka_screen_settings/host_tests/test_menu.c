@@ -16,6 +16,11 @@ AKA_SETTING_ITEM(test_flag, "Added", 500);
 AKA_SETTING(test_pin, INT, 0, 0, 9999, AKA_SETTING_SECRET);
 AKA_SETTING_ITEM(test_pin, "Pin", 510);
 
+// Stands in for the hidden animation.
+static void secret_draw(void) {}
+static const aka_screen_ops_t SECRET_OPS = {.draw = secret_draw};
+AKA_SCREEN(animation, SECRET_OPS);
+
 static int stack_logs;
 
 void aka_screen_settings_port_watch(bool visible) { (void)visible; }
@@ -187,6 +192,31 @@ static void test_about_shows_the_version(void)
     fake_ui_assert_golden("settings_about.txt");
 }
 
+static void test_the_code_on_about_opens_the_hidden_screen(void)
+{
+    go_to("settings_about");
+    push_knob();
+    turn(1);
+    turn(1);
+    turn(-1);
+    turn(-1);
+    for (int i = 0; i < 2; i++) {
+        fake_ui_key(AKA_KEY_MX2, AKA_KEY_PRESS, 0);
+        fake_ui_key(AKA_KEY_MX2, AKA_KEY_RELEASE, 0);
+        fake_ui_key(AKA_KEY_MX3, AKA_KEY_PRESS, 0);
+        fake_ui_key(AKA_KEY_MX3, AKA_KEY_RELEASE, 0);
+    }
+    fake_ui_key(AKA_KEY_MX1, AKA_KEY_PRESS, 0);
+    fake_ui_key(AKA_KEY_MX1, AKA_KEY_RELEASE, 0);
+    TEST_ASSERT_EQUAL_STRING("settings_about", top());
+    push_knob();
+    TEST_ASSERT_EQUAL_STRING("animation", top());
+    click_back();
+    TEST_ASSERT_EQUAL_STRING("settings_about", top());
+    click_back();
+    TEST_ASSERT_EQUAL_STRING("settings", top());
+}
+
 static void test_factory_reset_asks_first(void)
 {
     go_to("factory_reset");
@@ -226,6 +256,7 @@ int main(void)
     RUN_TEST(test_the_menu_offers_fixed_steps);
     RUN_TEST(test_a_secret_number_is_not_shown_or_changed);
     RUN_TEST(test_about_shows_the_version);
+    RUN_TEST(test_the_code_on_about_opens_the_hidden_screen);
     RUN_TEST(test_factory_reset_asks_first);
     RUN_TEST(test_a_value_that_cannot_be_kept_says_so);
     return UNITY_END();

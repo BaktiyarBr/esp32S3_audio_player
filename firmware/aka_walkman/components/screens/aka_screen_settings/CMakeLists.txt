@@ -1,4 +1,5 @@
 idf_component_register(SRCS
+        aka_konami.c
         aka_screen_settings.c
         aka_screen_settings_idf.c
         aka_screen_settings_values.c
