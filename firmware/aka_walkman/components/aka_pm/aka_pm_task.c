@@ -65,6 +65,7 @@ static struct {
     uint32_t input_ms;
     unsigned actions;
     bool relight; // the backlight was set by somebody else
+    bool charge_changed; // auto-off may count again
     bool wifi;
     bool other_mode;
     aka_pm_battery_t battery;
@@ -182,6 +183,9 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         break;
     case AKA_EVENT_CHARGE_CHANGED:
         on_battery_event((aka_event_id_t)id, data);
+        portENTER_CRITICAL(&mux);
+        inbox.charge_changed = true; // ends a light sleep
+        portEXIT_CRITICAL(&mux);
         if (((const aka_event_charge_t *)data)->state == AKA_CHARGE_CHARGING) {
             user_input(); // plugged in
         }
@@ -363,6 +367,7 @@ static void battery_actions(uint32_t now)
     // A warning that was cancelled before it was seen does not pause.
     if ((actions & DO_WARN) && counting) {
         ESP_LOGW(TAG, "battery critical, power off in %d s", AKA_PM_COUNTDOWN_MS / 1000);
+        user_input(); // also for one that a reading started: light the screen
         pause_playback();
         (void)aka_ui_toast("BATTERY CRITICAL");
     }
@@ -413,6 +418,7 @@ static bool take_input(bool *relight)
     const uint32_t input_ms = inbox.input_ms;
     *relight = *relight || inbox.relight;
     inbox.relight = false;
+    inbox.charge_changed = false; // seen by this tick
     portEXIT_CRITICAL(&mux);
     if (inputs == run.inputs_seen) {
         return false;
@@ -509,19 +515,13 @@ static void auto_off(uint32_t now)
 
 // ---------------- light sleep ----------------
 
-static bool console_holds(uint32_t now)
-{
-    uint32_t last = 0;
-    return aka_pm_console_seen(&last) && now - last < CONSOLE_HOLD_MS;
-}
-
 // NULL if the chip may sleep now.
-static const char *awake_reason(uint32_t now)
+static const char *awake_reason(void)
 {
     if (run.machine.state != AKA_PM_IDLE_SLEEP) {
         return "not idle";
     }
-    if (console_holds(now)) {
+    if (aka_pm_console_holds(CONSOLE_HOLD_MS)) {
         return "console";
     }
     if (!aka_pm_dac_is_down() && aka_pm_port_dac_snapshot().on) {
@@ -536,11 +536,12 @@ static bool keep_sleeping(void)
 {
     const uint32_t now = now_ms();
     portENTER_CRITICAL(&mux);
-    const bool news = inbox.inputs != run.inputs_seen || inbox.actions != 0;
+    const bool news =
+        inbox.inputs != run.inputs_seen || inbox.actions != 0 || inbox.charge_changed;
     const uint32_t autooff_at = shown.autooff_at_ms;
     portEXIT_CRITICAL(&mux);
     const bool due = autooff_at != AKA_PM_NEVER && (int32_t)(now - autooff_at) >= 0;
-    return !news && !due && may_sleep() && awake_reason(now) == NULL;
+    return !news && !due && may_sleep() && awake_reason() == NULL;
 }
 
 static void show_awake(const char *reason)
@@ -557,7 +558,7 @@ static void show_awake(const char *reason)
 
 static void sleep_if_idle(void)
 {
-    const char *reason = awake_reason(now_ms());
+    const char *reason = awake_reason();
     show_awake(reason);
     if (reason != NULL) {
         return;

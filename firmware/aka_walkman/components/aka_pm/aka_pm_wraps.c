@@ -111,10 +111,14 @@ void aka_pm_console_note(void)
     atomic_store(&console_used, true);
 }
 
-bool aka_pm_console_seen(uint32_t *last_ms)
+bool aka_pm_console_holds(uint32_t hold_ms)
 {
-    *last_ms = atomic_load(&console_running) ? aka_pm_port_now_ms() : atomic_load(&console_ms);
-    return atomic_load(&console_used);
+    if (atomic_load(&console_running)) {
+        return true;
+    }
+    // Read before the clock, so that it is never later than now.
+    const uint32_t last = atomic_load(&console_ms);
+    return atomic_load(&console_used) && aka_pm_port_now_ms() - last < hold_ms;
 }
 
 bool aka_pm_console_boost(void)

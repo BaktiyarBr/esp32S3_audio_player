@@ -36,9 +36,9 @@ typedef struct {
 } aka_pm_locks_t;
 aka_pm_locks_t aka_pm_locks(bool print);
 
-// The console: when the last line or wake-up byte came in (wraps with the
-// millisecond clock), and whether any has since boot.
-bool aka_pm_console_seen(uint32_t *last_ms);
+// Whether the console holds off sleep: a command runs, or the last line or
+// wake-up byte is less than `hold_ms` old.
+bool aka_pm_console_holds(uint32_t hold_ms);
 void aka_pm_console_note(void);
 bool aka_pm_console_boost(void); // a benchmark runs
 // The volume limit of a low battery, on every way to the volume.
