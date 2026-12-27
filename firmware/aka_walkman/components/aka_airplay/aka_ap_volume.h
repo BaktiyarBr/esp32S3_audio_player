@@ -4,7 +4,9 @@
 // - for AKA_AP_VOLUME_GUARD_MS after a sender connects or starts to play, it can
 //   only turn the volume down;
 // - after that, down is at once and up takes AKA_AP_VOLUME_RISE_PER_S a second;
-// - a change made on the player itself ends what the sender asked for;
+// - a change made on the player itself ends what the sender asked for; if it
+//   goes up it is the user's own level, if it goes down it never makes that one
+//   louder (it may be the low-battery limit that lowered a sender's level);
 // - on leaving the mode, the volume goes back to where the player's user had it
 //   if the sender left it louder.
 //
@@ -40,8 +42,14 @@ aka_ap_volume_t aka_ap_volume_guard(aka_ap_volume_t volume, uint32_t now_ms);
 aka_ap_volume_t aka_ap_volume_request(aka_ap_volume_t volume, int percent, int now,
                                       uint32_t now_ms);
 
-// The player's user set `percent` (which is now the player's volume).
+// What the sender asked for is not to be carried out any more.
+aka_ap_volume_t aka_ap_volume_cancel(aka_ap_volume_t volume);
+
+// The player's user set `percent` with a key (which is now the player's volume).
 aka_ap_volume_t aka_ap_volume_set_by_user(aka_ap_volume_t volume, int percent);
+
+// Takes in a volume that is not the one last seen: it was not set for the sender.
+aka_ap_volume_t aka_ap_volume_observe(aka_ap_volume_t volume, int now);
 
 // Every few tens of milliseconds. *next is what to set the player to, or -1.
 aka_ap_volume_t aka_ap_volume_step(aka_ap_volume_t volume, int now, uint32_t now_ms, int *next);

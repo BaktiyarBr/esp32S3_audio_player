@@ -41,6 +41,11 @@ aka_ap_volume_t aka_ap_volume_guard(aka_ap_volume_t volume, uint32_t now_ms)
 {
     volume.guarded = true;
     volume.guard_ms = now_ms;
+    return aka_ap_volume_cancel(volume);
+}
+
+aka_ap_volume_t aka_ap_volume_cancel(aka_ap_volume_t volume)
+{
     volume.target = -1;
     return volume;
 }
@@ -53,16 +58,23 @@ aka_ap_volume_t aka_ap_volume_set_by_user(aka_ap_volume_t volume, int percent)
     return volume;
 }
 
-// A volume that is not the one last seen was set on the player.
-static aka_ap_volume_t observe(aka_ap_volume_t volume, int now)
+aka_ap_volume_t aka_ap_volume_observe(aka_ap_volume_t volume, int now)
 {
-    return now == volume.seen ? volume : aka_ap_volume_set_by_user(volume, now);
+    if (now == volume.seen) {
+        return volume;
+    }
+    if (now > volume.seen) {
+        return aka_ap_volume_set_by_user(volume, now);
+    }
+    volume.user = now < volume.user ? now : volume.user;
+    volume.seen = now;
+    return aka_ap_volume_cancel(volume);
 }
 
 aka_ap_volume_t aka_ap_volume_request(aka_ap_volume_t volume, int percent, int now,
                                       uint32_t now_ms)
 {
-    volume = observe(volume, now);
+    volume = aka_ap_volume_observe(volume, now);
     int wanted = clamp(percent);
     if (volume.guarded && now_ms - volume.guard_ms < AKA_AP_VOLUME_GUARD_MS) {
         wanted = wanted < now ? wanted : now;
@@ -80,7 +92,7 @@ aka_ap_volume_t aka_ap_volume_request(aka_ap_volume_t volume, int percent, int n
 aka_ap_volume_t aka_ap_volume_step(aka_ap_volume_t volume, int now, uint32_t now_ms, int *next)
 {
     *next = -1;
-    volume = observe(volume, now);
+    volume = aka_ap_volume_observe(volume, now);
     if (volume.target < 0) {
         return volume;
     }
@@ -107,6 +119,6 @@ aka_ap_volume_t aka_ap_volume_step(aka_ap_volume_t volume, int now, uint32_t now
 
 int aka_ap_volume_leave(aka_ap_volume_t volume, int now)
 {
-    volume = observe(volume, now);
+    volume = aka_ap_volume_observe(volume, now);
     return now > volume.user ? volume.user : -1;
 }

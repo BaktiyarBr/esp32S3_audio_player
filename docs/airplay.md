@@ -91,9 +91,11 @@ leaving `task stack free=<bytes>`.
 
 - **Volume.** For 3 s after a sender connects or starts to play it can only turn
   the volume down. After that, down is at once and up takes 20 steps a second. A
-  sender that is not playing can only turn it down, and one whose place a local
-  file took cannot change it. A change on the player wins. A sender's louder
-  level is never saved, and leaving the mode goes back to the player's own.
+  sender that is not sounding (not yet playing, paused, muted) can only turn it
+  down, and one whose place a local file took cannot change it. A change on the
+  player wins. A sender's louder level is never saved; it ends when the sender
+  goes, when a local file starts and when the mode is left, each back to the
+  player's own.
 - **Keys.** Play/pause, next and previous are sent to the sender if it takes
   remote commands. If it takes none, play/pause mutes on the player only, and
   next and previous do nothing.

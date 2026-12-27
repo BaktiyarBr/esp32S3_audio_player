@@ -53,7 +53,8 @@ static esp_err_t on_set_volume(void *ctx, int percent)
 {
     (void)ctx;
     const esp_err_t err = aka_dsp_set_volume(percent);
-    return err == ESP_OK ? post(AKA_AP_MSG_USER_VOLUME, percent) : err;
+    // What was set may be less: the low-battery limit.
+    return err == ESP_OK ? post(AKA_AP_MSG_USER_VOLUME, aka_dsp_volume()) : err;
 }
 
 // ---------------- what is shown ----------------

@@ -183,6 +183,28 @@ static void network_up(void)
     aka_ap_output_hold(AKA_AP_HOLD_NETWORK, false);
 }
 
+// What the sender had asked for is not carried out in silence, to be heard
+// all at once later.
+static void cancel_rise(void)
+{
+    state.volume = aka_ap_volume_cancel(state.volume);
+}
+
+// Back to the player's own volume, if the sender left it louder.
+static void give_volume_back(void)
+{
+    const int own = aka_ap_volume_leave(state.volume, aka_dsp_volume());
+    if (own >= 0) {
+        const esp_err_t err = aka_dsp_set_volume(own);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "volume rc=%s", esp_err_to_name(err));
+            return; // the louder level is still not saved
+        }
+    }
+    cancel_rise();
+    aka_ap_wrap_volume(aka_dsp_volume(), aka_dsp_volume());
+}
+
 static void network_down(void)
 {
     if (!state.network) {
@@ -190,6 +212,7 @@ static void network_down(void)
     }
     state.network = false;
     aka_ap_output_hold(AKA_AP_HOLD_NETWORK, true);
+    cancel_rise();
     ESP_LOGW(TAG, "network lost");
 }
 
@@ -257,11 +280,12 @@ static void on_playing(void)
         aka_ap_session_state(AKA_SESSION_PLAYING, false, now_ms());
         return;
     }
-    if (resumed) {
+    if (asked) {
         aka_ap_output_hold(AKA_AP_HOLD_USER, false);
     }
     set_streaming(true);
-    aka_ap_session_state(AKA_SESSION_PLAYING, true, now_ms());
+    const bool muted = (aka_ap_output_holds() & AKA_AP_HOLD_USER) != 0;
+    aka_ap_session_state(muted ? AKA_SESSION_PAUSED : AKA_SESSION_PLAYING, true, now_ms());
 }
 
 static void on_paused(void)
@@ -274,13 +298,14 @@ static void on_paused(void)
         state.paused_ms = now_ms();
     }
     set_streaming(false);
+    cancel_rise();
     aka_ap_session_state(AKA_SESSION_PAUSED, !local_has_it(), now_ms());
     print_stats();
 }
 
 static void on_disconnected(void)
 {
-    guard_volume(); // what it had asked for ends with it
+    give_volume_back(); // what it had asked for ends with it
     if (!state.session) {
         return;
     }
@@ -297,7 +322,7 @@ static void on_disconnected(void)
 // The local player took the output from a sender (aka_ap_wrap.c): it wins.
 static void on_local_play(void)
 {
-    guard_volume(); // a rise the sender asked for was not meant for this file
+    give_volume_back(); // what the sender set was not meant for this file
     if (!state.session || !local_has_it()) {
         return;
     }
@@ -317,6 +342,7 @@ static void on_play_pause(void)
     }
     const bool hold = (aka_ap_output_holds() & AKA_AP_HOLD_USER) == 0;
     aka_ap_output_hold(AKA_AP_HOLD_USER, hold);
+    cancel_rise();
     aka_ap_session_state(hold ? AKA_SESSION_PAUSED : AKA_SESSION_PLAYING, true, now_ms());
     ESP_LOGI(TAG, "%s on the player only", hold ? "paused" : "resumed");
 }
@@ -333,14 +359,16 @@ static void skip(bool forward)
 }
 
 // The sender's slider. It may turn the player up only while it is what sounds:
-// not before it plays, and not while the local player has the output.
+// not before it plays, paused or muted, and not at all while the local player
+// has the output.
 static void on_sender_volume(int percent)
 {
     const int now = aka_dsp_volume();
     if (local_has_it()) {
         return;
     }
-    if (!state.session && percent >= now) {
+    const bool sounds = state.session && !state.paused && aka_ap_output_holds() == 0;
+    if (!sounds && percent >= now) {
         return;
     }
     state.volume = aka_ap_volume_request(state.volume, percent, now, now_ms());
@@ -375,6 +403,7 @@ static void handle(const aka_ap_msg_t *msg)
         break;
     case AKA_AP_MSG_USER_VOLUME:
         state.volume = aka_ap_volume_set_by_user(state.volume, msg->value);
+        aka_ap_wrap_volume(msg->value, msg->value);
         if (dacp_can_send()) {
             dacp_send_volume((float)msg->value);
         }
@@ -419,15 +448,15 @@ static void tick(void)
     int volume = -1;
     state.volume = aka_ap_volume_step(state.volume, aka_dsp_volume(), now, &volume);
     if (volume >= 0) {
-        aka_ap_wrap_sender_volume(volume, state.volume.user);
+        aka_ap_wrap_volume(volume, state.volume.user);
         const esp_err_t err = aka_dsp_set_volume(volume);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "volume rc=%s", esp_err_to_name(err));
         }
     }
-    if (aka_dsp_volume() == state.volume.user) {
-        aka_ap_wrap_sender_volume_gone(); // the player's own again
-    }
+    // What is there now may be less than asked for, or set on the player.
+    state.volume = aka_ap_volume_observe(state.volume, aka_dsp_volume());
+    aka_ap_wrap_volume(aka_dsp_volume(), state.volume.user);
     if (state.session && now - state.position_ms >= POSITION_MS) {
         state.position_ms = now;
         aka_ap_session_tick(now);
@@ -544,10 +573,7 @@ static void stop(void)
     set_streaming(false);
     state.session = false;
     aka_ap_session_unregister();
-    const int volume = aka_ap_volume_leave(state.volume, aka_dsp_volume());
-    if (volume < 0 || aka_dsp_set_volume(volume) == ESP_OK) {
-        aka_ap_wrap_sender_volume_gone();
-    }
+    give_volume_back();
     (void)aka_wifi_release(WIFI_REASON);
 }
 

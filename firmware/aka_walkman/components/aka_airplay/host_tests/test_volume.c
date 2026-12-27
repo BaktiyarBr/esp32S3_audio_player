@@ -134,6 +134,55 @@ static void test_a_change_on_the_player_ends_what_the_sender_asked_for(void)
     TEST_ASSERT_EQUAL_INT(5, r.player);
 }
 
+// The low-battery limit, or a step that could not be set: the present volume is
+// lower than the one asked for, and still the sender's doing.
+static void test_something_lowering_a_senders_level_does_not_make_it_the_users(void)
+{
+    rig_t r = rig(20);
+    request(&r, 100);
+    run(&r, 5000);
+    r.player = 80; // the limit
+    run(&r, 2000);
+    TEST_ASSERT_EQUAL_INT(80, r.player); // and no more steps up
+    TEST_ASSERT_EQUAL_INT(20, aka_ap_volume_leave(r.volume, r.player));
+}
+
+static void test_a_step_that_is_cut_short_ends_the_rise(void)
+{
+    rig_t r = rig(20);
+    request(&r, 100);
+    for (int i = 0; i < 100; i++) {
+        r.now_ms += TICK_MS;
+        int next = -1;
+        r.volume = aka_ap_volume_step(r.volume, r.player, r.now_ms, &next);
+        r.player = next < 0 ? r.player : next < 30 ? next : 30; // limited to 30
+        r.volume = aka_ap_volume_observe(r.volume, r.player);
+    }
+    TEST_ASSERT_EQUAL_INT(30, r.player);
+    TEST_ASSERT_EQUAL_INT(20, aka_ap_volume_leave(r.volume, r.player));
+}
+
+static void test_turning_up_on_the_player_makes_it_the_users(void)
+{
+    rig_t r = rig(20);
+    request(&r, 50);
+    run(&r, 5000);
+    r.player = 60;
+    run(&r, TICK_MS);
+    TEST_ASSERT_EQUAL_INT(-1, aka_ap_volume_leave(r.volume, r.player));
+}
+
+static void test_a_cancelled_rise_stays_where_it_was(void)
+{
+    rig_t r = rig(20);
+    request(&r, 100);
+    run(&r, 1000);
+    const int reached = r.player;
+    r.volume = aka_ap_volume_cancel(r.volume);
+    run(&r, 5000);
+    TEST_ASSERT_EQUAL_INT(reached, r.player);
+}
+
 static void test_leaving_gives_the_users_volume_back_if_louder(void)
 {
     rig_t r = rig(25);
@@ -182,6 +231,10 @@ int main(void)
     RUN_TEST(test_a_long_pause_is_not_one_large_step);
     RUN_TEST(test_down_ends_a_ramp);
     RUN_TEST(test_a_change_on_the_player_ends_what_the_sender_asked_for);
+    RUN_TEST(test_something_lowering_a_senders_level_does_not_make_it_the_users);
+    RUN_TEST(test_a_step_that_is_cut_short_ends_the_rise);
+    RUN_TEST(test_turning_up_on_the_player_makes_it_the_users);
+    RUN_TEST(test_a_cancelled_rise_stays_where_it_was);
     RUN_TEST(test_leaving_gives_the_users_volume_back_if_louder);
     RUN_TEST(test_leaving_keeps_a_quieter_volume);
     RUN_TEST(test_leaving_keeps_what_the_user_set);
