@@ -871,6 +871,24 @@ static void test_an_abandoned_wake_judges_no_reading(void)
     TEST_ASSERT_FALSE(hp.measured);
 }
 
+// Swapped headphones look unchanged after a gap in the polling: until measured
+// again, the standby is not to vouch for them.
+static void test_a_stall_unproves_the_plug_until_it_is_measured(void)
+{
+    plug();
+    run(2000);
+    TEST_ASSERT_FALSE(hp.unproven);
+    aka_hp_logic_stalled(&hp);
+    TEST_ASSERT_TRUE(hp.unproven);
+    run(1000);
+    TEST_ASSERT_TRUE(hp.unproven); // seeing it in does not help
+    TEST_ASSERT_TRUE(aka_hp_logic_measure(&hp, fake.now));
+    TEST_ASSERT_FALSE(hp.unproven);
+    fake.dac_on = false; // the standby does the watching
+    aka_hp_logic_stalled(&hp);
+    TEST_ASSERT_FALSE(hp.unproven);
+}
+
 static void test_wake_with_auto_off_keeps_the_gain_picked_by_hand(void)
 {
     fake.auto_gain = false;
@@ -953,6 +971,7 @@ int main(void)
     RUN_TEST(test_the_wake_after_a_missed_one_measures_again);
     RUN_TEST(test_an_abandoned_wake_leaves_the_profile_alone);
     RUN_TEST(test_an_abandoned_wake_judges_no_reading);
+    RUN_TEST(test_a_stall_unproves_the_plug_until_it_is_measured);
     RUN_TEST(test_new_headphones_get_the_volume_written_even_when_low);
     RUN_TEST(test_auto_off_never_leaves_an_unchosen_gain);
     return UNITY_END();

@@ -117,6 +117,7 @@ static void forget_plug(aka_hp_logic_t *hp, uint32_t now_ms)
     ESP_LOGI(TAG, "unplugged");
     hp->state = AKA_HP_OUT;
     hp->unchecked = false;
+    hp->unproven = false;
     hp->measured = false;
     hp->ohm = 0.0f;
     hp->recheck = false;
@@ -155,6 +156,7 @@ static void accept(aka_hp_logic_t *hp, float ohm)
     bool same = hp->recheck && hp->measured && aka_hp_readings_agree(hp->ohm, ohm, &unused);
     hp->state = AKA_HP_IN;
     hp->unchecked = false;
+    hp->unproven = false;
     hp->measured = true;
     hp->ohm = ohm;
     hp->recheck = false;
@@ -185,6 +187,7 @@ static void reject(aka_hp_logic_t *hp)
 {
     hp->state = AKA_HP_IN;
     hp->unchecked = false;
+    hp->unproven = false;
     hp->measured = false;
     hp->ohm = 0.0f;
     hp->recheck = false;
@@ -434,6 +437,15 @@ void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms)
         poll_out(hp, read, now_ms);
     } else {
         poll_plugged(hp, read, now_ms);
+    }
+}
+
+void aka_hp_logic_stalled(aka_hp_logic_t *hp)
+{
+    aka_cs43131_gain_t gain = AKA_CS43131_GAIN_LOW;
+    // With the DAC off or in standby, the chip does the watching.
+    if (hp->state != AKA_HP_OUT && aka_hp_port_gain_now(&gain)) {
+        hp->unproven = true;
     }
 }
 

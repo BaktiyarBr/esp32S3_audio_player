@@ -30,6 +30,7 @@ typedef struct {
     bool dac_was_off;   // the DAC lost power since the last poll
     bool recheck;       // the same plug is measured again after that
     bool unchecked;     // a wake went on without a look: measure at the next one
+    bool unproven;      // not watched all along: no standby until measured again
     bool owes_resume;   // we paused the playback and have to start it again
     bool toast_owed;    // `No headphones` was not yet shown for this playback
     uint32_t since_ms;  // start of the unbroken presence
@@ -49,6 +50,9 @@ void aka_hp_logic_wake_missed(aka_hp_logic_t *hp, uint32_t now_ms);
 // Takes note of such a wake, before anything else acts on the state from before
 // it. true: there was one.
 bool aka_hp_logic_catch_up(aka_hp_logic_t *hp, uint32_t now_ms);
+// Nobody looked at the jack for longer than a poll or so. Headphones swapped
+// meanwhile would look unchanged, so a standby must not vouch for this plug.
+void aka_hp_logic_stalled(aka_hp_logic_t *hp);
 // `hp measure`: measures again now. false: nothing plugged in, or not settled.
 bool aka_hp_logic_measure(aka_hp_logic_t *hp, uint32_t now_ms);
 // The `gain` or `gain_auto` setting has changed.

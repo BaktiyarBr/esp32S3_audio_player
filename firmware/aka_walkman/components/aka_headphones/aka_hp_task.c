@@ -187,6 +187,11 @@ void aka_hp_task_wake(bool same_plug)
 
 static void serve_wake(aka_hp_logic_t *hp)
 {
+    // An earlier wake that was given up on is noted first: left pending, it
+    // would hold this one at low gain.
+    if (aka_hp_task_take_missed()) {
+        aka_hp_logic_wake_missed(hp, now_ms());
+    }
     int step = WAKE_ASKED;
     if (atomic_compare_exchange_strong(&wake_step, &step, WAKE_AT_WORK)) {
         const uint32_t from = now_ms();
@@ -194,6 +199,7 @@ static void serve_wake(aka_hp_logic_t *hp)
         ESP_LOGI(TAG, "wake: ready after %u ms, volume=%d", (unsigned)(now_ms() - from),
                  aka_hp_port_volume());
         aka_hp_dsd_report_unmute();
+        atomic_store(&polled_ms, now_ms()); // the wake was a look at the jack
         if (atomic_exchange(&wake_step, WAKE_NONE) == WAKE_AT_WORK) {
             xSemaphoreGive(woken);
         }
@@ -318,11 +324,15 @@ static void headphones_task(void *arg)
         (void)aka_hp_logic_catch_up(&hp, now_ms()); // the wait may have run out
         serve(&hp);
         if ((int32_t)(now_ms() - next_poll) >= 0) {
+            if (!aka_hp_task_polled_lately()) {
+                aka_hp_logic_stalled(&hp); // before the poll finds a plug "still" in
+            }
             aka_hp_logic_poll(&hp, now_ms());
             atomic_store(&polled_ms, now_ms());
             next_poll = now_ms() + AKA_HP_POLL_MS;
         }
-        aka_hp_standby_plugged(hp.state == AKA_HP_IN && !hp.recheck && !hp.unchecked);
+        aka_hp_standby_plugged(hp.state == AKA_HP_IN && !hp.recheck && !hp.unchecked &&
+                               !hp.unproven);
         show_gain(&hp);
         if (!stack_logged && hp.state == AKA_HP_IN) {
             stack_logged = true;
