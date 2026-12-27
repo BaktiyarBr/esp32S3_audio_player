@@ -18,6 +18,7 @@
 #define RADIO_MS 30000u   // for Wi-Fi and the station
 #define STALLED_MS 30000u // playing without sound
 #define ENDED_MS 1500u    // stopped: the source is over
+#define HELD_MS 8000u     // longer than the headphone rules take to measure
 #define SHORT_MS 3000u    // a source that ends this fast is broken
 #define UNPLUGGED_MS 2000u // shorter is the DAC finding its bearings
 #define RESTORE_MS 1000u
@@ -48,6 +49,7 @@ static void begin_attempt(aka_clock_attempt_t attempt, uint64_t now)
     ring()->phase = AKA_CLOCK_RING_STARTING;
     ring()->started = false;
     ring()->heard = false;
+    ring()->pulled = false;
     ring()->stage_ms = now;
     aka_clock_port_silence(false);
 }
@@ -191,14 +193,15 @@ static void fade(uint64_t now)
     ESP_LOGI(TAG, "fade step=%d vol=%d", step, ring()->level);
 }
 
-// The headphone rules pause when the plug comes out and leave it so. A key
-// snoozes an alarm, so nobody chose this pause: the alarm goes on.
-static void restart_if_paused(uint64_t now)
+// From now on no more than the safe level: headphones may be new in the ears.
+static void cap_at_safe_level(void)
 {
-    aka_clock_player_t player;
-    aka_clock_port_player(&player);
-    if (ring()->phase == AKA_CLOCK_RING_ON && player.state == AKA_CLOCK_PAUSED) {
-        begin_attempt(ring()->attempt, now);
+    const int safe = aka_clock_port_start_volume();
+    ring()->new_plug = true;
+    ring()->target = ring()->target < safe ? ring()->target : safe;
+    if (aka_clock_port_volume() > ring()->target) {
+        (void)aka_clock_port_set_volume(ring()->target);
+        ring()->level = aka_clock_port_volume();
     }
 }
 
@@ -211,6 +214,7 @@ static void watch_plug(uint64_t now)
         return;
     }
     if (plug == 0) {
+        ring()->pulled = ring()->phase == AKA_CLOCK_RING_ON;
         if (!ring()->absent) {
             ring()->absent = true;
             ring()->absent_ms = now;
@@ -222,16 +226,13 @@ static void watch_plug(uint64_t now)
     }
     ring()->absent = false;
     if (ring()->plug == 0) {
-        const int safe = aka_clock_port_start_volume();
-        ring()->new_plug = true;
-        ring()->target = ring()->target < safe ? ring()->target : safe;
         // During a snooze the volume is the user's: the cap is for later.
-        if (ring()->phase != AKA_CLOCK_RING_SNOOZED) {
-            if (aka_clock_port_volume() > ring()->target) {
-                (void)aka_clock_port_set_volume(ring()->target);
-                ring()->level = aka_clock_port_volume();
-            }
-            restart_if_paused(now);
+        if (ring()->phase == AKA_CLOCK_RING_SNOOZED) {
+            const int safe = aka_clock_port_start_volume();
+            ring()->new_plug = true;
+            ring()->target = ring()->target < safe ? ring()->target : safe;
+        } else {
+            cap_at_safe_level();
         }
         ESP_LOGI(TAG, "headphones in, not above vol=%d", ring()->target);
     }
@@ -249,8 +250,16 @@ static void watch_sound(uint64_t now)
         ring()->sound_ms = now;
         return;
     }
-    if (player.state == AKA_CLOCK_PAUSED) {
-        ring()->sound_ms = now; // the headphone rules, the console: wait
+    // Held by the headphone rules after a pulled plug, which they leave so. Any
+    // key snoozes, so nobody chose it: the source starts over, at the safe level.
+    // A station is held where only the silence shows it.
+    const bool paused = player.state == AKA_CLOCK_PAUSED;
+    if (paused || (ring()->pulled && player.state == AKA_CLOCK_PLAYING)) {
+        if (now - ring()->sound_ms >= HELD_MS) {
+            ring()->pulled = false;
+            cap_at_safe_level();
+            begin_attempt(ring()->attempt, now);
+        }
         return;
     }
     const uint32_t limit = player.state == AKA_CLOCK_STOPPED ? ENDED_MS : STALLED_MS;

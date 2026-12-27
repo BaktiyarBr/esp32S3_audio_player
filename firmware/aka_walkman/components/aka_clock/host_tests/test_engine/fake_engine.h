@@ -32,6 +32,7 @@ typedef struct {
     int silences;
     int leaves; // silences after which nothing else follows
     bool unpausable;
+    bool held; // playing, but nothing is put out
     int dac_ups;
     bool awake;
     bool wifi;

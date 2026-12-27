@@ -457,10 +457,12 @@ static void test_what_cannot_be_paused_stays_silent(void)
     fake_start(UTC, TUESDAY_0659);
     playing();
     fake.unpausable = true; // a computer's sound
+    fake.power_off_setting = true;
     fake.volume = 80;
     TEST_ASSERT_EQUAL(ESP_OK, aka_clock_core_sleep_minutes(1));
     fake_run_ms(5 * MIN);
     TEST_ASSERT_EQUAL(0, fake.volume);
+    TEST_ASSERT_EQUAL(0, fake.power_offs);
     fake.player.state = AKA_CLOCK_STOPPED;
     fake_run_ms(2 * SEC);
     TEST_ASSERT_EQUAL(80, fake.volume);
@@ -480,19 +482,46 @@ static void test_headphones_that_go_in_during_a_snooze(void)
     TEST_ASSERT_EQUAL(30, fake.volume);
 }
 
-static void test_a_plug_that_comes_back_goes_on(void)
+static void test_a_pulled_plug_does_not_silence_the_alarm(void)
 {
     fake_start(UTC, TUESDAY_0659);
     fake_alarm(0, "07:00", "daily", TRACK, 80);
     fake_run_ms(2 * MIN + 30 * SEC);
     fake.plug = 0;
     fake.player.state = AKA_CLOCK_PAUSED; // the headphone rules
-    fake_run_ms(MIN);
-    TEST_ASSERT_EQUAL(1, fake.starts);
-    fake.plug = 1;
     fake_run_ms(5 * SEC);
+    TEST_ASSERT_EQUAL(1, fake.starts);
+    fake_run_ms(MIN);
     TEST_ASSERT_EQUAL(2, fake.starts);
     TEST_ASSERT_EQUAL(30, fake.volume_at_start[1]);
+    fake.plug = 1;
+    fake_run_ms(MIN);
+    TEST_ASSERT_EQUAL(30, fake.volume);
+}
+
+static void test_a_plug_pulled_for_a_moment(void)
+{
+    fake_start(UTC, TUESDAY_0659);
+    fake_alarm(0, "07:00", "daily", TRACK, 80);
+    fake_run_ms(2 * MIN + 30 * SEC);
+    fake.player.state = AKA_CLOCK_PAUSED; // over before the clock looked
+    fake_run_ms(20 * SEC);
+    TEST_ASSERT_EQUAL(2, fake.starts);
+    TEST_ASSERT_EQUAL(30, fake.volume_at_start[1]);
+}
+
+static void test_a_station_held_by_the_headphone_rules(void)
+{
+    fake_start(UTC, TUESDAY_0659);
+    fake_alarm(0, "07:00", "daily", "radio:News", 30);
+    fake_run_ms(2 * MIN);
+    fake.plug = 0;
+    fake.held = true;
+    fake_run_ms(SEC);
+    fake.plug = 1;
+    fake_run_ms(12 * SEC);
+    TEST_ASSERT_EQUAL(2, fake.starts);
+    TEST_ASSERT_EQUAL_STRING("radio:News", fake.started[1]);
 }
 
 static void test_radio_mode_is_left_at_the_end_only(void)
@@ -576,7 +605,9 @@ int main(void)
     RUN_TEST(test_an_alarm_during_a_sleep_fade_is_not_louder_first);
     RUN_TEST(test_what_cannot_be_paused_stays_silent);
     RUN_TEST(test_headphones_that_go_in_during_a_snooze);
-    RUN_TEST(test_a_plug_that_comes_back_goes_on);
+    RUN_TEST(test_a_pulled_plug_does_not_silence_the_alarm);
+    RUN_TEST(test_a_plug_pulled_for_a_moment);
+    RUN_TEST(test_a_station_held_by_the_headphone_rules);
     RUN_TEST(test_radio_mode_is_left_at_the_end_only);
     RUN_TEST(test_local_seven_across_the_spring_change);
     RUN_TEST(test_local_seven_across_the_autumn_change);

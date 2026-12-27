@@ -115,7 +115,8 @@ static void finish(uint64_t now)
     sleeper()->fading = false;
     sleeper()->mode = AKA_CLOCK_SLEEP_OFF;
     ESP_LOGI(TAG, "stopped");
-    if (!aka_clock_port_sleep_power_off()) {
+    // A sound that goes on is a computer's: it is not switched off under it.
+    if (!paused || !aka_clock_port_sleep_power_off()) {
         return;
     }
     // Switched off there is no clock: an alarm would be lost.

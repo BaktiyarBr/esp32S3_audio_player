@@ -43,6 +43,7 @@ typedef struct {
     int plug;             // as last seen: 1, 0 or unknown
     uint64_t absent_ms;   // since when none were in
     bool absent;
+    bool pulled; // the plug was out while it sounded
 } aka_clock_ring_state_t;
 
 typedef struct {

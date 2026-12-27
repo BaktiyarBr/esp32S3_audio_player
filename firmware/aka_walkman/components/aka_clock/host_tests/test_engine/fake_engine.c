@@ -76,6 +76,7 @@ esp_err_t aka_clock_port_start(const char *source)
     if (begins(source, fake.failing)) {
         return ESP_ERR_NOT_FOUND;
     }
+    fake.held = false;
     fake.player.state = begins(source, fake.silent) ? AKA_CLOCK_STOPPED : AKA_CLOCK_PLAYING;
     return ESP_OK;
 }
@@ -122,7 +123,7 @@ static void step(void)
 {
     fake.now_ms += STEP_MS;
     if (fake.player.state == AKA_CLOCK_PLAYING) {
-        fake.frames += 24000;
+        fake.frames += fake.held ? 0 : 24000;
         fake.player.position_ms += STEP_MS;
         fake.loudest = fake.volume > fake.loudest ? fake.volume : fake.loudest;
     }
