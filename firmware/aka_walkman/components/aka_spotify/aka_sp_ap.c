@@ -4,6 +4,7 @@
 #include "aka_sp_ap.h"
 #include "aka_sp_crypto.h"
 #include "aka_sp_dh.h"
+#include "aka_sp_mem.h"
 #include "aka_sp_pb.h"
 
 #define HEADER_BYTES 3
@@ -191,7 +192,7 @@ bool aka_sp_ap_handshake(aka_sp_ap_t *ap, const aka_sp_io_t *io, uint8_t *buffer
 {
     *error_code = -1;
     *ap = (aka_sp_ap_t){.io = *io, .buffer = buffer};
-    exchange_t *x = malloc(sizeof(*x)); // too big for a stack
+    exchange_t *x = aka_sp_malloc(sizeof(*x)); // too big for a stack
     if (x == NULL) {
         return false;
     }

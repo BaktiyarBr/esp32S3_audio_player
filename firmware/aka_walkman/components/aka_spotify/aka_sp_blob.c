@@ -6,6 +6,7 @@
 
 #include "aka_sp_blob.h"
 #include "aka_sp_crypto.h"
+#include "aka_sp_mem.h"
 #include "aka_sp_text.h"
 
 #define IV_BYTES 16
@@ -171,7 +172,7 @@ bool aka_sp_blob_decode(const uint8_t *shared, size_t shared_len, const char *bl
         return false;
     }
     // Too big for a task's stack.
-    work_t *work = malloc(sizeof(*work));
+    work_t *work = aka_sp_malloc(sizeof(*work));
     if (work == NULL) {
         return false;
     }

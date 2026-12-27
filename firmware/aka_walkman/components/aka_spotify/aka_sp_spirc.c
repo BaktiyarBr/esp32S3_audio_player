@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "aka_sp_mem.h"
 #include "aka_sp_pb.h"
 #include "aka_sp_spirc.h"
 #include "aka_sp_text.h"
@@ -111,8 +112,8 @@ bool aka_sp_tracks_take(aka_sp_tracks_t *tracks, const uint8_t *state, size_t le
     if (reader.bad) {
         return false;
     }
-    tracks->data = malloc(bytes > 0 ? bytes : 1);
-    tracks->starts = malloc((count + 1) * sizeof(tracks->starts[0]));
+    tracks->data = aka_sp_malloc(bytes > 0 ? bytes : 1);
+    tracks->starts = aka_sp_malloc((count + 1) * sizeof(tracks->starts[0]));
     if (tracks->data == NULL || tracks->starts == NULL) {
         aka_sp_tracks_free(tracks);
         return false;

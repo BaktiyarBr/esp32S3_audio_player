@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "aka_sp_jpeg.h"
+#include "aka_sp_mem.h"
 #include "rom/tjpgd.h"
 
 #define POOL_BYTES 4096
@@ -49,8 +50,8 @@ static UINT take(JDEC *decoder, void *bitmap, JRECT *rect)
 
 bool aka_sp_jpeg_cover(const uint8_t *jpeg, size_t len, uint8_t bits[AKA_SP_COVER_BYTES])
 {
-    uint8_t *pool = malloc(POOL_BYTES);
-    uint8_t *gray = malloc(SIDE_MAX * SIDE_MAX);
+    uint8_t *pool = aka_sp_malloc(POOL_BYTES);
+    uint8_t *gray = aka_sp_malloc(SIDE_MAX * SIDE_MAX);
     decode_t d = {.data = jpeg, .len = len, .gray = gray};
     JDEC decoder;
     bool ok = pool != NULL && gray != NULL

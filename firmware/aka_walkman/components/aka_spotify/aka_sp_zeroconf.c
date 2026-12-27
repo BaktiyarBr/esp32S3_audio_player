@@ -11,6 +11,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "aka_sp_mem.h"
 #include "aka_sp_text.h"
 #include "aka_sp_zeroconf.h"
 
@@ -253,7 +254,7 @@ size_t aka_sp_zc_respond(const aka_sp_identity_t *identity, const char *data, si
     if (!request.post) {
         return refuse(out, size, "405 Method Not Allowed");
     }
-    form_t *form = calloc(1, sizeof(*form)); // too big for the stack
+    form_t *form = aka_sp_calloc(1, sizeof(*form)); // too big for the stack
     if (form == NULL) {
         return refuse(out, size, "503 Service Unavailable");
     }
@@ -360,7 +361,7 @@ bool aka_sp_zc_serve(int listener, const aka_sp_identity_t *identity, uint32_t w
     bool got = false;
     const int len = receive(fd, request);
     if (len != 0) {
-        char *out = malloc(AKA_SP_ZC_RESPONSE_MAX);
+        char *out = aka_sp_malloc(AKA_SP_ZC_RESPONSE_MAX);
         if (out != NULL) {
             const size_t n =
                 len > 0 ? aka_sp_zc_respond(identity, request, (size_t)len, out,

@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "aka_sp_mercury.h"
+#include "aka_sp_mem.h"
 #include "aka_sp_pb.h"
 
 #define FLAG_PARTIAL 2
@@ -106,7 +107,7 @@ static bool append(aka_sp_mercury_slot_t *slot, const uint8_t *data, size_t len,
     }
     if (slot->len + len > slot->size) {
         const size_t size = (slot->len + len + GROWTH - 1) / GROWTH * GROWTH;
-        uint8_t *grown = realloc(slot->data, size);
+        uint8_t *grown = aka_sp_realloc(slot->data, size);
         if (grown == NULL) {
             return false;
         }

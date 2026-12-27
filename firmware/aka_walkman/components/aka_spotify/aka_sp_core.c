@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "aka_sp_core_priv.h"
+#include "aka_sp_mem.h"
 #include "aka_sp_text.h"
 #include "esp_log.h"
 
@@ -320,15 +321,15 @@ static void receive(aka_sp_core_t *core, uint32_t wait_ms)
 aka_sp_core_t *aka_sp_core_new(const aka_sp_port_t *port, const char *device_id,
                                const char *name)
 {
-    aka_sp_core_t *core = calloc(1, sizeof(*core));
+    aka_sp_core_t *core = aka_sp_calloc(1, sizeof(*core));
     if (core == NULL) {
         return NULL;
     }
     // Big blocks: malloc gives them from PSRAM.
-    core->packet = malloc(AKA_SP_AP_BUFFER_BYTES);
-    core->frame = malloc(AKA_SP_FRAME_BYTES);
-    core->request = malloc(AKA_SP_AP_PAYLOAD_MAX);
-    core->reply = malloc(AKA_SP_REPLY_BYTES);
+    core->packet = aka_sp_malloc(AKA_SP_AP_BUFFER_BYTES);
+    core->frame = aka_sp_malloc(AKA_SP_FRAME_BYTES);
+    core->request = aka_sp_malloc(AKA_SP_AP_PAYLOAD_MAX);
+    core->reply = aka_sp_malloc(AKA_SP_REPLY_BYTES);
     core->port = *port;
     if (core->packet == NULL || core->frame == NULL || core->request == NULL
         || core->reply == NULL) {

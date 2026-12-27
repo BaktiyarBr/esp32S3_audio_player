@@ -4,6 +4,7 @@
 
 #include "aka_sp_audio.h"
 #include "aka_sp_crypto.h"
+#include "aka_sp_mem.h"
 
 #define WAIT_SLICE_MS 20
 #define RETRY_MS 500
@@ -265,8 +266,8 @@ static void src_close(aka_src_t *src)
 aka_sp_audio_t *aka_sp_audio_new(const aka_sp_audio_io_t *io,
                                  const uint8_t key[AKA_SP_KEY_BYTES])
 {
-    aka_sp_audio_t *audio = calloc(1, sizeof(*audio));
-    uint8_t *data = malloc((size_t)AKA_SP_CHUNKS * AKA_SP_CHUNK_BYTES); // PSRAM, by size
+    aka_sp_audio_t *audio = aka_sp_calloc(1, sizeof(*audio));
+    uint8_t *data = aka_sp_malloc((size_t)AKA_SP_CHUNKS * AKA_SP_CHUNK_BYTES); // PSRAM, by size
     if (audio == NULL || data == NULL) {
         free(audio);
         free(data);

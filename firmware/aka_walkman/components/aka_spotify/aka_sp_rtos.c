@@ -14,6 +14,7 @@
 #include "aka_sp_core.h"
 #include "aka_sp_crypto.h"
 #include "aka_sp_jpeg.h"
+#include "aka_sp_mem.h"
 #include "aka_sp_net.h"
 #include "aka_sp_player.h"
 #include "aka_sp_rtos.h"
@@ -349,7 +350,7 @@ static void take(aka_sp_core_t *core, const cmd_t *command)
 
 static void run(aka_sp_core_t *core)
 {
-    aka_sp_creds_t *kept = malloc(sizeof(*kept));
+    aka_sp_creds_t *kept = aka_sp_malloc(sizeof(*kept));
     if (kept != NULL && aka_sp_store_load(kept)) {
         aka_sp_core_login(core, kept);
     }
@@ -426,7 +427,7 @@ static void serve(int listener, char *request, aka_sp_creds_t *creds)
     if (!aka_sp_zc_serve(listener, identity, SERVE_MS, request, creds)) {
         return;
     }
-    cmd_t command = {.kind = CMD_LOGIN, .creds = malloc(sizeof(*creds))};
+    cmd_t command = {.kind = CMD_LOGIN, .creds = aka_sp_malloc(sizeof(*creds))};
     if (command.creds == NULL) {
         ESP_LOGW(TAG, "no memory for a login");
     } else {
@@ -445,8 +446,8 @@ static void server_task(void *arg)
     (void)arg;
     aka_sp_random(identity->secret, sizeof(identity->secret));
     aka_sp_dh_public(identity->secret, identity->public_key);
-    char *request = malloc(AKA_SP_ZC_REQUEST_MAX);
-    aka_sp_creds_t *creds = malloc(sizeof(*creds));
+    char *request = aka_sp_malloc(AKA_SP_ZC_REQUEST_MAX);
+    aka_sp_creds_t *creds = aka_sp_malloc(sizeof(*creds));
     int listener = -1;
     bool failed = false;
     while (request != NULL && creds != NULL && !atomic_load(&quitting)) {
@@ -562,7 +563,7 @@ static esp_err_t spotify_start(void)
     if (bluetooth_on()) {
         return refuse_for_bluetooth();
     }
-    identity = calloc(1, sizeof(*identity));
+    identity = aka_sp_calloc(1, sizeof(*identity));
     if (identity == NULL) {
         return ESP_ERR_NO_MEM;
     }
