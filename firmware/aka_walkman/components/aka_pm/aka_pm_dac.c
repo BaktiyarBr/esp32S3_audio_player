@@ -16,6 +16,9 @@
 #define STEPS_PER_DB 2.0f
 
 esp_err_t __real_aka_cs43131_set_volume_db(float db);
+// Past aka_settings' wrap: a gain chosen while the DAC was down is still the one
+// wanted, and aka_settings puts it on before the next stream.
+esp_err_t __real_aka_cs43131_set_gain(aka_cs43131_gain_t profile);
 
 static const char *TAG = "cs43131";
 
@@ -112,7 +115,7 @@ static esp_err_t restore(void)
 {
     esp_err_t err = __real_aka_cs43131_set_volume_db(wanted_db());
     if (err == ESP_OK) {
-        err = aka_cs43131_set_gain(saved.gain);
+        err = __real_aka_cs43131_set_gain(saved.gain);
     }
     if (err == ESP_OK && saved.dop) {
         err = aka_cs43131_set_dop(true);

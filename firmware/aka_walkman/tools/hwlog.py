@@ -18,6 +18,10 @@ SEND_GAP_S = 1.0
 RESET_PULSE_S = 0.1
 SILENCE_BEFORE_FALLBACK_S = 2.0
 READ_TIMEOUT_S = 0.05
+# A paused player goes into light sleep and loses the first bytes it is sent. After
+# a quiet spell a newline wakes it, and a second one ends whatever it made of that.
+QUIET_BEFORE_WAKE_S = 30.0
+WAKE_GAP_S = 0.2
 WAIT_PREFIX = "@wait "
 
 
@@ -85,11 +89,18 @@ def reset_board(port: str) -> tuple[serial.Serial, float, bytes]:
     return open_port(port), time.monotonic(), b""
 
 
+def wake(link: serial.Serial) -> None:
+    for _ in range(2):
+        link.write(b"\n")
+        time.sleep(WAKE_GAP_S)
+
+
 def capture(port: str, seconds: float, sends: tuple[Send, ...]) -> None:
     link, started, data = reset_board(port)
     deadline = started + seconds
     recent = b""
     ready_at = None
+    written_at = started
     sent = 0
     with link:
         while True:
@@ -104,6 +115,9 @@ def capture(port: str, seconds: float, sends: tuple[Send, ...]) -> None:
                     print("hwlog: no 'boot ok' within 10 s", file=sys.stderr)
                     ready_at = now
             if ready_at is not None and sent < len(sends) and now >= ready_at + sends[sent].after_s:
+                if now - written_at >= QUIET_BEFORE_WAKE_S:
+                    wake(link)
+                written_at = time.monotonic()
                 # surrogateescape: send non-UTF-8 argument bytes as they were given.
                 link.write(sends[sent].line.encode(errors="surrogateescape") + b"\n")
                 sent += 1

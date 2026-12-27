@@ -15,6 +15,7 @@ static int main_task, other_task;
 static void *current_task;
 
 esp_err_t __real_aka_cs43131_set_volume_db(float db);
+esp_err_t __real_aka_cs43131_set_gain(aka_cs43131_gain_t profile);
 
 esp_err_t __real_aka_cs43131_set_volume_db(float db)
 {
@@ -41,7 +42,7 @@ esp_err_t aka_cs43131_power_down(void)
     return ESP_OK;
 }
 
-esp_err_t aka_cs43131_set_gain(aka_cs43131_gain_t profile)
+esp_err_t __real_aka_cs43131_set_gain(aka_cs43131_gain_t profile)
 {
     dac.gain = profile;
     return ESP_OK;
