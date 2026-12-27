@@ -73,7 +73,10 @@ void aka_ble_gatt_notify(const aka_ble_dfu_status_t *status)
     memcpy(last_status, bytes, sizeof(last_status));
     const uint16_t to = connection;
     portEXIT_CRITICAL(&mux);
-    if (to == AKA_BLE_NO_CONNECTION) {
+    // Statuses go only to a device that may also read them.
+    struct ble_gap_conn_desc desc;
+    if (to == AKA_BLE_NO_CONNECTION || ble_gap_conn_find(to, &desc) != 0 ||
+        !desc.sec_state.authenticated) {
         return;
     }
     struct os_mbuf *buffer = ble_hs_mbuf_from_flat(bytes, sizeof(bytes));
@@ -180,8 +183,10 @@ static int append_status(struct os_mbuf *out)
 static int access_update(uint16_t conn, uint16_t handle, struct ble_gatt_access_ctxt *ctxt,
                          void *arg)
 {
-    (void)conn;
     (void)handle;
+    if (!aka_ble_stack_allows(conn)) {
+        return BLE_ATT_ERR_INSUFFICIENT_AUTHOR;
+    }
     if (ctxt->op == BLE_GATT_ACCESS_OP_READ_CHR) {
         return append_status(ctxt->om);
     }

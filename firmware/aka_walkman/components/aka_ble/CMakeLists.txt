@@ -1,7 +1,8 @@
 set(srcs "")
 if(CONFIG_AKA_BLE)
     set(srcs aka_ble_adv.c aka_ble_bonds.c aka_ble_console.c aka_ble_control.c aka_ble_dfu.c
-             aka_ble_gatt.c aka_ble_install.c aka_ble_stack.c aka_ble_store.c)
+             aka_ble_gatt.c aka_ble_install.c aka_ble_policy.c aka_ble_stack.c
+             aka_ble_store.c)
 endif()
 
 idf_component_register(SRCS ${srcs}

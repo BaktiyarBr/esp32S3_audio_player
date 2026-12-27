@@ -35,6 +35,11 @@ void aka_ble_stack_stop(void);
 void aka_ble_stack_list_changed(void);
 // Ends the pairing that waits for its passkey.
 void aka_ble_stack_reject(void);
+// Whether this connection may use the update service: its device is saved, or
+// it is pairing with the passkey on the screen. Host task only. NimBLE checks
+// encryption and the passkey itself; this also shuts out a device that was
+// forgotten a moment ago and is still connected.
+bool aka_ble_stack_allows(uint16_t connection);
 
 // ---- the update service (aka_ble_gatt.c) ----
 

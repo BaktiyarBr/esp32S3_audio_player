@@ -21,8 +21,9 @@ Turning it on needs free internal RAM; if there is too little, it stays off
 
 LE Secure Connections with a passkey: the player shows `PAIR 123456` and you
 type those six digits on the other device. The player asks for pairing as soon
-as a new device connects. Back on the pairing screen refuses it. It fails after
-30 s (`ble: pairing failed`).
+as a new device connects. Back on the pairing screen refuses it. A device that
+has not paired 30 s after connecting (or after the passkey appeared) is
+disconnected (`ble: pairing failed`), so it cannot keep others out.
 
 A phone may not list the player in its own Bluetooth settings (iOS shows only
 some kinds of BLE devices there). Connect with a BLE app such as nRF Connect
