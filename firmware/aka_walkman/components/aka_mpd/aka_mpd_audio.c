@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "aka_mpd_core_priv.h"
+#include "aka_mpd_flac.h"
 #include "esp_log.h"
 
 #define TAG AKA_MPD_TAG
@@ -225,6 +226,17 @@ static void start_sound(void)
         return; // the last one is not closed yet: at the next step
     }
     atomic_store(&closed_generation, 0);
+    // A FLAC stream that runs already is joined at a frame the decoder would
+    // not take.
+    if (core->info.hint != NULL && strcmp(core->info.hint, "flac") == 0) {
+        aka_src_t *joined = NULL;
+        if (aka_mpd_flac_wrap(src, &joined) != ESP_OK) {
+            src->close(src);
+            give_up("no memory");
+            return;
+        }
+        src = joined;
+    }
     core->held = false;
     aka_mpd_publish();
     const esp_err_t err = aka_mpd_port_play(src, core->info.hint, &core->session);

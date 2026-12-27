@@ -1,7 +1,7 @@
 set(srcs "")
 if(CONFIG_AKA_MPD)
-    set(srcs aka_mpd_audio.c aka_mpd_conn.c aka_mpd_console.c aka_mpd_core.c aka_mpd_list.c
-             aka_mpd_net.c aka_mpd_proto.c aka_mpd_rtos.c)
+    set(srcs aka_mpd_audio.c aka_mpd_conn.c aka_mpd_console.c aka_mpd_core.c aka_mpd_flac.c
+             aka_mpd_list.c aka_mpd_net.c aka_mpd_proto.c aka_mpd_rtos.c)
 endif()
 
 idf_component_register(SRCS ${srcs}
