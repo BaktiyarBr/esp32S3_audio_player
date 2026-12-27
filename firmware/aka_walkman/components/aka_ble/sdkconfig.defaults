@@ -1,0 +1,29 @@
+# NimBLE, peripheral only, one connection. The stack runs only while the user
+# has Bluetooth on.
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+# Internal RAM is scarce: the host allocates from PSRAM, and the controller's
+# code runs from flash (which is executed from PSRAM here), not from IRAM.
+CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y
+CONFIG_BT_CTRL_RUN_IN_FLASH_ONLY=y
+CONFIG_BT_CTRL_BLE_MAX_ACT=2
+# The host's few IRAM functions run from flash too. The cache stays on during
+# flash writes here, so they can still be called then.
+CONFIG_BT_NIMBLE_LOW_SPEED_MODE=y
+# Left out to save RAM: sharing the radio with Wi-Fi (not used; turn it on again
+# if Wi-Fi is added), scanning and the direct test mode.
+CONFIG_ESP_COEX_SW_COEXIST_ENABLE=n
+CONFIG_BT_CTRL_BLE_SCAN=n
+CONFIG_BT_CTRL_DTM_ENABLE=n
+# Pairing: LE Secure Connections only, 8 bonds kept across restarts. Each bond
+# may hold two subscriptions; too few would push out a bond.
+CONFIG_BT_NIMBLE_SM_LEGACY=n
+CONFIG_BT_NIMBLE_SM_SC=y
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+CONFIG_BT_NIMBLE_MAX_BONDS=8
+CONFIG_BT_NIMBLE_MAX_CCCDS=24
+# A 240 byte chunk and its header in one write.
+CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=256
