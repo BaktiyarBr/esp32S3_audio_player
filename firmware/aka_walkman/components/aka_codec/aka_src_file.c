@@ -1,9 +1,8 @@
-// The file source. It reads the card in large aligned pieces into DMA-capable
-// memory, which is what reaches the card's full speed, whatever sizes the
-// decoder asks for. That memory is one piece, set aside at build time, so that
-// nothing started later can take it from playback: every open file reads
-// through it and keeps its own piece in PSRAM. POSIX file and thread calls, so
-// the host tests run it unchanged.
+// The file source. It reads the card in large aligned pieces, whatever sizes the
+// decoder asks for. The card's DMA writes into one small buffer, set aside at
+// build time, so that nothing started later can take it from playback: every
+// open file reads through it into a chunk of its own in PSRAM. POSIX file and
+// thread calls, so the host tests run it unchanged.
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -17,10 +16,13 @@
 #include "esp_log.h"
 
 #define CHUNK_BYTES (32 * 1024)
+// A quarter of a chunk: the card gives 9.8 MB/s in pieces of this size, DSD128
+// needs 1.4, and every KB here is one that the output and the radios lack.
+#define DMA_PIECE_BYTES (8 * 1024)
 
 // Static, so in internal RAM and there for certain. The card cannot reach PSRAM:
 // read() straight into it goes one sector at a time, too slow for DSD128.
-static _Alignas(4) uint8_t dma_piece[CHUNK_BYTES];
+static _Alignas(4) uint8_t dma_piece[DMA_PIECE_BYTES];
 static pthread_mutex_t dma_piece_lock = PTHREAD_MUTEX_INITIALIZER;
 
 typedef struct {
@@ -46,7 +48,8 @@ static ssize_t fill_chunk(int fd, uint8_t *chunk)
     size_t total = 0;
     ssize_t count = 1;
     while (total < CHUNK_BYTES && count > 0) {
-        count = read(fd, dma_piece, CHUNK_BYTES - total);
+        const size_t left = CHUNK_BYTES - total;
+        count = read(fd, dma_piece, left < sizeof(dma_piece) ? left : sizeof(dma_piece));
         if (count > 0) {
             memcpy(chunk + total, dma_piece, (size_t)count);
             total += (size_t)count;
