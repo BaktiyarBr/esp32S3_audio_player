@@ -22,12 +22,12 @@
 | 020 | Nokia 5110 LCD driver | done | solo | waits for 004: needs console |
 | 021 | Input: encoder, keys and buttons | done | solo | waits for 007: needs power key and fuel gauge |
 | 022 | UI framework and widgets | done | solo | waits for 006, 020, 021: needs audio engine and its hooks, LCD, input |
-| 023 | Now playing screen | ready | solo | waits for 019, 022: needs DSP and volume, UI framework |
+| 023 | Now playing screen | done | solo | waits for 019, 022: needs DSP and volume, UI framework |
 | 024 | Library browse, queue and favourites screens | done | solo | waits for 015, 018, 022: needs player and session interface, library, UI framework |
-| 025 | Settings menu, persistence and resume | ready | solo | waits for 016, 019, 022: needs gapless option, DSP and volume, UI framework |
+| 025 | Settings menu, persistence and resume | done | solo | waits for 016, 019, 022: needs gapless option, DSP and volume, UI framework |
 | 026 | Extra screens: splash, VU meter, source picker, warnings | done | solo | waits for 015, 022: needs player and session interface, UI framework |
 | 027 | Power saving and low-battery policy | ready | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
-| 028 | Boot self-test, system info, crash log and fault recovery | ready | solo | waits for 026: needs event, progress and error screens |
+| 028 | Boot self-test, system info, crash log and fault recovery | done | solo | waits for 026: needs event, progress and error screens |
 | 029 | OTA update, recovery app and SD card update | ready | solo | waits for 026: needs event, progress and error screens |
 | 030 | BLE core, pairing manager and BLE DFU | ready | solo | waits for 025, 029: needs settings registry, OTA |
 | 031 | USB OTG wiring feasibility report | done | solo | waits for 001: needs the skeleton for its build and test checks |

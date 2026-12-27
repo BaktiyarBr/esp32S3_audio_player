@@ -1,0 +1,7 @@
+# A panic leaves its core dump in the coredump partition; at the next boot
+# aka_diag writes a summary of it to the card.
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+
+# aka_diag puts the audio feed, player and UI tasks under the task watchdog.
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=10

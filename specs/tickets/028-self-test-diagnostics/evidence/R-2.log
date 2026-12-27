@@ -1,0 +1,11 @@
+# Regression R-2 (boot still works)
+$ HWLOG_LOCK_TIMEOUT=1200 firmware/aka_walkman/tools/hwlog.sh -f 24 "vol 20" "selftest" "sysinfo" "ui show sysinfo" "@wait 3" "lcd dump" "ls /sdcard/.aka" "crash list" "ui back"   (exit 0; one call shared by E-1, E-3, R-2; normal build, # CONFIG_AKA_CRASH_TEST is not set)
+
+3:rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+119:I (1726) aka_walkman: fw=4c7ac59 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+120:I (1726) aka_walkman: boot ok
+
+# count of 'Guru Meditation|abort()|Backtrace' lines:
+0
+# only rst: line is rst:0x1 (POWERON), from hwlog own RTS reset. 24 s captured.
+RESULT: PASS - aka_walkman: boot ok, no panic

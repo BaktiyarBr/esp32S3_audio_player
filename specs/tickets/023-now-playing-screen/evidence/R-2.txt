@@ -1,0 +1,11 @@
+R-2: PASS. Call 1 (combined E-5, R-2, E-1, E-2), build 77df607: hwlog.sh -f 45 "ui show now" "lcd dump" "play /sdcard/test/tag_vorbis.flac" "ui show now" "seek 92000" "lcd dump" "ui key enc long" "lcd dump" "tags /sdcard/test/tag_vorbis.flac" (exit 0)
+(covers 'hwlog.sh -f 12' of eval.md: same flash and reset, read for 45 s)
+Guru Meditation / abort() / Backtrace / panic / assert failed / Rebooting lines: 0. rst:0x lines: 1, the POWERON banner of hwlog's own reset.
+
+3:rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+62:I (1392) app_init: App version:      77df607
+64:I (1401) app_init: ELF file SHA256:  349c7b024...
+109:I (1677) aka_walkman: fw=77df607 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+110:I (1677) aka_walkman: boot ok
+111:I (1677) main_task: Returned from app_main()
+299:I (34012) play: event stopped

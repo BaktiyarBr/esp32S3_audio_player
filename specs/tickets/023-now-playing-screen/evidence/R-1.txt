@@ -1,0 +1,13 @@
+R-1: PASS. cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure (no -j) -> exit 0, commit 77df607
+
+[ 97%] Built target aka_screen_now_playing__test_format
+[ 99%] Built target aka_screen_now_playing__test_media
+[100%] Built target aka_screen_now_playing__test_screen
+      Start 86: aka_screen_now_playing.test_format
+86/92 Test #86: aka_screen_now_playing.test_format ...   Passed    0.00 sec
+      Start 87: aka_screen_now_playing.test_media
+87/92 Test #87: aka_screen_now_playing.test_media ....   Passed    0.00 sec
+      Start 88: aka_screen_now_playing.test_screen
+88/92 Test #88: aka_screen_now_playing.test_screen ...   Passed    0.00 sec
+100% tests passed out of 92
+Total Test time (real) =  57.38 sec

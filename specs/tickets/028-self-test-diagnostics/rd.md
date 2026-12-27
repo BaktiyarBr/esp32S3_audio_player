@@ -1,6 +1,6 @@
 # 028: Boot self-test, system info, crash log and fault recovery
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 A boot-time self-test of SD, DAC, fuel gauge, charger, display and PSRAM, a system information screen, a crash log written to SD from the core dump, task watchdogs and automatic recovery from DAC/I2S faults.

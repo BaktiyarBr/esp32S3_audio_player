@@ -1,0 +1,8 @@
+E-7: PASS. Host test components/screens/aka_screen_now_playing/host_tests/test_screen.c, test_non_latin_letters_without_a_glyph_are_boxes (commit 77df607).
+Title 日本語 (3 code points). The test compares text row 1 pixel for pixel with three U+0001 characters plus 11 spaces.
+aka_lcd_text.c glyph_index maps every code point without a glyph to BOX_GLYPH; its 6x8 columns are {0x7E,0x42,0x42,0x7E,0x00}, a hollow 4x6 box. No crash (test binary ran to the end).
+
+88: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_screen.c:351:test_non_latin_letters_without_a_glyph_are_boxes:PASS
+88: 16 Tests 0 Failures 0 Ignored 
+88: OK
+2/2 Test #88: aka_screen_now_playing.test_screen ...   Passed    0.01 sec

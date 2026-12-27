@@ -1,0 +1,62 @@
+$ export HWLOG_LOCK_TIMEOUT=1200; firmware/aka_walkman/tools/hwlog.sh -f 60 "settings set volume 20" "play /sdcard/test/flac_192000_24.flac" "settings set volume 20" "settings set volume 21" "@wait 4" audio "@wait 8" audio
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1508) main_task: Calling app_main()
+I (1512) core: module events init rc=ESP_OK
+I (1518) core: assets mounted files=1
+I (1519) core: module assets init rc=ESP_OK
+I (1523) core: module aka_sd init rc=ESP_OK
+I (1527) SD_HOST: src_freq_hz: 160000000
+W (1572) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1573) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1575) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1579) core: module aka_sd_mount init rc=ESP_OK
+I (1596) core: module lcd init rc=ESP_OK
+I (1597) core: module power init rc=ESP_OK
+I (1598) core: module input init rc=ESP_OK
+I (1641) cs43131: id=0x43131 rev=A1
+I (1657) core: module cs43131 init rc=ESP_OK
+I (1657) core: module aka_library init rc=ESP_OK
+I (1660) lib: loaded tracks=33
+I (1660) core: module aka_library_load init rc=ESP_OK
+I (1662) audio: ring_kb=4096 psram=1 feed core=1
+I (1666) core: module audio init rc=ESP_OK
+I (1670) core: module ui init rc=ESP_OK
+I (1673) core: module aka_player init rc=ESP_OK
+I (1679) dsp: vol=30 db=-30.0
+I (1680) core: module aka_dsp init rc=ESP_OK
+I (1687) settings: restored volume=30
+I (1688) core: module aka_settings init rc=ESP_OK
+I (1692) core: module aka_screen_settings init rc=ESP_OK
+I (1697) settings: task stack free=5428
+I (1701) core: module aka_settings_resume init rc=ESP_OK
+I (1706) core: module power_monitor init rc=ESP_OK
+I (1711) core: module console init rc=ESP_OK
+I (1711) aka_walkman: fw=f894989 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1711) aka_walkman: boot ok
+I (1711) main_task: Returned from app_main()
+aka> settings set volume 20
+settings: volume=20
+OK
+aka> play /sdcard/test/flac_192000_24.flac
+I (2826) cs43131: format rate=192000 bits=24 clk=xtal
+I (2842) play: start file=/sdcard/test/flac_192000_24.flac rate=192000 bits=24
+I (2842) play: event track changed
+I (2842) play: event started
+OK
+aka> settings set volume 20
+settings: volume=20
+OK
+aka> settings set volume 21
+settings: volume=21
+OK
+aka> audio
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2711
+OK
+aka> 
+I (12858) play: end file=/sdcard/test/flac_192000_24.flac
+I (12858) play: event stopped
+aka> audio
+audio: state=idle rate=192000 bits=24 underruns=0 buffered_ms=0
+OK
+aka> 
+exit=0
