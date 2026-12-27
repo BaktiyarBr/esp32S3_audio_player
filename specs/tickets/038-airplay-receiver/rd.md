@@ -1,6 +1,6 @@
 # 038: AirPlay receiver (iPhone audio sink over Wi-Fi)
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Integrate the GPL-3.0 project `rbouteiller/airplay-esp32` as a component so the player shows up in iPhone Control Center as an AirPlay speaker, plays the received stream through the CS43131 and shows track metadata.
