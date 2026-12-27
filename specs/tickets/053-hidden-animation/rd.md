@@ -1,6 +1,6 @@
 # 053: Hidden animation behind the Konami code
 
-**Status:** draft
+**Status:** ready
 
 ## Summary
 An easter egg: the Konami code, entered on the About screen, plays a looping black and white animation over the whole display. The animation can be made from any GIF.
