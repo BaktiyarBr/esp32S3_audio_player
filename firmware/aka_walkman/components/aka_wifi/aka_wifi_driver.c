@@ -24,7 +24,9 @@
 #define TAG AKA_WIFI_TAG
 #define HOSTNAME "walkman"
 #define AP_CHANNEL 1
-#define LONG_DWELL_MS 300 // per channel, for the second look
+// Per channel: longer than a beacon interval of 204.8 ms, so that a network is
+// heard even when its answer to the probe is lost or withheld.
+#define LONG_DWELL_MS 300
 #define AP_CLIENTS_MAX 4
 
 static esp_netif_t *sta_netif;
@@ -179,14 +181,24 @@ static bool bluetooth_on(void)
 #endif
 }
 
+// How long every search listens on a channel from now on, the one inside a join
+// too. With Bluetooth on, the driver refuses times other than its own.
+static void set_dwell(bool longer)
+{
+    const wifi_scan_default_params_t params = {
+        .scan_time.active.max = LONG_DWELL_MS,
+    };
+    const bool change = longer && !bluetooth_on();
+    const esp_err_t err = esp_wifi_set_scan_parameters(change ? &params : NULL);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "dwell rc=%s", esp_err_to_name(err));
+    }
+}
+
 esp_err_t aka_wifi_port_scan(bool longer)
 {
-    wifi_scan_config_t config = {.show_hidden = true};
-    // With Bluetooth on, the driver refuses times other than its own.
-    if (longer && !bluetooth_on()) {
-        // Past a beacon interval of 204.8 ms: a lost answer can be made up for.
-        config.scan_time.active.max = LONG_DWELL_MS;
-    }
+    set_dwell(longer);
+    const wifi_scan_config_t config = {.show_hidden = true};
     return esp_wifi_scan_start(&config, false);
 }
 
@@ -243,6 +255,7 @@ esp_err_t aka_wifi_port_join(const char *ssid, const char *pass, int channel)
     config.sta.pmf_cfg.capable = true;
     config.sta.sae_pwe_h2e = WPA3_SAE_PWE_BOTH;
     (void)esp_wifi_scan_stop(); // one of the portal's may still run
+    set_dwell(true);
     esp_err_t err = esp_wifi_set_config(WIFI_IF_STA, &config);
     return err == ESP_OK ? esp_wifi_connect() : err;
 }

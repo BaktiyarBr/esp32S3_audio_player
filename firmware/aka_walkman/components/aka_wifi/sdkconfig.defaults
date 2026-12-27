@@ -15,5 +15,8 @@ CONFIG_MDNS_MEMORY_ALLOC_SPIRAM=y
 # Wi-Fi and Bluetooth share the one radio (aka_ble leaves this off, which is
 # right without Wi-Fi; this file is read after its defaults).
 CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
+# The clock is asked for as soon as there is an address, not up to 5 s later:
+# `wifi connect` waits for it, and there is one player, not a fleet.
+CONFIG_LWIP_SNTP_STARTUP_DELAY=n
 # The portal's address goes out with DHCP.
 CONFIG_LWIP_DHCPS=y
