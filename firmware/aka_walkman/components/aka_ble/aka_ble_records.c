@@ -145,7 +145,9 @@ int aka_ble_records_forget(const aka_ble_addr_t *peer)
     return rc;
 }
 
-// The keys only: subscriptions and features stay with the device.
+// The keys only: subscriptions and features stay with the device. The peer's key
+// goes first and is written last, so while it is there the keys are whole, also
+// after a power cut.
 static int delete_keys(const ble_addr_t *addr)
 {
     const aka_ble_addr_t peer = aka_ble_from_nimble(addr);
@@ -155,9 +157,9 @@ static int delete_keys(const ble_addr_t *addr)
     union ble_store_key key = {0};
     key.sec.peer_addr = *addr;
     own_delete = true;
-    int rc = ble_store_util_delete_all(BLE_STORE_OBJ_TYPE_OUR_SEC, &key);
+    int rc = ble_store_util_delete_all(BLE_STORE_OBJ_TYPE_PEER_SEC, &key);
     if (rc == 0) {
-        rc = ble_store_util_delete_all(BLE_STORE_OBJ_TYPE_PEER_SEC, &key);
+        rc = ble_store_util_delete_all(BLE_STORE_OBJ_TYPE_OUR_SEC, &key);
     }
     own_delete = false;
     return rc;
@@ -221,7 +223,9 @@ void aka_ble_records_restore(void)
     }
     const aka_ble_addr_t peer = aka_ble_from_nimble(&aside.addr);
     const aka_ble_bonds_t list = aka_ble_store_bonds();
-    if (aka_ble_bonds_find(&list, &peer) >= 0) { // not forgotten meanwhile
+    if (aka_ble_bonds_find(&list, &peer) < 0) {
+        (void)aka_ble_records_forget(&peer); // forgotten meanwhile; logged there
+    } else {
         int rc = delete_keys(&aside.addr);
         if (rc == 0 && aside.has_ours) {
             rc = ble_store_write_our_sec(&aside.ours);
