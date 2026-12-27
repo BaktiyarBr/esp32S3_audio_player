@@ -1,4 +1,15 @@
-idf.py build, code of 8cd69e9, sdkconfig made from the defaults by a clean build (.job/verify.sh)
+idf.py build at e5d7622, sdkconfig made from the defaults; every source of aka_ams_ancs recompiled on top of the clean build of 8cd69e9 (.job/verify.sh)
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_ams.c.obj
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_phone_ams.c.obj
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_phone_console.c.obj
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_ancs.c.obj
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_phone_gate.c.obj
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_phone_ancs.c.obj
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_phone_screens.c.obj
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_phone.c.obj
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_phone_gatt.c.obj
+Building C object esp-idf/aka_ams_ancs/CMakeFiles/__idf_aka_ams_ancs.dir/aka_phone_link.c.obj
+exit code: 0
 Project build complete. To flash, run:
 compiler warnings: 0
 # CONFIG_AKA_ANCS_LOG_TEXT is not set
