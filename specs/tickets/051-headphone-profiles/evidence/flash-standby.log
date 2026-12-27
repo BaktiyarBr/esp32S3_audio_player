@@ -1,0 +1,8 @@
+image: standby
+21d63e66f4f56af5bf8f3a35c083e193bdf3e646e3ed6cc9c1ad34b7f911b2ad  aka_walkman.bin
+Flash will be erased from 0x00120000 to 0x002e9fff...
+Wrote 1872560 bytes (1255492 compressed) at 0x00120000 in 17.3 seconds (868.2 kbit/s).
+Hash of data verified.
+Flash will be erased from 0x0000f000 to 0x00010fff...
+Wrote 8192 bytes (43 compressed) at 0x0000f000 in 0.1 seconds (1210.8 kbit/s).
+Hash of data verified.
