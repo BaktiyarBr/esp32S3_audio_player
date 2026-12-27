@@ -44,3 +44,6 @@ firmware/recovery/build/
 firmware/recovery/managed_components/
 firmware/recovery/sdkconfig
 firmware/recovery/sdkconfig.old
+
+# ---- the hidden animation of your own (any GIF, see its Kconfig) ----
+firmware/aka_walkman/components/screens/aka_screen_animation/local/

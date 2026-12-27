@@ -1,0 +1,12 @@
+menu "aka_screen_animation"
+
+    config AKA_HIDDEN_ANIMATION
+        bool "Hidden animation"
+        default y
+        help
+            A looping black and white animation behind a key sequence on the
+            About screen. Uses local/animation.1bpp if there is one, made from
+            any GIF with tools/convert_gif.py, else a small built-in one. Each
+            frame takes 528 bytes of the image.
+
+endmenu

@@ -52,12 +52,6 @@ typedef struct {
 aka_ui_status_t aka_ui_status_now(void);
 void aka_ui_status_draw(const aka_ui_status_t *status);
 
-// Frame (aka_ui_core.c): valid while the UI draws.
-
-uint32_t aka_ui_now_ms(void);
-// Asks for another draw `ms` after the current one.
-void aka_ui_redraw_in(uint32_t ms);
-
 // Overlays (aka_ui_overlay.c)
 
 void aka_ui_toast_draw(const char *text);

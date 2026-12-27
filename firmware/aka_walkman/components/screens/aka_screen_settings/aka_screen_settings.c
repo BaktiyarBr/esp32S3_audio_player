@@ -3,6 +3,7 @@
 // Plain C, tested on the host.
 #include <string.h>
 
+#include "aka_konami.h"
 #include "aka_screen_settings_priv.h"
 #include "aka_str.h"
 #include "aka_ui.h"
@@ -21,6 +22,7 @@
 #define ABOUT_LABEL_Y 24
 #define ABOUT_VERSION_Y 33
 #define ABOUT_IDF_Y 41
+#define SECRET_SCREEN "animation" // may be left out of the build
 
 static const char *TAG = "settings";
 
@@ -274,6 +276,31 @@ static void draw_about(void)
     aka_lcd_text(0, ABOUT_IDF_Y, AKA_LCD_FONT_4X6, aka_screen_settings_port_idf());
 }
 
-static const aka_screen_ops_t ABOUT_OPS = {.draw = draw_about};
+// UI task only.
+static aka_konami_t konami;
+
+static void about_enter(void)
+{
+    konami = (aka_konami_t){0};
+}
+
+static bool about_event(const aka_event_key_t *key)
+{
+    konami = aka_konami_key(konami, key);
+    if (aka_konami_done(konami)) {
+        konami = (aka_konami_t){0};
+        const esp_err_t err = aka_ui_push(SECRET_SCREEN);
+        if (err != ESP_OK && err != ESP_ERR_NOT_FOUND) {
+            ESP_LOGE(TAG, "screen=%s rc=%s", SECRET_SCREEN, esp_err_to_name(err));
+        }
+    }
+    return false; // MX4 still goes back
+}
+
+static const aka_screen_ops_t ABOUT_OPS = {
+    .on_enter = about_enter,
+    .on_event = about_event,
+    .draw = draw_about,
+};
 
 AKA_SCREEN(settings_about, ABOUT_OPS);

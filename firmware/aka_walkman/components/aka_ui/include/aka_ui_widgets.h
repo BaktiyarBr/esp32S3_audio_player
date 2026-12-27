@@ -11,6 +11,13 @@
 #define AKA_UI_ICON_PIXELS 8 // icons are square
 #define AKA_UI_ROW_PIXELS 8  // height of a header, status bar or 6x8 row
 
+// Animation
+
+// The UI's clock.
+uint32_t aka_ui_now_ms(void);
+// For a draw callback: asks for another draw `ms` after the start of this one.
+void aka_ui_redraw_in(uint32_t ms);
+
 // Icons
 
 typedef enum {
