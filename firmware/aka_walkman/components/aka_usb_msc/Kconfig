@@ -1,0 +1,27 @@
+menu "aka_usb_msc"
+
+    config AKA_USB_MSC
+        bool "USB storage mode (the SD card as a USB drive)"
+        default y
+        help
+            The mode "usb_storage": a computer on port J2 gets the SD card as a
+            removable drive. Turn off to drop it from the image.
+
+    config AKA_USB_AVAILABLE
+        bool "The board's wiring allows USB storage"
+        depends on AKA_USB_MSC
+        default y
+        help
+            docs/usb-feasibility.md: possible on this board. Off, the mode is
+            there but only logs "usb: msc unavailable" and does not start.
+
+    config AKA_USB_MSC_BUFFER_KB
+        int "USB storage transfer buffer (KB of internal RAM)"
+        depends on AKA_USB_MSC
+        range 4 32
+        default 16
+        help
+            Taken from internal RAM only while the mode is on. A smaller buffer
+            means slower copies.
+
+endmenu
