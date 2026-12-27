@@ -199,7 +199,8 @@ static bool driver_control(uint8_t rhport, uint8_t stage, const tusb_control_req
             && request->wValue == TUSB_REQ_FEATURE_EDPT_HALT) {
             aka_msc_pipe_stalled(&transfers, tu_u16_low(request->wIndex) == ep_in);
         }
-        return true;
+        // TinyUSB answers SET_INTERFACE and GET_INTERFACE only if they are refused here.
+        return request->bmRequestType_bit.recipient == TUSB_REQ_RCPT_ENDPOINT;
     }
     if (request->bmRequestType_bit.type != TUSB_REQ_TYPE_CLASS) {
         return false;
