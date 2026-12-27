@@ -1,5 +1,7 @@
 commit tested: 7ad0423 (round 3)
-size half: passed. board half (mode list): BLOCKED, board not available yet
+size half: passed. board half (mode list): passed, board image from 871a9e0
+mode list, Snapcast off: local setup (board-nosnap.log)
+mode list, Snapcast on : local netclient:snapcast setup (board-noserver.log)
 .bin, Snapcast on : 2517472 bytes (firmware/aka_walkman/build)
 .bin, Snapcast off: 2491856 bytes (.job/build-nosnap)
 idf.py size, on : Total image size: 2517345 bytes

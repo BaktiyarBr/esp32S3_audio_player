@@ -1,0 +1,23 @@
+E-6 board | PASS | modes without the client: local setup
+boot | PASS | boot ok, one reset, no panic
+E-6 mode listed | PASS | modes with the client: local netclient:snapcast setup
+E-7 | PASS | ERR no server: none found, set snapcast_server
+E-5 as written | PASS | from Wi-Fi off: drop in the mode PSRAM 571220 internal 46316 (Wi-Fi included); left over PSRAM 228 internal 5988; idle internal free 74463, largest 31744
+server check control | PASS | our fake server is seen by the mDNS check while it runs
+E-2 connected | PASS | connected and state=playing lines
+E-2 underruns | PASS | 10 statistics lines in 10 min, last underruns=0
+E-2 sync estimate | PASS | the client's own figures over 10 min: largest error 2598 us, largest correction 200 ppm
+sound | PASS | flac: L 27 px R 27 px; muted on the player: L 0 px R 0 px; unmuted on the player: L 27 px R 27 px; flac after 9.5 minutes: L 27 px R 27 px; muted by the server: L 0 px R 0 px; opus: L 27 px R 27 px; pcm: L 27 px R 27 px; server gone: L 0 px R 0 px; after the server came back: L 27 px R 27 px
+FR-2 volume reported | PASS | the server was told volume=22 after `vol 22`
+FR-2 server volume | PASS | player volume read back: [25, 22, 22, 20, 20]
+FR-2 mute | PASS | mute by the player and by the server logged
+E-5 drop | PASS | from Wi-Fi up: PSRAM 558820 internal 38072; lowest sampled free internal in the mode 42771, smallest largest block 31744, 14 samples
+E-5 returned | NOT USED | corrected after the run: this compared Wi-Fi off (after) with Wi-Fi up (before). The comparison that counts is in 'E-5 as written': PSRAM 228, internal 5988
+E-4 automatic | PASS | server lost logged; connected again 6.8 s after the server came back
+codecs | PASS | flac, opus and pcm streams started
+edge codec | PASS | codec ogg refused
+healthy | PASS | one reset, no panic
+restore | PASS | 50 settings compared with the record, different: none; volume 30; queue 0 (had 0); saved networks 1; wifi off True; mode local True
+restore server setting | PASS | snapcast_server is empty
+final on the 036 image | PASS | 50 settings compared with the record, different: none; volume 30; queue 0 (had 0); saved networks 1; wifi off True; mode local True
+final image | PASS | boots, the mode is not listed; version: fw=45d55b7-dirty idf=v6.1
