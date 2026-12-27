@@ -12,7 +12,7 @@
 // Shows a notice for AKA_PHONE_ALERT_MS over what is on the screen; a newer one
 // takes its place and the time starts again. An `urgent` one (a ringing phone)
 // is not replaced by one that is not: the latest of those follows it. `app` and
-// `body` may be "". Any task.
+// `body` may be "". The NimBLE host task only: the first call makes the memory.
 void aka_phone_alert_show(const char *app, const char *heading, const char *body,
                           bool urgent);
 // The time is up. Any task.

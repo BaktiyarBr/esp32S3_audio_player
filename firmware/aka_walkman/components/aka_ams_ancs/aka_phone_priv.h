@@ -52,11 +52,15 @@ typedef struct {
 void aka_phone_publish(const aka_session_info_t *info);
 bool aka_phone_enabled(void);
 esp_err_t aka_phone_enable(bool on);
+// Whether `ams` was added to aka_ble's `ble` command (aka_phone_console.c).
+bool aka_phone_console_hooked(void);
 // Makes the phone the active session.
 esp_err_t aka_phone_show(void);
 
 // ---- the connection (aka_phone_link.c) ----
 
+// Whether the host task has ever run through here (aka_phone_gate.c).
+bool aka_phone_link_hooked(void);
 // Once, at boot.
 esp_err_t aka_phone_link_init(void);
 // Brings the host task in line with the switch; with `wait` it is done on

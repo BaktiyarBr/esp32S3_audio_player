@@ -18,6 +18,7 @@ static SemaphoreHandle_t gate;
 static StaticSemaphore_t gate_memory, applied_memory;
 static SemaphoreHandle_t applied;
 static bool running; // the host task takes events
+static bool hooked;  // the host task has been here
 static bool ready;   // the remote command characteristic is there
 static uint32_t offered;
 static uint8_t commands[AKA_PHONE_COMMANDS_MAX];
@@ -75,6 +76,7 @@ void aka_phone_gate_open(aka_phone_gate_apply_fn apply, aka_phone_gate_command_f
     ble_npl_event_init(&command_event, on_command, NULL);
     lock();
     running = true;
+    hooked = true;
     unlock();
 }
 
@@ -103,6 +105,14 @@ void aka_phone_gate_ready(bool now_ready, uint32_t now_offered)
 esp_err_t aka_phone_link_init(void)
 {
     return gate != NULL && applied != NULL ? ESP_OK : ESP_ERR_NO_MEM;
+}
+
+bool aka_phone_link_hooked(void)
+{
+    lock();
+    const bool been = hooked;
+    unlock();
+    return been;
 }
 
 void aka_phone_link_apply(bool wait)

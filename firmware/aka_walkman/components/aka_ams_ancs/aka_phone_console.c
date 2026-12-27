@@ -47,6 +47,11 @@ static esp_err_t cmd_ble(int argc, char **argv)
     return ble_command(argc, argv);
 }
 
+bool aka_phone_console_hooked(void)
+{
+    return ble_command != NULL;
+}
+
 void __real_aka_console_register(aka_console_cmd_t *cmd);
 void __wrap_aka_console_register(aka_console_cmd_t *cmd);
 

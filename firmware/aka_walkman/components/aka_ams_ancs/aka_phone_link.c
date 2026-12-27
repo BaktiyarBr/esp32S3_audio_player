@@ -27,6 +27,7 @@ static const uint8_t INDICATE_ON[] = {2, 0};
 // The host task only.
 static aka_phone_t *phone; // NULL while AMS and ANCS are off
 static uint16_t connection = NO_CONNECTION;
+static uint16_t known = NO_CONNECTION; // the connection that passed trusted()
 static int retries;
 static struct ble_gap_event_listener listener;
 static struct ble_npl_callout start_timer, tick_timer, answer_timer;
@@ -52,6 +53,7 @@ static void forget_phone(void)
     ble_npl_callout_stop(&start_timer);
     ble_npl_callout_stop(&tick_timer);
     ble_npl_callout_stop(&answer_timer);
+    known = NO_CONNECTION;
     aka_phone_gate_ready(false, 0);
     if (phone == NULL) {
         return;
@@ -89,6 +91,7 @@ static void on_start_time(struct ble_npl_event *event)
         aka_phone_gate_ready(false, 0);
         phone->notify.count = 0;
         phone->notify.asking = AKA_PHONE_ASK_NOTHING;
+        known = connection;
         aka_phone_gatt_discover(&phone->gatt, connection);
     }
 }
@@ -151,10 +154,12 @@ void aka_phone_link_deadline(bool waiting)
     }
 }
 
-static void on_notification(uint16_t handle, struct os_mbuf *om)
+static void on_notification(uint16_t from, uint16_t handle, struct os_mbuf *om)
 {
     uint16_t length = 0;
-    if (phone == NULL ||
+    // Any device that is connected can send one, paired or not, and for handle
+    // 0 too, which is what a characteristic that was not found reads as here.
+    if (phone == NULL || handle == 0 || known == NO_CONNECTION || from != known ||
         ble_hs_mbuf_to_flat(om, phone->packet, sizeof(phone->packet), &length) != 0) {
         return;
     }
@@ -193,7 +198,8 @@ static int on_gap(struct ble_gap_event *event, void *arg)
         }
         break;
     case BLE_GAP_EVENT_NOTIFY_RX:
-        on_notification(event->notify_rx.attr_handle, event->notify_rx.om);
+        on_notification(event->notify_rx.conn_handle, event->notify_rx.attr_handle,
+                        event->notify_rx.om);
         break;
     default:
         break;

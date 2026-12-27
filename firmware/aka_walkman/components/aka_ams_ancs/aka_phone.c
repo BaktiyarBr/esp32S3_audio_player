@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "aka_ble.h"
 #include "aka_dsp.h"
 #include "aka_events.h"
 #include "aka_module.h"
@@ -155,6 +156,19 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     }
 }
 
+// The linker hooks (CMakeLists.txt) hang on how aka_ble is written. If it
+// changes, the build still works, so say it here.
+static void on_bluetooth(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    (void)id;
+    (void)data;
+    if (aka_ble_state() != AKA_BLE_OFF && !aka_phone_link_hooked()) {
+        ESP_LOGE(TAG, "not hooked into the Bluetooth host: no media keys, no notices");
+    }
+}
+
 // ---------------- the notice's port ----------------
 
 void aka_phone_alert_port_lock(void)
@@ -201,8 +215,14 @@ static esp_err_t phone_init(void)
     for (size_t i = 0; err == ESP_OK && i < sizeof(EVENTS) / sizeof(EVENTS[0]); i++) {
         err = esp_event_handler_register(AKA_EVENT, EVENTS[i], on_event, NULL);
     }
+    if (err == ESP_OK) {
+        err = esp_event_handler_register(AKA_BLE_EVENT, AKA_BLE_EVENT_STATE, on_bluetooth, NULL);
+    }
     if (err != ESP_OK) {
         return err;
+    }
+    if (!aka_phone_console_hooked()) {
+        ESP_LOGE(TAG, "there is no `ble` command: `ble ams` is missing");
     }
     // Too large for this task's stack.
     aka_session_info_t *idle = heap_caps_malloc(sizeof(*idle), MALLOC_CAP_SPIRAM);
