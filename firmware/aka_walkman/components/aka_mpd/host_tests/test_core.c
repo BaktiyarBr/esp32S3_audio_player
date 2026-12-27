@@ -599,6 +599,38 @@ static void test_a_local_start_while_silent(void)
     TEST_ASSERT_FALSE(aka_mpd_core_awake());
 }
 
+// The decoder's failure is told by an event, which may come after the player
+// has let the source go.
+static void test_a_decode_error_told_late_is_still_shown(void)
+{
+    start("stop");
+    command(AKA_MPD_OP_PLAY, 0);
+    sound();
+    close_source(false);
+    step_after(100);
+    step_after(100);
+    command(AKA_MPD_OP_PLAYER_FAILED, 0);
+    step_after(100);
+    TEST_ASSERT_EQUAL_STRING("MPD: playback failed", fake.toast);
+    TEST_ASSERT_EQUAL(0, fake.streams_open);
+}
+
+static void test_a_stop_of_the_player_ends_the_listening(void)
+{
+    start("stop");
+    command(AKA_MPD_OP_PLAY, 0);
+    sound();
+    close_source(false);
+    step_after(100);
+    step_after(AKA_MPD_PLAYER_NEWS_MS);
+    step_after(100);
+    TEST_ASSERT_TRUE(logged("stopped: player"));
+    TEST_ASSERT_EQUAL_STRING("", fake.toast);
+    TEST_ASSERT_EQUAL(0, fake.streams_open);
+    step_after(5000);
+    TEST_ASSERT_EQUAL(1, fake.plays);
+}
+
 static void test_the_player_paused_by_someone_else(void)
 {
     start("stop");
@@ -756,6 +788,8 @@ int main(void)
     RUN_TEST(test_an_underrun_fills_the_buffer_again);
     RUN_TEST(test_another_source_takes_the_player);
     RUN_TEST(test_a_local_start_while_silent);
+    RUN_TEST(test_a_decode_error_told_late_is_still_shown);
+    RUN_TEST(test_a_stop_of_the_player_ends_the_listening);
     RUN_TEST(test_the_player_paused_by_someone_else);
     RUN_TEST(test_queue_commands);
     RUN_TEST(test_artists_come_in_pages);

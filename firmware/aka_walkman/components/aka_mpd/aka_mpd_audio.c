@@ -247,6 +247,7 @@ static void start_sound(void)
         }
         core->sounded = true;
         core->errored = false;
+        core->ending = false;
         enter(AKA_MPD_AUDIO_PLAYING);
         return;
     }
@@ -308,7 +309,11 @@ static void playing(void)
         aka_mpd_yield();
     } else if (core->errored) {
         give_up("playback failed");
-    } else {
+    } else if (!core->ending) {
+        // An error is told by an event, which may still be on its way.
+        core->ending = true;
+        core->ending_since = aka_mpd_port_now_ms();
+    } else if (aka_mpd_port_now_ms() - core->ending_since >= AKA_MPD_PLAYER_NEWS_MS) {
         ESP_LOGI(TAG, "stopped: player"); // `stop` was typed, or power is low
         core->listening = false;
         aka_mpd_audio_drop();

@@ -35,6 +35,8 @@ typedef struct {
     bool listening; // what MPD plays is meant to be heard here
     bool held;      // the player was paused under us; the stream stays
     bool errored;   // the player met an error
+    bool ending;    // the player let the source go, why is not known yet
+    uint32_t ending_since;
     aka_mpd_audio_t audio;
     uint32_t audio_since;
     uint32_t wanted_at; // when the sound was asked for

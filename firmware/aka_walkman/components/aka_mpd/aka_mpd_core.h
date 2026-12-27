@@ -21,6 +21,7 @@
 #define AKA_MPD_BROWSE_WAIT_MS 10000 // for the connection, then "failed"
 #define AKA_MPD_OPEN_TIMEOUT_MS 15000 // of the stream
 #define AKA_MPD_STREAM_RETRY_MS 2000
+#define AKA_MPD_PLAYER_NEWS_MS 500    // for the player's event that says why it stopped
 #define AKA_MPD_STREAM_TRIES 5
 #define AKA_MPD_SERVER_BYTES 72 // setting mpd_server
 #define AKA_MPD_PASSWORD_BYTES 64
