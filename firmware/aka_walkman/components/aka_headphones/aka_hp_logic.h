@@ -1,0 +1,48 @@
+// Plug state, measurement and gain: the rules that keep the headphones at a safe
+// level. Plain C, tested on the host; everything it does to the board goes
+// through aka_hp_port.h. Every function is called from the headphones task only.
+#pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "aka_cs43131.h"
+
+#define AKA_HP_POLL_MS 250
+#define AKA_HP_STABLE_MS 1000   // present without a break before a measurement
+#define AKA_HP_UNKNOWN_MS 750   // neither plugged nor unplugged for this long: out
+
+typedef enum {
+    AKA_HP_OUT,      // nothing plugged in
+    AKA_HP_SETTLING, // a plug is in, waiting for it to stay
+    AKA_HP_IN,       // measured (or the measurement failed)
+} aka_hp_state_t;
+
+typedef struct {
+    aka_hp_state_t state;
+    bool present;       // of the last poll that said either way
+    bool measured;      // `ohm` holds a good measurement of what is plugged in
+    float ohm;          // of it, else 0
+    aka_cs43131_gain_t auto_gain; // what Auto picked for it
+    bool dac_was_off;   // the DAC lost power since the last poll
+    bool recheck;       // the same plug is measured again after that
+    bool owes_resume;   // we paused the playback and have to start it again
+    bool toast_owed;    // `No headphones` was not yet shown for this playback
+    uint32_t since_ms;  // start of the unbroken presence
+    uint32_t unknown_ms; // start of the reading that says neither
+    bool unknown;
+} aka_hp_logic_t;
+
+aka_hp_logic_t aka_hp_logic_start(void);
+// Every AKA_HP_POLL_MS, and once after each DAC power-up.
+void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms);
+// `hp measure`: measures again now. false: nothing plugged in, or not settled.
+bool aka_hp_logic_measure(aka_hp_logic_t *hp, uint32_t now_ms);
+// The `gain` or `gain_auto` setting has changed.
+void aka_hp_logic_settings_changed(aka_hp_logic_t *hp);
+// The manual gain to leave behind when Auto is switched off: the one it picked,
+// `low` with nothing measured.
+aka_cs43131_gain_t aka_hp_logic_auto_off_gain(const aka_hp_logic_t *hp);
+// The user has put a profile in force (`has_gain`: it names one that counts for
+// this load) or taken it out. Does nothing without Auto and a good measurement.
+void aka_hp_logic_profile_gain(aka_hp_logic_t *hp, bool has_gain, aka_cs43131_gain_t gain);

@@ -1,0 +1,228 @@
+// The headphones task, what wakes it, and the modules.
+#include <stdatomic.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "aka_events.h"
+#include "aka_hp_commands.h"
+#include "aka_hp_port.h"
+#include "aka_hp_port_idf.h"
+#include "aka_hp_sound.h"
+#include "aka_hp_task.h"
+#include "aka_module.h"
+#include "aka_settings.h"
+#include "aka_ui.h"
+#include "esp_event.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+
+// After aka_settings has put the saved gain and volume back (225) and before
+// anything can play: the gain is low until a measurement.
+#define SAFE_PRIORITY 226
+// The task starts after the resume of ticket 025 (850), whose silent loading
+// must not be taken for playback, and before the console.
+#define TASK_MODULE_PRIORITY 860
+// Parses files and writes settings; internal, as it writes flash.
+#define TASK_STACK_BYTES 6144
+#define TASK_PRIORITY 3
+#define TASK_CORE 0
+#define US_PER_MS 1000
+
+static const char *TAG = "hp";
+
+static TaskHandle_t task;
+static SemaphoreHandle_t wake;
+static SemaphoreHandle_t done;
+static SemaphoreHandle_t callers; // one command at a time
+static portMUX_TYPE shared = portMUX_INITIALIZER_UNLOCKED;
+
+static struct {
+    aka_hp_cmd_t cmd;
+    char arg[AKA_HP_ARG_BYTES];
+    char why[64];
+    esp_err_t result;
+} request;
+static atomic_bool request_waiting;
+static atomic_bool import_wanted;
+static aka_hp_import_state_t import_state; // guarded by `shared`
+static atomic_bool gain_changed;
+static atomic_bool auto_changed;
+
+static uint32_t now_ms(void)
+{
+    return (uint32_t)(esp_timer_get_time() / US_PER_MS);
+}
+
+esp_err_t aka_hp_task_call(aka_hp_cmd_t cmd, const char *arg, char *why, size_t why_size)
+{
+    why[0] = '\0';
+    if (task == NULL || xTaskGetCurrentTaskHandle() == task) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    if (arg != NULL && strlen(arg) >= sizeof(request.arg)) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    xSemaphoreTake(callers, portMAX_DELAY);
+    request.cmd = cmd;
+    snprintf(request.arg, sizeof(request.arg), "%s", arg != NULL ? arg : "");
+    request.why[0] = '\0';
+    atomic_store(&request_waiting, true);
+    xSemaphoreGive(wake);
+    xSemaphoreTake(done, portMAX_DELAY);
+    const esp_err_t result = request.result;
+    snprintf(why, why_size, "%s", request.why);
+    xSemaphoreGive(callers);
+    return result;
+}
+
+static void set_import_state(const aka_hp_import_state_t *next)
+{
+    portENTER_CRITICAL(&shared);
+    import_state = *next;
+    portEXIT_CRITICAL(&shared);
+    aka_ui_redraw();
+}
+
+void aka_hp_task_import_start(void)
+{
+    if (task == NULL) {
+        return;
+    }
+    const aka_hp_import_state_t running = {.running = true};
+    set_import_state(&running);
+    atomic_store(&import_wanted, true);
+    xSemaphoreGive(wake);
+}
+
+aka_hp_import_state_t aka_hp_task_import_state(void)
+{
+    portENTER_CRITICAL(&shared);
+    const aka_hp_import_state_t state = import_state;
+    portEXIT_CRITICAL(&shared);
+    return state;
+}
+
+// The `gain` or `gain_auto` setting was set. A gain picked by hand ends Auto;
+// Auto switched off keeps the gain it had picked, or `low` without one: the
+// `gain` setting's own value was never chosen by anyone.
+static void follow_settings(aka_hp_logic_t *hp, bool *was_auto)
+{
+    const bool by_hand = atomic_exchange(&gain_changed, false);
+    const bool toggled = atomic_exchange(&auto_changed, false);
+    if (!by_hand && !toggled) {
+        return;
+    }
+    bool is_auto = aka_hp_port_auto();
+    esp_err_t err = ESP_OK;
+    if (by_hand && !toggled && is_auto) {
+        err = aka_settings_set_int("gain_auto", 0);
+        is_auto = false;
+    } else if (*was_auto && !is_auto && !by_hand) {
+        err = aka_settings_set_int("gain", aka_hp_logic_auto_off_gain(hp));
+    }
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "setting not saved rc=%s", esp_err_to_name(err));
+    }
+    *was_auto = is_auto;
+    aka_hp_logic_settings_changed(hp);
+}
+
+static void serve(aka_hp_logic_t *hp)
+{
+    if (atomic_exchange(&request_waiting, false)) {
+        request.result = aka_hp_command(hp, request.cmd, request.arg, now_ms(), request.why,
+                                        sizeof(request.why));
+        xSemaphoreGive(done);
+    }
+    if (atomic_exchange(&import_wanted, false)) {
+        static char why[64];
+        aka_hp_import_state_t state = {.done = true};
+        state.err = aka_hp_command_import_all(&state.result, why, sizeof(why));
+        set_import_state(&state);
+    }
+}
+
+static void headphones_task(void *arg)
+{
+    (void)arg;
+    static aka_hp_logic_t hp;
+    hp = aka_hp_logic_start();
+    bool was_auto = aka_hp_port_auto();
+    uint32_t next_poll = now_ms();
+    bool stack_logged = false;
+    for (;;) {
+        const int32_t wait = (int32_t)(next_poll - now_ms());
+        (void)xSemaphoreTake(wake, wait > 0 ? pdMS_TO_TICKS(wait) : 0);
+        follow_settings(&hp, &was_auto);
+        serve(&hp);
+        if ((int32_t)(now_ms() - next_poll) >= 0) {
+            aka_hp_logic_poll(&hp, now_ms());
+            next_poll = now_ms() + AKA_HP_POLL_MS;
+        }
+        if (!stack_logged && hp.state == AKA_HP_IN) {
+            stack_logged = true;
+            ESP_LOGI(TAG, "task stack free=%u", (unsigned)uxTaskGetStackHighWaterMark(NULL));
+        }
+    }
+}
+
+// Runs in the event task, which must not set a setting: only takes note.
+static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    if (id == AKA_EVENT_PLAY_STARTED || id == AKA_EVENT_PLAY_STOPPED) {
+        aka_hp_port_user_moved();
+        return;
+    }
+    const aka_event_setting_t *changed = data;
+    if (id != AKA_EVENT_SETTING_CHANGED || changed == NULL) {
+        return;
+    }
+    if (strcmp(changed->key, "gain") == 0) {
+        atomic_store(&gain_changed, true);
+    } else if (strcmp(changed->key, "gain_auto") == 0) {
+        atomic_store(&auto_changed, true);
+    } else {
+        return;
+    }
+    if (wake != NULL) {
+        xSemaphoreGive(wake);
+    }
+}
+
+// The saved gain may be high and the headphones may be others: low first.
+static esp_err_t safe_init(void)
+{
+    const esp_err_t err = aka_hp_port_set_gain(AKA_CS43131_GAIN_LOW);
+    aka_hp_sound_restore();
+    // ESP_ERR_INVALID_STATE: the DAC is off; the gain is noted for its start.
+    return err == ESP_ERR_INVALID_STATE ? ESP_OK : err;
+}
+
+static esp_err_t task_init(void)
+{
+    wake = xSemaphoreCreateBinary();
+    done = xSemaphoreCreateBinary();
+    callers = xSemaphoreCreateMutex();
+    if (wake == NULL || done == NULL || callers == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    esp_err_t err = aka_hp_commands_init();
+    if (err == ESP_OK) {
+        err = esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
+    }
+    if (err != ESP_OK) {
+        return err;
+    }
+    return xTaskCreatePinnedToCore(headphones_task, "hp", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
+                                   &task, TASK_CORE) == pdPASS
+               ? ESP_OK
+               : ESP_ERR_NO_MEM;
+}
+
+AKA_MODULE(aka_headphones_safe, safe_init, SAFE_PRIORITY);
+AKA_MODULE(aka_headphones, task_init, TASK_MODULE_PRIORITY);
