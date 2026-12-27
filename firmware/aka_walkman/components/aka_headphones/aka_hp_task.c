@@ -37,6 +37,8 @@
 #define US_PER_MS 1000
 // A wake that takes longer goes on at low gain. A measurement takes about 2.5 s.
 #define WAKE_WAIT_MS 8000
+// Two polls and some: an older look at the jack says nothing about it.
+#define POLL_FRESH_MS (2 * AKA_HP_POLL_MS + 100)
 
 static const char *TAG = "hp";
 
@@ -67,6 +69,7 @@ static atomic_int wake_step;
 static atomic_bool wake_held;   // a caller is between _begin() and _end()
 static atomic_bool wake_missed; // somebody went on without a decision
 static atomic_bool wake_same_plug;
+static atomic_uint polled_ms; // of the last poll
 
 static uint32_t now_ms(void)
 {
@@ -116,6 +119,16 @@ bool aka_hp_task_take_missed(void)
     return atomic_exchange(&wake_missed, false);
 }
 
+bool aka_hp_task_missed_pending(void)
+{
+    return atomic_load(&wake_missed);
+}
+
+bool aka_hp_task_polled_lately(void)
+{
+    return now_ms() - atomic_load(&polled_ms) <= POLL_FRESH_MS;
+}
+
 bool aka_hp_task_wake_begin(void)
 {
     // The task never waits for itself.
@@ -137,15 +150,16 @@ void aka_hp_task_wake_end(void)
 static void wake_unaided(bool same_plug)
 {
     ESP_LOGW(TAG, "wake: not checked, gain low");
+    atomic_store(&wake_missed, true); // first: from here on nothing may raise
     (void)aka_hp_port_set_gain(AKA_CS43131_GAIN_LOW); // logged by the driver
     const int safe = aka_hp_port_start_volume();
-    if (!same_plug && aka_hp_port_volume() > safe) {
-        const esp_err_t err = aka_hp_port_set_volume(safe);
+    if (!same_plug) { // written even if low enough: see volume_down()
+        const int volume = aka_hp_port_volume();
+        const esp_err_t err = aka_hp_port_set_volume(volume < safe ? volume : safe);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "volume not lowered rc=%s", esp_err_to_name(err));
         }
     }
-    atomic_store(&wake_missed, true);
 }
 
 void aka_hp_task_wake(bool same_plug)
@@ -280,6 +294,7 @@ static void serve(aka_hp_logic_t *hp)
         xSemaphoreGive(done);
     }
     if (atomic_exchange(&import_wanted, false)) {
+        (void)aka_hp_logic_catch_up(hp, now_ms());
         static char why[64];
         aka_hp_import_state_t state = {.done = true};
         state.err = aka_hp_command_import_all(&state.result, why, sizeof(why));
@@ -300,9 +315,11 @@ static void headphones_task(void *arg)
         (void)xSemaphoreTake(wake, wait > 0 ? pdMS_TO_TICKS(wait) : 0);
         serve_wake(&hp);
         follow_settings(&hp, &was_auto);
+        (void)aka_hp_logic_catch_up(&hp, now_ms()); // the wait may have run out
         serve(&hp);
         if ((int32_t)(now_ms() - next_poll) >= 0) {
             aka_hp_logic_poll(&hp, now_ms());
+            atomic_store(&polled_ms, now_ms());
             next_poll = now_ms() + AKA_HP_POLL_MS;
         }
         aka_hp_standby_plugged(hp.state == AKA_HP_IN && !hp.recheck && !hp.unchecked);

@@ -143,7 +143,8 @@ esp_err_t aka_hp_standby_off(void)
 esp_err_t __wrap_aka_cs43131_power_down(void)
 {
     // Only aka_pm's idle power-down: `dac off` and a restart mean off.
-    if (idle_down && atomic_load(&plugged) && park()) {
+    // A task busy elsewhere has not seen a swap: its word is then too old.
+    if (idle_down && atomic_load(&plugged) && aka_hp_task_polled_lately() && park()) {
         return ESP_OK;
     }
     return __real_aka_cs43131_power_down();

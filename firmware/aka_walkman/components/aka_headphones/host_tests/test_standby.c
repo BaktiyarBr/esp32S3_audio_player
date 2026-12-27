@@ -29,6 +29,7 @@ static struct {
     int power_downs; // real ones: rail off
     int wakes;
     bool same;       // what the last wake was told
+    bool task_busy;  // it has not looked at the jack for a while
     int locked;
 } fake;
 
@@ -120,6 +121,8 @@ void aka_hp_task_wake(bool same_plug)
     fake.same = same_plug;
 }
 
+bool aka_hp_task_polled_lately(void) { return !fake.task_busy; }
+
 void aka_shutdown_register(aka_shutdown_t *node) { (void)node; }
 
 static void sleep_and(bool headphones_known)
@@ -196,6 +199,16 @@ static void test_pulled_just_before_the_power_down(void)
     TEST_ASSERT_FALSE(fake.rail);
 }
 
+static void test_a_busy_task_is_not_taken_at_its_word(void)
+{
+    fake.task_busy = true; // the headphones may have been swapped unseen
+    fake.flag = true;
+    sleep_and(true);
+    TEST_ASSERT_FALSE(fake.rail);
+    wake();
+    TEST_ASSERT_FALSE(fake.same);
+}
+
 static void test_a_failed_standby_powers_down(void)
 {
     fake.mute_fails = true;
@@ -232,6 +245,7 @@ int main(void)
     RUN_TEST(test_a_chip_that_lost_its_setup_proves_nothing);
     RUN_TEST(test_without_headphones_the_rail_goes_off);
     RUN_TEST(test_pulled_just_before_the_power_down);
+    RUN_TEST(test_a_busy_task_is_not_taken_at_its_word);
     RUN_TEST(test_a_failed_standby_powers_down);
     RUN_TEST(test_dac_off_means_off);
     RUN_TEST(test_the_shutdown_cuts_the_standby);

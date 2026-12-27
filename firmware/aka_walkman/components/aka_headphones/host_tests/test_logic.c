@@ -19,6 +19,7 @@ static struct {
     bool dac_on;
     aka_cs43131_gain_t gain;
     int volume;
+    int volume_writes;
     bool auto_gain;
     aka_cs43131_gain_t manual;
     bool playing;
@@ -119,7 +120,10 @@ int aka_hp_port_volume(void) { return fake.volume; }
 
 esp_err_t aka_hp_port_set_volume(int volume)
 {
-    trace("vol");
+    if (volume != fake.volume) {
+        trace("vol"); // a change that is heard
+    }
+    fake.volume_writes++;
     fake.volume = volume;
     return ESP_OK;
 }
@@ -701,8 +705,8 @@ static void test_wake_after_an_unplug(void)
     wake(false);
     TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
     TEST_ASSERT_EQUAL(0, fake.calls);
-    TEST_ASSERT_EQUAL(VOL_MINUS_10_DB, fake.volume); // nothing to protect
-    TEST_ASSERT_EQUAL_STRING("low ", fake.trace);     // and nothing paused
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume); // for whatever goes in next
+    TEST_ASSERT_EQUAL_STRING("low vol ", fake.trace); // and nothing paused
     fake.playing = true;
     run(1000);
     TEST_ASSERT_TRUE(fake.playing);
@@ -842,6 +846,31 @@ static void test_an_abandoned_wake_leaves_the_profile_alone(void)
     TEST_ASSERT_EQUAL(applied, fake.profiles_applied);
 }
 
+// The console may have turned the DAC itself up: the player's volume says
+// nothing, so it is written all the same.
+static void test_new_headphones_get_the_volume_written_even_when_low(void)
+{
+    asleep();
+    fake.volume = VOL_SAFE - 10;
+    fake.volume_writes = 0;
+    wake(false);
+    TEST_ASSERT_TRUE(fake.volume_writes > 0);
+    TEST_ASSERT_EQUAL(VOL_SAFE - 10, fake.volume); // never turned up
+    TEST_ASSERT_EQUAL_STRING("low measure measure high ", fake.trace);
+}
+
+// The caller gave up while the load was being measured: nothing is judged.
+static void test_an_abandoned_wake_judges_no_reading(void)
+{
+    asleep();
+    fake.abandoned = true;
+    fake.err[0] = fake.err[1] = ESP_ERR_INVALID_STATE;
+    wake(false);
+    TEST_ASSERT_EQUAL_STRING("", fake.toast);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
+    TEST_ASSERT_FALSE(hp.measured);
+}
+
 static void test_wake_with_auto_off_keeps_the_gain_picked_by_hand(void)
 {
     fake.auto_gain = false;
@@ -923,6 +952,8 @@ int main(void)
     RUN_TEST(test_wake_waits_for_a_slow_plug);
     RUN_TEST(test_the_wake_after_a_missed_one_measures_again);
     RUN_TEST(test_an_abandoned_wake_leaves_the_profile_alone);
+    RUN_TEST(test_an_abandoned_wake_judges_no_reading);
+    RUN_TEST(test_new_headphones_get_the_volume_written_even_when_low);
     RUN_TEST(test_auto_off_never_leaves_an_unchosen_gain);
     return UNITY_END();
 }

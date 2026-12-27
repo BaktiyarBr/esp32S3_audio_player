@@ -18,7 +18,8 @@ typedef enum {
 aka_hp_read_t aka_hp_port_read(void);
 // The DAC is waking and whoever wants sound is waiting for aka_hp_logic_wake().
 bool aka_hp_port_waking(void);
-// It stopped waiting: sound may be running, nothing may get louder.
+// It stopped waiting, and this has not been taken note of yet: sound may be
+// running, nothing may get louder.
 bool aka_hp_port_abandoned(void);
 // Whether that happened; true once.
 bool aka_hp_port_wake_missed(void);

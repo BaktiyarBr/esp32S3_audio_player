@@ -63,7 +63,8 @@ bool aka_hp_port_waking(void)
 
 bool aka_hp_port_abandoned(void)
 {
-    return aka_hp_task_wake_abandoned();
+    // Also over a command that was running when the caller gave up.
+    return aka_hp_task_wake_abandoned() || aka_hp_task_missed_pending();
 }
 
 bool aka_hp_port_wake_missed(void)
@@ -78,6 +79,11 @@ void aka_hp_port_wait_ms(uint32_t ms)
 
 esp_err_t aka_hp_port_measure_load(float *ohm)
 {
+    // Sound may be running by now: the measurement and the DoP switch below
+    // would break into it.
+    if (aka_hp_task_wake_abandoned()) {
+        return ESP_ERR_INVALID_STATE;
+    }
     // A wake puts a DSD stream's DoP mode back before the check: measured as
     // for PCM, with the amplifier off either way.
     const bool dop = aka_hp_task_waking() && dac_now().dop;
@@ -104,10 +110,17 @@ bool aka_hp_port_gain_now(aka_cs43131_gain_t *out)
 esp_err_t aka_hp_port_set_gain(aka_cs43131_gain_t gain)
 {
     // Sound may have started without us: only downwards.
-    if (gain != AKA_CS43131_GAIN_LOW && aka_hp_task_wake_abandoned()) {
+    const bool raise = gain != AKA_CS43131_GAIN_LOW;
+    if (raise && aka_hp_port_abandoned()) {
         return ESP_ERR_INVALID_STATE;
     }
-    return aka_cs43131_set_gain(gain);
+    const esp_err_t err = aka_cs43131_set_gain(gain);
+    // Given up on while we wrote: whoever gave up may have set low before us.
+    if (raise && aka_hp_port_abandoned()) {
+        (void)aka_cs43131_set_gain(AKA_CS43131_GAIN_LOW); // logged by the driver
+        return ESP_ERR_INVALID_STATE;
+    }
+    return err;
 }
 
 static int setting(const char *key, int fallback)

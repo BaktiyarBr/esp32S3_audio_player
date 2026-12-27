@@ -63,18 +63,19 @@ static void hold_down(const aka_hp_logic_t *hp)
     }
 }
 
-// false: the volume is still above the safe start level.
+// Written even when it is low enough already: the console may have set the DAC
+// itself to something else. false: the DAC may be above the safe start level.
 static bool volume_down(void)
 {
     const int safe = aka_hp_port_start_volume();
-    if (aka_hp_port_volume() <= safe) {
+    const int volume = aka_hp_port_volume();
+    const esp_err_t err = aka_hp_port_set_volume(volume < safe ? volume : safe);
+    if (err == ESP_OK) {
         return true;
     }
-    const esp_err_t err = aka_hp_port_set_volume(safe);
-    if (err != ESP_OK) {
-        ESP_LOGW(TAG, "volume not lowered rc=%s", esp_err_to_name(err));
-    }
-    return err == ESP_OK;
+    ESP_LOGW(TAG, "volume not lowered rc=%s", esp_err_to_name(err));
+    aka_cs43131_gain_t gain = AKA_CS43131_GAIN_LOW;
+    return volume <= safe && !aka_hp_port_gain_now(&gain); // off: nothing to lower
 }
 
 // New headphones: the gain for them, with the volume at the safe level. Returns
@@ -353,6 +354,7 @@ void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms)
         if (hp->state != AKA_HP_OUT) {
             forget_plug(hp, now_ms);
         }
+        (void)volume_down(); // whatever goes in next hears nothing louder
         return;
     }
     ESP_LOGI(TAG, "wake: headphones may have changed, measuring before any sound");
@@ -365,11 +367,12 @@ void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms)
     const bool good = read == AKA_HP_READ_PRESENT && read_load(&ohm);
     if (aka_hp_port_read() == AKA_HP_READ_ABSENT) {
         forget_plug(hp, now_ms); // pulled meanwhile
+        (void)volume_down();
     } else if (good) {
         accept(hp, ohm);
-    } else {
+    } else if (!aka_hp_port_abandoned()) {
         reject(hp);
-    }
+    } // else not looked at: aka_hp_logic_catch_up() takes it from here
 }
 
 // Sound may be running: nothing here pauses it, and a plug that is in is taken
