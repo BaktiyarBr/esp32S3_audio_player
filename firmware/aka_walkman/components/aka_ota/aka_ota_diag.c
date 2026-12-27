@@ -2,16 +2,19 @@
 // the board although it verifies on a computer. When the check says no, this
 // logs one line that says which part to look at. It decides nothing.
 //
-//   ota: diag crc=<c> bytes=<n> again=<s> known=<s> heap=<ok|bad>
+//   ota: diag crc=<c> bytes=<n> sig=<c> key=<c> again=<s> known=<s> heap=<ok|bad>
 //
 // crc, bytes: of what was hashed, the 60 byte header and the image. On a
 //     computer: zlib.crc32(sig[:60] + image). Equal, but the logged digest
 //     differs from SHA-256 of the same: the hash is wrong. Different: the
 //     bytes read were wrong.
+// sig, key: CRC-32 of the 64 signature bytes (sig[60:]) and of the public
+//     key point as they are in memory. A wrong one was corrupted on the way.
 // again: the same check once more (0 is good, -149 is a bad signature).
 // known: a published test signature, which must give 0. Anything else: the
 //     check itself does not work at this moment.
-// heap: whether the heap is still intact.
+// heap: whether the heap's own bookkeeping is intact. Heap poisoning is off,
+//     so a stray write into a buffer does not show here.
 #include <inttypes.h>
 #include <stdbool.h>
 
@@ -64,6 +67,11 @@ void aka_ota_diag_refused(const uint8_t *point, size_t point_len,
     const psa_status_t known = aka_ota_verify_digest(KNOWN_POINT, sizeof(KNOWN_POINT),
                                                      KNOWN_DIGEST, KNOWN_SIGNATURE);
     const bool heap_intact = heap_caps_check_integrity_all(true);
-    ESP_LOGE(TAG, "diag crc=%08" PRIx32 " bytes=%" PRIu32 " again=%d known=%d heap=%s",
-             hashed_crc, hashed_bytes, (int)again, (int)known, heap_intact ? "ok" : "bad");
+    ESP_LOGE(TAG,
+             "diag crc=%08" PRIx32 " bytes=%" PRIu32 " sig=%08" PRIx32 " key=%08" PRIx32
+             " again=%d known=%d heap=%s",
+             hashed_crc, hashed_bytes,
+             esp_rom_crc32_le(0, signature, AKA_OTA_RAW_SIG_BYTES),
+             esp_rom_crc32_le(0, point, (uint32_t)point_len), (int)again, (int)known,
+             heap_intact ? "ok" : "bad");
 }
