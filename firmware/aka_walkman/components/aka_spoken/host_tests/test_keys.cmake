@@ -1,0 +1,1 @@
+list(APPEND AKA_TEST_SOURCES "${AKA_COMPONENT_DIR}/spk_keys.c")
