@@ -44,6 +44,9 @@ typedef struct {
     uint32_t busy_ms;          // last time something played or worked
     uint32_t backlight_timeout_s; // 0: the light never goes out
     bool may_sleep;            // nothing forbids idle_sleep
+    // The display shows something the user has to read, with no control to
+    // touch: it stays lit, and the idle time starts after it.
+    bool waiting_for_user;
 } aka_pm_conditions_t;
 
 typedef struct {

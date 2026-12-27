@@ -29,6 +29,10 @@ static uint32_t left(uint32_t after_ms, uint32_t passed_ms)
 
 aka_pm_view_t aka_pm_machine_step(aka_pm_machine_t machine, aka_pm_conditions_t conditions)
 {
+    // Not an input of the user: `inputs` stays, only the idle time starts again.
+    if (conditions.waiting_for_user) {
+        machine.input_ms = conditions.now_ms;
+    }
     const uint32_t idle = conditions.now_ms - machine.input_ms;
     const uint32_t paused = conditions.now_ms - conditions.busy_ms;
     const uint32_t rest = idle < paused ? idle : paused;

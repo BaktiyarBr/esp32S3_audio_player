@@ -105,6 +105,45 @@ static void test_a_long_timeout_keeps_the_display_until_the_light_is_out(void)
     TEST_ASSERT_FALSE(view.display_on);
 }
 
+// The Wi-Fi setup screen: its password is read off the display while the user
+// types on a phone, with no control touched.
+static void test_a_screen_the_user_reads_stays_lit_and_then_times_out(void)
+{
+    aka_pm_conditions_t waiting = at(10000 + AKA_PM_DIM_MS, 10);
+    waiting.waiting_for_user = true;
+    aka_pm_view_t view = aka_pm_machine_step(aka_pm_machine_init(0), waiting);
+    TEST_ASSERT_EQUAL(AKA_PM_LIGHT_FULL, view.light);
+    waiting.now_ms = 600000;
+    view = aka_pm_machine_step(view.machine, waiting);
+    TEST_ASSERT_EQUAL(AKA_PM_ACTIVE, view.machine.state);
+    TEST_ASSERT_EQUAL(AKA_PM_LIGHT_FULL, view.light);
+    TEST_ASSERT_TRUE(view.display_on);
+    TEST_ASSERT_FALSE(view.sleep_due);
+
+    // The wait is over: the timeout counts from then, not from the last key.
+    view = aka_pm_machine_step(view.machine, at(609999, 10));
+    TEST_ASSERT_EQUAL(AKA_PM_LIGHT_FULL, view.light);
+    view = aka_pm_machine_step(view.machine, at(610000, 10));
+    TEST_ASSERT_EQUAL(AKA_PM_LIGHT_DIM, view.light);
+    view = aka_pm_machine_step(view.machine, at(610000 + AKA_PM_DIM_MS, 10));
+    TEST_ASSERT_EQUAL(AKA_PM_LIGHT_OFF, view.light);
+    view = aka_pm_machine_step(view.machine, at(660000, 10));
+    TEST_ASSERT_FALSE(view.display_on);
+}
+
+// The setup screen may open by a console command, long after the last key.
+static void test_a_screen_the_user_reads_wakes_a_dark_display(void)
+{
+    aka_pm_view_t view = aka_pm_machine_step(aka_pm_machine_init(0), at(90000, 10));
+    TEST_ASSERT_FALSE(view.display_on);
+    aka_pm_conditions_t waiting = at(90200, 10);
+    waiting.waiting_for_user = true;
+    view = aka_pm_machine_step(view.machine, waiting);
+    TEST_ASSERT_EQUAL(AKA_PM_ACTIVE, view.machine.state);
+    TEST_ASSERT_EQUAL(AKA_PM_LIGHT_FULL, view.light);
+    TEST_ASSERT_TRUE(view.display_on);
+}
+
 static void test_the_clock_may_wrap(void)
 {
     const uint32_t start = UINT32_MAX - 2000;
@@ -195,6 +234,8 @@ int main(void)
     RUN_TEST(test_sleep_waits_for_a_pause_of_a_minute);
     RUN_TEST(test_a_timeout_of_zero_keeps_light_and_display_on);
     RUN_TEST(test_a_long_timeout_keeps_the_display_until_the_light_is_out);
+    RUN_TEST(test_a_screen_the_user_reads_stays_lit_and_then_times_out);
+    RUN_TEST(test_a_screen_the_user_reads_wakes_a_dark_display);
     RUN_TEST(test_the_clock_may_wrap);
     RUN_TEST(test_the_frequency_follows_the_format);
     RUN_TEST(test_the_lock_table_is_read);
