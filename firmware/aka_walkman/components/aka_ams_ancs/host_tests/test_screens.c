@@ -150,6 +150,20 @@ static void test_a_key_closes_it(void)
     TEST_ASSERT_EQUAL_STRING("now", top());
 }
 
+static void test_the_next_notice_shows_after_one_that_was_replaced_is_closed(void)
+{
+    notice("Bob");
+    notice("Cleo");
+    fake_ui_key(AKA_KEY_MX1, AKA_KEY_PRESS, 0);
+    call();
+    TEST_ASSERT_EQUAL_STRING("phone_alert", top());
+    notice("Dan"); // follows the call
+    time_up();
+    fake_ui_key(AKA_KEY_MX1, AKA_KEY_PRESS, 0);
+    notice("Eve");
+    TEST_ASSERT_EQUAL_STRING("phone_alert", top());
+}
+
 static void test_covered_until_its_time_was_up_it_goes_at_once(void)
 {
     notice("Bob");
@@ -192,6 +206,7 @@ int main(void)
     RUN_TEST(test_a_call_takes_the_place_of_a_message);
     RUN_TEST(test_long_text_scrolls);
     RUN_TEST(test_a_key_closes_it);
+    RUN_TEST(test_the_next_notice_shows_after_one_that_was_replaced_is_closed);
     RUN_TEST(test_covered_until_its_time_was_up_it_goes_at_once);
     RUN_TEST(test_phone_in_the_menu_opens_now_playing_for_the_phone);
     RUN_TEST(test_phone_switched_off_says_so);

@@ -78,7 +78,7 @@ void aka_phone_alert_show(const char *app, const char *heading, const char *body
     has_deferred = has_deferred && urgent; // a newer message replaces it
     version++;
     expired = false;
-    requested = true;
+    requested = !visible; // only until the screen is there
     aka_phone_alert_port_unlock();
     bring_up(there);
 }
@@ -95,7 +95,7 @@ void aka_phone_alert_expired(void)
     }
     urgent_now = false;
     expired = !follows;
-    requested = follows;
+    requested = follows && !visible;
     const bool on_top = visible;
     aka_phone_alert_port_unlock();
     if (follows) {
