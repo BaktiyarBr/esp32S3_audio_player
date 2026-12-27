@@ -1,0 +1,7 @@
+1/5 Test  #88: aka_mpd.test_core ................   Passed    0.00 sec
+2/5 Test  #89: aka_mpd.test_flac_join ...........   Passed    0.01 sec
+3/5 Test  #90: aka_mpd.test_net .................   Passed    0.01 sec
+4/5 Test  #91: aka_mpd.test_proto ...............   Passed    0.00 sec
+5/5 Test #157: aka_screen_mpd.test_mpd_screen ...   Passed    0.00 sec
+100% tests passed out of 5
+Total Test time (real) =   0.04 sec

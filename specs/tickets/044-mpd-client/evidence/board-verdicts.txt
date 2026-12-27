@@ -1,0 +1,24 @@
+E-2 | PASS | fake.log: artists=125 in 34 ms, state line True
+NFR-1 | PASS | fake.log: 50 tracks: mpd: tracks=50 ms=70
+E-3 | PASS | fake.log: logs True, audio while playing [('playing', 0), ('playing', 0)], after pause [('idle', 0)]
+sound-fake | PASS | fake.log + fake-lcd*.png: VU bars L,R px while streaming [(28, 28), (28, 28)], paused [(0, 0)]
+E-6 | PASS | fake.log: lost, 3 reconnect lines, then connected
+player-stop | PASS | fake.log: `stop` typed: MPD lets go without a message, plays again: [('idle', 0), ('playing', 0)]
+screen | PASS | fake.log + fake-lcd*.png: artists, albums, tracks, push plays
+memory-fake | PASS | fake.log, internal free/largest in bytes: idle in the mode 71255/31744 71255/31744 71255/31744 (lowest free 71255, lowest largest block 31744); streaming 36263/31744 36263/31744 36263/31744 36263/31744 36263/31744 (lowest free 36263, lowest largest block 31744)
+boot-044 | PASS | fake.log: boot ok once, no panic
+real-play | PASS | real.log: browse True, FLAC stream audio [('playing', 0), ('playing', 0)]
+sound-real | PASS | real.log + real-lcd*.png: VU bars L,R px on the FLAC stream [(28, 28), (28, 28)]
+real-remote | PASS | real.log: other client ['setvol 100: ok', 'next: ok', 'pause 1: ok', 'pause 0: ok']; player volume stayed ['20', '20']; audio after its resume [('playing', 0)]
+real-skip | PASS | real.log: audio after next, seek, previous, pause, play, stop: [('playing', 0), ('playing', 0), ('playing', 0), ('idle', 0), ('playing', 0), ('idle', 0)]
+sound-rejoin | PASS | real.log: VU bars L,R px after rejoining the FLAC stream [(28, 28), (28, 28)]
+real-errors | PASS | real.log: `play: error` lines: 0
+real-ack | PASS | real.log: mpd: error No such song
+other-source | PASS | real.log: a local file takes the player: [('playing', 0)]
+secret | PASS | real.log: password typed with `mpd password`, listed as ***, never printed
+memory-real | PASS | real.log, internal free/largest in bytes: idle in the mode 71251/31744 (lowest free 71251, lowest largest block 31744); streaming 36227/31744 36227/31744 36227/31744 36227/31744 36227/31744 36227/31744 (lowest free 36227, lowest largest block 31744)
+R-boot | PASS | real.log: boot ok once, no panic
+our-settings | PASS | before the 036 image goes back: mpd_server, mpd_stream, mpd_password listed empty: [True, True, True]
+restore | PASS | 036 image back; 50 settings read, path/pos_ms/volume/autooff compared: True; different: []; queue 0 entries, had 0
+still-saved | PASS | 1 network(s) saved
+boot-036 | PASS | the 036 image boots
