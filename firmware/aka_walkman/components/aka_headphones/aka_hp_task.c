@@ -180,7 +180,7 @@ static void serve_wake(aka_hp_logic_t *hp)
         }
     }
     if (atomic_exchange(&wake_missed, false)) {
-        aka_hp_logic_wake_missed(hp);
+        aka_hp_logic_wake_missed(hp, now_ms());
     }
 }
 
@@ -301,7 +301,7 @@ static void headphones_task(void *arg)
             aka_hp_logic_poll(&hp, now_ms());
             next_poll = now_ms() + AKA_HP_POLL_MS;
         }
-        aka_hp_standby_plugged(hp.state == AKA_HP_IN && !hp.recheck);
+        aka_hp_standby_plugged(hp.state == AKA_HP_IN && !hp.recheck && !hp.unchecked);
         show_gain(&hp);
         if (!stack_logged && hp.state == AKA_HP_IN) {
             stack_logged = true;

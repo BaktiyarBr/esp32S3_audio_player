@@ -36,7 +36,7 @@ without them its supply is switched off.
 
 - Headphones left in: sound starts as fast as ever, at the same gain and volume.
 - Headphones pulled out meanwhile, changed, or put in while the DAC was off:
-  they are measured before the first sound, which takes about 2.5 s, and start
+  they are measured before the first sound, which takes about 4 s, and start
   at the safe level.
 - A jack left empty: playback starts, gain `low`.
 

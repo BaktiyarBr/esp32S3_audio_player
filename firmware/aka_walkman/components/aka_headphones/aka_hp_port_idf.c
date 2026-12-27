@@ -61,6 +61,11 @@ bool aka_hp_port_waking(void)
     return aka_hp_task_waking();
 }
 
+bool aka_hp_port_abandoned(void)
+{
+    return aka_hp_task_wake_abandoned();
+}
+
 void aka_hp_port_wait_ms(uint32_t ms)
 {
     vTaskDelay(pdMS_TO_TICKS(ms) + 1);

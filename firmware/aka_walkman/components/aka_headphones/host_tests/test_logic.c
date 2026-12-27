@@ -35,6 +35,9 @@ static struct {
     uint32_t now;
     uint32_t first_call_at;
     bool waking;
+    bool abandoned;
+    uint32_t insert_until; // the detect drops out before this
+    uint32_t dropped_at;   // the last time it did
     uint32_t detect_at; // the DAC says neither before this
 } fake;
 
@@ -51,10 +54,18 @@ aka_hp_read_t aka_hp_port_read(void)
     if (!fake.dac_on) {
         return AKA_HP_READ_OFF;
     }
-    return fake.now < fake.detect_at ? AKA_HP_READ_UNKNOWN : fake.read;
+    if (fake.now < fake.detect_at) {
+        return AKA_HP_READ_UNKNOWN;
+    }
+    if (fake.now < fake.insert_until && fake.now / 100 % 4 == 0) {
+        fake.dropped_at = fake.now;
+        return AKA_HP_READ_UNKNOWN; // still going in
+    }
+    return fake.read;
 }
 
 bool aka_hp_port_waking(void) { return fake.waking; }
+bool aka_hp_port_abandoned(void) { return fake.abandoned; }
 void aka_hp_port_wait_ms(uint32_t ms) { fake.now += ms; }
 
 esp_err_t aka_hp_port_measure_load(float *ohm)
@@ -726,6 +737,57 @@ static void test_wake_when_the_detect_never_says(void)
     TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
 }
 
+// Plugged in and play pressed at once: not measured while it is going in.
+static void test_wake_lets_a_plug_settle_first(void)
+{
+    asleep();
+    fake.insert_until = fake.now + 1200;
+    const uint32_t from = fake.now;
+    fake.calls = 0;
+    wake(false);
+    TEST_ASSERT_TRUE(fake.dropped_at > from + 800); // it did bounce for a while
+    TEST_ASSERT_TRUE(fake.first_call_at - fake.dropped_at >= AKA_HP_STABLE_MS);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+    nothing_is_interrupted_afterwards();
+}
+
+// Plugged in while the DAC was off, and the caller did not wait for the look.
+static void test_a_missed_wake_after_a_new_plug_in_is_not_paused(void)
+{
+    fake.dac_on = false;
+    run(1000);
+    plug();
+    fake.dac_on = true;
+    aka_hp_logic_wake_missed(&hp, fake.now);
+    nothing_is_interrupted_afterwards();
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
+}
+
+static void test_the_wake_after_a_missed_one_measures_again(void)
+{
+    asleep();
+    fake.dac_on = true;
+    aka_hp_logic_wake_missed(&hp, fake.now);
+    TEST_ASSERT_TRUE(hp.unchecked);
+    fake.dac_on = false;
+    run(1000);
+    wake(true); // even a proved plug: it was never looked at
+    TEST_ASSERT_EQUAL(2, fake.calls);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+    TEST_ASSERT_FALSE(hp.unchecked);
+}
+
+static void test_an_abandoned_wake_leaves_the_profile_alone(void)
+{
+    asleep();
+    fake.abandoned = true;
+    const int applied = fake.profiles_applied;
+    wake(false);
+    TEST_ASSERT_EQUAL(applied, fake.profiles_applied);
+}
+
 static void test_wake_with_auto_off_keeps_the_gain_picked_by_hand(void)
 {
     fake.auto_gain = false;
@@ -741,7 +803,7 @@ static void test_a_missed_wake_stays_low_and_quiet(void)
 {
     asleep();
     fake.dac_on = true;
-    aka_hp_logic_wake_missed(&hp);
+    aka_hp_logic_wake_missed(&hp, fake.now);
     TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
     nothing_is_interrupted_afterwards();
     TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
@@ -800,6 +862,10 @@ int main(void)
     RUN_TEST(test_wake_when_the_detect_never_says);
     RUN_TEST(test_wake_with_auto_off_keeps_the_gain_picked_by_hand);
     RUN_TEST(test_a_missed_wake_stays_low_and_quiet);
+    RUN_TEST(test_wake_lets_a_plug_settle_first);
+    RUN_TEST(test_a_missed_wake_after_a_new_plug_in_is_not_paused);
+    RUN_TEST(test_the_wake_after_a_missed_one_measures_again);
+    RUN_TEST(test_an_abandoned_wake_leaves_the_profile_alone);
     RUN_TEST(test_auto_off_never_leaves_an_unchosen_gain);
     return UNITY_END();
 }

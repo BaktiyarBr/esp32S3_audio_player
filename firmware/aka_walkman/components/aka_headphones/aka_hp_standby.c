@@ -78,14 +78,35 @@ static esp_err_t quiet_chip(void)
 static bool park(void)
 {
     aka_cs43131_port_lock();
-    const bool done = cs43131_state.on && quiet_chip() == ESP_OK;
+    const esp_err_t err = cs43131_state.on ? quiet_chip() : ESP_ERR_INVALID_STATE;
+    const bool done = err == ESP_OK;
     if (done) {
         cs43131_state = (cs43131_state_t){0}; // to everybody else it is off
         parked = true;
         ESP_LOGI(TAG, "standby: the DAC keeps watching the jack");
+    } else {
+        ESP_LOGW(TAG, "no standby rc=%s: the DAC goes off", esp_err_to_name(err));
     }
     aka_cs43131_port_unlock();
     return done;
+}
+
+// The flag and the setup, read before anything resets the chip.
+static esp_err_t read_proof(bool *same)
+{
+    uint8_t setup = 0;
+    uint8_t flags = 0;
+    uint8_t status = 0;
+    bool present = false;
+    esp_err_t err = cs43131_read(CS_REG_HP_DETECT, &setup);
+    if (err == ESP_OK) {
+        err = cs43131_read(CS_REG_INT_STATUS_1, &flags);
+    }
+    if (err == ESP_OK) {
+        err = cs43131_read_hp(&present, &status);
+    }
+    *same = err == ESP_OK && setup == detect_setup && (flags & UNPLUG_FLAG) == 0 && present;
+    return err;
 }
 
 // Whether nothing has left the jack since park(). A chip that lost its setup
@@ -95,14 +116,10 @@ static bool same_plug(void)
     aka_cs43131_port_lock();
     bool same = false;
     if (parked && !cs43131_state.on) {
-        uint8_t setup = 0;
-        uint8_t flags = 0;
-        uint8_t status = 0;
-        bool present = false;
-        same = cs43131_read(CS_REG_HP_DETECT, &setup) == ESP_OK && setup == detect_setup &&
-               cs43131_read(CS_REG_INT_STATUS_1, &flags) == ESP_OK &&
-               (flags & UNPLUG_FLAG) == 0 && cs43131_read_hp(&present, &status) == ESP_OK &&
-               present;
+        const esp_err_t err = read_proof(&same);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "standby not readable rc=%s", esp_err_to_name(err));
+        }
     }
     parked = false;
     aka_cs43131_port_unlock();

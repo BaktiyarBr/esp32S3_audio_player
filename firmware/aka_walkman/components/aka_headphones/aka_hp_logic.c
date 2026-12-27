@@ -115,6 +115,7 @@ static void forget_plug(aka_hp_logic_t *hp, uint32_t now_ms)
 {
     ESP_LOGI(TAG, "unplugged");
     hp->state = AKA_HP_OUT;
+    hp->unchecked = false;
     hp->measured = false;
     hp->ohm = 0.0f;
     hp->recheck = false;
@@ -152,6 +153,7 @@ static void accept(aka_hp_logic_t *hp, float ohm)
     // The same headphones measured again keep the volume they were set to.
     bool same = hp->recheck && hp->measured && aka_hp_readings_agree(hp->ohm, ohm, &unused);
     hp->state = AKA_HP_IN;
+    hp->unchecked = false;
     hp->measured = true;
     hp->ohm = ohm;
     hp->recheck = false;
@@ -173,7 +175,7 @@ static void accept(aka_hp_logic_t *hp, float ohm)
     char text[TOAST_BYTES];
     snprintf(text, sizeof(text), "%.0f ohm %s", (double)ohm, SHOWN[gain]);
     aka_hp_port_toast(text);
-    if (aka_hp_port_auto() && readable) {
+    if (aka_hp_port_auto() && readable && !aka_hp_port_abandoned()) {
         aka_hp_port_profile_apply();
     }
 }
@@ -181,6 +183,7 @@ static void accept(aka_hp_logic_t *hp, float ohm)
 static void reject(aka_hp_logic_t *hp)
 {
     hp->state = AKA_HP_IN;
+    hp->unchecked = false;
     hp->measured = false;
     hp->ohm = 0.0f;
     hp->recheck = false;
@@ -301,17 +304,24 @@ static void dac_is_back(aka_hp_logic_t *hp, uint32_t now_ms)
     hp->unknown = false;
 }
 
-// After a power-up the DAC says neither until its debounce has passed.
-static aka_hp_read_t wait_for_detect(void)
+// After a power-up the DAC says neither until its debounce has passed. A plug
+// may be going in right now: as a new one, it has to stay in before it is
+// measured (FR-1).
+static aka_hp_read_t wait_for_plug(void)
 {
     aka_hp_read_t read = aka_hp_port_read();
-    for (uint32_t waited = 0;
-         read != AKA_HP_READ_PRESENT && read != AKA_HP_READ_ABSENT && waited < AKA_HP_DETECT_MS;
-         waited += AKA_HP_DETECT_STEP_MS) {
+    uint32_t waited = 0;
+    uint32_t stayed = 0;
+    while (read != AKA_HP_READ_ABSENT && waited < AKA_HP_DETECT_MS + AKA_HP_STABLE_MS) {
+        if (read == AKA_HP_READ_PRESENT ? stayed >= AKA_HP_STABLE_MS : waited >= AKA_HP_DETECT_MS) {
+            return read;
+        }
         aka_hp_port_wait_ms(AKA_HP_DETECT_STEP_MS);
+        waited += AKA_HP_DETECT_STEP_MS;
         read = aka_hp_port_read();
+        stayed = read == AKA_HP_READ_PRESENT ? stayed + AKA_HP_DETECT_STEP_MS : 0;
     }
-    return read;
+    return read == AKA_HP_READ_ABSENT ? read : AKA_HP_READ_UNKNOWN;
 }
 
 // The plug never left: what it was given goes back on, nothing is measured.
@@ -331,12 +341,12 @@ void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms)
 {
     hp->dac_was_off = false;
     hp->owes_resume = false; // whoever woke the DAC decides what plays
-    if (same_plug && hp->state == AKA_HP_IN) {
+    if (same_plug && hp->state == AKA_HP_IN && !hp->unchecked) {
         keep_plug(hp);
         return;
     }
     set_gain(AKA_CS43131_GAIN_LOW);
-    const aka_hp_read_t read = wait_for_detect();
+    const aka_hp_read_t read = wait_for_plug();
     if (read == AKA_HP_READ_ABSENT) {
         ESP_LOGI(TAG, "wake: no headphones");
         if (hp->state != AKA_HP_OUT) {
@@ -361,18 +371,26 @@ void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms)
     }
 }
 
-void aka_hp_logic_wake_missed(aka_hp_logic_t *hp)
+// Sound may be running: nothing here pauses it, and a plug that is in is taken
+// as dealt with, at low gain, until the next wake or plug-in measures it.
+void aka_hp_logic_wake_missed(aka_hp_logic_t *hp, uint32_t now_ms)
 {
     hp->dac_was_off = false;
     hp->owes_resume = false;
-    hp->measured = false; // gain low until a plug-in or `hp measure`
+    hp->given = AKA_CS43131_GAIN_LOW;
+    set_gain(AKA_CS43131_GAIN_LOW);
+    if (aka_hp_port_read() == AKA_HP_READ_ABSENT) {
+        if (hp->state != AKA_HP_OUT) {
+            forget_plug(hp, now_ms);
+        }
+        return;
+    }
+    hp->state = AKA_HP_IN;
+    hp->measured = false;
     hp->ohm = 0.0f;
     hp->recheck = false;
-    hp->given = AKA_CS43131_GAIN_LOW;
-    if (hp->state == AKA_HP_SETTLING) {
-        hp->state = AKA_HP_IN;
-    }
-    set_gain(AKA_CS43131_GAIN_LOW);
+    hp->unknown = false;
+    hp->unchecked = true;
 }
 
 void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms)
