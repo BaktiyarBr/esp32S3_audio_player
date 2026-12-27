@@ -34,11 +34,18 @@ esp_err_t aka_cs43131_set_volume_db(float db)
     return fake.volume_err;
 }
 
-esp_err_t aka_audio_set_process(aka_audio_process_fn fn, void *ctx)
+// Weak: a test that links the real engine gets its hook instead.
+__attribute__((weak)) esp_err_t aka_audio_set_process(aka_audio_process_fn fn, void *ctx)
 {
     (void)ctx;
     fake.process = fn;
     return ESP_OK;
+}
+
+// Weak, as above. False: sound is playing.
+__attribute__((weak)) bool aka_audio_block_fades_in(void)
+{
+    return false;
 }
 
 esp_err_t aka_tags_read(const char *path, aka_tags_t *out)

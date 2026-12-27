@@ -127,6 +127,39 @@ static void a_bit_perfect_stop_writes_nothing_more(void)
     TEST_ASSERT_EQUAL(2 * 480, fake_frames());
 }
 
+static bool fades[32];
+
+static void note_fades(void *ctx, int32_t *block, size_t n)
+{
+    (void)ctx;
+    (void)block;
+    (void)n;
+    TEST_ASSERT_TRUE(process_calls < 32);
+    fades[process_calls++] = aka_audio_block_fades_in();
+}
+
+// True for one block: after a start, after a resume, after an underrun.
+static void the_process_function_learns_of_a_fade_in(void)
+{
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_set_process(note_fades, NULL));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_open(RATE, 32, 2, 0));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_write(frames, FRAMES, 0));
+    fake_step(2);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_pause(true));
+    const int paused = process_calls; // the fade-out included
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_pause(false));
+    fake_play_out();
+    fake_step(2); // runs dry
+    const int starved = process_calls;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_write(frames, 960, 0));
+    fake_step(8);
+    TEST_ASSERT_EQUAL(starved + 2, process_calls);
+    for (int i = 0; i < process_calls; i++) {
+        TEST_ASSERT_EQUAL(i == 0 || i == paused || i == starved, fades[i]);
+    }
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_close());
+}
+
 static void both_taps_see_the_output(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_audio_add_tap(tap, &first_tap));
@@ -219,6 +252,7 @@ int main(void)
     UNITY_BEGIN();
     RUN_TEST(the_process_function_changes_the_output);
     RUN_TEST(bit_perfect_leaves_every_sample);
+    RUN_TEST(the_process_function_learns_of_a_fade_in);
     RUN_TEST(a_bit_perfect_stop_writes_nothing_more);
     RUN_TEST(both_taps_see_the_output);
     RUN_TEST(at_most_four_taps);

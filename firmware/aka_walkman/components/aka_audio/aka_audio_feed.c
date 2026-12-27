@@ -54,6 +54,11 @@ static void apply_fade_in(int32_t *frames, size_t n)
     }
 }
 
+bool aka_audio_block_fades_in(void)
+{
+    return feed.fade_in_pos == 0; // of the feed task, which runs the hook
+}
+
 // Down to silence over `fade_out_len` frames.
 static void apply_fade_out(int32_t *frames, size_t n)
 {
