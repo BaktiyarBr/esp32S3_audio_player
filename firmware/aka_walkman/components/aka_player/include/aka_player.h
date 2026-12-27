@@ -35,6 +35,16 @@ esp_err_t aka_player_prev(void);
 // ESP_ERR_NOT_SUPPORTED for a source that cannot seek.
 esp_err_t aka_player_seek(uint32_t ms);
 
+// Added for ticket 049 (at the router's request).
+// The path of the file that is heard now (the audio file of a CUE entry),
+// paused included. Through a gapless join it stays that of the old track until
+// the new one is heard, although the next one is open already. May be called
+// from any task but the transform, and waits for the player task.
+// ESP_ERR_INVALID_STATE: nothing plays. ESP_ERR_NOT_SUPPORTED: a byte source of
+// another component, not a file. ESP_ERR_INVALID_SIZE: `size` is too small
+// (AKA_QUEUE_PATH_MAX always fits). ESP_ERR_INVALID_ARG.
+esp_err_t aka_player_current_path(char *path, size_t size);
+
 // On (the default), the next entry of the queue is opened before the current one
 // ends and follows it without a gap if rate and bit depth are the same. Off,
 // every track starts anew.
