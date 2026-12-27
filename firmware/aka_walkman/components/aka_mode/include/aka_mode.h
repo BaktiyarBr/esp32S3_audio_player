@@ -14,8 +14,10 @@
 //             for one switch. At least AKA_MODE_STACK_BYTES of stack in internal
 //             RAM, priority 2, core 0. No time limit, and the switch waits:
 //             start what takes long (association, discovery) in your own task.
-//   stop_fn   on a task of its own that lives for this call: same stack,
-//             priority and core. It has AKA_MODE_STOP_TIMEOUT_MS.
+//   stop_fn   on a task of its own: same stack, priority and core. It has
+//             AKA_MODE_STOP_TIMEOUT_MS. That task is made before start_fn, so
+//             that it is there when RAM is short: a stack with a stop_fn holds
+//             AKA_MODE_STACK_BYTES of internal RAM more while it runs.
 //
 // start_fn
 //   - finds the local player paused (if it was playing) and its position saved.
@@ -26,6 +28,11 @@
 //   - on failure releases everything it took and returns the reason
 //     (ESP_ERR_NO_MEM becomes "ERR no memory"). stop_fn is not called; the old
 //     stack is started again.
+//
+// Before stop_fn, the local player is paused. So the read of a byte source given
+// to aka_player_play_src() must return by itself within a second or so, with
+// nothing if need be: while it waits, no pause and no switch gets through, and
+// the player's watchdog restarts the board after 10 s.
 //
 // stop_fn
 //   - first silences its audio, then releases everything: tasks (ended, not only
@@ -72,6 +79,7 @@ typedef struct aka_mode_stack {
     aka_mode_fn stop;  // likewise
     aka_mode_needs_t needs;
     bool stop_pending; // the manager's: stop_fn has not returned
+    void *stop_task;   // the manager's: the task that will call it
     struct aka_mode_stack *next;
 } aka_mode_stack_t;
 
@@ -98,9 +106,14 @@ void aka_mode_register(aka_mode_stack_t *stack);
 
 // Asks for a switch and returns at once; from any task, start_fn and stop_fn
 // included. The switch logs its result, stores the mode and posts
-// AKA_EVENT_MODE_CHANGED; a failure is also shown on the display.
+// AKA_EVENT_MODE_CHANGED; a failure is also shown on the display. Of several
+// modes asked for while a switch is under way, only the last one is taken up.
 // ESP_ERR_NOT_FOUND: no such mode. ESP_ERR_NO_MEM: no memory to ask.
 esp_err_t aka_mode_request(const char *name);
 
 // The name of the mode that is on; during a switch still the old one.
 const char *aka_mode_current(void);
+
+// Whether BLE may be on beside that mode (`ble_ok`). Ask again on
+// AKA_EVENT_MODE_CHANGED.
+bool aka_mode_ble_ok(void);

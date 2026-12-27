@@ -37,6 +37,15 @@ aka_mode_result_t aka_mode_switch(aka_mode_stack_t *next, bool remember);
 // "local" for what does not exist.
 const char *aka_mode_boot_target(const char *boot_mode, const char *last_mode);
 
+// What aka_mode_request() asked for, for the one task that takes it up. A later
+// request replaces one that has not been taken. True: no such task runs, the
+// caller has to start it.
+bool aka_mode_ask(aka_mode_stack_t *next);
+// NULL: nothing is asked for, and the task has to end.
+aka_mode_stack_t *aka_mode_take(void);
+// The task could not be started: what was asked for is dropped.
+void aka_mode_ask_failed(void);
+
 // Host tests: "local" is on and nothing is stuck.
 void aka_mode_reset(void);
 
@@ -54,7 +63,16 @@ size_t aka_mode_port_free_internal(void);
 // plays. Returns when both are done.
 void aka_mode_port_pause_player(void);
 
-// Runs stack->stop and waits at most `timeout_ms`. false: it has not returned;
+// A few instructions that no other task gets between.
+void aka_mode_port_enter(void);
+void aka_mode_port_exit(void);
+
+// Makes the task that will run stack->stop, or gives it up unused. false: no
+// memory for it.
+bool aka_mode_port_prepare_stop(aka_mode_stack_t *stack);
+void aka_mode_port_discard_stop(aka_mode_stack_t *stack);
+
+// Runs stack->stop on that task and waits at most `timeout_ms`. false: it has not returned;
 // stack->stop_pending stays true until it does.
 bool aka_mode_port_stop(aka_mode_stack_t *stack, uint32_t timeout_ms);
 

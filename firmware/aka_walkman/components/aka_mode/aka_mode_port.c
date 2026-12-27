@@ -36,6 +36,7 @@ AKA_SETTING(last_mode, STRING, AKA_MODE_LOCAL, 1, AKA_EVENT_NAME_LEN - 1, 0);
 static StaticSemaphore_t lock_memory;
 static SemaphoreHandle_t lock;
 static aka_session_info_t session; // behind the lock: too big for a stack
+static portMUX_TYPE guard = portMUX_INITIALIZER_UNLOCKED;
 
 // Before any module runs: a stack's component may ask for a mode early.
 __attribute__((constructor)) static void create_lock(void)
@@ -51,6 +52,16 @@ void aka_mode_port_lock(void)
 void aka_mode_port_unlock(void)
 {
     xSemaphoreGive(lock);
+}
+
+void aka_mode_port_enter(void)
+{
+    portENTER_CRITICAL(&guard);
+}
+
+void aka_mode_port_exit(void)
+{
+    portEXIT_CRITICAL(&guard);
 }
 
 uint32_t aka_mode_port_now_ms(void)
@@ -98,22 +109,36 @@ static void run_stop(aka_mode_stack_t *stack)
     __atomic_store_n(&stack->stop_pending, false, __ATOMIC_RELEASE);
 }
 
+// Waits to be told to: made when the stack starts.
 static void stop_task(void *arg)
 {
+    (void)ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     run_stop(arg);
     vTaskDelete(NULL);
+}
+
+bool aka_mode_port_prepare_stop(aka_mode_stack_t *stack)
+{
+    TaskHandle_t task = NULL;
+    if (xTaskCreatePinnedToCore(stop_task, "mode_stop", AKA_MODE_STACK_BYTES, stack,
+                                TASK_PRIORITY, &task, TASK_CORE) != pdPASS) {
+        return false;
+    }
+    stack->stop_task = task;
+    return true;
+}
+
+void aka_mode_port_discard_stop(aka_mode_stack_t *stack)
+{
+    vTaskDelete(stack->stop_task); // it has done nothing yet and holds nothing
+    stack->stop_task = NULL;
 }
 
 bool aka_mode_port_stop(aka_mode_stack_t *stack, uint32_t timeout_ms)
 {
     __atomic_store_n(&stack->stop_pending, true, __ATOMIC_RELEASE);
-    if (xTaskCreatePinnedToCore(stop_task, "mode_stop", AKA_MODE_STACK_BYTES, stack,
-                                TASK_PRIORITY, NULL, TASK_CORE) != pdPASS) {
-        // Stopping is what frees memory: done here, without a time limit.
-        ESP_LOGW(TAG, "no memory for a stop task");
-        run_stop(stack);
-        return true;
-    }
+    xTaskNotifyGive(stack->stop_task);
+    stack->stop_task = NULL; // it deletes itself
     const uint32_t began = aka_mode_port_now_ms();
     while (__atomic_load_n(&stack->stop_pending, __ATOMIC_ACQUIRE)) {
         if (aka_mode_port_now_ms() - began >= timeout_ms) {
@@ -198,10 +223,12 @@ static void show(aka_mode_result_t result)
 
 static void request_task(void *arg)
 {
-    aka_mode_stack_t *next = arg;
-    const aka_mode_result_t result = aka_mode_switch(next, true);
-    if (result != AKA_MODE_OK) {
-        show(result);
+    (void)arg;
+    for (aka_mode_stack_t *next = aka_mode_take(); next != NULL; next = aka_mode_take()) {
+        const aka_mode_result_t result = aka_mode_switch(next, true);
+        if (result != AKA_MODE_OK) {
+            show(result);
+        }
     }
     ESP_LOGD(TAG, "task stack free=%u", (unsigned)uxTaskGetStackHighWaterMark(NULL));
     vTaskDelete(NULL);
@@ -213,10 +240,14 @@ esp_err_t aka_mode_request(const char *name)
     if (next == NULL) {
         return ESP_ERR_NOT_FOUND;
     }
-    return xTaskCreatePinnedToCore(request_task, "mode", AKA_MODE_STACK_BYTES, next,
-                                   TASK_PRIORITY, NULL, TASK_CORE) == pdPASS
-               ? ESP_OK
-               : ESP_ERR_NO_MEM;
+    // One task for all of them: asking often must not cost a stack each time.
+    if (!aka_mode_ask(next)
+        || xTaskCreatePinnedToCore(request_task, "mode", AKA_MODE_STACK_BYTES, NULL,
+                                   TASK_PRIORITY, NULL, TASK_CORE) == pdPASS) {
+        return ESP_OK;
+    }
+    aka_mode_ask_failed();
+    return ESP_ERR_NO_MEM;
 }
 
 // Runs on the event loop task: only asks.

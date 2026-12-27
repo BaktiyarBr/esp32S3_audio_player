@@ -14,6 +14,10 @@ static aka_mode_stack_t *stacks;
 // NULL: the local stack, as after boot. Written with the port's lock held, read
 // from any task.
 static aka_mode_stack_t *current;
+// Behind the port's enter and exit: what was asked for and not taken up, and
+// whether a task is there to take it.
+static aka_mode_stack_t *asked;
+static bool asking;
 
 // The local player is always there: it has nothing to start or to stop.
 AKA_MODE_STACK(AKA_MODE_LOCAL, NULL, NULL, {.ble_ok = true});
@@ -51,6 +55,39 @@ static aka_mode_stack_t *running(void)
 const char *aka_mode_current(void)
 {
     return running()->name;
+}
+
+bool aka_mode_ble_ok(void)
+{
+    return running()->needs.ble_ok;
+}
+
+bool aka_mode_ask(aka_mode_stack_t *next)
+{
+    aka_mode_port_enter();
+    const bool needs_task = !asking;
+    asked = next;
+    asking = true;
+    aka_mode_port_exit();
+    return needs_task;
+}
+
+aka_mode_stack_t *aka_mode_take(void)
+{
+    aka_mode_port_enter();
+    aka_mode_stack_t *next = asked;
+    asked = NULL;
+    asking = next != NULL;
+    aka_mode_port_exit();
+    return next;
+}
+
+void aka_mode_ask_failed(void)
+{
+    aka_mode_port_enter();
+    asked = NULL;
+    asking = false;
+    aka_mode_port_exit();
 }
 
 const char *aka_mode_reason(aka_mode_result_t result)
@@ -111,9 +148,17 @@ static bool fits(const aka_mode_stack_t *next, const aka_mode_needs_t *freed)
 
 static aka_mode_result_t start(aka_mode_stack_t *stack)
 {
+    // Before start_fn: with what it takes, there may be no RAM left to stop it.
+    if (stack->stop != NULL && !aka_mode_port_prepare_stop(stack)) {
+        ESP_LOGE(TAG, "start name=%s: no memory for its stop task", stack->name);
+        return AKA_MODE_NO_MEMORY;
+    }
     const esp_err_t err = stack->start != NULL ? stack->start() : ESP_OK;
     if (err == ESP_OK) {
         return AKA_MODE_OK;
+    }
+    if (stack->stop != NULL) {
+        aka_mode_port_discard_stop(stack);
     }
     ESP_LOGE(TAG, "start name=%s rc=%s", stack->name, esp_err_to_name(err));
     return err == ESP_ERR_NO_MEM ? AKA_MODE_NO_MEMORY : AKA_MODE_START_FAILED;
@@ -223,6 +268,8 @@ const char *aka_mode_boot_target(const char *boot_mode, const char *last_mode)
 void aka_mode_reset(void)
 {
     current = NULL;
+    asked = NULL;
+    asking = false;
     for (aka_mode_stack_t *stack = stacks; stack != NULL; stack = stack->next) {
         stack->stop_pending = false;
     }

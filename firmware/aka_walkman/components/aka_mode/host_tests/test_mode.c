@@ -21,6 +21,8 @@ static const char *hung;         // this stack's stop_fn does not return
 static const char *failing;      // this stack's start_fn fails
 static esp_err_t failure;        // with this
 static int lock_depth;
+static int guard_depth;
+static const char *no_stop_task; // there is no memory for this stack's
 
 static void note(const char *what, const char *name)
 {
@@ -36,6 +38,32 @@ void aka_mode_port_lock(void)
 void aka_mode_port_unlock(void)
 {
     lock_depth--;
+}
+
+void aka_mode_port_enter(void)
+{
+    TEST_ASSERT_EQUAL_INT(0, guard_depth++);
+}
+
+void aka_mode_port_exit(void)
+{
+    guard_depth--;
+}
+
+bool aka_mode_port_prepare_stop(aka_mode_stack_t *stack)
+{
+    TEST_ASSERT_NULL(stack->stop_task); // never two
+    if (no_stop_task != NULL && strcmp(stack->name, no_stop_task) == 0) {
+        return false;
+    }
+    stack->stop_task = stack;
+    return true;
+}
+
+void aka_mode_port_discard_stop(aka_mode_stack_t *stack)
+{
+    TEST_ASSERT_NOT_NULL(stack->stop_task);
+    stack->stop_task = NULL;
 }
 
 uint32_t aka_mode_port_now_ms(void)
@@ -61,6 +89,8 @@ void aka_mode_port_pause_player(void)
 bool aka_mode_port_stop(aka_mode_stack_t *stack, uint32_t timeout_ms)
 {
     note("stop", stack->name);
+    TEST_ASSERT_NOT_NULL(stack->stop_task); // made before its start
+    stack->stop_task = NULL;
     waited_ms = timeout_ms;
     if (hung != NULL && strcmp(stack->name, hung) == 0) {
         stack->stop_pending = true;
@@ -164,6 +194,13 @@ void setUp(void)
     hung = NULL;
     failing = NULL;
     lock_depth = 0;
+    guard_depth = 0;
+    no_stop_task = NULL;
+    for (const aka_mode_stack_t *stack = aka_mode_next(NULL); stack != NULL;
+         stack = aka_mode_next(stack)) {
+        aka_mode_find(stack->name)->stop_task = NULL;
+    }
+    aka_mode_port_dummy()->stop_task = NULL;
 }
 
 void tearDown(void)
@@ -313,6 +350,35 @@ static void test_wifi_stays_with_a_stuck_stack(void)
     TEST_ASSERT_EQUAL_STRING("local", aka_mode_current());
 }
 
+static void test_no_stop_task_no_start(void)
+{
+    go("a");
+    no_stop_task = "b";
+    TEST_ASSERT_EQUAL(AKA_MODE_NO_MEMORY, aka_mode_set("b"));
+    TEST_ASSERT_EQUAL_STRING("pause player;stop a;start a;", trace);
+    TEST_ASSERT_EQUAL_STRING("a", aka_mode_current());
+}
+
+static void test_requests_are_merged(void)
+{
+    TEST_ASSERT_TRUE(aka_mode_ask(aka_mode_find("a")));   // start the task
+    TEST_ASSERT_FALSE(aka_mode_ask(aka_mode_find("b")));  // it is on its way
+    TEST_ASSERT_EQUAL_PTR(aka_mode_find("b"), aka_mode_take()); // the last one
+    TEST_ASSERT_FALSE(aka_mode_ask(aka_mode_find("d")));  // during that switch
+    TEST_ASSERT_EQUAL_PTR(aka_mode_find("d"), aka_mode_take());
+    TEST_ASSERT_NULL(aka_mode_take()); // the task ends
+    TEST_ASSERT_TRUE(aka_mode_ask(aka_mode_find("a")));
+    aka_mode_ask_failed();
+    TEST_ASSERT_TRUE(aka_mode_ask(aka_mode_find("a")));
+}
+
+static void test_ble_ok_of_the_mode(void)
+{
+    TEST_ASSERT_TRUE(aka_mode_ble_ok());
+    go("a");
+    TEST_ASSERT_FALSE(aka_mode_ble_ok());
+}
+
 static void test_boot_target(void)
 {
     TEST_ASSERT_EQUAL_STRING("local", aka_mode_boot_target("local", "a"));
@@ -358,6 +424,9 @@ int main(void)
     RUN_TEST(test_stuck_stop_is_left_after_5_s);
     RUN_TEST(test_usb_stays_with_a_stuck_stack);
     RUN_TEST(test_wifi_stays_with_a_stuck_stack);
+    RUN_TEST(test_no_stop_task_no_start);
+    RUN_TEST(test_requests_are_merged);
+    RUN_TEST(test_ble_ok_of_the_mode);
     RUN_TEST(test_boot_target);
     RUN_TEST(test_test_cycle);
     RUN_TEST(test_get_and_list_commands);
