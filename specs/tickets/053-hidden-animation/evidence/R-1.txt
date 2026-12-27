@@ -1,0 +1,5 @@
+cmake, cmake --build -j4, ctest -j4 --output-on-failure in $TMPDIR/host-build (HEAD 526d47f): all exit 0
+ 84/179 Test #162: aka_screen_animation.test_animation ........   Passed    0.00 sec
+177/179 Test #172: aka_screen_settings.test_konami ............   Passed    0.00 sec
+100% tests passed out of 179
+Total Test time (real) =  33.04 sec

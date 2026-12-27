@@ -1,0 +1,3 @@
+E-6 (HEAD 526d47f): build in .job/build-off-tester with its own sdkconfig: # CONFIG_AKA_HIDDEN_ANIMATION is not set
+elf and map removed first; idf.py -B <dir> -DSDKCONFIG=<dir>/sdkconfig reconfigure exit 0; ninja -C <dir> -j4 exit 0; 'warning:' lines: 0
+grep -c _binary_animation_1bpp_start aka_walkman.map: 0

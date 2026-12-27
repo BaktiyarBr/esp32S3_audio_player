@@ -1,0 +1,92 @@
+UpdateCTestConfiguration  from :<root>/.job/tmp/host-build/DartConfiguration.tcl
+Test project <root>/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 172
+    Start 172: aka_screen_settings.test_konami
+
+172: Test command: <root>/.job/tmp/host-build/aka_screen_settings__test_konami
+172: Working Directory: <root>/.job/tmp/host-build/run/aka_screen_settings__test_konami
+172: Test timeout computed to be: 30
+172: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_konami.c:79:test_the_code_opens_in_either_knob_direction:PASS
+172: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_konami.c:80:test_wrong_or_short_codes_do_not_open:PASS
+172: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_konami.c:81:test_a_notch_too_far_is_forgiven:PASS
+172: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_konami.c:82:test_a_mistake_starts_over:PASS
+172: 
+172: -----------------------
+172: 4 Tests 0 Failures 0 Ignored 
+172: OK
+1/2 Test #172: aka_screen_settings.test_konami ...   Passed    0.00 sec
+test 173
+    Start 173: aka_screen_settings.test_menu
+
+173: Test command: <root>/.job/tmp/host-build/aka_screen_settings__test_menu
+173: Working Directory: <root>/.job/tmp/host-build/run/aka_screen_settings__test_menu
+173: Test timeout computed to be: 30
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:252:test_shows_the_first_rows_with_their_values:PASS
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:253:test_the_knob_changes_a_number_and_saves_each_step:PASS
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:254:test_back_ends_the_change_before_it_leaves_the_screen:PASS
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:255:test_on_off_rows_toggle_on_a_push:PASS
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:256:test_the_menu_offers_fixed_steps:PASS
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:257:test_a_secret_number_is_not_shown_or_changed:PASS
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: I ui: screen=settings_about
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:258:test_about_shows_the_version:PASS
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: I ui: screen=settings_about
+173: I ui: screen=animation
+173: I ui: screen=settings_about
+173: I ui: screen=settings
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:259:test_the_code_on_about_opens_the_hidden_screen:PASS
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: I ui: toast Reset failed
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:260:test_factory_reset_asks_first:PASS
+173: I settings: restored volume=30
+173: I ui: screen=settings
+173: E settings: nvs error
+173: E settings: write key=volume rc=ESP_ERR_NO_MEM
+173: W settings: menu key=volume rc=ESP_ERR_NO_MEM
+173: I ui: toast Not saved
+173: I ui: screen=home
+173: <root>/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:261:test_a_value_that_cannot_be_kept_says_so:PASS
+173: 
+173: -----------------------
+173: 10 Tests 0 Failures 0 Ignored 
+173: OK
+2/2 Test #173: aka_screen_settings.test_menu .....   Passed    0.01 sec
+
+The following tests passed:
+	aka_screen_settings.test_konami
+	aka_screen_settings.test_menu
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.02 sec
