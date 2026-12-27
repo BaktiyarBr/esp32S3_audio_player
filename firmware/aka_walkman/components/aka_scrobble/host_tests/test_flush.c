@@ -198,6 +198,40 @@ static void test_the_back_off_stays_at_30_minutes(void)
     TEST_ASSERT_EQUAL(1, aka_scrobble_ready(&state, AKA_SCROBBLE_LB, 30 * MIN_MS));
 }
 
+// Failed, then the entry at fault is dropped: nothing is left for that service,
+// so it must not stay due and switch Wi-Fi on over and over.
+static void test_a_failure_is_forgotten_once_nothing_is_left(void)
+{
+    both();
+    append(1);
+    statuses[0] = 503; // ListenBrainz fails
+    statuses[1] = 503; // and Last.fm
+    scripted = 2;
+    flush();
+    requests = scripted = 0;
+    statuses[0] = 400; // Last.fm alone rejects it now
+    scripted = 1;
+    clock_now.now_ms += MIN_MS;
+    aka_scrobble_fail(&state, AKA_SCROBBLE_LB, clock_now.now_ms); // still waiting
+    aka_scrobble_flush(&queue, &config, &state, AKA_SCROBBLE_LASTFM, &clock_now);
+    TEST_ASSERT_FALSE(aka_scrobble_retry_due(&state, AKA_SCROBBLE_LASTFM, INT64_MAX));
+    TEST_ASSERT_EQUAL_UINT32(1, queue.count); // ListenBrainz's still
+}
+
+// A stamp that drops a damaged line renumbers the queue: the marks of a pass
+// that is under way must not be used on it.
+static void test_dropping_a_damaged_line_changes_the_generation(void)
+{
+    FILE *file = fopen(PATH, "wb");
+    fputs("damaged\n", file);
+    fclose(file);
+    append_at("x", 0, 5, 0);
+    const uint32_t before = queue.generation;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_scrobble_stamp_queue(&queue, &clock_now));
+    TEST_ASSERT_NOT_EQUAL(before, queue.generation);
+    TEST_ASSERT_EQUAL_UINT32(1, queue.count);
+}
+
 static void test_a_bad_token_keeps_the_entries(void)
 {
     append(1);
@@ -335,6 +369,8 @@ int main(void)
     RUN_TEST(test_a_long_queue_takes_several_passes);
     RUN_TEST(test_back_off_of_1_5_and_30_minutes);
     RUN_TEST(test_the_back_off_stays_at_30_minutes);
+    RUN_TEST(test_a_failure_is_forgotten_once_nothing_is_left);
+    RUN_TEST(test_dropping_a_damaged_line_changes_the_generation);
     RUN_TEST(test_a_bad_token_keeps_the_entries);
     RUN_TEST(test_low_memory_keeps_the_queue);
     RUN_TEST(test_only_the_entry_at_fault_is_rejected);

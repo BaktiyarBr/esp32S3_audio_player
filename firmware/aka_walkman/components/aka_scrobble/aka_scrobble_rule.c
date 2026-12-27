@@ -63,7 +63,7 @@ aka_scrobble_plan_t aka_scrobble_plan(const aka_scrobble_facts_t *facts, int64_t
     if (facts->wifi_up) {
         plan.services = services;
     } else if (facts->forced
-               || (facts->local_mode && (periodic || facts->retry_due))) {
+               || (facts->local_mode && facts->may_wake && (periodic || facts->retry_due))) {
         plan.services = services;
         plan.acquire = true;
     }

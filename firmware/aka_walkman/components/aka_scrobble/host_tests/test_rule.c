@@ -206,7 +206,8 @@ static void test_missing_tags_come_from_the_file_name(void)
 static aka_scrobble_facts_t facts(void)
 {
     return (aka_scrobble_facts_t){
-        .now_ms = S, .local_mode = true, .queued = true, .configured = 1, .ready = 1};
+        .now_ms = S, .local_mode = true, .queued = true, .may_wake = true, .configured = 1,
+        .ready = 1};
 }
 
 static void test_wifi_up_submits_on_a_trigger(void)
@@ -231,6 +232,18 @@ static void test_every_30_minutes_in_local_mode_wifi_is_asked_for(void)
     const aka_scrobble_plan_t plan = aka_scrobble_plan(&f, &periodic);
     TEST_ASSERT_TRUE(plan.acquire);
     TEST_ASSERT_EQUAL_INT64(2 * AKA_SCROBBLE_PERIOD_MS, periodic);
+}
+
+static void test_wifi_is_not_switched_on_when_it_may_not(void)
+{
+    int64_t periodic = 0;
+    aka_scrobble_facts_t f = facts();
+    f.may_wake = false; // auto-off set, and the last tries were to no end
+    f.retry_due = true;
+    TEST_ASSERT_EQUAL(0, aka_scrobble_plan(&f, &periodic).services);
+    f.wifi_up = true; // on for something else: send
+    periodic = 0;
+    TEST_ASSERT_EQUAL(1, aka_scrobble_plan(&f, &periodic).services);
 }
 
 static void test_nothing_without_a_queue_a_service_or_local_mode(void)
@@ -278,6 +291,7 @@ int main(void)
     RUN_TEST(test_missing_tags_come_from_the_file_name);
     RUN_TEST(test_wifi_up_submits_on_a_trigger);
     RUN_TEST(test_every_30_minutes_in_local_mode_wifi_is_asked_for);
+    RUN_TEST(test_wifi_is_not_switched_on_when_it_may_not);
     RUN_TEST(test_nothing_without_a_queue_a_service_or_local_mode);
     RUN_TEST(test_flush_ignores_the_back_off);
     return UNITY_END();

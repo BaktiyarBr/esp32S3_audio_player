@@ -8,6 +8,7 @@
 #include "aka_scrobble_board.h"
 #include "aka_scrobble_port.h"
 #include "aka_scrobble_rule.h"
+#include "aka_settings.h"
 #include "aka_wifi.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
@@ -29,6 +30,12 @@
 // Wi-Fi takes about 50 KB of internal memory. With less than this free it stays
 // off, and the queue waits for the next half hour.
 #define WIFI_INTERNAL_MIN_BYTES (60 * 1024)
+// Auto-off counts from the last time Wi-Fi was on. With it set, after this many
+// times that left plays unsent, Wi-Fi stays off until something plays again.
+#define FRUITLESS_MAX 3
+// Passes of one hold of Wi-Fi: enough for a full queue.
+#define PASSES_MAX \
+    (AKA_SCROBBLE_QUEUE_MAX / (AKA_SCROBBLE_PASS_BATCHES * AKA_SCROBBLE_BATCH_MAX) + 1)
 
 // In PSRAM, filled anew for every pass.
 typedef struct {
@@ -40,6 +47,7 @@ static TaskHandle_t task;
 static work_t *work;
 static aka_scrobble_state_t state;
 static int64_t periodic_ms = AKA_SCROBBLE_PERIOD_MS;
+static unsigned fruitless; // times Wi-Fi was switched on to no end, since a play
 static StaticSemaphore_t playing_memory;
 static SemaphoreHandle_t playing_lock;
 static aka_scrobble_entry_t *playing; // behind playing_lock
@@ -109,7 +117,8 @@ static void later(unsigned services)
 static void submit(unsigned services)
 {
     const size_t internal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-    if (!aka_wifi_is_up() && internal < WIFI_INTERNAL_MIN_BYTES) {
+    const bool was_up = aka_wifi_is_up();
+    if (!was_up && internal < WIFI_INTERNAL_MIN_BYTES) {
         ESP_LOGW(TAG, "low memory, Wi-Fi left off heap_int=%u", (unsigned)internal);
         later(services);
         return;
@@ -125,11 +134,15 @@ static void submit(unsigned services)
         later(services);
     } else {
         wait_for_clock();
-        const aka_scrobble_clock_t clock = aka_scrobble_store_clock();
-        const aka_scrobble_outcome_t outcome = aka_scrobble_flush(
-            aka_scrobble_store_queue(), &work->config, &state, services, &clock);
-        if (outcome.more && !outcome.failed) {
-            aka_scrobble_net_notify(AKA_SCROBBLE_NET_TRIGGER);
+        aka_scrobble_outcome_t outcome = {.more = true};
+        // A long queue goes out while Wi-Fi is held, not half an hour apart.
+        for (int pass = 0; pass < PASSES_MAX && outcome.more && !outcome.failed; pass++) {
+            const aka_scrobble_clock_t clock = aka_scrobble_store_clock();
+            outcome = aka_scrobble_flush(aka_scrobble_store_queue(), &work->config, &state,
+                                         services, &clock);
+        }
+        if (!was_up) {
+            fruitless = aka_scrobble_store_count() > 0 ? fruitless + 1 : 0;
         }
     }
     const esp_err_t released = aka_wifi_release(HOLD);
@@ -138,8 +151,19 @@ static void submit(unsigned services)
     }
 }
 
+static bool may_wake(void)
+{
+    int32_t autooff_min = 0;
+    return fruitless < FRUITLESS_MAX || aka_settings_get_int("autooff", &autooff_min) != ESP_OK
+           || autooff_min == 0;
+}
+
 static void step(uint32_t bits)
 {
+    if (bits
+        & (AKA_SCROBBLE_NET_PLAYING | AKA_SCROBBLE_NET_FLUSH | AKA_SCROBBLE_NET_FORGIVE)) {
+        fruitless = 0;
+    }
     if (bits & AKA_SCROBBLE_NET_FORGIVE) {
         aka_scrobble_forgive(&state, AKA_SCROBBLE_LB | AKA_SCROBBLE_LASTFM);
     }
@@ -164,6 +188,7 @@ static void step(uint32_t bits)
         .triggered = (bits & (AKA_SCROBBLE_NET_TRIGGER | AKA_SCROBBLE_NET_FORGIVE)) != 0,
         .forced = forced,
         .retry_due = aka_scrobble_retry_due(&state, configured, now_ms()),
+        .may_wake = may_wake(),
         .configured = configured,
         .ready = aka_scrobble_ready(&state, configured, now_ms()),
     };

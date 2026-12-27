@@ -205,6 +205,7 @@ static bool copy_lines(aka_scrobble_queue_t *queue, FILE *in, FILE *out, const p
             aka_scrobble_entry_t entry;
             if (!line.whole || !aka_scrobble_entry_read(text, &entry)) {
                 ESP_LOGW(TAG, "queue line dropped: not an entry");
+                queue->generation++; // the lines behind it have other numbers now
                 continue;
             }
             const aka_scrobble_edit_t edit =

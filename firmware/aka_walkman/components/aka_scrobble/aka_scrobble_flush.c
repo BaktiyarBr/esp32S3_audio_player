@@ -60,6 +60,15 @@ void aka_scrobble_forgive(aka_scrobble_state_t *state, unsigned services)
     }
 }
 
+static void fail_all(aka_scrobble_state_t *state, unsigned services, int64_t now_ms)
+{
+    for (unsigned service = AKA_SCROBBLE_LB; service <= AKA_SCROBBLE_LASTFM; service <<= 1) {
+        if (services & service) {
+            aka_scrobble_fail(state, service, now_ms);
+        }
+    }
+}
+
 // ---------------- times ----------------
 
 bool aka_scrobble_stamp(aka_scrobble_entry_t *entry, const aka_scrobble_clock_t *clock)
@@ -361,9 +370,13 @@ aka_scrobble_outcome_t aka_scrobble_flush(aka_scrobble_queue_t *queue,
     aka_scrobble_outcome_t outcome = {0};
     pass_t pass = {.queue = queue, .configured = aka_scrobble_configured(config)};
     services &= pass.configured;
-    if (services == 0 || aka_scrobble_stamp_queue(queue, clock) != ESP_OK) {
-        outcome.failed = services != 0;
+    if (services == 0) {
         return outcome;
+    }
+    if (aka_scrobble_stamp_queue(queue, clock) != ESP_OK) {
+        ESP_LOGW(TAG, "queue not stamped");
+        fail_all(state, services, clock->now_ms);
+        return (aka_scrobble_outcome_t){.failed = true};
     }
     aka_scrobble_port_lock();
     const esp_err_t loaded = aka_scrobble_queue_load(queue);
@@ -372,14 +385,19 @@ aka_scrobble_outcome_t aka_scrobble_flush(aka_scrobble_queue_t *queue,
     aka_scrobble_port_unlock();
     if (loaded != ESP_OK || !pass_alloc(&pass)) {
         ESP_LOGW(TAG, "%s", loaded != ESP_OK ? "no queue file" : "low memory, later");
+        fail_all(state, services, clock->now_ms);
         outcome.failed = true;
     } else {
         for (unsigned service = AKA_SCROBBLE_LB; service <= AKA_SCROBBLE_LASTFM; service <<= 1) {
             pass.service = service;
             bool more = false;
-            if ((services & service)
-                && !serve(&pass, config, state, clock->now_ms, &more)) {
-                outcome.failed = true;
+            if (services & service) {
+                if (serve(&pass, config, state, clock->now_ms, &more)) {
+                    // Nothing of an earlier failure is left to try again.
+                    aka_scrobble_forgive(state, service);
+                } else {
+                    outcome.failed = true;
+                }
             }
             outcome.more = outcome.more || more;
         }
@@ -387,12 +405,7 @@ aka_scrobble_outcome_t aka_scrobble_flush(aka_scrobble_queue_t *queue,
         pass.marked = pass.marked || (!pass.found && queue->count > 0);
         if (!compact(&pass)) {
             // Not at once again: the same entries would go over and over.
-            for (unsigned service = AKA_SCROBBLE_LB; service <= AKA_SCROBBLE_LASTFM;
-                 service <<= 1) {
-                if (services & service) {
-                    aka_scrobble_fail(state, service, clock->now_ms);
-                }
-            }
+            fail_all(state, services, clock->now_ms);
             outcome = (aka_scrobble_outcome_t){.failed = true};
         }
         buffers_free(&pass.buffers);

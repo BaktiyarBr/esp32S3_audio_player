@@ -32,6 +32,7 @@ typedef struct {
     bool triggered; // Wi-Fi came up, something was recorded, new tokens or a clock
     bool forced;    // `scrobble flush`
     bool retry_due;
+    bool may_wake; // Wi-Fi may be switched on unasked
     unsigned configured; // services
     unsigned ready;      // of those, the ones not waiting after a failure
 } aka_scrobble_facts_t;
