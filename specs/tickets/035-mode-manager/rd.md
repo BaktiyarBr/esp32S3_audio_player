@@ -1,6 +1,6 @@
 # 035: Runtime mode manager
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_mode` runs one heavy stack at a time (Local, AirPlay/network sink, network client, USB DAC, USB storage, Setup/update), stopping the old one and freeing its memory before starting the next, per `docs/features.md` section 16.

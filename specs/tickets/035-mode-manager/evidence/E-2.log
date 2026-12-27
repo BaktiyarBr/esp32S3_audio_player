@@ -1,0 +1,110 @@
+UpdateCTestConfiguration  from :./.job/tmp/host-build/DartConfiguration.tcl
+Test project ./.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 72
+    Start 72: aka_mode.test_mode
+
+72: Test command: ./.job/tmp/host-build/aka_mode__test_mode
+72: Working Directory: ./.job/tmp/host-build/run/aka_mode__test_mode
+72: Test timeout computed to be: 30
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:416:test_boot_is_local_and_list_is_sorted:PASS
+72: I mode: local -> a ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: a -> b ok free_int=204800 free_psram=8388608 ms=0
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:417:test_old_stops_before_new_starts:PASS
+72: I mode: local -> local ok free_int=204800 free_psram=8388608 ms=0
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:418:test_same_mode_is_only_stored:PASS
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:419:test_unknown_mode:PASS
+72: I mode: local -> a ok free_int=204800 free_psram=8388608 ms=0
+72: E mode: a -> netclient:big failed: no memory, now a
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:420:test_not_enough_psram_keeps_the_old_mode:PASS
+72: E mode: local -> ram failed: no memory, now local
+72: I mode: local -> ram ok free_int=102400 free_psram=8388608 ms=0
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:421:test_not_enough_internal_ram_keeps_the_old_mode:PASS
+72: I mode: local -> netclient:big ok free_int=204800 free_psram=8388608 ms=0
+72: E mode: netclient:big -> netclient:big2 failed: no memory, now netclient:big
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:422:test_memory_that_does_not_come_back:PASS
+72: I mode: local -> a ok free_int=204800 free_psram=8388608 ms=0
+72: E mode: start name=b rc=ESP_ERR_NO_MEM
+72: E mode: a -> b failed: no memory, now a
+72: E mode: start name=b rc=ESP_FAIL
+72: E mode: a -> b failed: start failed, now a
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:423:test_failed_start_brings_the_old_one_back:PASS
+72: I mode: local -> netclient:big ok free_int=204800 free_psram=8388608 ms=0
+72: E mode: start name=netclient:big rc=ESP_FAIL
+72: E mode: netclient:big -> netclient:big2 failed: no memory, now local
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:424:test_old_one_that_does_not_start_again:PASS
+72: I mode: local -> a ok free_int=204800 free_psram=8388608 ms=0
+72: W mode: warn stop timeout name=a
+72: I mode: a -> b ok free_int=204800 free_psram=8388608 ms=5000
+72: E mode: b -> a failed: mode busy, now b
+72: I mode: b -> a ok free_int=204800 free_psram=8388608 ms=0
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:425:test_stuck_stop_is_left_after_5_s:PASS
+72: I mode: local -> c ok free_int=204800 free_psram=8388608 ms=0
+72: W mode: warn stop timeout name=c
+72: E mode: c -> b failed: usb busy, now local
+72: E mode: local -> b failed: usb busy, now local
+72: I mode: local -> a ok free_int=204800 free_psram=8388608 ms=0
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:426:test_usb_stays_with_a_stuck_stack:PASS
+72: I mode: local -> d ok free_int=204800 free_psram=8388608 ms=0
+72: W mode: warn stop timeout name=d
+72: E mode: d -> e failed: wifi busy, now local
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:427:test_wifi_stays_with_a_stuck_stack:PASS
+72: I mode: local -> a ok free_int=204800 free_psram=8388608 ms=0
+72: E mode: start name=b: no memory for its stop task
+72: E mode: a -> b failed: no memory, now a
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:428:test_no_stop_task_no_start:PASS
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:429:test_requests_are_merged:PASS
+72: I mode: local -> a ok free_int=204800 free_psram=8388608 ms=0
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:430:test_ble_ok_of_the_mode:PASS
+72: W mode: boot mode not there name=gone
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:431:test_boot_target:PASS
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> test ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: test -> local ok free_int=204800 free_psram=8388608 ms=0
+72: I mode: local -> a ok free_int=204800 free_psram=8388608 ms=0
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:432:test_test_cycle:PASS
+72: mode: name=a active=0 wifi=0 usb_otg=0 ble_ok=0 psram_mb=0 internal_kb=0
+72: mode: name=b active=0 wifi=0 usb_otg=1 ble_ok=0 psram_mb=0 internal_kb=0
+72: mode: name=c active=0 wifi=0 usb_otg=1 ble_ok=0 psram_mb=0 internal_kb=0
+72: mode: name=d active=0 wifi=1 usb_otg=0 ble_ok=0 psram_mb=0 internal_kb=0
+72: mode: name=e active=0 wifi=1 usb_otg=0 ble_ok=0 psram_mb=0 internal_kb=0
+72: mode: name=local active=1 wifi=0 usb_otg=0 ble_ok=1 psram_mb=0 internal_kb=0
+72: mode: name=netclient:big active=0 wifi=0 usb_otg=0 ble_ok=0 psram_mb=4 internal_kb=0
+72: mode: name=netclient:big2 active=0 wifi=0 usb_otg=0 ble_ok=0 psram_mb=4 internal_kb=0
+72: mode: name=ram active=0 wifi=0 usb_otg=0 ble_ok=0 psram_mb=0 internal_kb=100
+72: mode: local
+72: ./firmware/aka_walkman/components/aka_mode/host_tests/test_mode.c:433:test_get_and_list_commands:PASS
+72: 
+72: -----------------------
+72: 18 Tests 0 Failures 0 Ignored 
+72: OK
+1/1 Test #72: aka_mode.test_mode ...............   Passed    0.00 sec
+
+The following tests passed:
+	aka_mode.test_mode
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec
