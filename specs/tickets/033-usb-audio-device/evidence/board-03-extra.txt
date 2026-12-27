@@ -1,0 +1,21 @@
+== aplay s24_48000
+Playing WAVE '<root>/.job/tmp/tones/s24_48000.wav' : Signed 24 bit Little Endian in 3bytes, Rate 48000 Hz, Stereo
+  format       : S24_3LE
+  subformat    : STD
+  rate         : 48000
+  exact rate   : 48000 (48000/1)
+took 4 s
+== aplay s24_192000
+Playing WAVE '<root>/.job/tmp/tones/s24_192000.wav' : Signed 24 bit Little Endian in 3bytes, Rate 192000 Hz, Stereo
+  format       : S24_3LE
+  subformat    : STD
+  rate         : 192000
+  exact rate   : 192000 (192000/1)
+took 8 s
+== aplay s16_48000
+Playing WAVE '<root>/.job/tmp/tones/s16_48000.wav' : Signed 16 bit Little Endian, Rate 48000 Hz, Stereo
+  format       : S16_LE
+  subformat    : STD
+  rate         : 48000
+  exact rate   : 48000 (48000/1)
+took 6 s
