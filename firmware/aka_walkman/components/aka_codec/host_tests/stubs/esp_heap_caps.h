@@ -7,6 +7,7 @@
 #define MALLOC_CAP_DMA 2
 #define MALLOC_CAP_INTERNAL 4
 #define MALLOC_CAP_DEFAULT 8
+#define MALLOC_CAP_SPIRAM 16
 
 static inline void *heap_caps_malloc(size_t size, unsigned caps)
 {

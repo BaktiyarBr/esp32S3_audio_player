@@ -1,8 +1,12 @@
 // The file source. It reads the card in large aligned pieces into DMA-capable
 // memory, which is what reaches the card's full speed, whatever sizes the
-// decoder asks for. POSIX file calls, so the host tests run it unchanged.
+// decoder asks for. That memory is one piece, set aside at build time, so that
+// nothing started later can take it from playback: every open file reads
+// through it and keeps its own piece in PSRAM. POSIX file and thread calls, so
+// the host tests run it unchanged.
 #include <errno.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -13,6 +17,11 @@
 #include "esp_log.h"
 
 #define CHUNK_BYTES (32 * 1024)
+
+// Static, so in internal RAM and there for certain. The card cannot reach PSRAM:
+// read() straight into it goes one sector at a time, too slow for DSD128.
+static _Alignas(4) uint8_t dma_piece[CHUNK_BYTES];
+static pthread_mutex_t dma_piece_lock = PTHREAD_MUTEX_INITIALIZER;
 
 typedef struct {
     aka_src_t base;
@@ -25,6 +34,30 @@ typedef struct {
     uint8_t *chunk;
 } file_src_t;
 
+// Reads on into `chunk` through the DMA piece, until it is full or the file
+// ends. -1 on an error.
+static ssize_t fill_chunk(int fd, uint8_t *chunk)
+{
+    const int locked = pthread_mutex_lock(&dma_piece_lock);
+    if (locked != 0) {
+        errno = locked;
+        return -1;
+    }
+    size_t total = 0;
+    ssize_t count = 1;
+    while (total < CHUNK_BYTES && count > 0) {
+        count = read(fd, dma_piece, CHUNK_BYTES - total);
+        if (count > 0) {
+            memcpy(chunk + total, dma_piece, (size_t)count);
+            total += (size_t)count;
+        }
+    }
+    const int failed = count < 0 ? errno : 0;
+    (void)pthread_mutex_unlock(&dma_piece_lock); // held by this thread: cannot fail
+    errno = failed;
+    return failed != 0 ? -1 : (ssize_t)total;
+}
+
 // Fills the chunk that holds `pos`. -1 on an error.
 static int load_chunk(file_src_t *file)
 {
@@ -35,22 +68,15 @@ static int load_chunk(file_src_t *file)
         file->fd_pos = UINT64_MAX; // unknown
         return -1;
     }
-    size_t total = 0;
-    while (total < CHUNK_BYTES) {
-        const ssize_t count = read(file->fd, file->chunk + total, CHUNK_BYTES - total);
-        if (count < 0) {
-            ESP_LOGE(AKA_CODEC_TAG, "read errno=%d", errno);
-            file->fd_pos = UINT64_MAX;
-            return -1;
-        }
-        if (count == 0) {
-            break;
-        }
-        total += (size_t)count;
+    const ssize_t total = fill_chunk(file->fd, file->chunk);
+    if (total < 0) {
+        ESP_LOGE(AKA_CODEC_TAG, "read errno=%d", errno);
+        file->fd_pos = UINT64_MAX;
+        return -1;
     }
     file->chunk_start = start;
-    file->chunk_len = total;
-    file->fd_pos = start + total;
+    file->chunk_len = (size_t)total;
+    file->fd_pos = start + (size_t)total;
     return 0;
 }
 
@@ -103,8 +129,8 @@ static void file_close(aka_src_t *src)
 static esp_err_t wrap(int fd, uint64_t size, aka_src_t **out)
 {
     file_src_t *file = calloc(1, sizeof(*file));
-    uint8_t *chunk = heap_caps_malloc(CHUNK_BYTES, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
-    if (chunk == NULL) { // slower, but it works
+    uint8_t *chunk = heap_caps_malloc(CHUNK_BYTES, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (chunk == NULL) {
         chunk = heap_caps_malloc(CHUNK_BYTES, MALLOC_CAP_DEFAULT);
     }
     if (file == NULL || chunk == NULL) {
