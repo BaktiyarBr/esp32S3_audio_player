@@ -59,6 +59,7 @@ void fake_in_reach(const char *first, const char *second)
     const char *const names[] = {first, second};
     for (int i = 0; i < 2; i++) {
         if (names[i] != NULL) {
+            fake.seen[fake.seen_count].channel = 6;
             snprintf(fake.seen[fake.seen_count++].ssid, AKA_WIFI_SSID_MAX + 1, "%s", names[i]);
         }
     }
@@ -143,9 +144,10 @@ void aka_wifi_port_radio_off(void)
     fake.radio = false;
 }
 
-esp_err_t aka_wifi_port_scan(void)
+esp_err_t aka_wifi_port_scan(bool longer)
 {
     fake.scans++;
+    fake.scan_longer = longer;
     return ESP_OK;
 }
 
@@ -156,9 +158,15 @@ int aka_wifi_port_seen(aka_wifi_seen_t *out, int max)
     return count;
 }
 
-esp_err_t aka_wifi_port_join(const char *ssid, const char *pass)
+int aka_wifi_port_channel(void)
+{
+    return fake.channel;
+}
+
+esp_err_t aka_wifi_port_join(const char *ssid, const char *pass, int channel)
 {
     fake.joins++;
+    fake.channel_asked = channel;
     snprintf(fake.ssid, sizeof(fake.ssid), "%s", ssid);
     snprintf(fake.pass, sizeof(fake.pass), "%s", pass);
     return ESP_OK;

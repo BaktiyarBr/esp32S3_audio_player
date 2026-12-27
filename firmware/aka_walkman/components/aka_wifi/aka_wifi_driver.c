@@ -24,6 +24,7 @@
 #define TAG AKA_WIFI_TAG
 #define HOSTNAME "walkman"
 #define AP_CHANNEL 1
+#define LONG_DWELL_MS 300 // per channel, for the second look
 #define AP_CLIENTS_MAX 4
 
 static esp_netif_t *sta_netif;
@@ -169,10 +170,23 @@ void aka_wifi_port_radio_off(void)
     aka_wifi_port_unlock();
 }
 
-esp_err_t aka_wifi_port_scan(void)
+static bool bluetooth_on(void)
 {
-    // The default times: with Bluetooth on, the driver refuses any other.
-    const wifi_scan_config_t config = {.show_hidden = true};
+#if CONFIG_BT_ENABLED
+    return esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_ENABLED;
+#else
+    return false;
+#endif
+}
+
+esp_err_t aka_wifi_port_scan(bool longer)
+{
+    wifi_scan_config_t config = {.show_hidden = true};
+    // With Bluetooth on, the driver refuses times other than its own.
+    if (longer && !bluetooth_on()) {
+        // Past a beacon interval of 204.8 ms: a lost answer can be made up for.
+        config.scan_time.active.max = LONG_DWELL_MS;
+    }
     return esp_wifi_scan_start(&config, false);
 }
 
@@ -197,6 +211,7 @@ void aka_wifi_driver_collect(void)
     for (int i = 0; i < seen_count; i++) {
         snprintf(seen[i].ssid, sizeof(seen[i].ssid), "%s", (const char *)records[i].ssid);
         seen[i].rssi = records[i].rssi;
+        seen[i].channel = records[i].primary;
         seen[i].open = records[i].authmode == WIFI_AUTH_OPEN;
     }
     aka_wifi_port_unlock();
@@ -212,13 +227,16 @@ int aka_wifi_port_seen(aka_wifi_seen_t *out, int max)
     return count;
 }
 
-esp_err_t aka_wifi_port_join(const char *ssid, const char *pass)
+esp_err_t aka_wifi_port_join(const char *ssid, const char *pass, int channel)
 {
     wifi_config_t config = {0};
     // Both fields may be full, without a terminator.
     memcpy(config.sta.ssid, ssid, strnlen(ssid, sizeof(config.sta.ssid)));
     memcpy(config.sta.password, pass, strnlen(pass, sizeof(config.sta.password)));
-    config.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
+    // On a known channel the first access point of that name will do; else all
+    // channels are searched for the strongest.
+    config.sta.channel = (uint8_t)channel;
+    config.sta.scan_method = channel > 0 ? WIFI_FAST_SCAN : WIFI_ALL_CHANNEL_SCAN;
     config.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
     // With a password, never an open network of the same name.
     config.sta.threshold.authmode = pass[0] != '\0' ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_OPEN;
@@ -227,6 +245,12 @@ esp_err_t aka_wifi_port_join(const char *ssid, const char *pass)
     (void)esp_wifi_scan_stop(); // one of the portal's may still run
     esp_err_t err = esp_wifi_set_config(WIFI_IF_STA, &config);
     return err == ESP_OK ? esp_wifi_connect() : err;
+}
+
+int aka_wifi_port_channel(void)
+{
+    wifi_ap_record_t joined;
+    return esp_wifi_sta_get_ap_info(&joined) == ESP_OK ? joined.primary : 0;
 }
 
 void aka_wifi_port_leave(void)
@@ -286,15 +310,6 @@ void aka_wifi_port_ap_off(void)
 }
 
 // Bluetooth shares the radio, and gets its turns while Wi-Fi's modem sleeps.
-static bool bluetooth_on(void)
-{
-#if CONFIG_BT_ENABLED
-    return esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_ENABLED;
-#else
-    return false;
-#endif
-}
-
 void aka_wifi_port_power_save(bool on)
 {
     const bool sleep = on || bluetooth_on();

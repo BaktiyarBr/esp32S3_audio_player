@@ -22,6 +22,11 @@ AKA_SETTING(wifi_net4, STRING, "", 0, ENTRY_BYTES - 1, AKA_SETTING_SECRET);
 AKA_SETTING(wifi_net5, STRING, "", 0, ENTRY_BYTES - 1, AKA_SETTING_SECRET);
 AKA_SETTING(wifi_net6, STRING, "", 0, ENTRY_BYTES - 1, AKA_SETTING_SECRET);
 AKA_SETTING(wifi_net7, STRING, "", 0, ENTRY_BYTES - 1, AKA_SETTING_SECRET);
+// "<channel>\n<ssid>" of the network joined last.
+#define LAST_KEY "wifi_last"
+#define LAST_BYTES 40
+#define CHANNEL_MAX 14
+AKA_SETTING(wifi_last, STRING, "", 0, LAST_BYTES - 1, AKA_SETTING_SECRET);
 
 static const char *const KEYS[AKA_WIFI_NETWORKS_MAX] = {
     "wifi_net0", "wifi_net1", "wifi_net2", "wifi_net3",
@@ -181,6 +186,51 @@ void aka_wifi_store_used(const char *ssid)
     aka_wifi_port_store_unlock();
 }
 
+// Lock held. 0 unless `ssid` is the network the channel is kept for.
+static int channel_of(const char *ssid)
+{
+    char entry[LAST_BYTES];
+    if (aka_settings_get_str(LAST_KEY, entry, sizeof(entry)) != ESP_OK) {
+        return 0;
+    }
+    const char *name = strchr(entry, '\n');
+    if (name == NULL || strcmp(name + 1, ssid) != 0) {
+        return 0;
+    }
+    const long channel = strtol(entry, NULL, 10);
+    return channel > 0 && channel <= CHANNEL_MAX ? (int)channel : 0;
+}
+
+// Lock held. "" forgets it.
+static esp_err_t write_last(const char *entry)
+{
+    const esp_err_t err = aka_settings_set_str(LAST_KEY, entry);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "save channel rc=%s", esp_err_to_name(err));
+    }
+    return err;
+}
+
+int aka_wifi_store_channel(const char *ssid)
+{
+    aka_wifi_port_store_lock();
+    const int channel = channel_of(ssid);
+    aka_wifi_port_store_unlock();
+    return channel;
+}
+
+void aka_wifi_store_set_channel(const char *ssid, int channel)
+{
+    aka_wifi_port_store_lock();
+    // No flash write at every connection.
+    if (channel > 0 && channel <= CHANNEL_MAX && channel != channel_of(ssid)) {
+        char entry[LAST_BYTES];
+        snprintf(entry, sizeof(entry), "%d\n%s", channel, ssid);
+        (void)write_last(entry); // logged there
+    }
+    aka_wifi_port_store_unlock();
+}
+
 // Lock held.
 static esp_err_t forget(int number)
 {
@@ -190,6 +240,9 @@ static esp_err_t forget(int number)
         return ESP_ERR_NOT_FOUND;
     }
     const scan_t found = look(list[number - 1].ssid);
+    if (channel_of(list[number - 1].ssid) != 0) {
+        (void)write_last(""); // its name goes too
+    }
     return found.slot_of_ssid >= 0 ? write_slot(found.slot_of_ssid, NULL) : ESP_ERR_NOT_FOUND;
 }
 
@@ -204,7 +257,7 @@ esp_err_t aka_wifi_store_forget(int number)
 esp_err_t aka_wifi_store_forget_all(void)
 {
     aka_wifi_port_store_lock();
-    esp_err_t result = ESP_OK;
+    esp_err_t result = write_last("");
     for (int slot = 0; slot < AKA_WIFI_NETWORKS_MAX; slot++) {
         const esp_err_t err = write_slot(slot, NULL);
         result = result != ESP_OK ? result : err;

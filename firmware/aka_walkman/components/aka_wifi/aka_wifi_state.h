@@ -34,9 +34,14 @@ typedef struct {
     uint32_t deadline;
     // The round: the saved networks in the order in which they are tried.
     aka_wifi_network_t order[AKA_WIFI_NETWORKS_MAX];
+    uint8_t order_channel[AKA_WIFI_NETWORKS_MAX]; // 0: not seen in the scan
     int order_count;
     int order_at;
     aka_wifi_failure_t round_failure;
+    bool direct;       // joining the last network again, before any scan
+    bool looked_again; // the round's second scan
+    bool retried;      // this join is its second
+    char refused[AKA_WIFI_SSID_MAX + 1]; // by a direct join: not again
     // The portal's choice, saved once it has been joined.
     bool chosen;
     aka_wifi_network_t choice;

@@ -45,6 +45,14 @@ static void connect_to(const char *ssid)
     TEST_ASSERT_EQUAL(AKA_WIFI_UP, status().state);
 }
 
+static void choose(const char *ssid, const char *pass)
+{
+    aka_wifi_msg_t msg = {.type = AKA_WIFI_MSG_CHOSEN};
+    strcpy(msg.text, ssid);
+    strcpy(msg.pass, pass);
+    aka_wifi_core_handle(&msg, fake_now);
+}
+
 static void test_no_light_sleep_from_before_the_start_until_wifi_is_off(void)
 {
     TEST_ASSERT_FALSE(fake.awake);
@@ -166,12 +174,101 @@ static void test_with_nothing_in_reach_it_waits_thirty_seconds(void)
     save("home");
     fake_send(AKA_WIFI_MSG_CONNECT);
     fake_scanned();
+    TEST_ASSERT_EQUAL_UINT32(0, status().rounds);
+    fake_scanned();
     TEST_ASSERT_EQUAL_INT(0, fake.joins);
+    TEST_ASSERT_EQUAL_INT(2, fake.scans);
+    TEST_ASSERT_EQUAL(AKA_WIFI_FAIL_NOT_FOUND, status().failure);
     TEST_ASSERT_EQUAL_UINT32(AKA_WIFI_RETRY_MS, aka_wifi_core_deadline());
     fake_after(AKA_WIFI_RETRY_MS - 1);
-    TEST_ASSERT_EQUAL_INT(1, fake.scans);
-    fake_after(1);
     TEST_ASSERT_EQUAL_INT(2, fake.scans);
+    fake_after(1);
+    TEST_ASSERT_EQUAL_INT(3, fake.scans);
+}
+
+static void test_one_missed_scan_does_not_end_a_round(void)
+{
+    save("home");
+    fake_send(AKA_WIFI_MSG_CONNECT);
+    TEST_ASSERT_FALSE(fake.scan_longer);
+    fake_scanned(); // missed
+    TEST_ASSERT_TRUE(fake.scan_longer);
+    TEST_ASSERT_EQUAL_UINT32(0, status().rounds);
+    fake_in_reach("home", NULL);
+    fake_scanned();
+    TEST_ASSERT_EQUAL_STRING("home", fake.ssid);
+    TEST_ASSERT_EQUAL_INT(6, fake.channel_asked);
+}
+
+static void test_a_network_that_is_there_is_tried_twice(void)
+{
+    save("home");
+    fake_in_reach("home", NULL);
+    fake_send(AKA_WIFI_MSG_CONNECT);
+    fake_scanned();
+    fake_down(AKA_WIFI_JOIN_NOT_FOUND);
+    TEST_ASSERT_EQUAL_INT(2, fake.joins);
+    TEST_ASSERT_EQUAL_INT(0, fake.channel_asked); // on all channels
+    TEST_ASSERT_EQUAL_UINT32(0, status().rounds);
+    fake_joined();
+    TEST_ASSERT_EQUAL(AKA_WIFI_UP, status().state);
+}
+
+// Joined on channel 11, then switched off and on.
+static void join_home_and_come_back(void)
+{
+    fake.channel = 11;
+    connect_to("home");
+    fake_send(AKA_WIFI_MSG_OFF);
+    fake_send(AKA_WIFI_MSG_CONNECT);
+}
+
+static void test_the_last_network_is_joined_again_without_a_search(void)
+{
+    join_home_and_come_back();
+    TEST_ASSERT_EQUAL_INT(1, fake.scans); // the first time only
+    TEST_ASSERT_EQUAL_INT(2, fake.joins);
+    TEST_ASSERT_EQUAL_INT(11, fake.channel_asked);
+    fake_joined();
+    TEST_ASSERT_EQUAL(AKA_WIFI_UP, status().state);
+}
+
+static void test_a_direct_join_that_fails_is_followed_by_a_search(void)
+{
+    join_home_and_come_back();
+    fake_down(AKA_WIFI_JOIN_NOT_FOUND);
+    TEST_ASSERT_EQUAL_INT(2, fake.scans);
+    TEST_ASSERT_EQUAL_UINT32(0, status().rounds);
+    fake_scanned();
+    TEST_ASSERT_EQUAL_STRING("home", fake.ssid);
+}
+
+static void test_a_direct_join_with_no_answer_is_followed_by_a_search(void)
+{
+    join_home_and_come_back();
+    fake_after(AKA_WIFI_JOIN_TIMEOUT_MS);
+    TEST_ASSERT_EQUAL_INT(2, fake.scans);
+}
+
+static void test_a_password_refused_directly_is_not_tried_again_in_that_round(void)
+{
+    join_home_and_come_back();
+    fake_refused();
+    fake_scanned();
+    TEST_ASSERT_EQUAL_INT(2, fake.joins);
+    TEST_ASSERT_EQUAL(AKA_WIFI_FAIL_AUTH, status().failure);
+    TEST_ASSERT_EQUAL_UINT32(1, status().rounds);
+}
+
+static void test_the_portals_join_is_tried_twice(void)
+{
+    fake_send(AKA_WIFI_MSG_SETUP_ON);
+    fake_mode(false);
+    choose("home", "password1");
+    fake_down(AKA_WIFI_JOIN_NOT_FOUND);
+    TEST_ASSERT_EQUAL_INT(2, fake.joins);
+    fake_joined();
+    TEST_ASSERT_FALSE(fake.ap);
 }
 
 static void test_a_join_that_does_not_answer_is_given_up(void)
@@ -191,6 +288,7 @@ static void test_an_absent_network_tried_by_name_is_still_not_in_reach(void)
     fake_in_reach("", NULL); // some neighbour hides its name
     fake_send(AKA_WIFI_MSG_CONNECT);
     fake_scanned();
+    fake_scanned(); // the second look
     fake_down(AKA_WIFI_JOIN_NOT_FOUND);
     TEST_ASSERT_EQUAL(AKA_WIFI_FAIL_NOT_FOUND, status().failure);
 }
@@ -202,6 +300,7 @@ static void test_a_join_that_fails_otherwise_is_not_called_out_of_reach(void)
     fake_send(AKA_WIFI_MSG_CONNECT);
     fake_scanned();
     fake_down(200);
+    fake_down(200); // and once more
     TEST_ASSERT_EQUAL(AKA_WIFI_FAIL_OTHER, status().failure);
 }
 
@@ -211,6 +310,7 @@ static void test_a_hidden_network_is_tried_when_a_nameless_one_is_seen(void)
     fake_in_reach("", NULL);
     fake_send(AKA_WIFI_MSG_CONNECT);
     fake_scanned();
+    fake_scanned(); // the second look
     TEST_ASSERT_EQUAL_STRING("hidden", fake.ssid);
 }
 
@@ -250,14 +350,6 @@ static void test_setup_opens_an_access_point_with_a_new_password(void)
     TEST_ASSERT_EQUAL_STRING("", fake.screen);
     fake_send(AKA_WIFI_MSG_SETUP_ON);
     TEST_ASSERT_TRUE(strcmp(first, fake.ap_pass) != 0);
-}
-
-static void choose(const char *ssid, const char *pass)
-{
-    aka_wifi_msg_t msg = {.type = AKA_WIFI_MSG_CHOSEN};
-    strcpy(msg.text, ssid);
-    strcpy(msg.pass, pass);
-    aka_wifi_core_handle(&msg, fake_now);
 }
 
 static void test_the_portals_choice_is_saved_once_joined_and_setup_ends(void)
@@ -354,6 +446,13 @@ int main(void)
     RUN_TEST(test_a_refused_password_is_reported_and_the_next_network_tried);
     RUN_TEST(test_a_lost_network_starts_a_round_at_once);
     RUN_TEST(test_with_nothing_in_reach_it_waits_thirty_seconds);
+    RUN_TEST(test_one_missed_scan_does_not_end_a_round);
+    RUN_TEST(test_a_network_that_is_there_is_tried_twice);
+    RUN_TEST(test_the_last_network_is_joined_again_without_a_search);
+    RUN_TEST(test_a_direct_join_that_fails_is_followed_by_a_search);
+    RUN_TEST(test_a_direct_join_with_no_answer_is_followed_by_a_search);
+    RUN_TEST(test_a_password_refused_directly_is_not_tried_again_in_that_round);
+    RUN_TEST(test_the_portals_join_is_tried_twice);
     RUN_TEST(test_a_join_that_does_not_answer_is_given_up);
     RUN_TEST(test_an_absent_network_tried_by_name_is_still_not_in_reach);
     RUN_TEST(test_a_join_that_fails_otherwise_is_not_called_out_of_reach);

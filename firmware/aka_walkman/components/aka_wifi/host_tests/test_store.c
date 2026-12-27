@@ -89,6 +89,24 @@ static void test_rejects_what_cannot_be_a_network(void)
     TEST_ASSERT_EQUAL_INT(0, list(out));
 }
 
+static void test_keeps_the_channel_of_one_network_until_it_is_forgotten(void)
+{
+    TEST_ASSERT_EQUAL(ESP_OK, aka_wifi_store_add("one", "password1"));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_wifi_store_add("two", "password1"));
+    aka_wifi_store_set_channel("one", 11);
+    TEST_ASSERT_EQUAL_INT(11, aka_wifi_store_channel("one"));
+    TEST_ASSERT_EQUAL_INT(0, aka_wifi_store_channel("two"));
+    const int writes = fake.settings_writes;
+    aka_wifi_store_set_channel("one", 11); // no flash write for the same
+    aka_wifi_store_set_channel("one", 0);
+    TEST_ASSERT_EQUAL_INT(writes, fake.settings_writes);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_wifi_store_forget(2)); // "one" is older
+    TEST_ASSERT_EQUAL_INT(0, aka_wifi_store_channel("one"));
+    aka_wifi_store_set_channel("two", 3);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_wifi_store_forget_all());
+    TEST_ASSERT_EQUAL_INT(0, aka_wifi_store_channel("two"));
+}
+
 static void test_forgets_by_the_number_in_the_list_and_all(void)
 {
     add("first");
@@ -195,6 +213,7 @@ int main(void)
     RUN_TEST(test_adding_a_saved_name_changes_its_password_only);
     RUN_TEST(test_the_newest_one_is_not_written_again);
     RUN_TEST(test_rejects_what_cannot_be_a_network);
+    RUN_TEST(test_keeps_the_channel_of_one_network_until_it_is_forgotten);
     RUN_TEST(test_forgets_by_the_number_in_the_list_and_all);
     RUN_TEST(test_a_line_with_a_password_shows_stars);
     RUN_TEST(test_the_echo_never_holds_the_password);

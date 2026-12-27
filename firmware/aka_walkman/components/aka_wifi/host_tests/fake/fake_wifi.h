@@ -12,6 +12,9 @@ typedef struct {
     int radio_on;
     int radio_off;
     int scans;
+    bool scan_longer;     // the last scan
+    int channel_asked;    // by the last join
+    int channel;          // of the network joined
     int joins;
     int leaves;
     int ap_on;

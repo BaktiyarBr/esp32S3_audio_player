@@ -36,6 +36,10 @@ esp_err_t aka_wifi_store_add(const char *ssid, const char *pass);
 int aka_wifi_store_list(aka_wifi_network_t out[AKA_WIFI_NETWORKS_MAX]);
 // It was joined: the most recently used one now.
 void aka_wifi_store_used(const char *ssid);
+// The channel on which a network was joined last, kept for that one network only,
+// so that it can be joined again without a search. 0 for any other.
+void aka_wifi_store_set_channel(const char *ssid, int channel);
+int aka_wifi_store_channel(const char *ssid);
 // `number` as in the list, from 1. ESP_ERR_NOT_FOUND: no such entry.
 esp_err_t aka_wifi_store_forget(int number);
 esp_err_t aka_wifi_store_forget_all(void);
@@ -109,6 +113,7 @@ typedef struct {
     char ssid[AKA_WIFI_SSID_MAX + 1]; // "" for a hidden network
     int8_t rssi;
     bool open;
+    uint8_t channel;
 } aka_wifi_seen_t;
 
 // Start of the program, and each host test.
@@ -129,11 +134,13 @@ void aka_wifi_port_radio_off(void);
 // halfway through its start, and stretch the wait before a retry, which counts
 // ticks that stand still while asleep.
 void aka_wifi_port_awake(bool on);
-// Answered by AKA_WIFI_MSG_SCANNED.
-esp_err_t aka_wifi_port_scan(void);
+// Answered by AKA_WIFI_MSG_SCANNED. `longer`: more time on each channel.
+esp_err_t aka_wifi_port_scan(bool longer);
 int aka_wifi_port_seen(aka_wifi_seen_t *out, int max);
 // Answered by AKA_WIFI_MSG_UP or AKA_WIFI_MSG_DOWN.
-esp_err_t aka_wifi_port_join(const char *ssid, const char *pass);
+// `channel`: where the network is looked for first, 0 if that is not known.
+esp_err_t aka_wifi_port_join(const char *ssid, const char *pass, int channel);
+int aka_wifi_port_channel(void); // of the network joined, 0 if unknown
 void aka_wifi_port_leave(void);
 int aka_wifi_port_rssi(void); // 0 when not joined
 // The access point with its portal.
