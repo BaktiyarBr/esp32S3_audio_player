@@ -53,6 +53,12 @@ bool aka_dsd_port_audio_busy(void)
     return audio_state.open;
 }
 
+// The engine's sink, on its own fake, has unmuted when its output runs.
+bool aka_dsd_port_dac_muted(void)
+{
+    return false;
+}
+
 void aka_dsd_port_delay_ms(uint32_t ms)
 {
     fake_advance_ms(ms);

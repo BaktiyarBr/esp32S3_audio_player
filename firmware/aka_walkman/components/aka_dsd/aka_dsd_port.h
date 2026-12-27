@@ -7,5 +7,7 @@
 
 // Whether a stream is open in the audio engine.
 bool aka_dsd_port_audio_busy(void);
+// Whether the DAC is muted.
+bool aka_dsd_port_dac_muted(void);
 // Waits at least `ms`.
 void aka_dsd_port_delay_ms(uint32_t ms);
