@@ -344,23 +344,20 @@ void vTaskDeleteWithCaps(TaskHandle_t task)
 }
 
 // The first IPv4 answer of `avahi-browse`.
-esp_err_t mdns_query_ptr(const char *service, const char *proto, uint32_t timeout_ms,
-                         size_t max, mdns_result_t **results)
+static mdns_result_t *browse(const char *service, const char *proto)
 {
-    (void)timeout_ms;
-    (void)max;
     static mdns_ip_addr_t address;
     static mdns_result_t result;
-    *results = NULL;
+    mdns_result_t *found = NULL;
     char command[128];
     snprintf(command, sizeof(command), "timeout 3 avahi-browse -rpt %s.%s 2>/dev/null", service,
              proto);
     FILE *pipe = popen(command, "r");
     if (pipe == NULL) {
-        return ESP_FAIL;
+        return NULL;
     }
     char line[512];
-    while (*results == NULL && fgets(line, sizeof(line), pipe) != NULL) {
+    while (found == NULL && fgets(line, sizeof(line), pipe) != NULL) {
         unsigned part[4];
         unsigned port = 0;
         if (line[0] == '='
@@ -372,10 +369,39 @@ esp_err_t mdns_query_ptr(const char *service, const char *proto, uint32_t timeou
                 address.addr.u_addr.ip4.part[i] = (uint8_t)part[i];
             }
             result = (mdns_result_t){.addr = &address, .port = (uint16_t)port};
-            *results = &result;
+            found = &result;
         }
     }
     pclose(pipe);
+    return found;
+}
+
+mdns_search_once_t *mdns_query_async_new(const char *name, const char *service,
+                                         const char *proto, uint16_t type, uint32_t timeout_ms,
+                                         size_t max, mdns_query_notify_t notifier)
+{
+    (void)name;
+    (void)type;
+    (void)timeout_ms;
+    (void)max;
+    static mdns_search_once_t search;
+    search.results = browse(service, proto);
+    notifier(&search);
+    return &search;
+}
+
+bool mdns_query_async_get_results(mdns_search_once_t *search, uint32_t timeout_ms,
+                                  mdns_result_t **results, uint8_t *count)
+{
+    (void)timeout_ms;
+    (void)count;
+    *results = search->results;
+    return true;
+}
+
+esp_err_t mdns_query_async_delete(mdns_search_once_t *search)
+{
+    (void)search;
     return ESP_OK;
 }
 

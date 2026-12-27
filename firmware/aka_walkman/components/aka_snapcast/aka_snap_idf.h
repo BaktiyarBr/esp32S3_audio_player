@@ -31,6 +31,15 @@ typedef struct {
     bool fresh;
 } aka_snap_tap_t;
 
+typedef struct {
+    char host[AKA_SNAP_HOST_MAX]; // "": to be searched for
+    char ip[16];
+    uint16_t port;
+} aka_snap_server_t;
+
+// The server of the setting, or one that mDNS finds. False: none now.
+bool aka_snap_find_server(const atomic_bool *stop, aka_snap_server_t *server);
+
 // All the rest, in PSRAM from the start of the mode to its end.
 typedef struct {
     aka_snap_session_t session;

@@ -19,7 +19,7 @@ target_compile_definitions(opus_host PRIVATE OPUS_BUILD FIXED_POINT DISABLE_FLOA
     HAVE_LRINT HAVE_LRINTF HAVE_ALLOCA_H)
 
 set(sources board.c "${codec}/aka_src.c" "${flac}/aka_flac_core.c" "${flac}/aka_flac_frames.c")
-foreach(source clock decode json mode net play proto resample session volume)
+foreach(source clock decode find json mode net play proto resample session volume)
     list(APPEND sources "${component}/aka_snap_${source}.c")
 endforeach()
 

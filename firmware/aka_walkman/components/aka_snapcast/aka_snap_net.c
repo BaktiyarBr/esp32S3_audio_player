@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "aka_settings.h"
 #include "aka_snap_idf.h"
 #include "aka_ui.h"
 #include "aka_wifi.h"
@@ -12,12 +11,9 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/task.h"
-#include "lwip/netdb.h"
 #include "lwip/sockets.h"
-#include "mdns.h"
 
 #define TAG AKA_SNAP_TAG
-#define SERVICE "_snapcast"
 #define US_PER_S 1000000
 #define US_PER_MS 1000
 #define RETRY_US (10LL * US_PER_S)    // between two attempts to connect
@@ -25,18 +21,10 @@
 #define CONNECT_US (3LL * US_PER_S)
 #define CONTROL_US (3LL * US_PER_S)
 #define SEND_TIMEOUT_S 2
-#define MDNS_TIMEOUT_MS 2000
-#define MDNS_RESULTS 4
 #define WAIT_MS 100                   // how soon a stop is seen while waiting
 #define SELECT_US 5000
 #define READS_PER_PASS 64             // then the tick gets its turn again
 #define STATUS_REQUEST "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"Server.GetStatus\"}\r\n"
-
-typedef struct {
-    char host[AKA_SNAP_HOST_MAX]; // "": none
-    char ip[16];
-    uint16_t port;
-} server_t;
 
 // The message being read.
 typedef struct {
@@ -86,62 +74,6 @@ static bool wait_until(aka_snap_client_t *client, int64_t until_us)
     return !stopping(client);
 }
 
-// ---------------- finding the server ----------------
-
-static bool discover(server_t *server)
-{
-    mdns_result_t *results = NULL;
-    const esp_err_t err =
-        mdns_query_ptr(SERVICE, "_tcp", MDNS_TIMEOUT_MS, MDNS_RESULTS, &results);
-    if (err != ESP_OK) {
-        ESP_LOGD(TAG, "mdns rc=%s", esp_err_to_name(err));
-        return false;
-    }
-    bool found = false;
-    for (const mdns_result_t *result = results; result != NULL && !found; result = result->next) {
-        for (const mdns_ip_addr_t *at = result->addr; at != NULL && !found; at = at->next) {
-            if (at->addr.type != ESP_IPADDR_TYPE_V4) {
-                continue;
-            }
-            snprintf(server->ip, sizeof(server->ip), IPSTR, IP2STR(&at->addr.u_addr.ip4));
-            server->port = result->port;
-            found = true;
-        }
-    }
-    mdns_query_results_free(results);
-    return found;
-}
-
-static bool resolve_name(server_t *server)
-{
-    const struct addrinfo hints = {.ai_family = AF_INET, .ai_socktype = SOCK_STREAM};
-    struct addrinfo *info = NULL;
-    if (getaddrinfo(server->host, NULL, &hints, &info) != 0 || info == NULL) {
-        return false;
-    }
-    const struct sockaddr_in *address = (const struct sockaddr_in *)info->ai_addr;
-    const bool ok = inet_ntoa_r(address->sin_addr, server->ip, sizeof(server->ip)) != NULL;
-    freeaddrinfo(info);
-    return ok;
-}
-
-// The setting is read before every attempt, so a change needs no restart of the
-// mode; mode_start() has read it once, so this is from RAM.
-static bool find_server(server_t *server)
-{
-    char text[AKA_SNAP_HOST_MAX] = "";
-    if (aka_settings_get_str(AKA_SNAP_SERVER_SETTING, text, sizeof(text)) != ESP_OK
-        || aka_snap_parse_server(text, server->host, sizeof(server->host), &server->port)
-               != ESP_OK) {
-        ESP_LOGE(TAG, "ERR no server: bad %s", AKA_SNAP_SERVER_SETTING);
-        return false;
-    }
-    if (server->host[0] == '\0') {
-        return discover(server);
-    }
-    return resolve_name(server);
-}
-
 // ---------------- sockets ----------------
 
 // A socket that is connecting, or -1.
@@ -182,7 +114,7 @@ static bool connected(int fd)
 }
 
 // A blocking socket to the server, or -1.
-static int connect_server(aka_snap_client_t *client, const server_t *server)
+static int connect_server(aka_snap_client_t *client, const aka_snap_server_t *server)
 {
     const int fd = begin_connect(server->ip, server->port);
     if (fd < 0) {
@@ -233,7 +165,7 @@ static void control_end(aka_snap_client_t *client)
 
 // Asks the control port for the stream's name. Without an answer, as from a
 // server that has the port off, the screen says "Snapcast".
-static void control_begin(aka_snap_client_t *client, const server_t *server)
+static void control_begin(aka_snap_client_t *client, const aka_snap_server_t *server)
 {
     control_end(client);
     client->want_name = false;
@@ -337,12 +269,14 @@ static bool take_messages(aka_snap_client_t *client, incoming_t *in, int64_t *he
         if (state <= 0) {
             return state == 0;
         }
-        *heard_us = now_us();
         if (aka_snap_session_message(&client->session, &in->header, client->payload,
                                      in->received_us)
             != ESP_OK) {
             return false;
         }
+        // After, not before: a write that waited for the output is not silence
+        // of the server.
+        *heard_us = now_us();
         in->got = 0;
         in->in_payload = false;
         aka_snap_session_tick(&client->session);
@@ -369,7 +303,7 @@ static void wait_for_data(const aka_snap_client_t *client)
     }
 }
 
-static void serve_control(aka_snap_client_t *client, const server_t *server)
+static void serve_control(aka_snap_client_t *client, const aka_snap_server_t *server)
 {
     if (client->want_name) {
         control_begin(client, server);
@@ -395,7 +329,7 @@ static void serve_control(aka_snap_client_t *client, const server_t *server)
 }
 
 // Until the server is lost or the mode ends.
-static void serve(aka_snap_client_t *client, const server_t *server)
+static void serve(aka_snap_client_t *client, const aka_snap_server_t *server)
 {
     incoming_t in = {0};
     int64_t heard_us = now_us();
@@ -428,8 +362,8 @@ typedef struct {
 // One attempt: find, connect and serve.
 static void attempt(aka_snap_client_t *client, said_t *said)
 {
-    server_t server = {0};
-    if (!find_server(&server)) {
+    aka_snap_server_t server = {0};
+    if (!aka_snap_find_server(&client->inbox->stop, &server)) {
         if (!said->no_server && !stopping(client)) {
             ESP_LOGE(TAG, "ERR no server: none found, set %s", AKA_SNAP_SERVER_SETTING);
             said->no_server = true;

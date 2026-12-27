@@ -1,6 +1,7 @@
 // Host stand-in for the query of espressif/mdns, answered by avahi-browse.
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -30,6 +31,19 @@ typedef struct mdns_result {
     struct mdns_result *next;
 } mdns_result_t;
 
-esp_err_t mdns_query_ptr(const char *service, const char *proto, uint32_t timeout_ms,
-                         size_t max, mdns_result_t **results);
+#define MDNS_TYPE_PTR 0x000C
+
+typedef struct mdns_search_once {
+    mdns_result_t *results;
+} mdns_search_once_t;
+
+typedef void (*mdns_query_notify_t)(mdns_search_once_t *search);
+
+// The search is over when this returns, and `notifier` has been called.
+mdns_search_once_t *mdns_query_async_new(const char *name, const char *service,
+                                         const char *proto, uint16_t type, uint32_t timeout_ms,
+                                         size_t max, mdns_query_notify_t notifier);
+bool mdns_query_async_get_results(mdns_search_once_t *search, uint32_t timeout_ms,
+                                  mdns_result_t **results, uint8_t *count);
+esp_err_t mdns_query_async_delete(mdns_search_once_t *search);
 void mdns_query_results_free(mdns_result_t *results);

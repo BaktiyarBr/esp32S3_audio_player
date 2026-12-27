@@ -19,7 +19,8 @@
 // (AKA_AUDIO_DMA_BUFFERS of AKA_AUDIO_DMA_FRAMES).
 #define AKA_SNAP_OUTPUT_FRAMES (8 * 480)
 #define AKA_SNAP_PPM_MAX 200
-#define AKA_SNAP_SEGMENTS 512
+// Writes that can be queued: the ring holds a few seconds, at 20 ms or less each.
+#define AKA_SNAP_SEGMENTS 4096
 
 typedef struct {
     // Whether somebody else is using the output: it is not taken over.
@@ -37,6 +38,7 @@ typedef struct {
 typedef struct {
     uint64_t start; // frames written before it
     uint32_t n;
+    bool silent; // put in by the writer, not of the stream
     int64_t target_us;
 } aka_snap_segment_t;
 
@@ -57,6 +59,7 @@ typedef struct {
     int64_t late_us; // still to be taken out in one step; negative: put in
     uint64_t ignore_before; // frames written before the last step
     bool restart;
+    bool sounding; // the last block past the tap was of the stream
     // Counting.
     uint32_t underruns;
     uint32_t underrun_base;
@@ -82,5 +85,7 @@ void aka_snap_play_measure(aka_snap_play_t *play, int64_t at_us, uint64_t before
 void aka_snap_play_idle(aka_snap_play_t *play);
 // Fades out and closes at once: mute, a lost server, the end of the mode.
 void aka_snap_play_stop(aka_snap_play_t *play);
+// Whether the stream itself is on the output, not the silence before it.
+bool aka_snap_play_sounding(const aka_snap_play_t *play);
 // Times the output ran dry, a stream that stalled and went on included.
 uint32_t aka_snap_play_underruns(const aka_snap_play_t *play);

@@ -26,7 +26,8 @@
 #define TASK_CORE 1
 #define TASK_PRIORITY 5           // below the player and the output's feed task
 #define TASK_STACK_BYTES (32 * 1024) // the decoders; in PSRAM
-#define WRITE_TIMEOUT_MS 200
+#define WRITE_TIMEOUT_MS 100 // then the mode's end is looked for
+#define WRITE_TRIES 100      // 10 s with a full ring: the output stands
 #define NEEDS_PSRAM_MB 1
 #define NEEDS_INTERNAL_KB 40 // Wi-Fi's share and the output's DMA buffers
 
@@ -77,10 +78,19 @@ static esp_err_t output_open(void *ctx, int rate, int bits)
     return err;
 }
 
+// A long lead at a high rate can be more than the ring holds: then this waits
+// for the output, which is what keeps the server's pace.
 static esp_err_t output_write(void *ctx, const int32_t *frames, size_t n)
 {
     (void)ctx;
-    return aka_audio_write(frames, n, WRITE_TIMEOUT_MS);
+    esp_err_t err = ESP_ERR_TIMEOUT;
+    for (int i = 0; i < WRITE_TRIES && err == ESP_ERR_TIMEOUT; i++) {
+        if (atomic_load(&inbox.stop)) {
+            return ESP_OK; // the mode ends: what is left is dropped anyway
+        }
+        err = aka_audio_write(frames, n, WRITE_TIMEOUT_MS); // all or nothing
+    }
+    return err;
 }
 
 static void output_drain(void *ctx)

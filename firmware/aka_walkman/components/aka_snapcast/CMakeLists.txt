@@ -1,8 +1,8 @@
 set(srcs "")
 if(CONFIG_AKA_NET_SNAPCAST)
-    set(srcs aka_snap_clock.c aka_snap_decode.c aka_snap_json.c aka_snap_mode.c aka_snap_net.c
-             aka_snap_play.c aka_snap_proto.c aka_snap_resample.c aka_snap_session.c
-             aka_snap_volume.c)
+    set(srcs aka_snap_clock.c aka_snap_decode.c aka_snap_find.c aka_snap_json.c aka_snap_mode.c
+             aka_snap_net.c aka_snap_play.c aka_snap_proto.c aka_snap_resample.c
+             aka_snap_session.c aka_snap_volume.c)
 endif()
 
 idf_component_register(SRCS ${srcs}

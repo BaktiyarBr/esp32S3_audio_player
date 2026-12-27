@@ -59,6 +59,7 @@ typedef struct {
     unsigned quick_syncs;
     uint16_t time_id;
     bool out_failed;
+    bool far_ahead; // said that a chunk was
     aka_snap_status_t status;
     aka_snap_play_t play;
 } aka_snap_session_t;

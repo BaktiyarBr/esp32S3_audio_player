@@ -328,9 +328,17 @@ static void test_a_raised_volume_comes_step_by_step_and_only_when_heard(void)
     TEST_ASSERT_EQUAL(ESP_OK, receive("codec_pcm.bin"));
     set_lead(2000000);
     TEST_ASSERT_EQUAL(ESP_OK, receive("chunk_pcm.bin"));
+    // Silence before the stream is on the output: nothing to be heard yet.
+    aka_snap_session_measure(&session, board.now, 0, 480);
+    tick(200);
+    TEST_ASSERT_EQUAL(30, board.volume);
+    aka_snap_session_measure(&session, board.now, board.frames - 480, 480);
     const int before = board.volume;
     TEST_ASSERT_TRUE(before <= 31);
-    tick(1000);
+    for (int i = 0; i < 10; i++) { // the stream keeps coming
+        TEST_ASSERT_EQUAL(ESP_OK, receive("chunk_pcm.bin"));
+        tick(100);
+    }
     TEST_ASSERT_INT_WITHIN(1, before + 10, board.volume);
     // The user turns it down: that is the end of the server's wish.
     board.volume = 20;
@@ -531,6 +539,41 @@ static void test_a_busy_output_is_left_alone(void)
     TEST_ASSERT_EQUAL(1, board.opens);
 }
 
+// A server that mutes, turns up and unmutes with a long buffer must not get the
+// volume raised behind the silence.
+static void test_the_volume_stays_while_only_silence_is_played(void)
+{
+    start_stream("codec_pcm.bin");
+    TEST_ASSERT_EQUAL(ESP_OK, receive("settings_volume.bin")); // 80
+    TEST_ASSERT_EQUAL(ESP_OK, receive("chunk_pcm.bin"));
+    TEST_ASSERT_TRUE(board.open);
+    for (size_t at = 0; at + 480 <= lead_frames(48000); at += 480) {
+        aka_snap_session_measure(&session, board.now, at, 480);
+        tick(10);
+    }
+    TEST_ASSERT_EQUAL(30, board.volume);
+}
+
+static void test_a_chunk_far_ahead_is_not_waited_for(void)
+{
+    TEST_ASSERT_EQUAL(ESP_OK, receive("settings.bin"));
+    TEST_ASSERT_EQUAL(ESP_OK, receive("codec_pcm.bin"));
+    set_lead(3600LL * 1000000); // an hour
+    TEST_ASSERT_EQUAL(ESP_OK, receive("chunk_pcm.bin"));
+    TEST_ASSERT_FALSE(board.open);
+    TEST_ASSERT_EQUAL(0, board.opens);
+    TEST_ASSERT_NOT_NULL(strstr(aka_host_log_text(), "chunk too far ahead"));
+}
+
+static void test_the_volume_of_whoever_else_plays_is_left(void)
+{
+    start_stream("codec_pcm.bin");
+    board.busy = true;
+    board.volume = 60; // turned up for the local track
+    TEST_ASSERT_EQUAL(ESP_OK, receive("chunk_pcm.bin"));
+    TEST_ASSERT_EQUAL(60, board.volume);
+}
+
 static void test_a_cut_message_ends_the_connection(void)
 {
     fixture_t message = fixture("chunk_pcm.bin");
@@ -566,6 +609,9 @@ int main(void)
     RUN_TEST(test_no_memory_is_said);
     RUN_TEST(test_an_output_that_cannot_open_is_said_once);
     RUN_TEST(test_a_busy_output_is_left_alone);
+    RUN_TEST(test_the_volume_stays_while_only_silence_is_played);
+    RUN_TEST(test_a_chunk_far_ahead_is_not_waited_for);
+    RUN_TEST(test_the_volume_of_whoever_else_plays_is_left);
     RUN_TEST(test_a_cut_message_ends_the_connection);
     return UNITY_END();
 }

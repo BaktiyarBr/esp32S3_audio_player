@@ -12,7 +12,7 @@
 #define HELD_US 1000000     // so much more queued than planned: the output stands
 #define STARVED_US 150000   // queued, with nothing coming: play it out
 #define SILENT_US 300000
-#define GIVE_UP_US 3000000  // nothing for this long: closed whatever is queued
+#define STUCK_US 12000000   // nothing for this long and still queued: the output stands
 #define RESUMED_US 50000    // a stream that goes on where it stalled
 #define SMOOTHING 16.0f
 #define STEP_MEASURES 32    // measurements before a step is taken
@@ -75,11 +75,19 @@ void aka_snap_play_idle(aka_snap_play_t *play)
         return;
     }
     const int64_t silent = now_us(play) - play->pushed_at_us;
-    if (silent > GIVE_UP_US || (silent > SILENT_US && queued_us(play) < STARVED_US)) {
+    // Only what is nearly played is drained: draining blocks until it is.
+    if (silent > SILENT_US && queued_us(play) < STARVED_US) {
         play->out.drain(play->out.ctx);
         closed(play);
         play->stalled = true;
+    } else if (silent > STUCK_US) {
+        aka_snap_play_stop(play);
     }
+}
+
+bool aka_snap_play_sounding(const aka_snap_play_t *play)
+{
+    return play->open && play->sounding;
 }
 
 uint32_t aka_snap_play_underruns(const aka_snap_play_t *play)
@@ -91,10 +99,10 @@ uint32_t aka_snap_play_underruns(const aka_snap_play_t *play)
 
 // ---------------- writing ----------------
 
-static void add_segment(aka_snap_play_t *play, size_t n, int64_t target_us)
+static void add_segment(aka_snap_play_t *play, size_t n, bool silent, int64_t target_us)
 {
-    play->segments[play->head] =
-        (aka_snap_segment_t){.start = play->written, .n = (uint32_t)n, .target_us = target_us};
+    play->segments[play->head] = (aka_snap_segment_t){
+        .start = play->written, .n = (uint32_t)n, .silent = silent, .target_us = target_us};
     play->head = (play->head + 1) % AKA_SNAP_SEGMENTS;
     if (play->head == play->tail) { // full: the oldest goes
         play->tail = (play->tail + 1) % AKA_SNAP_SEGMENTS;
@@ -102,7 +110,7 @@ static void add_segment(aka_snap_play_t *play, size_t n, int64_t target_us)
 }
 
 static esp_err_t write_frames(aka_snap_play_t *play, const int32_t *frames, size_t n,
-                              int64_t target_us)
+                              bool silent, int64_t target_us)
 {
     if (n == 0) {
         return ESP_OK;
@@ -112,7 +120,7 @@ static esp_err_t write_frames(aka_snap_play_t *play, const int32_t *frames, size
         aka_snap_play_stop(play);
         return err;
     }
-    add_segment(play, n, target_us);
+    add_segment(play, n, silent, target_us);
     play->written += n;
     return ESP_OK;
 }
@@ -126,7 +134,7 @@ static esp_err_t write_silence(aka_snap_play_t *play, size_t n, int64_t target_u
     for (size_t done = 0; done < n;) {
         const size_t left = n - done;
         const size_t part = left < AKA_SNAP_RESAMPLE_IN_MAX ? left : AKA_SNAP_RESAMPLE_IN_MAX;
-        const esp_err_t err = write_frames(play, play->scratch, part,
+        const esp_err_t err = write_frames(play, play->scratch, part, true,
                                            target_us + frames_us(play, (double)done));
         if (err != ESP_OK) {
             return err;
@@ -144,7 +152,8 @@ static esp_err_t write_audio(aka_snap_play_t *play, const int32_t *frames, size_
     const double step = 1.0 + play->ppm * 1e-6;
     const size_t made =
         aka_snap_resample_run(&play->resample, frames, n, step, play->scratch);
-    return write_frames(play, play->scratch, made, target_us - frames_us(play, pending));
+    return write_frames(play, play->scratch, made, false,
+                        target_us - frames_us(play, pending));
 }
 
 // ---------------- the start of a stream ----------------
@@ -171,6 +180,7 @@ static esp_err_t start(aka_snap_play_t *play, uint8_t bits, int64_t target_us)
     play->late_us = 0;
     play->ignore_before = 0;
     play->restart = false;
+    play->sounding = false;
     play->underrun_base = play->out.underruns(play->out.ctx);
     forget_sync(play);
     const int64_t first_us = now_us(play) + output_us(play);
@@ -277,8 +287,9 @@ void aka_snap_play_measure(aka_snap_play_t *play, int64_t at_us, uint64_t before
            && play->segments[play->tail].start + play->segments[play->tail].n <= before) {
         play->tail = (play->tail + 1) % AKA_SNAP_SEGMENTS;
     }
-    if (play->tail == play->head || before < play->segments[play->tail].start
-        || before < play->ignore_before) {
+    const bool known = play->tail != play->head && before >= play->segments[play->tail].start;
+    play->sounding = known && !play->segments[play->tail].silent;
+    if (!known || before < play->ignore_before) {
         return;
     }
     const aka_snap_segment_t *segment = &play->segments[play->tail];

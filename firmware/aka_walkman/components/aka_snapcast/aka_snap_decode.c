@@ -18,6 +18,9 @@
 #define FMT_BYTES 16
 #define FLAC_HEADER_MIN 6
 #define FLAC_FRAME_MIN 8
+// Two seconds at 192 kHz. A chunk is some 20 ms; one of endless tiny constant
+// frames would keep the task busy for minutes.
+#define FLAC_CHUNK_FRAMES_MAX 384000
 
 typedef enum { KIND_PCM, KIND_FLAC, KIND_OPUS } kind_t;
 
@@ -304,6 +307,9 @@ static esp_err_t decode_flac(aka_snap_decoder_t *decoder, const uint8_t *data, s
             }
             emit(ctx, decoder->block, n, offset);
             offset += n;
+            if (offset > FLAC_CHUNK_FRAMES_MAX) {
+                return ESP_FAIL;
+            }
         }
         data += frame;
         len -= frame;

@@ -14,6 +14,9 @@
 #define VOLUME_TICK_US (100 * US_PER_MS) // one step of a rising volume
 #define STATS_US (60LL * US_PER_S)
 #define RETRY_US (2LL * US_PER_S)
+// A chunk is heard bufferMs after its stamp, so it is never due much later than
+// that from now. One that claims to be is not waited for.
+#define AHEAD_MAX_US (2LL * US_PER_S)
 #define MESSAGE_BYTES 512
 
 static int64_t now_us(const aka_snap_session_t *session)
@@ -23,7 +26,8 @@ static int64_t now_us(const aka_snap_session_t *session)
 
 bool aka_snap_session_audible(const aka_snap_session_t *session)
 {
-    return session->play.open && !session->local_mute && !session->settings.muted;
+    return aka_snap_play_sounding(&session->play) && !session->local_mute
+           && !session->settings.muted;
 }
 
 // ---------------- what the screen shows ----------------
@@ -134,7 +138,9 @@ static void volume_tick(aka_snap_session_t *session, bool audible)
 static void lower_volume_first(aka_snap_session_t *session)
 {
     const int target = session->volume.target;
-    if (!session->play.open && target >= 0 && target < session->host.volume(session->host.ctx)) {
+    // Not while somebody else is on the output: that volume is theirs.
+    if (!session->play.open && !session->out.busy(session->out.ctx) && target >= 0
+        && target < session->host.volume(session->host.ctx)) {
         volume_tick(session, true);
     }
 }
@@ -320,6 +326,15 @@ static esp_err_t on_chunk(aka_snap_session_t *session, const uint8_t *payload, s
     }
     const int32_t delay_ms = session->settings.buffer_ms - session->settings.latency_ms;
     session->chunk_us = chunk.stamp_us - offset + (int64_t)delay_ms * US_PER_MS;
+    const int64_t ahead = session->chunk_us - now_us(session);
+    if (ahead > (int64_t)delay_ms * US_PER_MS + AHEAD_MAX_US) {
+        if (!session->far_ahead) {
+            ESP_LOGW(TAG, "chunk too far ahead, dropped");
+            session->far_ahead = true;
+        }
+        return ESP_OK;
+    }
+    session->far_ahead = false;
     lower_volume_first(session);
     if (aka_snap_decoder_decode(session->decoder, chunk.data, chunk.len, play_block, session)
         != ESP_OK) {
@@ -392,7 +407,7 @@ void aka_snap_session_tick(aka_snap_session_t *session)
         send_report(session);
     }
     if (now >= session->stats_due_us) {
-        session->stats_due_us += STATS_US;
+        session->stats_due_us = now + STATS_US; // no catching up after a stall
         log_stats(session);
     }
     refresh(session);
