@@ -28,6 +28,8 @@ static struct {
     char toast[64];
     int profiles_applied;
     bool profiles_unreadable;
+    bool profile_louder; // applying it would take attenuation away
+    int volume_at_apply;
     bool trace_profile;
     bool same_headphones; // their gain may come back under their own volume
     uint32_t now;
@@ -131,10 +133,13 @@ void aka_hp_port_profile_apply(void)
 {
     TEST_ASSERT_FALSE_MESSAGE(fake.playing, "profile changed on playing audio");
     fake.profiles_applied++;
+    fake.volume_at_apply = fake.volume;
     if (fake.trace_profile) {
         trace("profile");
     }
 }
+
+bool aka_hp_port_profile_louder(void) { return fake.profile_louder; }
 
 void aka_hp_port_toast(const char *text)
 {
@@ -493,6 +498,56 @@ static void test_auto_switched_on_while_playing_raises_last(void)
     TEST_ASSERT_EQUAL_STRING("pause profile vol high resume ", fake.trace);
 }
 
+// Switching Auto on may take out a profile, and its preamp with it.
+static void test_auto_switched_on_lowers_the_volume_before_a_louder_profile(void)
+{
+    fake.auto_gain = false;
+    fake.manual = AKA_CS43131_GAIN_HIGH; // no raise of the gain to lower it for
+    plug();
+    run(2000);
+    fake.volume = VOL_MINUS_10_DB;
+    fake.playing = true;
+    fake.auto_gain = true;
+    fake.profile_louder = true;
+    fake.trace_profile = true;
+    fake.trace[0] = '\0';
+    aka_hp_logic_settings_changed(&hp);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume_at_apply);
+    TEST_ASSERT_EQUAL_STRING("pause vol profile resume ", fake.trace);
+}
+
+static void test_auto_switched_on_keeps_the_volume_for_a_quieter_profile(void)
+{
+    fake.auto_gain = false;
+    fake.manual = AKA_CS43131_GAIN_HIGH;
+    plug();
+    run(2000);
+    fake.volume = VOL_MINUS_10_DB;
+    fake.auto_gain = true;
+    aka_hp_logic_settings_changed(&hp);
+    TEST_ASSERT_EQUAL(VOL_MINUS_10_DB, fake.volume);
+}
+
+// What the `gain` setting shows while Auto picks: a step from there must not be
+// a jump from a gain that was never in force.
+static void test_shown_gain_is_the_gain_in_force(void)
+{
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW,
+                      aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_HIGH)); // nothing in
+    plug();
+    run(2000); // 250 ohm
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH,
+                      aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_HIGH));
+    // The DAC stayed lower than what was picked: that is what is heard.
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW,
+                      aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_LOW));
+    unplug();
+    run(500);
+    // A gain the user has just set is not taken for Auto's.
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW,
+                      aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_MID));
+}
+
 static void test_auto_off_never_leaves_an_unchosen_gain(void)
 {
     TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, aka_hp_logic_auto_off_gain(&hp)); // empty
@@ -532,6 +587,9 @@ int main(void)
     RUN_TEST(test_dac_power_cycle_keeps_the_same_headphones);
     RUN_TEST(test_auto_switched_on_lowers_the_volume_to_raise);
     RUN_TEST(test_auto_switched_on_while_playing_raises_last);
+    RUN_TEST(test_auto_switched_on_lowers_the_volume_before_a_louder_profile);
+    RUN_TEST(test_auto_switched_on_keeps_the_volume_for_a_quieter_profile);
+    RUN_TEST(test_shown_gain_is_the_gain_in_force);
     RUN_TEST(test_auto_off_never_leaves_an_unchosen_gain);
     return UNITY_END();
 }

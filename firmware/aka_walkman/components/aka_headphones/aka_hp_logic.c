@@ -319,6 +319,12 @@ aka_cs43131_gain_t aka_hp_logic_auto_off_gain(const aka_hp_logic_t *hp)
     return hp->state == AKA_HP_IN && hp->measured ? hp->auto_gain : AKA_CS43131_GAIN_LOW;
 }
 
+aka_cs43131_gain_t aka_hp_logic_shown_gain(const aka_hp_logic_t *hp, aka_cs43131_gain_t on_dac)
+{
+    const aka_cs43131_gain_t picked = aka_hp_logic_auto_off_gain(hp);
+    return picked < on_dac ? picked : on_dac;
+}
+
 void aka_hp_logic_settings_changed(aka_hp_logic_t *hp)
 {
     if (hp->state != AKA_HP_IN || !hp->measured) {
@@ -337,7 +343,8 @@ void aka_hp_logic_settings_changed(aka_hp_logic_t *hp)
     if (!raise) {
         set_gain(hp->auto_gain);
     }
-    if (readable) {
+    // A profile that goes takes its preamp with it: the volume comes down first.
+    if (readable && (!aka_hp_port_profile_louder() || volume_down())) {
         aka_hp_port_profile_apply();
     }
     if (raise) {

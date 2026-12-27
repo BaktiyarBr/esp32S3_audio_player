@@ -2,6 +2,7 @@
 // is applied here, ahead of the equaliser. Plain C, tested on the host.
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -30,6 +31,8 @@ void aka_hp_sound_restore(void);
 // equaliser may be changed meanwhile, and taking it away then could make the
 // sound louder.
 void aka_hp_sound_use(const aka_hp_profile_t *profile);
+// Whether going to `next` (NULL: off) takes preamp attenuation away.
+bool aka_hp_sound_louder(const aka_hp_profile_t *next);
 // Back to the user's own equaliser. Does nothing without a profile.
 void aka_hp_sound_off(void);
 // The name of the profile in force, "" for none.

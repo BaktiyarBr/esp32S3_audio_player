@@ -76,6 +76,11 @@ bool aka_hp_port_profile_find(float ohm, aka_cs43131_gain_t *gain)
     return true;
 }
 
+bool aka_hp_port_profile_louder(void)
+{
+    return pending != NOTHING && aka_hp_sound_louder(pending == USE ? &found : NULL);
+}
+
 void aka_hp_port_profile_apply(void)
 {
     if (pending == NOTHING) {

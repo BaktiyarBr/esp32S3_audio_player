@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "../aka_settings/aka_settings_priv.h" // aka_settings_record_int
 #include "aka_events.h"
 #include "aka_hp_commands.h"
 #include "aka_hp_port.h"
@@ -52,6 +53,7 @@ static atomic_bool import_wanted;
 static aka_hp_import_state_t import_state; // guarded by `shared`
 static atomic_bool gain_changed;
 static atomic_bool auto_changed;
+static atomic_int own_gain_events; // of show_gain(), not the user's
 
 static uint32_t now_ms(void)
 {
@@ -107,6 +109,35 @@ aka_hp_import_state_t aka_hp_task_import_state(void)
     return state;
 }
 
+// Under Auto the `gain` setting follows the gain in force, so that the menu row
+// steps from what is heard. Recorded only, not applied to the DAC.
+static void show_gain(const aka_hp_logic_t *hp)
+{
+    static int shown = -1;
+    aka_cs43131_gain_t on_dac = AKA_CS43131_GAIN_LOW;
+    if (!aka_hp_port_auto()) {
+        shown = -1;
+        return;
+    }
+    if (!aka_hp_port_gain_now(&on_dac)) {
+        return;
+    }
+    const int gain = (int)aka_hp_logic_shown_gain(hp, on_dac);
+    if (gain == shown) {
+        return;
+    }
+    shown = gain;
+    int32_t saved = 0;
+    if (aka_settings_get_int("gain", &saved) == ESP_OK && saved == gain) {
+        return;
+    }
+    atomic_fetch_add(&own_gain_events, 1);
+    const esp_err_t err = aka_settings_record_int("gain", gain);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "setting not saved rc=%s", esp_err_to_name(err));
+    }
+}
+
 // The `gain` or `gain_auto` setting was set. A gain picked by hand ends Auto;
 // Auto switched off keeps the gain it had picked, or `low` without one: the
 // `gain` setting's own value was never chosen by anyone.
@@ -123,7 +154,10 @@ static void follow_settings(aka_hp_logic_t *hp, bool *was_auto)
         err = aka_settings_set_int("gain_auto", 0);
         is_auto = false;
     } else if (*was_auto && !is_auto && !by_hand) {
-        err = aka_settings_set_int("gain", aka_hp_logic_auto_off_gain(hp));
+        aka_cs43131_gain_t on_dac = AKA_CS43131_GAIN_LOW;
+        const bool on = aka_hp_port_gain_now(&on_dac);
+        err = aka_settings_set_int("gain", on ? aka_hp_logic_shown_gain(hp, on_dac)
+                                              : aka_hp_logic_auto_off_gain(hp));
     }
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "setting not saved rc=%s", esp_err_to_name(err));
@@ -164,6 +198,7 @@ static void headphones_task(void *arg)
             aka_hp_logic_poll(&hp, now_ms());
             next_poll = now_ms() + AKA_HP_POLL_MS;
         }
+        show_gain(&hp);
         if (!stack_logged && hp.state == AKA_HP_IN) {
             stack_logged = true;
             ESP_LOGI(TAG, "task stack free=%u", (unsigned)uxTaskGetStackHighWaterMark(NULL));
@@ -185,6 +220,10 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         return;
     }
     if (strcmp(changed->key, "gain") == 0) {
+        if (atomic_load(&own_gain_events) > 0) { // only this handler takes away
+            atomic_fetch_sub(&own_gain_events, 1);
+            return;
+        }
         atomic_store(&gain_changed, true);
     } else if (strcmp(changed->key, "gain_auto") == 0) {
         atomic_store(&auto_changed, true);

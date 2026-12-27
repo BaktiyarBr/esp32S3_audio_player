@@ -9,6 +9,7 @@
 #include "esp_log.h"
 
 #define TENTHS 10.0f
+#define PREAMP_SAME_DB 0.05f // the factor in use rounds a little
 
 static const char *TAG = "hp";
 
@@ -164,6 +165,12 @@ void aka_hp_sound_use(const aka_hp_profile_t *profile)
     set_name(profile->name, preamp_db);
     ESP_LOGI(TAG, "profile %s preamp=%.1f bands=%u", profile->name, (double)preamp_db,
              (unsigned)profile->bands);
+}
+
+bool aka_hp_sound_louder(const aka_hp_profile_t *next)
+{
+    const float next_db = next != NULL ? fminf(next->preamp_db, 0.0f) : 0.0f;
+    return next_db > aka_hp_preamp_db() + PREAMP_SAME_DB;
 }
 
 void aka_hp_sound_off(void)

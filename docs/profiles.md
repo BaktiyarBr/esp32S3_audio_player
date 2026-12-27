@@ -22,6 +22,11 @@ picks the gain from it.
 - The setting `gain_auto` (settings menu: `Auto gain`, default on) turns this
   off. Picking a `gain` by hand also turns it off. Switching it off keeps the
   gain it had picked.
+- While `Auto gain` is on, `gain` shows the gain in use, so a step from there
+  starts from what you hear.
+- Switching `Auto gain` on may replace or remove the profile in use. If that
+  takes preamp attenuation away, the volume is lowered to the safe start level
+  first.
 
 ## Profiles file
 

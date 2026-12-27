@@ -207,6 +207,17 @@ static void test_restart_puts_the_preamp_back(void)
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, dsd_preamp);
 }
 
+static void test_louder_means_less_preamp(void)
+{
+    TEST_ASSERT_FALSE(aka_hp_sound_louder(NULL)); // nothing in force
+    aka_hp_sound_use(&QUIET);
+    TEST_ASSERT_TRUE(aka_hp_sound_louder(NULL));
+    TEST_ASSERT_FALSE(aka_hp_sound_louder(&QUIET));
+    TEST_ASSERT_FALSE(aka_hp_sound_louder(&QUIETER));
+    aka_hp_sound_use(&QUIETER);
+    TEST_ASSERT_TRUE(aka_hp_sound_louder(&QUIET));
+}
+
 static void test_preamp_samples(void)
 {
     int32_t frames[4] = {1000000, -1000000, INT32_MAX, INT32_MIN};
@@ -233,6 +244,7 @@ int main(void)
     RUN_TEST(test_bands_moved_over_a_profile_never_become_the_users);
     RUN_TEST(test_a_boost_preamp_is_not_applied);
     RUN_TEST(test_restart_puts_the_preamp_back);
+    RUN_TEST(test_louder_means_less_preamp);
     RUN_TEST(test_preamp_samples);
     return UNITY_END();
 }

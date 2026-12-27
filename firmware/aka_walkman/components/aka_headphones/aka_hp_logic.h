@@ -43,6 +43,10 @@ void aka_hp_logic_settings_changed(aka_hp_logic_t *hp);
 // The manual gain to leave behind when Auto is switched off: the one it picked,
 // `low` with nothing measured.
 aka_cs43131_gain_t aka_hp_logic_auto_off_gain(const aka_hp_logic_t *hp);
+// What the `gain` setting and its menu row show under Auto, with the DAC at
+// `on_dac`: the lower of that and the gain picked, so that a gain the user has
+// just set is never taken for Auto's.
+aka_cs43131_gain_t aka_hp_logic_shown_gain(const aka_hp_logic_t *hp, aka_cs43131_gain_t on_dac);
 // The user has put a profile in force (`has_gain`: it names one that counts for
 // this load) or taken it out. Does nothing without Auto and a good measurement.
 void aka_hp_logic_profile_gain(aka_hp_logic_t *hp, bool has_gain, aka_cs43131_gain_t gain);

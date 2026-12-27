@@ -46,6 +46,9 @@ bool aka_hp_port_playing(void);
 // that load and is changed if the profile names another one. false: the profiles
 // file is there but cannot be used.
 bool aka_hp_port_profile_find(float ohm, aka_cs43131_gain_t *gain);
+// Whether what _find() found takes attenuation away: a profile with less preamp
+// than the one in force, or none at all.
+bool aka_hp_port_profile_louder(void);
 // Puts what _find() found in force.
 void aka_hp_port_profile_apply(void);
 
