@@ -130,28 +130,58 @@ static void test_another_session_hides_the_players_lyrics(void)
     TEST_ASSERT_EQUAL_STRING("lyrics: src=none lines=0\n", report());
 }
 
-static void test_a_cue_track_uses_the_times_of_its_file(void)
+// The queue's current entry is CUE track `number` of a.flac, from `start_ms`.
+static void queue_on_cue_track(uint16_t number, uint32_t start_ms)
 {
     fake_lyrics.queue_current = 0;
     strcpy(fake_lyrics.queue_entry.path, "a.flac");
-    fake_lyrics.queue_entry.cue_track = 2;
-    fake_lyrics.queue_entry.start_ms = 4000;
+    fake_lyrics.queue_entry.cue_track = number;
+    fake_lyrics.queue_entry.start_ms = start_ms;
+}
+
+static void hear(const char *title)
+{
+    strcpy(fake_lyrics.session.title, title);
+}
+
+static void assert_current(const char *text)
+{
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(report(), text), text);
+}
+
+static void test_a_cue_track_uses_the_times_of_its_file(void)
+{
+    queue_on_cue_track(2, 4000);
     fake_lyrics_play("a.flac", 2100, DURATION_MS);
+    hear("a #2");
 
     changed();
-    TEST_ASSERT_NOT_NULL(strstr(report(), "text=Line 3\n"));
+    assert_current("text=Line 3\n");
 
     // The queue is cleared, or has moved on to a track that is not heard yet.
     fake_lyrics.queue_current = -1;
     step();
-    TEST_ASSERT_NOT_NULL(strstr(report(), "text=Line 3\n"));
-    fake_lyrics.queue_current = 0;
-    fake_lyrics.queue_entry.start_ms = 6000;
+    assert_current("text=Line 3\n");
+    queue_on_cue_track(3, 6000);
     step();
-    TEST_ASSERT_NOT_NULL(strstr(report(), "text=Line 3\n"));
+    assert_current("text=Line 3\n");
 
-    changed(); // now it is
-    TEST_ASSERT_NOT_NULL(strstr(report(), "text=Line 4\n"));
+    changed(); // now it is heard
+    assert_current("text=Line 4\n");
+}
+
+static void test_a_cue_track_whose_event_is_lost_is_still_looked_up(void)
+{
+    queue_on_cue_track(2, 4000);
+    fake_lyrics_play("a.flac", 2100, DURATION_MS);
+    hear("a #2");
+    changed();
+
+    queue_on_cue_track(3, 6000);
+    hear("a #3"); // and no event
+    step();
+
+    assert_current("text=Line 4\n");
 }
 
 static void test_how_long_the_task_sleeps(void)
@@ -166,9 +196,8 @@ static void test_how_long_the_task_sleeps(void)
     TEST_ASSERT_EQUAL_UINT32(AKA_LYRICS_WAIT_FOREVER, changed());
 }
 
-static void count_watch(uint32_t now_ms)
+static void count_watch(void)
 {
-    (void)now_ms;
     watched++;
 }
 
@@ -217,6 +246,7 @@ int main(void)
     RUN_TEST(test_another_track_and_the_end_of_playback);
     RUN_TEST(test_another_session_hides_the_players_lyrics);
     RUN_TEST(test_a_cue_track_uses_the_times_of_its_file);
+    RUN_TEST(test_a_cue_track_whose_event_is_lost_is_still_looked_up);
     RUN_TEST(test_how_long_the_task_sleeps);
     RUN_TEST(test_a_watcher_is_called_and_finds_a_change_without_an_event);
     RUN_TEST(test_the_path_is_not_asked_without_reason);

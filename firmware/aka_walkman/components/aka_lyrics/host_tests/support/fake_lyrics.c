@@ -30,11 +30,6 @@ void aka_lyrics_port_sleep(uint32_t ms)
     (void)aka_lyrics_step(fake_lyrics.now_ms);
 }
 
-uint32_t aka_lyrics_port_now_ms(void)
-{
-    return fake_lyrics.now_ms;
-}
-
 esp_err_t aka_player_current_path(char *path, size_t size)
 {
     TEST_ASSERT_EQUAL_INT_MESSAGE(0, fake_lyrics.locked, "player asked under the lock");

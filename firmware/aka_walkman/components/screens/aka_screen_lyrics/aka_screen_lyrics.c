@@ -1,6 +1,7 @@
 // `ui show lyrics`: of synced lyrics the line before, the current one (large,
 // scrolling sideways if it is too wide) and the next; unsynced lyrics scroll
-// down as the track goes on. Plain C, tested on the host.
+// down as the track goes on. It takes no keys: MX4 is the UI's "back". Plain C,
+// tested on the host.
 #include <stdatomic.h>
 #include <string.h>
 
@@ -16,10 +17,6 @@
 #define CELL_6X8 6
 #define SLOW_MS_PER_PIXEL 250 // for a track of unknown length
 #define MENU_ORDER 30
-// An MX4 press that nothing follows goes back after this: more than the 0.7 s
-// of a long press, which must not. A key gives a release, which the UI takes
-// as "back" itself; `ui key mx4 press` gives only the press.
-#define LONE_PRESS_MS 800
 
 // The marquee of the current line; the UI task's.
 static struct {
@@ -29,8 +26,7 @@ static struct {
     aka_marquee_t marquee;
 } scrolling;
 
-static atomic_uint pressed_at; // of MX4, 0: not waiting
-static atomic_bool entered;    // nothing of this visit has been compared yet
+static atomic_bool entered; // nothing of this visit has been compared yet
 
 // What a frame shows, to know when to draw the next one; the lyrics task's.
 typedef struct {
@@ -120,20 +116,10 @@ static void draw(void)
     aka_lyrics_unlock();
 }
 
-static void go_back_after_a_lone_press(uint32_t now_ms)
-{
-    unsigned at = atomic_load(&pressed_at);
-    if (at != 0 && (int32_t)(now_ms - at) >= LONE_PRESS_MS
-        && atomic_compare_exchange_strong(&pressed_at, &at, 0)) {
-        (void)aka_ui_pop(); // a lost message is logged by the UI
-    }
-}
-
 // In the lyrics task: draws again when the lyrics or the place in them change.
-static void watch(uint32_t now_ms)
+static void watch(void)
 {
     static frame_t seen;
-    go_back_after_a_lone_press(now_ms);
     aka_lyrics_view_t view;
     aka_lyrics_lock(&view);
     const frame_t frame = {.serial = view.serial,
@@ -149,18 +135,8 @@ static void watch(uint32_t now_ms)
     }
 }
 
-static bool on_event(const aka_event_key_t *key)
-{
-    if (key->key == AKA_KEY_MX4) {
-        const bool pressed = key->action == AKA_KEY_PRESS;
-        atomic_store(&pressed_at, pressed ? aka_lyrics_now_ms() | 1u : 0u);
-    }
-    return false; // MX4 goes back
-}
-
 static void on_enter(void)
 {
-    atomic_store(&pressed_at, 0);
     scrolling.running = false;
     atomic_store(&entered, true);
     aka_lyrics_watch(watch);
@@ -169,13 +145,11 @@ static void on_enter(void)
 static void on_leave(void)
 {
     aka_lyrics_watch(NULL);
-    atomic_store(&pressed_at, 0);
 }
 
 static const aka_screen_ops_t LYRICS_OPS = {
     .on_enter = on_enter,
     .on_leave = on_leave,
-    .on_event = on_event,
     .draw = draw,
 };
 

@@ -77,7 +77,5 @@ void aka_lyrics_lock(aka_lyrics_view_t *view);
 void aka_lyrics_unlock(void);
 
 // Called about every 30 ms in the lyrics task while set; NULL stops it.
-typedef void (*aka_lyrics_watch_fn)(uint32_t now_ms);
+typedef void (*aka_lyrics_watch_fn)(void);
 void aka_lyrics_watch(aka_lyrics_watch_fn fn);
-// A clock that only goes forward, the one the watch is given.
-uint32_t aka_lyrics_now_ms(void);

@@ -156,30 +156,30 @@ static void test_nothing_playing_says_no_lyrics(void)
     assert_text(15, 20, AKA_LCD_FONT_6X8, "No lyrics");
 }
 
-static void test_a_click_of_mx4_goes_back(void)
+// From the menu, so that going back twice would show.
+static void show_from_the_menu(void)
 {
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("menu"));
+    fake_ui_pump();
     show();
-
-    fake_ui_key(AKA_KEY_MX4, AKA_KEY_PRESS, 0);
-    TEST_ASSERT_EQUAL_STRING("lyrics", top());
-    fake_ui_key(AKA_KEY_MX4, AKA_KEY_RELEASE, 0);
-    TEST_ASSERT_EQUAL_STRING("home", top());
 }
 
-static void test_a_press_alone_goes_back_after_a_moment(void)
+static void test_a_click_of_mx4_goes_back_one_screen(void)
 {
-    show();
+    show_from_the_menu();
 
     fake_ui_key(AKA_KEY_MX4, AKA_KEY_PRESS, 0);
-    run(700);
+    run(100);
     TEST_ASSERT_EQUAL_STRING("lyrics", top());
-    run(150);
-    TEST_ASSERT_EQUAL_STRING("home", top());
+    fake_ui_key(AKA_KEY_MX4, AKA_KEY_RELEASE, 0);
+    run(2000);
+
+    TEST_ASSERT_EQUAL_STRING("menu", top());
 }
 
 static void test_a_held_mx4_stays(void)
 {
-    show();
+    show_from_the_menu();
 
     fake_ui_key(AKA_KEY_MX4, AKA_KEY_PRESS, 0);
     run(700);
@@ -213,8 +213,7 @@ int main(void)
     RUN_TEST(test_unsynced_lyrics_move_up_as_the_track_goes_on);
     RUN_TEST(test_no_lyrics);
     RUN_TEST(test_nothing_playing_says_no_lyrics);
-    RUN_TEST(test_a_click_of_mx4_goes_back);
-    RUN_TEST(test_a_press_alone_goes_back_after_a_moment);
+    RUN_TEST(test_a_click_of_mx4_goes_back_one_screen);
     RUN_TEST(test_a_held_mx4_stays);
     RUN_TEST(test_it_is_in_the_main_menu);
     return UNITY_END();

@@ -54,7 +54,7 @@ void aka_lyrics_port_sleep(uint32_t ms)
     vTaskDelay(pdMS_TO_TICKS(ms));
 }
 
-uint32_t aka_lyrics_port_now_ms(void)
+static uint32_t now_ms(void)
 {
     return (uint32_t)(esp_timer_get_time() / US_PER_MS);
 }
@@ -63,7 +63,7 @@ static void lyrics_task(void *arg)
 {
     (void)arg;
     for (;;) {
-        const uint32_t wait_ms = aka_lyrics_step(aka_lyrics_port_now_ms());
+        const uint32_t wait_ms = aka_lyrics_step(now_ms());
         const TickType_t ticks =
             wait_ms == AKA_LYRICS_WAIT_FOREVER ? portMAX_DELAY : pdMS_TO_TICKS(wait_ms);
         (void)ulTaskNotifyTake(pdTRUE, ticks);

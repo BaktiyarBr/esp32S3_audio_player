@@ -22,7 +22,11 @@ static struct {
     char path[AKA_QUEUE_PATH_MAX]; // whose `doc` is, "": nothing plays
     bool loading;
     uint32_t serial;
-    uint32_t cue_start_ms; // of the track that plays, in its file
+    // Where the track that is heard begins in its file, and the title it had
+    // when that was looked up, which names the track.
+    bool cue_known;
+    uint32_t cue_start_ms;
+    char cue_title[AKA_SESSION_TEXT_MAX];
 } now;
 
 static atomic_uint asked;
@@ -61,9 +65,21 @@ void aka_lyrics_watch(aka_lyrics_watch_fn fn)
     aka_lyrics_port_wake();
 }
 
-uint32_t aka_lyrics_now_ms(void)
+// Lock held. 0 unless the track that is heard is a CUE track of `now.path`.
+// Looked up when another track or file is heard, not on every look: the queue
+// may change under a track that plays, and moves on before the next is heard.
+static uint32_t cue_start_of(const char *title)
 {
-    return aka_lyrics_port_now_ms();
+    static aka_queue_entry_t entry; // behind the lock
+    if (!now.cue_known || strcmp(title, now.cue_title) != 0) {
+        const int index = aka_queue_current();
+        const bool part = index >= 0 && aka_queue_get((size_t)index, &entry) == ESP_OK
+                          && entry.cue_track != 0 && strcmp(entry.path, now.path) == 0;
+        now.cue_start_ms = part ? entry.start_ms : 0;
+        snprintf(now.cue_title, sizeof(now.cue_title), "%s", title);
+        now.cue_known = true;
+    }
+    return now.cue_start_ms;
 }
 
 void aka_lyrics_lock(aka_lyrics_view_t *view)
@@ -85,7 +101,8 @@ void aka_lyrics_lock(aka_lyrics_view_t *view)
     view->duration_ms = session.duration_ms;
     if (now.doc.synced) {
         // The lyrics have the times of the file, of which a CUE track is a part.
-        view->line = aka_lyrics_line_at(&now.doc, view->position_ms + now.cue_start_ms);
+        view->line =
+            aka_lyrics_line_at(&now.doc, view->position_ms + cue_start_of(session.title));
     }
 }
 
@@ -102,23 +119,10 @@ static void exchange(const aka_lyrics_t *doc, const char *path, bool loading)
     now.doc = *doc;
     snprintf(now.path, sizeof(now.path), "%s", path);
     now.loading = loading;
+    now.cue_known = false;
     now.serial++;
     aka_lyrics_port_unlock();
     aka_lyrics_free(&old);
-}
-
-// Notes where the track that starts now begins in the file at `path`: 0 unless
-// it is a CUE track of it. Asked once a track, as the queue may change under one
-// that plays, and moves on before the next one is heard.
-static void note_cue_start(const char *path)
-{
-    static aka_queue_entry_t entry; // the lyrics task's
-    const int index = aka_queue_current();
-    const bool part = index >= 0 && aka_queue_get((size_t)index, &entry) == ESP_OK
-                      && entry.cue_track != 0 && strcmp(entry.path, path) == 0;
-    aka_lyrics_port_lock();
-    now.cue_start_ms = part ? entry.start_ms : 0;
-    aka_lyrics_port_unlock();
 }
 
 // Reads the lyrics of what plays, if it is another file than before or `reload`.
@@ -136,7 +140,9 @@ static void refresh(bool reload)
     if (!same) {
         exchange(&none, path, path[0] != '\0'); // not the last file's meanwhile
     }
-    note_cue_start(path);
+    aka_lyrics_port_lock();
+    now.cue_known = false; // a track has started, if only the same file again
+    aka_lyrics_port_unlock();
     if (path[0] == '\0') {
         return;
     }
@@ -190,7 +196,7 @@ uint32_t aka_lyrics_step(uint32_t now_ms)
     }
     const bool following = follow();
     if (watch != NULL) {
-        watch(now_ms);
+        watch();
         return WATCHED_MS;
     }
     return following ? FOLLOW_MS : AKA_LYRICS_WAIT_FOREVER;
@@ -214,7 +220,6 @@ void aka_lyrics_service_reset(void)
 {
     static const aka_lyrics_t none;
     exchange(&none, "", false);
-    now.cue_start_ms = 0;
     atomic_store(&asked, 0);
     atomic_store(&answered, 0);
     atomic_store(&stale, false);

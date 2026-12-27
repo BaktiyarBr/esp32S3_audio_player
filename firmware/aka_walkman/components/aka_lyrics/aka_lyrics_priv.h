@@ -93,4 +93,3 @@ void aka_lyrics_port_lock(void);
 void aka_lyrics_port_unlock(void);
 void aka_lyrics_port_wake(void); // the lyrics task
 void aka_lyrics_port_sleep(uint32_t ms);
-uint32_t aka_lyrics_port_now_ms(void);
