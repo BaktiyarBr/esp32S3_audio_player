@@ -1,0 +1,28 @@
+HEAD b78d18a. TMPDIR=.job/tmp. cmake -S firmware/aka_walkman/tests/host -B .job/tmp/tester-r2/host-build2 && cmake --build .job/tmp/tester-r2/host-build2 && ctest --test-dir .job/tmp/tester-r2/host-build2 --output-on-failure
+A-2 (fresh build folder): exit 0
+--- A-2 summary and aka_wifi tests
+114/133 Test #114: aka_wifi.test_console .................   Passed    0.00 sec
+115/133 Test #115: aka_wifi.test_core ....................   Passed    0.00 sec
+116/133 Test #116: aka_wifi.test_portal ..................   Passed    0.00 sec
+117/133 Test #117: aka_wifi.test_store ...................   Passed    0.00 sec
+118/133 Test #118: aka_wifi.test_ui ......................   Passed    0.00 sec
+100% tests passed out of 133
+
+Total Test time (real) =  76.75 sec
+--- R-1 first run, same folder: exit 8
+103/133 Test #103: aka_tags.test_corrupt .................***Timeout  30.14 sec
+	103 - aka_tags.test_corrupt (Timeout)
+99% tests passed, 1 tests failed out of 133
+
+Total Test time (real) = 133.11 sec
+
+The following tests FAILED:
+	103 - aka_tags.test_corrupt (Timeout)
+Errors while running CTest
+--- aka_tags.test_corrupt duration in the other runs
+103/133 Test #103: aka_tags.test_corrupt .................   Passed    0.36 sec
+103/133 Test #103: aka_tags.test_corrupt .................   Passed    0.40 sec
+--- R-1 second run, same folder: exit 0 (load average 18 to 23 on 12 cores)
+100% tests passed out of 133
+
+Total Test time (real) = 162.75 sec
