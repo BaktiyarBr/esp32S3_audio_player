@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "aka_mode.h"
+#include "aka_power.h"
 #include "aka_scrobble_board.h"
 #include "aka_scrobble_port.h"
 #include "aka_scrobble_rule.h"
@@ -30,8 +31,9 @@
 // Wi-Fi takes about 50 KB of internal memory. With less than this free it stays
 // off, and the queue waits for the next half hour.
 #define WIFI_INTERNAL_MIN_BYTES (60 * 1024)
-// Auto-off counts from the last time Wi-Fi was on. With it set, after this many
-// times that left plays unsent, Wi-Fi stays off until something plays again.
+// Auto-off counts from the last time Wi-Fi was on. With it set, and on battery,
+// after this many times that left plays unsent Wi-Fi stays off until something
+// plays again. External power holds auto-off anyway.
 #define FRUITLESS_MAX 3
 // Passes of one hold of Wi-Fi: enough for a full queue.
 #define PASSES_MAX \
@@ -134,12 +136,14 @@ static void submit(unsigned services)
         later(services);
     } else {
         wait_for_clock();
-        aka_scrobble_outcome_t outcome = {.more = true};
-        // A long queue goes out while Wi-Fi is held, not half an hour apart.
-        for (int pass = 0; pass < PASSES_MAX && outcome.more && !outcome.failed; pass++) {
+        // A long queue goes out while Wi-Fi is held, not half an hour apart. A
+        // service that fails drops out; the other one goes on.
+        unsigned left = services;
+        for (int pass = 0; pass < PASSES_MAX && left != 0; pass++) {
             const aka_scrobble_clock_t clock = aka_scrobble_store_clock();
-            outcome = aka_scrobble_flush(aka_scrobble_store_queue(), &work->config, &state,
-                                         services, &clock);
+            const aka_scrobble_outcome_t outcome = aka_scrobble_flush(
+                aka_scrobble_store_queue(), &work->config, &state, left, &clock);
+            left = outcome.more & ~outcome.failed;
         }
         if (!was_up) {
             fruitless = aka_scrobble_store_count() > 0 ? fruitless + 1 : 0;
@@ -153,9 +157,10 @@ static void submit(unsigned services)
 
 static bool may_wake(void)
 {
+    const aka_charge_state_t charge = aka_power_status().state;
     int32_t autooff_min = 0;
-    return fruitless < FRUITLESS_MAX || aka_settings_get_int("autooff", &autooff_min) != ESP_OK
-           || autooff_min == 0;
+    return fruitless < FRUITLESS_MAX || charge == AKA_CHARGE_CHARGING || charge == AKA_CHARGE_FULL
+           || aka_settings_get_int("autooff", &autooff_min) != ESP_OK || autooff_min == 0;
 }
 
 static void step(uint32_t bits)

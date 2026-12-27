@@ -27,6 +27,7 @@ static unsigned scripted;
 static unsigned requests;
 static unsigned listens[64]; // entries per request
 static const char *reject_title; // a batch holding it gets 400
+static const char *fail_url;     // requests to it get 503
 static bool no_memory;
 static char last_body[AKA_SCROBBLE_BODY_BYTES];
 static bool locked;
@@ -77,6 +78,9 @@ esp_err_t aka_scrobble_port_post(const aka_scrobble_request_t *request, int *sta
     *status = requests < scripted ? statuses[requests] : 200;
     snprintf(answer, size, "%s",
              requests < scripted && answers[requests] != NULL ? answers[requests] : "{}");
+    if (fail_url != NULL && strstr(request->url, fail_url) != NULL) {
+        *status = 503;
+    }
     if (reject_title != NULL && strstr(request->body, reject_title) != NULL) {
         *status = 400;
     }
@@ -96,6 +100,7 @@ void setUp(void)
     scripted = requests = 0;
     memset(answers, 0, sizeof(answers));
     reject_title = NULL;
+    fail_url = NULL;
     no_memory = false;
     locked = false;
     aka_host_log_reset();
@@ -262,6 +267,23 @@ static void test_only_the_entry_at_fault_is_rejected(void)
     TEST_ASSERT_EQUAL(3, count_of(aka_host_log_text(), "submit n=1 service=lb ok=1"));
 }
 
+static void test_one_failing_service_does_not_stop_the_other(void)
+{
+    both();
+    const int pass = AKA_SCROBBLE_PASS_BATCHES * AKA_SCROBBLE_BATCH_MAX;
+    append(pass + 1);
+    // ListenBrainz takes its ten batches; Last.fm fails.
+    fail_url = "/2.0/";
+    const aka_scrobble_outcome_t first = flush();
+    TEST_ASSERT_EQUAL(AKA_SCROBBLE_LASTFM, first.failed);
+    TEST_ASSERT_EQUAL(AKA_SCROBBLE_LB, first.more);
+    const aka_scrobble_outcome_t second =
+        aka_scrobble_flush(&queue, &config, &state, first.more & ~first.failed, &clock_now);
+    TEST_ASSERT_EQUAL(0, second.more);
+    TEST_ASSERT_EQUAL(0, second.failed);
+    TEST_ASSERT_EQUAL(1, listens[requests - 1]); // the 501st went too
+}
+
 static void test_an_entry_stays_until_both_services_have_it(void)
 {
     both();
@@ -374,6 +396,7 @@ int main(void)
     RUN_TEST(test_a_bad_token_keeps_the_entries);
     RUN_TEST(test_low_memory_keeps_the_queue);
     RUN_TEST(test_only_the_entry_at_fault_is_rejected);
+    RUN_TEST(test_one_failing_service_does_not_stop_the_other);
     RUN_TEST(test_an_entry_stays_until_both_services_have_it);
     RUN_TEST(test_removing_a_token_lets_go_of_what_the_other_has);
     RUN_TEST(test_a_file_of_damaged_lines_is_emptied);

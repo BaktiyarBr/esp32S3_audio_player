@@ -8,8 +8,8 @@ endif()
 # aka_scrobble_mask.c works on aka_console's line (its private header).
 idf_component_register(SRCS ${srcs}
     PRIV_INCLUDE_DIRS . ../aka_console
-    PRIV_REQUIRES aka_console aka_core aka_mode aka_player aka_settings aka_tags aka_wifi
-                  esp_event esp_http_client esp_timer mbedtls)
+    PRIV_REQUIRES aka_console aka_core aka_mode aka_player aka_power aka_settings aka_tags
+                  aka_wifi esp_event esp_http_client esp_timer mbedtls)
 
 if(CONFIG_AKA_SCROBBLE)
     # The console echoes what is typed, tokens included: aka_scrobble_mask.c

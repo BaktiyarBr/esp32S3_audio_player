@@ -376,7 +376,7 @@ aka_scrobble_outcome_t aka_scrobble_flush(aka_scrobble_queue_t *queue,
     if (aka_scrobble_stamp_queue(queue, clock) != ESP_OK) {
         ESP_LOGW(TAG, "queue not stamped");
         fail_all(state, services, clock->now_ms);
-        return (aka_scrobble_outcome_t){.failed = true};
+        return (aka_scrobble_outcome_t){.failed = services};
     }
     aka_scrobble_port_lock();
     const esp_err_t loaded = aka_scrobble_queue_load(queue);
@@ -386,7 +386,7 @@ aka_scrobble_outcome_t aka_scrobble_flush(aka_scrobble_queue_t *queue,
     if (loaded != ESP_OK || !pass_alloc(&pass)) {
         ESP_LOGW(TAG, "%s", loaded != ESP_OK ? "no queue file" : "low memory, later");
         fail_all(state, services, clock->now_ms);
-        outcome.failed = true;
+        outcome.failed = services;
     } else {
         for (unsigned service = AKA_SCROBBLE_LB; service <= AKA_SCROBBLE_LASTFM; service <<= 1) {
             pass.service = service;
@@ -396,17 +396,17 @@ aka_scrobble_outcome_t aka_scrobble_flush(aka_scrobble_queue_t *queue,
                     // Nothing of an earlier failure is left to try again.
                     aka_scrobble_forgive(state, service);
                 } else {
-                    outcome.failed = true;
+                    outcome.failed |= service;
                 }
             }
-            outcome.more = outcome.more || more;
+            outcome.more |= more ? service : 0;
         }
         // Lines that are no entries would count as waiting for good.
         pass.marked = pass.marked || (!pass.found && queue->count > 0);
         if (!compact(&pass)) {
             // Not at once again: the same entries would go over and over.
             fail_all(state, services, clock->now_ms);
-            outcome = (aka_scrobble_outcome_t){.failed = true};
+            outcome = (aka_scrobble_outcome_t){.failed = services};
         }
         buffers_free(&pass.buffers);
     }

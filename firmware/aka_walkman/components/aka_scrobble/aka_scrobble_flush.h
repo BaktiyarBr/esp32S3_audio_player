@@ -29,9 +29,10 @@ typedef struct {
     uint32_t boot;
 } aka_scrobble_clock_t;
 
+// Masks of services.
 typedef struct {
-    bool failed; // a service could not be reached or would not take them
-    bool more;   // the pass ended with entries still to send
+    unsigned failed; // could not be reached or would not take them
+    unsigned more;   // the pass ended with entries still to send to them
 } aka_scrobble_outcome_t;
 
 // The next try of `service` is 1, 5, then every 30 minutes away.
