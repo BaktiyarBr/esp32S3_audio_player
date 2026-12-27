@@ -13,11 +13,10 @@ void aka_hp_task_wake(bool same_plug);
 void aka_hp_task_wake_end(void);
 // Sound must not be touched: nothing is paused or resumed meanwhile.
 bool aka_hp_task_waking(void);
-// The caller stopped waiting while the task was at it: it must not raise.
+// The caller stopped waiting while the task was at it: the cap stays on.
 bool aka_hp_task_wake_abandoned(void);
 // Somebody went on without a decision; true once.
 bool aka_hp_task_take_missed(void);
-bool aka_hp_task_missed_pending(void); // and _take_missed() has not run yet
 // The task has looked at the jack within the last moments: what it last said
 // about a plug still holds.
 bool aka_hp_task_polled_lately(void);

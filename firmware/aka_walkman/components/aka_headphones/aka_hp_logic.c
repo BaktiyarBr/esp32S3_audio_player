@@ -165,9 +165,13 @@ static void accept(aka_hp_logic_t *hp, float ohm)
     // A gain above the one the volume was set for is new again.
     same = same && readable && gain <= hp->given;
     if (same) {
+        aka_hp_port_lift();
         set_gain(gain);
         hp->given = gain;
     } else {
+        if (volume_down()) { // before the cap comes off; else it stays on
+            aka_hp_port_lift();
+        }
         hp->given = apply_new(gain);
     }
     ESP_LOGI(TAG, "plugged ohm=%.1f gain=%s", (double)ohm, aka_hp_gain_name(gain));
@@ -178,7 +182,7 @@ static void accept(aka_hp_logic_t *hp, float ohm)
     char text[TOAST_BYTES];
     snprintf(text, sizeof(text), "%.0f ohm %s", (double)ohm, SHOWN[gain]);
     aka_hp_port_toast(text);
-    if (aka_hp_port_auto() && readable && !aka_hp_port_abandoned()) {
+    if (aka_hp_port_auto() && readable) {
         aka_hp_port_profile_apply();
     }
 }
@@ -192,7 +196,9 @@ static void reject(aka_hp_logic_t *hp)
     hp->ohm = 0.0f;
     hp->recheck = false;
     set_gain(AKA_CS43131_GAIN_LOW);
-    (void)volume_down();
+    if (volume_down()) { // looked at: at low gain the volume is the user's again
+        aka_hp_port_lift();
+    }
     ESP_LOGW(TAG, "measure failed");
     aka_hp_port_toast("Measure failed LOW");
 }
@@ -333,6 +339,7 @@ static aka_hp_read_t wait_for_plug(void)
 static void keep_plug(aka_hp_logic_t *hp)
 {
     const aka_cs43131_gain_t gain = target_gain(hp);
+    aka_hp_port_lift(); // the same plug: what it had comes back
     if (gain > hp->given) {
         hp->given = apply_new(gain);
     } else {
@@ -357,7 +364,6 @@ void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms)
         if (hp->state != AKA_HP_OUT) {
             forget_plug(hp, now_ms);
         }
-        (void)volume_down(); // whatever goes in next hears nothing louder
         return;
     }
     ESP_LOGI(TAG, "wake: headphones may have changed, measuring before any sound");
@@ -370,12 +376,11 @@ void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms)
     const bool good = read == AKA_HP_READ_PRESENT && read_load(&ohm);
     if (aka_hp_port_read() == AKA_HP_READ_ABSENT) {
         forget_plug(hp, now_ms); // pulled meanwhile
-        (void)volume_down();
     } else if (good) {
         accept(hp, ohm);
-    } else if (!aka_hp_port_abandoned()) {
+    } else {
         reject(hp);
-    } // else not looked at: aka_hp_logic_catch_up() takes it from here
+    }
 }
 
 // Sound may be running: nothing here pauses it, and a plug that is in is taken

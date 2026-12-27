@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "aka_hp_port.h"
 #include "aka_hp_sound.h"
 #include "aka_settings.h"
 #include "esp_log.h"
@@ -162,10 +161,7 @@ void aka_hp_sound_use(const aka_hp_profile_t *profile)
     } else if (eq_held()) {
         own_eq_back();
     }
-    // Under sound that did not wait for us the preamp stays where it is lower.
-    if (!aka_hp_port_abandoned()) {
-        set_preamp(preamp_db);
-    }
+    set_preamp(preamp_db);
     set_name(profile->name, aka_hp_preamp_db());
     ESP_LOGI(TAG, "profile %s preamp=%.1f bands=%u", profile->name, (double)preamp_db,
              (unsigned)profile->bands);
@@ -185,9 +181,6 @@ void aka_hp_sound_off(void)
     if (eq_held()) {
         note_own_choice();
         own_eq_back(); // under the preamp, which goes last
-    }
-    if (aka_hp_port_abandoned()) {
-        return; // it stays in force: taken out at the next look
     }
     set_preamp(0.0f);
     set_name("", 0.0f);

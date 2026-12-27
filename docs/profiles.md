@@ -43,6 +43,12 @@ without them its supply is switched off.
 Nothing that has started is interrupted by a wake. `gain` is `low` if the check
 fails.
 
+After every power-up of the DAC, nothing louder than gain `low` at -30 dB
+reaches it until the plug in the jack has been measured or is known to be the
+one that was. If the check takes longer than 8 s, or nothing is plugged in, the
+sound stays there, whatever volume is shown, until headphones are measured
+(plug them in, or `hp measure`) or the DAC has been powered down again.
+
 ## Profiles file
 
 `/sdcard/.aka/profiles.json`:

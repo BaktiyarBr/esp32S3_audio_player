@@ -119,11 +119,6 @@ bool aka_hp_task_take_missed(void)
     return atomic_exchange(&wake_missed, false);
 }
 
-bool aka_hp_task_missed_pending(void)
-{
-    return atomic_load(&wake_missed);
-}
-
 bool aka_hp_task_polled_lately(void)
 {
     return now_ms() - atomic_load(&polled_ms) <= POLL_FRESH_MS;
@@ -146,26 +141,18 @@ void aka_hp_task_wake_end(void)
     xSemaphoreGive(wakers);
 }
 
-// Nobody decided: the quietest that is sure.
-static void wake_unaided(bool same_plug)
+// Nobody decided. The DAC is as quiet as its power-up leaves it (aka_hp_gate.h):
+// only noted, so that the plug is measured at the next chance.
+static void wake_unaided(void)
 {
-    ESP_LOGW(TAG, "wake: not checked, gain low");
-    atomic_store(&wake_missed, true); // first: from here on nothing may raise
-    (void)aka_hp_port_set_gain(AKA_CS43131_GAIN_LOW); // logged by the driver
-    const int safe = aka_hp_port_start_volume();
-    if (!same_plug) { // written even if low enough: see volume_down()
-        const int volume = aka_hp_port_volume();
-        const esp_err_t err = aka_hp_port_set_volume(volume < safe ? volume : safe);
-        if (err != ESP_OK) {
-            ESP_LOGW(TAG, "volume not lowered rc=%s", esp_err_to_name(err));
-        }
-    }
+    ESP_LOGW(TAG, "wake: not checked, held low");
+    atomic_store(&wake_missed, true);
 }
 
 void aka_hp_task_wake(bool same_plug)
 {
     if (task == NULL || xTaskGetCurrentTaskHandle() == task) {
-        wake_unaided(same_plug);
+        wake_unaided();
         return;
     }
     (void)xSemaphoreTake(woken, 0); // of a wake that was given up on
@@ -182,7 +169,7 @@ void aka_hp_task_wake(bool same_plug)
             return; // done just now
         }
     }
-    wake_unaided(same_plug);
+    wake_unaided();
 }
 
 // What a standby may take on trust about the plug.

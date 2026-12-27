@@ -3,6 +3,7 @@ idf_component_register(SRCS
         aka_hp_commands.c
         aka_hp_console.c
         aka_hp_dsd.c
+        aka_hp_gate.c
         aka_hp_json.c
         aka_hp_logic.c
         aka_hp_measure.c
@@ -26,10 +27,12 @@ set_source_files_properties(aka_hp_preamp.c PROPERTIES COMPILE_OPTIONS -O2)
 # learns when a pause is asked for. aka_hp_dsd.c puts that preamp on the DAC's
 # DSD volume, which the preamp stage does not reach. aka_hp_standby.c keeps the
 # plug detection alive over aka_pm's idle power-down and holds a wake until gain
-# and volume are right.
+# and volume are right. aka_hp_gate.c sees every register write (single ones
+# here, lists through aka_hp_dsd.c) and holds a level down until it is earned.
 target_link_libraries(${COMPONENT_LIB} INTERFACE
     "-Wl,--wrap=aka_audio_set_process"
     "-Wl,--wrap=cs43131_write_list"
+    "-Wl,--wrap=cs43131_write"
     "-Wl,--wrap=aka_player_pause"
     "-Wl,--wrap=aka_pm_dac_down"
     "-Wl,--wrap=aka_pm_dac_up"

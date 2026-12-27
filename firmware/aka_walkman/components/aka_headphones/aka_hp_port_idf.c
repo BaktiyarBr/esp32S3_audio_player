@@ -8,6 +8,7 @@
 #include "aka_audio.h"
 #include "aka_cs43131.h"
 #include "aka_dsp.h"
+#include "aka_hp_gate.h"
 #include "aka_hp_port.h"
 #include "aka_hp_port_idf.h"
 #include "aka_hp_wake.h"
@@ -61,10 +62,9 @@ bool aka_hp_port_waking(void)
     return aka_hp_task_waking();
 }
 
-bool aka_hp_port_abandoned(void)
+void aka_hp_port_lift(void)
 {
-    // Also over a command that was running when the caller gave up.
-    return aka_hp_task_wake_abandoned() || aka_hp_task_missed_pending();
+    aka_hp_gate_lift();
 }
 
 bool aka_hp_port_wake_missed(void)
@@ -109,18 +109,7 @@ bool aka_hp_port_gain_now(aka_cs43131_gain_t *out)
 
 esp_err_t aka_hp_port_set_gain(aka_cs43131_gain_t gain)
 {
-    // Sound may have started without us: only downwards.
-    const bool raise = gain != AKA_CS43131_GAIN_LOW;
-    if (raise && aka_hp_port_abandoned()) {
-        return ESP_ERR_INVALID_STATE;
-    }
-    const esp_err_t err = aka_cs43131_set_gain(gain);
-    // Given up on while we wrote: whoever gave up may have set low before us.
-    if (raise && aka_hp_port_abandoned()) {
-        (void)aka_cs43131_set_gain(AKA_CS43131_GAIN_LOW); // logged by the driver
-        return ESP_ERR_INVALID_STATE;
-    }
-    return err;
+    return aka_cs43131_set_gain(gain);
 }
 
 static int setting(const char *key, int fallback)

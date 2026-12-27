@@ -19,7 +19,8 @@ R-2 | PASS | specs/tickets/051-headphone-profiles/evidence/R-2.log
 The headphones component reaches into other components with `--wrap` (listed in its CMakeLists.txt). A later ticket should replace them with hooks those components offer.
 
 - aka_hp_wraps.c: `aka_audio_set_process` (profile preamp ahead of the equaliser), `aka_player_pause` (a pause by the user is not undone)
-- aka_hp_dsd.c: `cs43131_write_list` (preamp on DSD)
+- aka_hp_dsd.c: `cs43131_write_list` (preamp on DSD, and the level gate on register lists)
+- aka_hp_gate.c: `cs43131_write` (the level gate on single registers)
 - aka_hp_standby.c, wake from power saving: `aka_pm_dac_down`, `aka_pm_dac_up`, `aka_cs43131_power_down`
 
 aka_hp_standby.c, aka_hp_dsd.c and aka_hp_port_idf.c also include private headers of aka_cs43131, aka_hp_standby.c one of aka_pm and aka_hp_task.c one of aka_settings.

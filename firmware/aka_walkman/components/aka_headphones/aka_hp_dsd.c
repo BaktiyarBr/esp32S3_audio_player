@@ -7,6 +7,7 @@
 
 #include "../aka_cs43131/aka_cs43131_port.h"
 #include "../aka_cs43131/aka_cs43131_priv.h"
+#include "aka_hp_gate.h"
 #include "aka_hp_sound.h"
 #include "esp_log.h"
 
@@ -30,8 +31,11 @@ static void report_unmute(const cs43131_reg_t *written)
     static const char *const GAINS[] = {"low", "mid", "high"};
     if (written->reg == CS_REG_PCM_CTL1 && (written->value & CHANNELS_MUTE) == 0 &&
         atomic_exchange(&unmute_wanted, false)) {
-        ESP_LOGI(TAG, "unmute after wake: gain=%s vol=%u (half dB down)",
-                 GAINS[cs43131_state.gain], (unsigned)cs43131_state.volume_steps);
+        // As on the chip, which the gate may hold below what was asked for.
+        const unsigned gain =
+            aka_hp_gate_value(CS_REG_HP_OUTPUT, (uint8_t)(cs43131_state.gain << 4)) >> 4;
+        ESP_LOGI(TAG, "unmute after wake: gain=%s vol=%u (half dB down)", GAINS[gain],
+                 (unsigned)aka_hp_gate_value(CS_REG_PCM_VOL_A, cs43131_state.volume_steps));
     }
 }
 
@@ -54,6 +58,7 @@ esp_err_t __wrap_cs43131_write_list(const cs43131_reg_t *list, size_t count)
     esp_err_t err = ESP_OK;
     for (size_t i = 0; i < count && err == ESP_OK; i++) {
         cs43131_reg_t next = list[i];
+        next.value = aka_hp_gate_value(next.reg, next.value);
         if (next.reg == CS_REG_DSD_VOL_A || next.reg == CS_REG_DSD_VOL_B) {
             next.value = quieter(next.value, by);
         }

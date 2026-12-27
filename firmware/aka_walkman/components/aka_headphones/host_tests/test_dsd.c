@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "../aka_cs43131/aka_cs43131_priv.h"
+#include "aka_hp_gate.h"
 #include "aka_hp_sound.h"
 #include "unity.h"
 
@@ -16,6 +17,13 @@ static struct {
     int writes;
     int locked;
 } fake;
+
+// The gate (test_gate.c) is not in the way here.
+uint8_t aka_hp_gate_value(uint32_t reg, uint8_t value)
+{
+    (void)reg;
+    return value;
+}
 
 void aka_cs43131_port_lock(void) { fake.locked++; }
 void aka_cs43131_port_unlock(void) { fake.locked--; }

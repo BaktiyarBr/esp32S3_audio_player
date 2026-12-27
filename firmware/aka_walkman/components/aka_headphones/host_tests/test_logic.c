@@ -36,7 +36,6 @@ static struct {
     uint32_t now;
     uint32_t first_call_at;
     bool waking;
-    bool abandoned;
     bool missed;
     uint32_t insert_until; // the detect drops out before this
     uint32_t dropped_at;   // the last time it did
@@ -67,7 +66,11 @@ aka_hp_read_t aka_hp_port_read(void)
 }
 
 bool aka_hp_port_waking(void) { return fake.waking; }
-bool aka_hp_port_abandoned(void) { return fake.abandoned; }
+void aka_hp_port_lift(void)
+{
+    TEST_ASSERT_TRUE_MESSAGE(fake.volume <= VOL_SAFE || fake.same_headphones,
+                             "cap lifted with the volume up");
+}
 
 bool aka_hp_port_wake_missed(void)
 {
@@ -630,6 +633,7 @@ static void wake(bool same_plug)
 {
     fake.waking = true;
     fake.dac_on = true;
+    fake.same_headphones = same_plug; // their own volume may stay
     fake.detect_at = fake.now + 250;
     aka_hp_logic_poll(&hp, fake.now); // a poll in between must do nothing
     aka_hp_logic_wake(&hp, same_plug, fake.now);
@@ -705,8 +709,8 @@ static void test_wake_after_an_unplug(void)
     wake(false);
     TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
     TEST_ASSERT_EQUAL(0, fake.calls);
-    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume); // for whatever goes in next
-    TEST_ASSERT_EQUAL_STRING("low vol ", fake.trace); // and nothing paused
+    TEST_ASSERT_EQUAL(VOL_MINUS_10_DB, fake.volume); // nothing to protect
+    TEST_ASSERT_EQUAL_STRING("low ", fake.trace);     // and nothing paused
     fake.playing = true;
     run(1000);
     TEST_ASSERT_TRUE(fake.playing);
@@ -837,15 +841,6 @@ static void test_the_wake_after_a_missed_one_measures_again(void)
     TEST_ASSERT_FALSE(hp.unchecked);
 }
 
-static void test_an_abandoned_wake_leaves_the_profile_alone(void)
-{
-    asleep();
-    fake.abandoned = true;
-    const int applied = fake.profiles_applied;
-    wake(false);
-    TEST_ASSERT_EQUAL(applied, fake.profiles_applied);
-}
-
 // The console may have turned the DAC itself up: the player's volume says
 // nothing, so it is written all the same.
 static void test_new_headphones_get_the_volume_written_even_when_low(void)
@@ -857,18 +852,6 @@ static void test_new_headphones_get_the_volume_written_even_when_low(void)
     TEST_ASSERT_TRUE(fake.volume_writes > 0);
     TEST_ASSERT_EQUAL(VOL_SAFE - 10, fake.volume); // never turned up
     TEST_ASSERT_EQUAL_STRING("low measure measure high ", fake.trace);
-}
-
-// The caller gave up while the load was being measured: nothing is judged.
-static void test_an_abandoned_wake_judges_no_reading(void)
-{
-    asleep();
-    fake.abandoned = true;
-    fake.err[0] = fake.err[1] = ESP_ERR_INVALID_STATE;
-    wake(false);
-    TEST_ASSERT_EQUAL_STRING("", fake.toast);
-    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
-    TEST_ASSERT_FALSE(hp.measured);
 }
 
 // Swapped headphones look unchanged after a gap in the polling: until measured
@@ -969,8 +952,6 @@ int main(void)
     RUN_TEST(test_what_was_queued_acts_after_the_missed_wake);
     RUN_TEST(test_wake_waits_for_a_slow_plug);
     RUN_TEST(test_the_wake_after_a_missed_one_measures_again);
-    RUN_TEST(test_an_abandoned_wake_leaves_the_profile_alone);
-    RUN_TEST(test_an_abandoned_wake_judges_no_reading);
     RUN_TEST(test_a_stall_unproves_the_plug_until_it_is_measured);
     RUN_TEST(test_new_headphones_get_the_volume_written_even_when_low);
     RUN_TEST(test_auto_off_never_leaves_an_unchosen_gain);

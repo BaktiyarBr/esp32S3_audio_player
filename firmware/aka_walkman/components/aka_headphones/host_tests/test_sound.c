@@ -24,8 +24,6 @@ static float dsd_preamp;
 
 void aka_hp_dsd_follow_preamp(void) { dsd_preamp = aka_hp_preamp_db(); }
 
-static bool abandoned; // a wake is no longer waited for
-bool aka_hp_port_abandoned(void) { return abandoned; }
 
 static int32_t *number_of(const char *key)
 {
@@ -104,7 +102,6 @@ static const aka_hp_profile_t QUIETER = {
 
 void setUp(void)
 {
-    abandoned = false;
     aka_hp_sound_off();
     memset(&fake, 0, sizeof(fake));
     fake.preset = AKA_DSP_PRESET_WARM;
@@ -211,28 +208,6 @@ static void test_restart_puts_the_preamp_back(void)
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, dsd_preamp);
 }
 
-// Sound is running that did not wait: no change may take attenuation away.
-static void test_a_late_change_never_takes_the_preamp_off(void)
-{
-    aka_hp_sound_use(&QUIETER);
-    abandoned = true;
-    aka_hp_sound_use(&QUIET);
-    TEST_ASSERT_FLOAT_WITHIN(0.05f, -12.0f, aka_hp_preamp_db());
-    aka_hp_sound_off();
-    TEST_ASSERT_FLOAT_WITHIN(0.05f, -12.0f, aka_hp_preamp_db());
-    abandoned = false;
-    aka_hp_sound_off(); // the next look takes it out
-    TEST_ASSERT_EQUAL_FLOAT(0.0f, aka_hp_preamp_db());
-}
-
-static void test_a_late_change_may_turn_it_down(void)
-{
-    aka_hp_sound_use(&QUIET);
-    abandoned = true;
-    aka_hp_sound_use(&QUIETER);
-    TEST_ASSERT_FLOAT_WITHIN(0.05f, -12.0f, aka_hp_preamp_db());
-}
-
 static void test_louder_means_less_preamp(void)
 {
     TEST_ASSERT_FALSE(aka_hp_sound_louder(NULL)); // nothing in force
@@ -270,8 +245,6 @@ int main(void)
     RUN_TEST(test_bands_moved_over_a_profile_never_become_the_users);
     RUN_TEST(test_a_boost_preamp_is_not_applied);
     RUN_TEST(test_restart_puts_the_preamp_back);
-    RUN_TEST(test_a_late_change_never_takes_the_preamp_off);
-    RUN_TEST(test_a_late_change_may_turn_it_down);
     RUN_TEST(test_louder_means_less_preamp);
     RUN_TEST(test_preamp_samples);
     return UNITY_END();
