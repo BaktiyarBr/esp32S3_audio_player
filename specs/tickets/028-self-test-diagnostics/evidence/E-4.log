@@ -1,0 +1,75 @@
+# crash-test build: sdkconfig CONFIG_AKA_CRASH_TEST=y (sed on the normal sdkconfig, idf.py build exit 0, no compiler warnings)
+$ HWLOG_LOCK_TIMEOUT=1200 firmware/aka_walkman/tools/hwlog.sh -f 45 "crash test" "@wait 18" "crash list" "cat /sdcard/.aka/crash-1.txt"   (exit 0)
+# unedited serial lines: from the first boot to the reset after the crash
+I (1727) aka_walkman: boot ok
+I (1727) main_task: Returned from app_main()
+aka> crash tGuru Meditation Error: Core  0 panic'ed (LoadProhibited). Exception was unhandled.
+
+Core  0 register dump:
+PC      : 0x42026e4e  PS      : 0x00060c30  A0      : 0x82026f5e  A1      : 0x3fcdd370  
+A2      : 0x00000000  A3      : 0x3c0c1485  A4      : 0x3fcdd6d8  A5      : 0x00000000  
+A6      : 0x420a71e4  A7      : 0x00000000  A8      : 0x00000000  A9      : 0x3fcdd340  
+A10     : 0x3fcac4f0  A11     : 0x3fc97884  A12     : 0x00000000  A13     : 0x3fcdd6d8  
+A14     : 0x00000002  A15     : 0x0000000a  SAR     : 0x0000001e  EXCCAUSE: 0x0000001c  
+EXCVADDR: 0x00000000  LBEG    : 0x40056f5c  LEND    : 0x40056f72  LCOUNT  : 0x00000000  
+
+
+Backtrace: 0x42026e4b:0x3fcdd370 0x42026f5b:0x3fcdd390 0x42026fc1:0x3fcdd3b0 0x4200903e:0x3fcdd3d0 0x420090be:0x3fcdd3f0 0x42009a3c:0x3fcdd410 0x42009a9d:0x3fcdd430 0x42009ad1:0x3fcdd460 0x420baafa:0x3fcdd490
+
+
+
+
+ELF file SHA256: 84d6b4aeb
+
+I (1832) esp_core_dump_flash: Save core dump to flash...
+I (1837) esp_core_dump_common: Backing up stack @ 0x3fcdd1b0 and use core dump stack @ 0x3fca9050
+I (1846) esp_core_dump_flash: Erase flash 32768 bytes @ 0x1120000
+I (2090) esp_core_dump_flash: Write end offset 0x7320, check sum length 32
+I (2091) esp_core_dump_common: Core dump used 1520 bytes on stack. 368 bytes left free.
+I (2093) esp_core_dump_common: Restoring stack @ 0x3fcdd1b0
+I (2099) esp_core_dump_flash: Core dump has been saved to flash.
+Rebooting...
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0xb (SPI_FAST_FLASH_BOOT)
+[... bootloader and module init lines left out ...]
+I (1795) aka_walkman: boot ok
+I (1795) main_task: Returned from app_main()
+aka> I (2143) esp_core_dump_flash: Core dump data checksum is correct
+
+W (2162) crash: saved /sdcard/.aka/crash-1.txt reason=Guru Meditation Error: LoadProhibited
+aka> 
+I (2963) ui: screen=now
+aka> 
+W (3363) ui: slow draw ms=400
+aka> 
+I (3898) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> crash list
+crash: crash-1.txt Guru Meditation Error: LoadProhibited
+crash: files=1 dir=/sdcard/.aka
+OK
+aka> cat /sdcard/.aka/crash-1.txt
+crash: 1
+reason: Guru Meditation Error: LoadProhibited
+task: console
+pc: 0x42026e4b
+vaddr: 0x00000000
+backtrace: 0x42026e4b 0x42026f5b 0x42026fc1 0x4200903e 0x420090be 0x42009a3c 0x42009a9d 0x42009ad1 0x420baafa
+uptime_s: 0
+fw: 4c7ac59
+elf: 84d6b4aeb
+OK
+aka> 
+# decode:
+$ xtensa-esp32s3-elf-addr2line -pfiaC -e firmware/aka_walkman/build/aka_walkman.elf <the 9 backtrace addresses>
+0x42026e4b: read_null at firmware/aka_walkman/components/aka_diag/aka_diag_console.c:86
+0x42026f5b: run_test_command at firmware/aka_walkman/components/aka_diag/aka_diag_console.c:94
+0x42026fc1: cmd_crash at firmware/aka_walkman/components/aka_diag/aka_diag_console.c:119 (discriminator 3)
+0x4200903e: run at firmware/aka_walkman/components/aka_console/aka_console_exec.c:56
+0x420090be: aka_console_execute at firmware/aka_walkman/components/aka_console/aka_console_exec.c:90
+0x42009a3c: finish_line at firmware/aka_walkman/components/aka_console/aka_console_task.c:54
+0x42009a9d: handle_byte at firmware/aka_walkman/components/aka_console/aka_console_task.c:79
+0x42009ad1: console_task at firmware/aka_walkman/components/aka_console/aka_console_task.c:95
+0x420baafa: vPortTaskWrapper at ~/lib/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+# note: the file says uptime_s: 0 although the crash was about 1.8 s after start
+RESULT: PASS - one crash-1.txt entry with LoadProhibited, backtrace (decodes to console "crash test" code) and fw 4c7ac59

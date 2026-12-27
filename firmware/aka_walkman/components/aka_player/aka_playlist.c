@@ -9,7 +9,7 @@
 #include "aka_player_priv.h"
 #include "esp_log.h"
 
-#define LINE_MAX_BYTES 512 // a path has at most 255
+#define LINE_MAX_BYTES (AKA_QUEUE_PATH_MAX + 64) // a path and what stands around it
 #define CARD_ROOT "/sdcard"
 #define CUE_FRAMES_PER_SECOND 75
 #define MS_PER_SECOND 1000

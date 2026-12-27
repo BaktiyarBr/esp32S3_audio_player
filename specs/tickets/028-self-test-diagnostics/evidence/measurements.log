@@ -1,0 +1,72 @@
+# Extra measurements on the board for ticket 028. Raw lines, carriage returns removed.
+# "probe:" lines come from temporary log lines added to aka_diag_port.c on 4c7ac59, never committed.
+# Sound at vol 20 during these runs.
+
+## Probe build: self-test time, UI and diag task free stack (bytes of 6144), internal heap, 192 kHz playback with SYSINFO open
+I (1727) aka_walkman: boot ok
+I (2162) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+W (2162) selftest: probe: crash_check_us=127 selftest_us=135387
+status: uptime_s=1 heap_int_free=115635 heap_psram_free=12440560 tasks=19
+W (3162) selftest: probe: ui_stack_free=3112 diag_stack_free=4404 int_free=123423 largest=41984
+W (8817) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=123423 largest=41984
+status: uptime_s=9 heap_int_free=115635 heap_psram_free=12440560 tasks=19
+I (12890) play: start file=/sdcard/test/flac_192000_24_long.flac rate=192000 bits=24
+I (12890) play: event track changed
+I (12890) play: event started
+W (13826) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=59327 largest=31744
+W (18827) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=59327 largest=31744
+I (22897) play: pos_ms=10020 underruns=0
+W (23827) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=59327 largest=31744
+status: uptime_s=24 heap_int_free=51539 heap_psram_free=12401576 tasks=19
+W (29805) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=59327 largest=31744
+I (32890) play: pos_ms=20015 underruns=0
+W (34829) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=59327 largest=31744
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2722
+W (39858) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=59327 largest=31744
+status: uptime_s=39 heap_int_free=51539 heap_psram_free=12401576 tasks=19
+I (41815) play: seek ms=90000
+I (41868) play: end file=/sdcard/test/flac_192000_24_long.flac
+I (41869) play: event stopped
+W (44879) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=123399 largest=41984
+W (49901) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=123399 largest=41984
+audio: state=idle rate=192000 bits=24 underruns=0 buffered_ms=0
+status: uptime_s=50 heap_int_free=115611 heap_psram_free=12440560 tasks=19
+W (54922) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=123399 largest=41984
+status: uptime_s=57 heap_int_free=115611 heap_psram_free=12440560 tasks=19
+W (59932) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=123399 largest=41984
+W (64932) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=123399 largest=41984
+W (69932) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=123399 largest=41984
+W (74932) selftest: probe: ui_stack_free=2456 diag_stack_free=4404 int_free=123399 largest=41984
+
+## Normal build of the ticket (4c7ac59, no probe), flashed last; the board is left on it
+I (1726) aka_walkman: fw=4c7ac59 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1726) aka_walkman: boot ok
+status: uptime_s=0 heap_int_free=115635 heap_psram_free=12440560 tasks=19
+I (2161) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+I (2861) play: start file=/sdcard/test/flac_192000_24_long.flac rate=192000 bits=24
+I (2861) play: event track changed
+I (2861) play: event started
+I (12874) play: pos_ms=10027 underruns=0
+status: uptime_s=14 heap_int_free=51539 heap_psram_free=12401576 tasks=19
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2720
+I (17827) play: event stopped
+status: uptime_s=20 heap_int_free=115611 heap_psram_free=12440560 tasks=19
+
+## Baseline: main at ce37aac (without this ticket), fresh sdkconfig, same commands
+I (1701) aka_walkman: boot ok
+status: uptime_s=1 heap_int_free=132263 heap_psram_free=12440656 tasks=17
+I (3840) play: start file=/sdcard/test/flac_192000_24_long.flac rate=192000 bits=24
+I (3840) play: event track changed
+I (3841) play: event started
+I (13856) play: pos_ms=10030 underruns=0
+status: uptime_s=15 heap_int_free=68207 heap_psram_free=12401680 tasks=17
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2725
+I (18809) play: event stopped
+status: uptime_s=21 heap_int_free=132239 heap_psram_free=12440656 tasks=17
+
+# Self-test: 135 ms, run by its own task 300 ms after the modules start, so boot ok is not delayed.
+# UI task free stack: lowest 2456 of 6144. diag task: 4404 of 6144 (boot without a pending crash).
+# Internal heap with the ticket: 115635 idle, 51539 playing 24/192. main without it: 132263 and 68207.
+# So the ticket costs about 16.6 KB of internal RAM: about 6 KB static, 6 KB diag task stack, 1 KB larger ISR stacks (flash core dump),
+# and about 3 KB not broken down (the task count is 2 higher, and only one of the two is known to be "diag").
+# underruns=0 at 192 kHz / 24 bit with the task watchdog active; no watchdog line.

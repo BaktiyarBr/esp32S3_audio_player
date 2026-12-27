@@ -1,0 +1,26 @@
+# the same code and commands with CONFIG_SPIRAM_XIP_FROM_PSRAM off
+I (1680) settings: restored volume=20
+I (2885) settings: resume file=/sdcard/test/flac_192000_24_long.flac pos_ms=54352
+I (2885) settings: resume state=paused
+I (2888) core: module aka_settings_resume init rc=ESP_OK
+I (2899) aka_walkman: boot ok
+probe: int_free=128895 int_largest=48128 int_min=88140 psram_free=12433656 psram_largest=12320768 ui_stack_free=4008 settings_stack_free=3828
+probe: int_free=97759 int_largest=31744 int_min=65212 psram_free=12433084 psram_largest=12320768 ui_stack_free=4008 settings_stack_free=3828
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2708
+I (19058) play: pos_ms=10030 underruns=0
+dsp: cpu_pct=32
+I (29062) play: pos_ms=20035 underruns=0
+I (39069) play: pos_ms=30042 underruns=0
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2716
+dsp: cpu_pct=32
+I (49053) play: pos_ms=40027 underruns=0
+probe: burst writes=600 failed=0 total_ms=3775 worst_write_us=27058 core1_worst_gap_us=25257 gaps_over_20ms=5
+I (59069) play: pos_ms=49942 underruns=0
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2700
+dsp: cpu_pct=32
+probe: int_free=97627 int_largest=31744 int_min=62128 psram_free=12433084 psram_largest=12320768 ui_stack_free=4008 settings_stack_free=3828
+codec: file=flac_192000_24.flac rate=192000 bits=24 ch=2 frames=1920000 decode_ms=2552 crc32=2aa15758 rms_l=-9.01 rms_r=-9.01
+codec: file=flac_44100_16.flac rate=44100 bits=16 ch=2 frames=441000 decode_ms=602 crc32=bb31c410 rms_l=-9.01 rms_r=-9.01
+codec: file=opus_48000.opus rate=48000 bits=16 ch=2 frames=480312 decode_ms=2531 crc32=27f4cc46 rms_l=-9.01 rms_r=-8.99
+codec: file=aac_44100.m4a rate=44100 bits=16 ch=2 frames=441344 decode_ms=2075 crc32=5c8e3b36 rms_l=-9.02 rms_r=-9.01
+probe: int_free=161667 int_largest=48128 int_min=55296 psram_free=12472064 psram_largest=12320768 ui_stack_free=4008 settings_stack_free=3828

@@ -1,0 +1,3 @@
+Type: human (boot with the SD card removed; expect "selftest: sd=FAIL:no card" and error screen E01 NO SD).
+Not run by the tester: needs the card physically removed. Left to the user.
+RESULT: HUMAN - left to the user
