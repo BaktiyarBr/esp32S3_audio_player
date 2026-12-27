@@ -477,6 +477,25 @@ static void keep(aka_mpd_cmd_t *slot, bool *taken, const aka_mpd_cmd_t *command)
     *taken = true;
 }
 
+// Another server or password: the connection is made again, at once.
+static void server_changed(void)
+{
+    aka_mpd_core_t *core = aka_mpd_core;
+    aka_mpd_audio_drop();
+    aka_mpd_conn_close(&core->conn);
+    core->known = false;
+    core->tries = 0;
+    core->toasted = false;
+    core->next_try = aka_mpd_port_now_ms();
+}
+
+// Another stream address: what plays starts again from it.
+static void stream_changed(void)
+{
+    aka_mpd_audio_drop();
+    aka_mpd_core->failures = 0;
+}
+
 // Another source started the player while it was not playing us.
 static void player_started(void)
 {
@@ -506,6 +525,12 @@ void aka_mpd_core_command(const aka_mpd_cmd_t *command)
         core->errored = core->audio == AKA_MPD_AUDIO_PLAYING;
         break;
     case AKA_MPD_OP_QUIT:
+        break;
+    case AKA_MPD_OP_SERVER_CHANGED:
+        server_changed();
+        break;
+    case AKA_MPD_OP_STREAM_CHANGED:
+        stream_changed();
         break;
     case AKA_MPD_OP_BROWSE:
         wake(true);

@@ -659,6 +659,22 @@ static void test_artists_come_in_pages(void)
     TEST_ASSERT_EQUAL_STRING("A100", fake.page.entries[0].name);
 }
 
+// `settings set` while connected takes effect at once.
+static void test_a_changed_setting_is_taken_up(void)
+{
+    start("stop");
+    command(AKA_MPD_OP_PLAY, 0);
+    sound();
+    command(AKA_MPD_OP_STREAM_CHANGED, 0);
+    sound();
+    TEST_ASSERT_EQUAL(2, fake.opens);
+    const int connects = fake.connects;
+    command(AKA_MPD_OP_SERVER_CHANGED, 0);
+    step_after(100);
+    TEST_ASSERT_EQUAL(connects + 1, fake.connects);
+    TEST_ASSERT_TRUE(fake.view.connected);
+}
+
 static void test_a_browse_without_a_server_fails(void)
 {
     fake.down = true;
@@ -691,6 +707,7 @@ int main(void)
     RUN_TEST(test_the_player_paused_by_someone_else);
     RUN_TEST(test_queue_commands);
     RUN_TEST(test_artists_come_in_pages);
+    RUN_TEST(test_a_changed_setting_is_taken_up);
     RUN_TEST(test_a_browse_without_a_server_fails);
     return UNITY_END();
 }

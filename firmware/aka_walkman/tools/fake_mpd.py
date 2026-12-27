@@ -318,6 +318,10 @@ class Server(socketserver.ThreadingTCPServer):
 class Control(socketserver.StreamRequestHandler):
     """One client of the protocol port."""
 
+    # No read-ahead: `idle` watches the socket for the `noidle` that may already
+    # be on its way behind it.
+    rbufsize = 0
+
     def send(self, lines):
         self.wfile.write("".join(line + "\n" for line in lines).encode())
         self.wfile.flush()

@@ -301,6 +301,28 @@ static void on_player_event(void *arg, esp_event_base_t base, int32_t id, void *
     }
 }
 
+// Runs in the event task: only passes it on.
+static void on_setting(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    (void)id;
+    const aka_event_setting_t *changed = data;
+    if (!atomic_load(&running) || changed == NULL) {
+        return;
+    }
+    const bool stream = strcmp(changed->key, "mpd_stream") == 0;
+    if (!stream && strcmp(changed->key, "mpd_server") != 0
+        && strcmp(changed->key, "mpd_password") != 0) {
+        return;
+    }
+    const aka_mpd_cmd_t command = {
+        .op = stream ? AKA_MPD_OP_STREAM_CHANGED : AKA_MPD_OP_SERVER_CHANGED};
+    if (xQueueSend(queue, &command, 0) != pdTRUE) {
+        ESP_LOGW(TAG, "event lost");
+    }
+}
+
 static void watch_player(void)
 {
     static const int32_t IDS[] = {AKA_EVENT_PLAY_STARTED, AKA_EVENT_PLAY_PAUSED,
@@ -309,6 +331,13 @@ static void watch_player(void)
     for (size_t i = 0; !watching && i < sizeof(IDS) / sizeof(IDS[0]); i++) {
         const esp_err_t err =
             esp_event_handler_register(AKA_EVENT, IDS[i], on_player_event, NULL);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "event handler rc=%s", esp_err_to_name(err));
+        }
+    }
+    if (!watching) {
+        const esp_err_t err = esp_event_handler_register(AKA_EVENT, AKA_EVENT_SETTING_CHANGED,
+                                                         on_setting, NULL);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "event handler rc=%s", esp_err_to_name(err));
         }

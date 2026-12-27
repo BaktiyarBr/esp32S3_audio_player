@@ -19,6 +19,7 @@
 #define ANSWER_WAIT_MS 12000
 #define POLL_MS 20
 #define TYPING_WAIT_MS 30000
+#define LINE_FEED_WAIT_MS 20
 #define MS_PER_SECOND 1000
 #define SECONDS_MAX 86400
 #define NOT_MINE (-2) // neither ESP_OK nor any esp_err_t (ESP_FAIL is -1)
@@ -160,25 +161,31 @@ static esp_err_t status(void)
     return ESP_OK;
 }
 
+static bool read_byte(char *c, uint32_t wait_ms)
+{
+    return uart_read_bytes(CONFIG_ESP_CONSOLE_UART_NUM, c, 1, pdMS_TO_TICKS(wait_ms)) == 1;
+}
+
 // The next line as typed, not echoed: a password must not show on the console.
 static bool read_hidden(char *out, size_t size)
 {
     size_t length = 0;
+    char c = 0;
+    // The command's own line may still have its line feed on the way.
+    bool have = read_byte(&c, LINE_FEED_WAIT_MS) && c != '\n';
     for (;;) {
-        char c = 0;
-        if (uart_read_bytes(CONFIG_ESP_CONSOLE_UART_NUM, &c, 1, pdMS_TO_TICKS(TYPING_WAIT_MS))
-            != 1) {
+        if (!have && !read_byte(&c, TYPING_WAIT_MS)) {
             return false;
         }
-        if (c == '\r' || (c == '\n' && length > 0)) {
+        have = false;
+        if (c == '\r' || c == '\n') {
             break;
         }
         if (c == '\b' || c == 0x7f) {
             length -= length > 0 ? 1 : 0;
-        } else if (c != '\n' && length + 1 < size) {
+        } else if (length + 1 < size) {
             out[length++] = c;
         }
-        // A lone line feed first is the end of the command's own line.
     }
     out[length] = '\0';
     return true;
