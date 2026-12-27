@@ -2,11 +2,11 @@
 
 A-1 | PASS | specs/tickets/032-usb-mass-storage/evidence/A-1.log
 A-2 | PASS | specs/tickets/032-usb-mass-storage/evidence/A-2.log
-E-1 | HUMAN | needs a computer on J2 and a look at the display
-E-2 | HUMAN | needs a computer on J2: timed 100 MB copy both ways
-E-3 | BLOCKED | waiting for board turn
+E-1 | HUMAN | display still to be looked at. Proven by the computer: drive appears, 29007 MiB as `usb: msc ready size_mb=29007` (evidence/E-1.log)
+E-2 | HUMAN | copy of a 100 MB file both ways is still to do. For information: raw read 0.94 MB/s, write not tried (evidence/E-2.log)
+E-3 | PASS | specs/tickets/032-usb-mass-storage/evidence/E-3.log
 E-4 | PASS | specs/tickets/032-usb-mass-storage/evidence/E-4.log
 E-6 | PASS | specs/tickets/032-usb-mass-storage/evidence/E-6.log
 E-5 | HUMAN | needs the cable pulled from J2 during a copy
 R-1 | PASS | specs/tickets/032-usb-mass-storage/evidence/A-2.log
-R-2 | BLOCKED | waiting for board turn
+R-2 | PASS | specs/tickets/032-usb-mass-storage/evidence/R-2.log

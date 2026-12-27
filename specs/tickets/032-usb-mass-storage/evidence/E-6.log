@@ -1,7 +1,10 @@
-E-6: test aka_usb_msc.test_msc_unavailable (HEAD 4f7ae0c, round 3), built with CONFIG_AKA_USB_AVAILABLE unset = n
+E-6: test aka_usb_msc.test_msc_unavailable (final code), built with CONFIG_AKA_USB_AVAILABLE unset = n
 asserts aka_msc_session_start returns ESP_ERR_NOT_SUPPORTED, card not taken, log 'E usb: msc unavailable: ' naming docs/usb-feasibility.md
-124: E usb: msc unavailable: no USB data wiring to the S3, see docs/usb-feasibility.md
-124: test_msc_unavailable.c:29:test_unavailable:PASS
-124: 1 Tests 0 Failures 0 Ignored 
-124: OK
-4/5 Test #124: aka_usb_msc.test_msc_unavailable ...   Passed    0.00 sec
+130: Test command: .job/tmp/host-build/aka_usb_msc__test_msc_unavailable
+130: Working Directory: .job/tmp/host-build/run/aka_usb_msc__test_msc_unavailable
+130: E usb: msc unavailable: no USB data wiring to the S3, see docs/usb-feasibility.md
+130: firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_unavailable.c:29:test_unavailable:PASS
+130: 1 Tests 0 Failures 0 Ignored 
+130: OK
+The following tests passed:
+100% tests passed out of 1

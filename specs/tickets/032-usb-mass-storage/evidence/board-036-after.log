@@ -1,0 +1,19 @@
+After the checks: the 036 image the board ran before is back (ELF 87b3af5e4). Library and test file:
+I (1737) app_init: ELF file SHA256:  87b3af5e4...
+I (1966) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (2050) lib: loaded tracks=33
+I (2182) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (2182) play: event track changed
+I (2182) play: event started
+I (2304) play: event paused
+I (2314) play: seek ms=32848
+I (2510) aka_walkman: boot ok
+mode: local
+I (3557) lib: query=stats results=1 ms=0
+I (4667) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (4667) play: event track changed
+I (4667) play: event started
+I (14673) play: pos_ms=10013 underruns=0
+I (24677) play: pos_ms=20016 underruns=0
+I (27708) play: event stopped
+All 42 settings recorded before the checks read back identical; 1 saved network, still hidden.

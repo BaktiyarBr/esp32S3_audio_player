@@ -1,0 +1,5 @@
+E-2, read half only, for information: raw read of the drive into /dev/null, not a file copy.
+Writing was not tried.
+host: raw read rc=0 mb=99.6 seconds=105.9 mb_per_s=0.94
+Before the CPU clock fix, 12 MiB in 1 MiB steps (APB_FREQ_MAX lock only):
+host: stepped read mib=12 seconds=26.6 mb_per_s=0.473 step_s min=2.15 median=2.24 max=2.28
