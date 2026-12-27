@@ -1,0 +1,32 @@
+Internal RAM on the board, bytes: free / largest free block. Image d8d14db.
+"Lowest" is the lowest of the `status` samples; no console command reads the
+true low-water mark. Sender while streaming: pyatv 0.18.0 made to send ALAC
+over AirPlay 1 (not pyatv as released; see E-4).
+
+                                         Bluetooth off      Bluetooth on
+After boot, local mode                  119371 / 45056     93711 / 31744
+Mode airplay, joined, no stream          69415 / 31744     44195 / 31744
+Streaming, lowest sample                 37479 / 31744     12035 /  8704
+Streaming, samples                      28 of 37479        10 of 12035..12275
+Back in local mode                      111831 / 31744     86531 / 31744
+
+Sources: E-6.log, board-alac.log (10 minutes, flat: no growth), board-bt.log.
+A local file played over a stream: 37107 / 31744 (board-local.log).
+PSRAM free: 9568876 after boot, 8589028 streaming (about 1.0 MB used; limit 4 MB).
+
+Against the earlier figures
+- FR-5 limit 153600 internal: streaming takes 81892 from local mode, Wi-Fi
+  included (E-6, without a stream: 49944). Within the limit.
+- docs/airplay.md "about 1.5 KB static": after boot this image has 1728 less
+  free than the 036 image (121099, board-036.log), an image of another commit.
+- The mode asks for 36 KB free before it starts. With Bluetooth on it starts
+  and then leaves only 12 KB (largest block 8.7 KB) while streaming.
+- Ticket 036, Bluetooth and access point playing FLAC: 19927 / 16384.
+
+Dropouts
+- `airplay: stats underruns=0` in all 62 reports of the 10-minute stream, but
+  that stream never started playout (`audio_rt: ... playing=0` every 5 s), so
+  it says nothing about dropouts. Silence is not counted as an underrun.
+- Bluetooth run (about 45 s) and local-file run: underruns=0; after the first
+  report the receiver no longer said "not playing".
+- Nobody listened. No run shows that sound came out of the headphones.

@@ -105,6 +105,11 @@ leaving `task stack free=<bytes>`.
   pause is taken for a change of track).
 - **Formats.** ALAC and AAC-LC, at 16 bit out. AAC-ELD and Opus (screen
   mirroring, calls) are reported as unsupported and stay silent.
+- **Senders on a computer.** pyatv 0.18 cannot play to it. Over AirPlay 2
+  it sends raw PCM, reported as an unsupported codec, and it times by NTP, which
+  upstream's AirPlay 2 setup does not read (only PTP, as Apple devices use). Over
+  AirPlay 1 it sends L16, which upstream's setup takes for ALAC. No Apple sender
+  has been tried yet.
 - **Name.** `walkman.local` stays the player's host name.
 - **Multi-room** is not built (ticket 039).
 

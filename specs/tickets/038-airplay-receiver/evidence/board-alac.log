@@ -1,0 +1,929 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 11:49:45
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c200020 size=94300h (606976) map
+I (278) esp_image: segment 1: paddr=001b4328 vaddr=3fc9b300 size=0a9c8h ( 43464) load
+I (295) esp_image: segment 2: paddr=001becf8 vaddr=40374000 size=01320h (  4896) load
+I (297) esp_image: segment 3: paddr=001c0020 vaddr=42000020 size=1fc69ch (2082460) map
+I (813) esp_image: segment 4: paddr=003bc6c4 vaddr=40375320 size=15ef0h ( 89840) load
+I (839) esp_image: segment 5: paddr=003d25bc vaddr=50000128 size=00024h (    36) load
+I (840) esp_image: segment 6: paddr=003d25e8 vaddr=600fe000 size=00058h (    88) load
+I (854) boot: Loaded app from partition at offset 0x120000
+I (854) boot: Disabling RNG early entropy source...
+I (865) MSPI Timing: Enter flash timing tuning
+I (866) octal_psram: vendor id    : 0x0d (AP)
+I (866) octal_psram: dev id       : 0x03 (generation 4)
+I (867) octal_psram: density      : 0x05 (128 Mbit)
+I (872) octal_psram: good-die     : 0x01 (Pass)
+I (876) octal_psram: Latency      : 0x01 (Fixed)
+I (880) octal_psram: VCC          : 0x00 (1.8V)
+I (885) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (890) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (894) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (899) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (904) octal_psram: DriveStrength: 0x00 (1/1)
+I (908) MSPI Timing: Enter psram timing tuning
+I (913) esp_psram: Found 16MB PSRAM device
+I (916) esp_psram: Speed: 80MHz
+I (955) mmu_psram: Read only data copied and mapped to SPIRAM
+I (1081) mmu_psram: Instructions copied and mapped to SPIRAM
+I (1081) cpu_start: Multicore app
+I (1793) esp_psram: SPI SRAM memory test OK
+I (1802) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1803) cpu_start: Pro cpu start user code
+I (1803) cpu_start: cpu freq: 240000000 Hz
+I (1805) app_init: Application information:
+I (1809) app_init: Project name:     aka_walkman
+I (1813) app_init: App version:      d8d14db
+I (1817) app_init: Compile time:     Dec 27 2026 22:04:42
+I (1822) app_init: ELF file SHA256:  4b6a6fb33...
+I (1827) app_init: ESP-IDF:          v6.1
+I (1830) efuse_init: Min chip rev:     v0.0
+I (1834) efuse_init: Max chip rev:     v0.99 
+I (1838) efuse_init: Chip rev:         v0.2
+I (1842) heap_init: Initializing. RAM available for dynamic allocation:
+I (1849) heap_init: At 3FCB9AA0 len 0002FC70 (191 KiB): RAM
+I (1854) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1859) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1864) heap_init: At 600FE058 len 00001F90 (7 KiB): RTCRAM
+I (1870) esp_psram: Adding pool of 13660K of PSRAM memory to heap allocator
+I (1876) esp_psram: Adding pool of 47K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1888) spi_flash: detected chip: mxic (opi)
+I (1892) spi_flash: flash io: opi_dtr
+I (1897) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1901) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1908) esp_core_dump_flash: Init core dump to flash
+I (1913) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+I (1931) coexist: coex firmware version: a830d28
+I (1931) coexist: coexist rom version e7ae62f
+I (1932) main_task: Started on CPU0
+I (1932) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1940) main_task: Calling app_main()
+I (1984) core: module aka_ota_boot init rc=ESP_OK
+I (1984) core: module events init rc=ESP_OK
+I (1984) core: module aka_diag_record init rc=ESP_OK
+I (1988) core: assets mounted files=1
+I (1989) core: module assets init rc=ESP_OK
+I (1993) core: module screens_early init rc=ESP_OK
+I (1998) core: module aka_sd init rc=ESP_OK
+I (2001) SD_HOST: src_freq_hz: 160000000
+W (2047) SD_HOST: input line delay not supported, fallback to 0 delay
+W (2048) SD_HOST: input line delay not supported, fallback to 0 delay
+I (2051) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (2054) core: module aka_sd_mount init rc=ESP_OK
+I (2071) core: module lcd init rc=ESP_OK
+I (2072) core: module power init rc=ESP_OK
+I (2073) core: module input init rc=ESP_OK
+I (2116) cs43131: id=0x43131 rev=A1
+I (2132) core: module cs43131 init rc=ESP_OK
+I (2132) core: module aka_library init rc=ESP_OK
+I (2135) lib: loaded tracks=33
+I (2135) core: module aka_library_load init rc=ESP_OK
+I (2137) audio: ring_kb=4096 psram=1 feed core=1
+I (2141) core: module audio init rc=ESP_OK
+I (2145) core: module ui init rc=ESP_OK
+I (2151) ui: screen=splash
+I (2152) ui: splash shown
+I (2153) core: module screens init rc=ESP_OK
+I (2158) core: module aka_player init rc=ESP_OK
+I (2162) dsp: vol=30 db=-30.0
+I (2165) core: module aka_dsp init rc=ESP_OK
+I (2183) settings: restored volume=20
+I (2183) core: module aka_settings init rc=ESP_OK
+I (2184) hp: dac volume pcm=93 dsd=93 (half dB down)
+I (2184) core: module aka_headphones_safe init rc=ESP_OK
+I (2190) core: module aka_screen_bluetooth init rc=ESP_OK
+I (2195) core: module aka_screen_settings init rc=ESP_OK
+I (2200) ui: screen=now
+I (2203) core: module aka_screen_now_playing init rc=ESP_OK
+I (2205) ui: screen=splash
+I (2211) core: module aka_spoken init rc=ESP_OK
+I (2214) core: module aka_ams_ancs init rc=ESP_OK
+I (2219) core: module aka_lyrics init rc=ESP_OK
+I (2223) core: module aka_screen_library init rc=ESP_OK
+I (2227) core: module aka_ble init rc=ESP_OK
+I (2232) core: module pm init rc=ESP_OK
+I (2236) core: module aka_ota init rc=ESP_OK
+I (2240) core: module aka_wifi init rc=ESP_OK
+I (2245) settings: task stack free=3976
+I (2247) core: module aka_settings_resume init rc=ESP_OK
+I (2252) core: module aka_headphones init rc=ESP_OK
+I (2256) core: module aka_mode init rc=ESP_OK
+I (2260) core: module aka_spoken_booted init rc=ESP_OK
+I (2265) core: module power_monitor init rc=ESP_OK
+I (2266) pm: state=active cpu_mhz=80
+I (2277) core: module console init rc=ESP_OK
+I (2278) core: module aka_diag init rc=ESP_OK
+I (2279) core: module aka_ota_confirm init rc=ESP_OK
+I (2279) aka_walkman: fw=d8d14db idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2279) aka_walkman: boot ok
+I (2279) main_task: Returned from app_main()
+aka> wifi connect
+I (2324) pp: pp rom version: e7ae62f
+I (2324) net80211: net80211 rom version: e7ae62f
+I (2326) wifi:wifi driver task: 3fcbe878, prio:23, stack:6656, core=0
+I (2335) wifi:wifi firmware version: e12a754
+I (2335) wifi:wifi certification version: v7.0
+I (2336) wifi:config NVS flash: enabled
+I (2336) wifi:config nano formatting: disabled
+I (2336) wifi:Init data frame dynamic rx buffer num: 32
+I (2337) wifi:Init static rx mgmt buffer num: 5
+I (2337) wifi:Init management short buffer num: 32
+I (2338) wifi:Init static tx buffer num: 8
+I (2340) wifi:Init tx cache buffer num: 32
+I (2340) wifi:Init static tx FG buffer num: 2
+I (2340) wifi:Init static rx buffer size: 1600
+I (2341) wifi:Init static rx buffer num: 4
+I (2341) wifi:Init dynamic rx buffer num: 32
+I (2343) wifi_init: rx ba win: 8
+I (2343) wifi_init: accept mbox: 6
+I (2343) wifi_init: tcpip mbox: 32
+I (2343) wifi_init: udp mbox: 32
+I (2344) wifi_init: tcp mbox: 6
+I (2344) wifi_init: tcp tx win: 5760
+I (2344) wifi_init: tcp rx win: 5760
+I (2344) wifi_init: tcp mss: 1440
+I (2344) wifi_init: WiFi/LWIP prefer SPIRAM
+I (2345) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+I (2388) wifi:mode : sta (<mac>)
+I (2388) wifi:enable tsf
+I (2391) wifi: connecting
+I (2689) wifi:state: init -> auth (0xb0)
+I (2691) wifi:state: auth -> assoc (0x0)
+I (2694) wifi:state: assoc -> run (0x10)
+I (2714) wifi:connected with <ssid>, aid = 3, channel 1, BW20, bssid = <mac>
+I (2715) wifi:security: WPA2-PSK, phy: bgn, rssi: -49, cipher(pairwise:0x3, group:0x3), pmf:1
+I (2715) wifi:pm start, type: 1
+
+I (2716) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+W (2717) ui: slow draw ms=25
+I (2772) wifi:AP's beacon interval = 204800 us, DTIM period = 1
+I (3037) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+I (3324) ui: screen=now
+I (3989) esp_netif_handlers: sta ip: <ip>, mask: 255.255.255.0, gw: <ip>
+I (3992) wifi:Set ps type: 1, coexist: 0
+
+I (3996) mdns_mem: mDNS task will be created from SPIRAM
+I (4001) wifi: task stack free=6092
+I (4001) wifi: state=up ssid=<ssid> ip=<ip> rssi=-46
+I (4004) wifi:<ba-add>idx:0 (ifx:0, <mac>), tid:0, ssn:2, winSize:64
+I (4009) wifi:<ba-add>idx:1 (ifx:0, <mac>), tid:7, ssn:2, winSize:64
+I (4316) wifi: time synced
+OK
+aka> vol 20
+dsp: vol=20 db=-46.7
+OK
+aka> mode set airplay
+I (4457) airplay: keys stack free=4532
+I (4468) mode: local -> airplay ok free_int=74615 free_psram=9433988 ms=63
+OK
+aka> 
+E (5822) mdns_responder: mdns_service_remove_for_host(1592): Service doesn't exist
+E (5822) mdns_responder: mdns_service_remove_for_host(1592): Service doesn't exist
+aka> 
+I (5827) airplay: advertised
+aka> 
+I (7272) ui: screen=charging
+aka> status
+status: uptime_s=7 heap_int_free=69411 heap_psram_free=9423000 tasks=34 heap_int_largest=31744
+OK
+aka> 
+I (12275) ui: screen=now
+aka> 
+I (14246) airplay: decoder codec=L16 rate=44100 channels=2
+aka> status
+status: uptime_s=12 heap_int_free=68987 heap_psram_free=9409932 tasks=35 heap_int_largest=31744
+OK
+aka> 
+I (14460) airplay: decoder codec=ALAC rate=44100 channels=2
+aka> 
+W (15396) dacp: mDNS DACP query failed or no results (err=ESP_OK)
+W (15396) dacp: DACP service not found for ID '2A3F40977B310F7D' after 1 attempts
+aka> 
+I (16707) airplay: playing
+I (16710) wifi:Set ps type: 0, coexist: 0
+
+I (16718) airplay: stream start rate=44100
+aka> 
+I (16750) cs43131: format rate=44100 bits=16 clk=pll
+aka> 
+I (17038) cs43131: format rate=44100 bits=16 clk=pll
+aka> 
+I (17272) pm: state=dim cpu_mhz=160
+aka> status
+status: uptime_s=17 heap_int_free=37479 heap_psram_free=8589028 tasks=37 heap_int_largest=31744
+OK
+aka> 
+W (21707) audio_rt: packets: rx=601 decrypt_failed=0 rejected=0 accepted=601 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (24018) audio_v2: START STALL: 3 s since anchor, renders=934 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=405377 blocks=339 oldest=260102 newest_end=379430 covered=0 next=n/a:0 contiguous=0/7938 attempts=377 fallback=369 silent=894 inserted=890 rejected=0
+E (24019) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=890
+aka> status
+status: uptime_s=22 heap_int_free=37479 heap_psram_free=8589028 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (26710) airplay: stats underruns=0 buffer_ms=1146
+W (26712) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> status
+status: uptime_s=27 heap_int_free=37479 heap_psram_free=8589028 tasks=37 heap_int_largest=31744
+OK
+aka> 
+W (31717) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (34020) audio_v2: START STALL: 13 s since anchor, renders=2188 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=846464 blocks=489 oldest=648358 newest_end=820486 covered=0 next=n/a:0 contiguous=0/7938 attempts=1631 fallback=1623 silent=2148 inserted=2143 rejected=0
+E (34021) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=2143
+aka> status
+status: uptime_s=32 heap_int_free=37479 heap_psram_free=8589028 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (36710) airplay: stats underruns=0 buffer_ms=2337
+W (36721) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> status
+status: uptime_s=37 heap_int_free=37479 heap_psram_free=8589028 tasks=37 heap_int_largest=31744
+OK
+aka> 
+W (41722) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (44022) audio_v2: START STALL: 23 s since anchor, renders=3441 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=1287551 blocks=88 oldest=1230566 newest_end=1261542 covered=0 next=n/a:0 contiguous=0/7938 attempts=2884 fallback=2876 silent=3401 inserted=3396 rejected=0
+E (44023) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=3396
+aka> status
+status: uptime_s=42 heap_int_free=37479 heap_psram_free=8589028 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (46712) airplay: stats underruns=0 buffer_ms=3549
+W (46723) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> status
+status: uptime_s=47 heap_int_free=37479 heap_psram_free=8589028 tasks=37 heap_int_largest=31744
+OK
+aka> 
+W (51727) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (54026) audio_v2: START STALL: 33 s since anchor, renders=4694 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=1728684 blocks=238 oldest=1618822 newest_end=1702598 covered=0 next=n/a:0 contiguous=0/7938 attempts=4137 fallback=4129 silent=4654 inserted=4649 rejected=0
+E (54026) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=4650
+aka> status
+status: uptime_s=52 heap_int_free=37479 heap_psram_free=8589008 tasks=37 heap_int_largest=31744
+OK
+aka> 
+W (56732) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+I (56762) airplay: stats underruns=0 buffer_ms=396
+aka> status
+status: uptime_s=57 heap_int_free=37479 heap_psram_free=8589008 tasks=37 heap_int_largest=31744
+OK
+aka> 
+W (61736) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (64030) audio_v2: START STALL: 43 s since anchor, renders=5947 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=2169952 blocks=390 oldest=2006726 newest_end=2144006 covered=0 next=n/a:0 contiguous=0/7938 attempts=5390 fallback=5382 silent=5907 inserted=5903 rejected=0
+E (64031) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=5903
+aka> status
+status: uptime_s=62 heap_int_free=37479 heap_psram_free=8589028 tasks=37 heap_int_largest=31744
+OK
+aka> session
+session: src=AirPlay title= state=playing pos_ms=48059
+OK
+aka> vol
+dsp: vol=20 db=-46.7
+OK
+aka> 
+W (66741) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+I (66766) airplay: stats underruns=0 buffer_ms=1600
+aka> 
+I (67282) pm: state=display_off cpu_mhz=160
+aka> 
+W (71747) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (74031) audio_v2: START STALL: 53 s since anchor, renders=7200 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=2610996 blocks=541 oldest=2394630 newest_end=2585062 covered=0 next=n/a:0 contiguous=0/7938 attempts=6643 fallback=6635 silent=7160 inserted=7156 rejected=0
+E (74032) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=7156
+aka> 
+W (76751) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+I (76769) airplay: stats underruns=0 buffer_ms=2795
+aka> 
+W (81754) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (84032) audio_v2: START STALL: 63 s since anchor, renders=8454 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=3052127 blocks=140 oldest=2976838 newest_end=3026118 covered=0 next=n/a:0 contiguous=0/7938 attempts=7897 fallback=7889 silent=8414 inserted=8409 rejected=0
+E (84032) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=8409
+aka> 
+W (86759) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+I (86774) airplay: stats underruns=0 buffer_ms=4008
+aka> 
+W (91760) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (94038) audio_v2: START STALL: 73 s since anchor, renders=9707 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=3493405 blocks=290 oldest=3365446 newest_end=3467526 covered=0 next=n/a:0 contiguous=0/7938 attempts=9150 fallback=9142 silent=9667 inserted=9663 rejected=0
+E (94039) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=9663
+aka> 
+aka> 
+aka> status
+status: uptime_s=94 heap_int_free=37479 heap_psram_free=8589028 tasks=37 heap_int_largest=31744
+OK
+aka> 
+W (96768) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+I (96777) airplay: stats underruns=0 buffer_ms=797
+aka> 
+W (101774) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (104039) audio_v2: START STALL: 83 s since anchor, renders=10960 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=3937867 blocks=440 oldest=3753350 newest_end=3908230 covered=0 next=n/a:0 contiguous=0/7938 attempts=10403 fallback=10395 silent=10920 inserted=10915 rejected=0
+E (104039) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=10915
+aka> 
+W (106777) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+I (106778) airplay: stats underruns=0 buffer_ms=2001
+aka> 
+W (111782) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (114042) audio_v2: START STALL: 93 s since anchor, renders=12213 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=4379086 blocks=40 oldest=4335558 newest_end=4349638 covered=0 next=n/a:0 contiguous=0/7938 attempts=11656 fallback=11648 silent=12173 inserted=12169 rejected=0
+E (114043) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=12169
+aka> 
+I (116782) airplay: stats underruns=0 buffer_ms=3205
+W (116790) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (121791) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (124043) audio_v2: START STALL: 103 s since anchor, renders=13467 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=4820118 blocks=190 oldest=4723814 newest_end=4790694 covered=0 next=n/a:0 contiguous=0/7938 attempts=12910 fallback=12902 silent=13427 inserted=13422 rejected=0
+E (124043) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=13422
+aka> 
+aka> 
+aka> status
+status: uptime_s=124 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (126785) airplay: stats underruns=0 buffer_ms=4401
+W (126796) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (131808) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (134044) audio_v2: START STALL: 113 s since anchor, renders=14719 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=5257802 blocks=341 oldest=5111718 newest_end=5231750 covered=0 next=n/a:0 contiguous=0/7938 attempts=14162 fallback=14154 silent=14679 inserted=14675 rejected=0
+E (134045) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=14675
+aka> 
+I (136790) airplay: stats underruns=0 buffer_ms=1211
+W (136813) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (141818) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (144049) audio_v2: START STALL: 123 s since anchor, renders=15973 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=5699022 blocks=492 oldest=5499622 newest_end=5672806 covered=0 next=n/a:0 contiguous=0/7938 attempts=15416 fallback=15408 silent=15933 inserted=15928 rejected=0
+E (144050) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=15928
+aka> 
+I (146796) airplay: stats underruns=0 buffer_ms=2423
+W (146822) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (151827) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (154063) audio_v2: START STALL: 133 s since anchor, renders=17227 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=6143136 blocks=93 oldest=6081830 newest_end=6114566 covered=0 next=n/a:0 contiguous=0/7938 attempts=16670 fallback=16662 silent=17187 inserted=17183 rejected=0
+E (154064) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=17183
+aka> 
+aka> 
+aka> status
+status: uptime_s=154 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (156797) airplay: stats underruns=0 buffer_ms=3628
+W (156831) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (161840) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (164072) audio_v2: START STALL: 143 s since anchor, renders=18482 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=6585313 blocks=245 oldest=6469734 newest_end=6555974 covered=0 next=n/a:0 contiguous=0/7938 attempts=17925 fallback=17917 silent=18442 inserted=18437 rejected=0
+E (164073) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=18437
+aka> 
+I (166800) airplay: stats underruns=0 buffer_ms=425
+W (166841) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (171846) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (174077) audio_v2: START STALL: 153 s since anchor, renders=19735 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=7023073 blocks=395 oldest=6857990 newest_end=6997030 covered=0 next=n/a:0 contiguous=0/7938 attempts=19178 fallback=19170 silent=19695 inserted=19690 rejected=0
+E (174078) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=19690
+aka> 
+I (176807) airplay: stats underruns=0 buffer_ms=1629
+W (176849) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (181854) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (184081) audio_v2: START STALL: 163 s since anchor, renders=20988 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=7464206 blocks=544 oldest=7246598 newest_end=7438086 covered=0 next=n/a:0 contiguous=0/7938 attempts=20431 fallback=20423 silent=20948 inserted=20943 rejected=0
+E (184081) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=20943
+aka> 
+aka> 
+aka> status
+status: uptime_s=184 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (186811) airplay: stats underruns=0 buffer_ms=2837
+W (186859) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (191864) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (194082) audio_v2: START STALL: 173 s since anchor, renders=22241 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=7905295 blocks=144 oldest=7828454 newest_end=7879142 covered=0 next=n/a:0 contiguous=0/7938 attempts=21684 fallback=21676 silent=22201 inserted=22197 rejected=0
+E (194083) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=22197
+aka> 
+I (196812) airplay: stats underruns=0 buffer_ms=4029
+W (196866) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (201876) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (204083) audio_v2: START STALL: 183 s since anchor, renders=23494 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=8346364 blocks=294 oldest=8216710 newest_end=8320198 covered=0 next=n/a:0 contiguous=0/7938 attempts=22937 fallback=22929 silent=23454 inserted=23449 rejected=0
+E (204083) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=23450
+aka> 
+I (206816) airplay: stats underruns=0 buffer_ms=834
+W (206876) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (211878) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (214088) audio_v2: START STALL: 193 s since anchor, renders=24748 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=8787615 blocks=446 oldest=8604614 newest_end=8761606 covered=0 next=n/a:0 contiguous=0/7938 attempts=24191 fallback=24183 silent=24708 inserted=24703 rejected=0
+E (214089) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=24703
+aka> 
+aka> 
+aka> status
+status: uptime_s=214 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (216817) airplay: stats underruns=0 buffer_ms=2038
+W (216878) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (221883) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (224097) audio_v2: START STALL: 203 s since anchor, renders=26002 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=9231773 blocks=45 oldest=9186822 newest_end=9202662 covered=0 next=n/a:0 contiguous=0/7938 attempts=25445 fallback=25437 silent=25962 inserted=25956 rejected=0
+E (224098) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=25956
+aka> 
+I (226819) airplay: stats underruns=0 buffer_ms=3233
+W (226888) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (231892) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (234099) audio_v2: START STALL: 213 s since anchor, renders=27255 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=9673549 blocks=196 oldest=9575078 newest_end=9644070 covered=0 next=n/a:0 contiguous=0/7938 attempts=26698 fallback=26690 silent=27215 inserted=27210 rejected=0
+E (234100) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=27210
+aka> 
+I (236822) airplay: stats underruns=0 buffer_ms=4438
+W (236901) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (241901) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (244106) audio_v2: START STALL: 223 s since anchor, renders=28508 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=10114858 blocks=348 oldest=9962982 newest_end=10085478 covered=0 next=n/a:0 contiguous=0/7938 attempts=27951 fallback=27943 silent=28468 inserted=28464 rejected=0
+E (244107) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=28464
+aka> 
+aka> 
+aka> status
+status: uptime_s=244 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (246872) airplay: stats underruns=0 buffer_ms=1293
+W (246906) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (251915) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (254107) audio_v2: START STALL: 233 s since anchor, renders=29762 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=10555893 blocks=499 oldest=10350886 newest_end=10526534 covered=0 next=n/a:0 contiguous=0/7938 attempts=29205 fallback=29197 silent=29722 inserted=29717 rejected=0
+E (254108) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=29717
+aka> 
+I (256877) airplay: stats underruns=0 buffer_ms=2504
+W (256915) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (261920) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (264117) audio_v2: START STALL: 243 s since anchor, renders=31016 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=10997365 blocks=100 oldest=10932742 newest_end=10967942 covered=0 next=n/a:0 contiguous=0/7938 attempts=30459 fallback=30451 silent=30976 inserted=30971 rejected=0
+E (264118) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=30971
+aka> 
+I (266881) airplay: stats underruns=0 buffer_ms=3716
+aka> 
+W (266925) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (271929) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (274123) audio_v2: START STALL: 253 s since anchor, renders=32269 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=11438584 blocks=251 oldest=11320646 newest_end=11408998 covered=0 next=n/a:0 contiguous=0/7938 attempts=31712 fallback=31704 silent=32229 inserted=32224 rejected=0
+E (274123) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=32224
+aka> 
+aka> 
+aka> status
+status: uptime_s=274 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (276885) airplay: stats underruns=0 buffer_ms=523
+aka> 
+W (276939) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (281946) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (284125) audio_v2: START STALL: 263 s since anchor, renders=33523 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=11879717 blocks=402 oldest=11708550 newest_end=11850054 covered=0 next=n/a:0 contiguous=0/7938 attempts=32966 fallback=32958 silent=33483 inserted=33477 rejected=0
+E (284126) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=33478
+aka> 
+I (286889) airplay: stats underruns=0 buffer_ms=1723
+aka> 
+W (286951) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (291952) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (294139) audio_v2: START STALL: 273 s since anchor, renders=34777 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=12319669 blocks=3 oldest=12290758 newest_end=12291814 covered=0 next=n/a:0 contiguous=0/7938 attempts=34220 fallback=34212 silent=34737 inserted=34732 rejected=0
+E (294140) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=34732
+aka> 
+I (296890) airplay: stats underruns=0 buffer_ms=2922
+aka> 
+W (296960) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (301964) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (304149) audio_v2: START STALL: 283 s since anchor, renders=36032 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=12761109 blocks=154 oldest=12679014 newest_end=12733222 covered=0 next=n/a:0 contiguous=0/7938 attempts=35475 fallback=35467 silent=35992 inserted=35986 rejected=0
+E (304150) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=35986
+aka> 
+aka> 
+aka> status
+status: uptime_s=304 heap_int_free=37479 heap_psram_free=8589024 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (306892) airplay: stats underruns=0 buffer_ms=4130
+aka> 
+W (306989) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (311990) audio_rt: packets: rx=629 decrypt_failed=0 rejected=0 accepted=629 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (314155) audio_v2: START STALL: 293 s since anchor, renders=37285 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=13204154 blocks=306 oldest=13066918 newest_end=13174630 covered=0 next=n/a:0 contiguous=0/7938 attempts=36728 fallback=36720 silent=37245 inserted=37240 rejected=0
+E (314156) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=37240
+aka> 
+I (316894) airplay: stats underruns=0 buffer_ms=924
+aka> 
+W (316996) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (321999) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (324164) audio_v2: START STALL: 303 s since anchor, renders=38539 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=13645500 blocks=458 oldest=13454822 newest_end=13616038 covered=0 next=n/a:0 contiguous=0/7938 attempts=37982 fallback=37974 silent=38499 inserted=38494 rejected=0
+E (324165) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=38494
+aka> 
+I (326900) airplay: stats underruns=0 buffer_ms=2132
+aka> 
+W (327004) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (332008) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (334168) audio_v2: START STALL: 313 s since anchor, renders=39793 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=14086676 blocks=57 oldest=14037030 newest_end=14057094 covered=0 next=n/a:0 contiguous=0/7938 attempts=39236 fallback=39228 silent=39753 inserted=39747 rejected=0
+E (334169) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=39747
+aka> 
+aka> 
+aka> status
+status: uptime_s=334 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (336903) airplay: stats underruns=0 buffer_ms=3344
+aka> 
+W (337014) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (342017) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (344172) audio_v2: START STALL: 323 s since anchor, renders=41046 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=14527867 blocks=208 oldest=14424934 newest_end=14498150 covered=0 next=n/a:0 contiguous=0/7938 attempts=40489 fallback=40481 silent=41006 inserted=41000 rejected=0
+E (344173) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=41000
+aka> 
+I (346905) airplay: stats underruns=0 buffer_ms=150
+aka> 
+W (347022) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (352027) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (354173) audio_v2: START STALL: 333 s since anchor, renders=42299 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=14968867 blocks=359 oldest=14812838 newest_end=14939206 covered=0 next=n/a:0 contiguous=0/7938 attempts=41742 fallback=41734 silent=42259 inserted=42253 rejected=0
+E (354173) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=42253
+aka> 
+I (356909) airplay: stats underruns=0 buffer_ms=1354
+aka> 
+W (357034) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (362037) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (364177) audio_v2: START STALL: 343 s since anchor, renders=43552 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=15410039 blocks=509 oldest=15201094 newest_end=15380262 covered=0 next=n/a:0 contiguous=0/7938 attempts=42995 fallback=42987 silent=43512 inserted=43506 rejected=0
+E (364178) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=43506
+aka> 
+aka> 
+aka> status
+status: uptime_s=364 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (366910) airplay: stats underruns=0 buffer_ms=2550
+aka> 
+W (367040) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (372045) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (374178) audio_v2: START STALL: 353 s since anchor, renders=44806 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=15848174 blocks=108 oldest=15783302 newest_end=15821318 covered=0 next=n/a:0 contiguous=0/7938 attempts=44249 fallback=44241 silent=44766 inserted=44759 rejected=0
+E (374178) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=44759
+aka> 
+I (376914) airplay: stats underruns=0 buffer_ms=3753
+aka> 
+W (377049) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (382057) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (384179) audio_v2: START STALL: 363 s since anchor, renders=46058 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=16289233 blocks=258 oldest=16171558 newest_end=16262374 covered=0 next=n/a:0 contiguous=0/7938 attempts=45501 fallback=45493 silent=46018 inserted=46012 rejected=0
+E (384180) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=46013
+aka> 
+I (386921) airplay: stats underruns=0 buffer_ms=552
+aka> 
+W (387059) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (392064) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (394184) audio_v2: START STALL: 373 s since anchor, renders=47312 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=16731254 blocks=408 oldest=16559814 newest_end=16703430 covered=0 next=n/a:0 contiguous=0/7938 attempts=46755 fallback=46747 silent=47272 inserted=47265 rejected=0
+E (394185) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=47265
+aka> 
+aka> 
+aka> status
+status: uptime_s=394 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (396923) airplay: stats underruns=0 buffer_ms=1755
+aka> 
+W (397067) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (402068) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (404184) audio_v2: START STALL: 383 s since anchor, renders=48565 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=17172254 blocks=7 oldest=17142374 newest_end=17144838 covered=0 next=n/a:0 contiguous=0/7938 attempts=48008 fallback=48000 silent=48525 inserted=48519 rejected=0
+E (404185) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=48519
+aka> 
+I (406930) airplay: stats underruns=0 buffer_ms=2956
+aka> 
+W (407069) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (412075) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (414185) audio_v2: START STALL: 393 s since anchor, renders=49818 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=17612044 blocks=158 oldest=17530278 newest_end=17585894 covered=0 next=n/a:0 contiguous=0/7938 attempts=49261 fallback=49253 silent=49778 inserted=49772 rejected=0
+E (414186) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=49772
+aka> 
+I (416934) airplay: stats underruns=0 buffer_ms=4159
+aka> 
+W (417079) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (422082) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (424190) audio_v2: START STALL: 403 s since anchor, renders=51071 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=18053048 blocks=308 oldest=17918182 newest_end=18026598 covered=0 next=n/a:0 contiguous=0/7938 attempts=50514 fallback=50506 silent=51031 inserted=51024 rejected=0
+E (424190) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=51024
+aka> 
+aka> 
+aka> status
+status: uptime_s=424 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (426934) airplay: stats underruns=0 buffer_ms=969
+aka> 
+W (427087) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (432094) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (434190) audio_v2: START STALL: 413 s since anchor, renders=52324 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=18494088 blocks=460 oldest=18306086 newest_end=18468006 covered=0 next=n/a:0 contiguous=0/7938 attempts=51767 fallback=51759 silent=52284 inserted=52278 rejected=0
+E (434191) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=52279
+aka> 
+I (436945) airplay: stats underruns=0 buffer_ms=2169
+aka> 
+W (437097) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (442114) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (444193) audio_v2: START STALL: 423 s since anchor, renders=53578 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=18935932 blocks=59 oldest=18888646 newest_end=18909414 covered=0 next=n/a:0 contiguous=0/7938 attempts=53021 fallback=53013 silent=53538 inserted=53532 rejected=0
+E (444194) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=53532
+aka> 
+I (446947) airplay: stats underruns=0 buffer_ms=3373
+aka> 
+W (447133) audio_rt: packets: rx=629 decrypt_failed=0 rejected=0 accepted=629 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (452135) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (454195) audio_v2: START STALL: 433 s since anchor, renders=54831 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=19377013 blocks=209 oldest=19276550 newest_end=19350118 covered=0 next=n/a:0 contiguous=0/7938 attempts=54274 fallback=54266 silent=54791 inserted=54785 rejected=0
+E (454196) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=54785
+aka> 
+aka> 
+aka> status
+status: uptime_s=454 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (456949) airplay: stats underruns=0 buffer_ms=171
+aka> 
+W (457139) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (462145) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (464200) audio_v2: START STALL: 443 s since anchor, renders=56084 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=19821176 blocks=360 oldest=19664806 newest_end=19791526 covered=0 next=n/a:0 contiguous=0/7938 attempts=55527 fallback=55519 silent=56044 inserted=56038 rejected=0
+E (464201) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=56038
+aka> 
+I (466955) airplay: stats underruns=0 buffer_ms=1372
+aka> 
+W (467148) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (472156) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (474201) audio_v2: START STALL: 453 s since anchor, renders=57337 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=20262148 blocks=511 oldest=20052710 newest_end=20232582 covered=0 next=n/a:0 contiguous=0/7938 attempts=56780 fallback=56772 silent=57297 inserted=57291 rejected=0
+E (474202) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=57291
+aka> 
+I (476960) airplay: stats underruns=0 buffer_ms=2584
+aka> 
+W (477157) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (482162) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (484202) audio_v2: START STALL: 463 s since anchor, renders=58590 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=20703193 blocks=109 oldest=20634918 newest_end=20673286 covered=0 next=n/a:0 contiguous=0/7938 attempts=58033 fallback=58025 silent=58550 inserted=58544 rejected=0
+E (484203) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=58544
+aka> 
+aka> 
+aka> status
+status: uptime_s=484 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (486968) airplay: stats underruns=0 buffer_ms=3800
+aka> 
+W (487167) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (492173) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (494204) audio_v2: START STALL: 473 s since anchor, renders=59843 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=21144418 blocks=260 oldest=21023174 newest_end=21114694 covered=0 next=n/a:0 contiguous=0/7938 attempts=59286 fallback=59278 silent=59803 inserted=59797 rejected=0
+E (494205) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=59797
+aka> 
+I (496973) airplay: stats underruns=0 buffer_ms=594
+aka> 
+W (497176) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (502180) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (504208) audio_v2: START STALL: 483 s since anchor, renders=61097 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=21585590 blocks=412 oldest=21411078 newest_end=21556102 covered=0 next=n/a:0 contiguous=0/7938 attempts=60540 fallback=60532 silent=61057 inserted=61051 rejected=0
+E (504209) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=61051
+aka> 
+I (506978) airplay: stats underruns=0 buffer_ms=1802
+aka> 
+W (507186) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (512189) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (514209) audio_v2: START STALL: 493 s since anchor, renders=62350 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=22023017 blocks=11 oldest=21993286 newest_end=21997158 covered=0 next=n/a:0 contiguous=0/7938 attempts=61793 fallback=61785 silent=62310 inserted=62304 rejected=0
+E (514210) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=62304
+aka> 
+aka> 
+aka> status
+status: uptime_s=514 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (516985) airplay: stats underruns=0 buffer_ms=3011
+aka> 
+W (517195) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (522199) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (524212) audio_v2: START STALL: 503 s since anchor, renders=63603 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=22464149 blocks=161 oldest=22381542 newest_end=22438214 covered=0 next=n/a:0 contiguous=0/7938 attempts=63046 fallback=63038 silent=63563 inserted=63557 rejected=0
+E (524213) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=63557
+aka> 
+I (526988) airplay: stats underruns=0 buffer_ms=4210
+aka> 
+W (527207) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (532208) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (534217) audio_v2: START STALL: 513 s since anchor, renders=64856 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=22906669 blocks=312 oldest=22769446 newest_end=22879270 covered=0 next=n/a:0 contiguous=0/7938 attempts=64299 fallback=64291 silent=64816 inserted=64810 rejected=0
+E (534218) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=64810
+aka> 
+I (536992) airplay: stats underruns=0 buffer_ms=1008
+aka> 
+W (537213) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (542222) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (544220) audio_v2: START STALL: 523 s since anchor, renders=66109 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=23347758 blocks=462 oldest=23157702 newest_end=23320326 covered=0 next=n/a:0 contiguous=0/7938 attempts=65552 fallback=65544 silent=66069 inserted=66063 rejected=0
+E (544220) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=66063
+aka> 
+aka> 
+aka> status
+status: uptime_s=544 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (546996) airplay: stats underruns=0 buffer_ms=2217
+aka> 
+W (547230) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (552234) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (554220) audio_v2: START STALL: 533 s since anchor, renders=67363 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=23788294 blocks=61 oldest=23739910 newest_end=23761382 covered=0 next=n/a:0 contiguous=0/7938 attempts=66806 fallback=66798 silent=67323 inserted=67316 rejected=0
+E (554221) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=67316
+aka> 
+I (556998) airplay: stats underruns=0 buffer_ms=3420
+aka> 
+W (557246) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (562255) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (564221) audio_v2: START STALL: 543 s since anchor, renders=68616 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=24228486 blocks=212 oldest=24127814 newest_end=24202438 covered=0 next=n/a:0 contiguous=0/7938 attempts=68059 fallback=68051 silent=68576 inserted=68569 rejected=0
+E (564222) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=68569
+aka> 
+I (567002) airplay: stats underruns=0 buffer_ms=226
+aka> 
+W (567256) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (572268) audio_rt: packets: rx=626 decrypt_failed=0 rejected=0 accepted=626 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (574224) audio_v2: START STALL: 553 s since anchor, renders=69869 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=24669620 blocks=363 oldest=24515718 newest_end=24643494 covered=0 next=n/a:0 contiguous=0/7938 attempts=69312 fallback=69304 silent=69829 inserted=69822 rejected=0
+E (574225) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=69823
+aka> 
+aka> 
+aka> status
+status: uptime_s=574 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (577007) airplay: stats underruns=0 buffer_ms=1438
+aka> 
+W (577279) audio_rt: packets: rx=629 decrypt_failed=0 rejected=0 accepted=629 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (582293) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (584226) audio_v2: START STALL: 563 s since anchor, renders=71122 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=25110708 blocks=514 oldest=24903974 newest_end=25084902 covered=0 next=n/a:0 contiguous=0/7938 attempts=70565 fallback=70557 silent=71082 inserted=71076 rejected=0
+E (584227) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=71076
+aka> 
+I (587011) airplay: stats underruns=0 buffer_ms=2626
+aka> 
+W (587301) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (592303) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (594229) audio_v2: START STALL: 573 s since anchor, renders=72375 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=25553240 blocks=113 oldest=25486182 newest_end=25525958 covered=0 next=n/a:0 contiguous=0/7938 attempts=71818 fallback=71810 silent=72335 inserted=72329 rejected=0
+E (594230) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=72329
+aka> 
+I (597013) airplay: stats underruns=0 buffer_ms=3829
+aka> 
+W (597312) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (602321) audio_rt: packets: rx=628 decrypt_failed=0 rejected=0 accepted=628 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (604231) audio_v2: START STALL: 583 s since anchor, renders=73628 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=25994328 blocks=263 oldest=25874438 newest_end=25967014 covered=0 next=n/a:0 contiguous=0/7938 attempts=73071 fallback=73063 silent=73588 inserted=73582 rejected=0
+E (604232) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=73582
+aka> 
+aka> 
+aka> status
+status: uptime_s=604 heap_int_free=37479 heap_psram_free=8589052 tasks=37 heap_int_largest=31744
+OK
+aka> 
+I (607015) airplay: stats underruns=0 buffer_ms=627
+aka> 
+W (607326) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+W (612329) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+E (614235) audio_v2: START STALL: 593 s since anchor, renders=74882 epoch=4 anchor=139040 playing=1 state=PREROLL reason=FALLBACK_DATA clock=1 wanted=26435599 blocks=413 oldest=26262694 newest_end=26408070 covered=0 next=n/a:0 contiguous=0/7938 attempts=74325 fallback=74317 silent=74842 inserted=74835 rejected=0
+E (614236) audio_v2: PIPELINE: rx=0 gate_drop=0 enq=0 enq_retry=0 queue_drop=0 deq=0 epoch_drop=0 decode_ok=0 decode_fail=0 pcm_insert=74835
+aka> 
+I (617017) airplay: stats underruns=0 buffer_ms=1840
+aka> 
+W (617335) audio_rt: packets: rx=627 decrypt_failed=0 rejected=0 accepted=627 playing=0 encrypt=0 key_len=0 gates=0/0
+aka> 
+I (618445) airplay: stats underruns=0 buffer_ms=3236
+I (618445) wifi:Set ps type: 1, coexist: 0
+
+aka> 
+I (618556) cs43131: format rate=44100 bits=16 clk=pll
+aka> 
+I (623496) airplay: stats underruns=0 buffer_ms=150
+I (623497) airplay: sender gone
+aka> 
+aka> 
+aka> status
+status: uptime_s=634 heap_int_free=69215 heap_psram_free=8629144 tasks=34 heap_int_largest=31744
+OK
+aka> session
+session: src=local title= state=stopped pos_ms=0
+OK
+aka> mode set local
+I (638905) airplay: task stack free=7468
+I (638910) wifi:state: run -> init (0x0)
+I (638911) wifi:pm stop, total sleep time: 29995506 us / 636194961 us
+
+I (638911) wifi:<ba-del>idx:0, tid:0
+I (638911) wifi:<ba-del>idx:1, tid:7
+I (638930) wifi:flush txq
+I (638930) wifi:stop sw txq
+I (638930) wifi:lmac stop hw txq
+I (638937) wifi:Deinit lldesc rx mblock:4
+I (638941) wifi: off
+I (638972) mode: airplay -> local ok free_int=119531 free_psram=9559984 ms=637
+OK
+aka> status
+status: uptime_s=640 heap_int_free=111831 heap_psram_free=9559992 tasks=26 heap_int_largest=31744
+OK
+aka> wifi off
+OK
+aka> 
+I (653642) cs43131: power down
+aka> 
+--- pyatv (atv_alac.py): exit 0: 
+--- mDNS:
++;wlp4s0;IPv4;aka_walkman;AirPlay Remote Video;local
++;eno1;IPv4;aka_walkman;AirPlay Remote Video;local
+=;wlp4s0;IPv4;aka_walkman;AirPlay Remote Video;local;walkman.local;<ip>;7000
+=;eno1;IPv4;aka_walkman;AirPlay Remote Video;local;walkman.local;<ip>;7000

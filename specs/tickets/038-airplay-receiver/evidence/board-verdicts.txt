@@ -1,0 +1,19 @@
+# Verdict lines as the board scripts printed them; results.md is the record.
+# First two passes. X-local and X-bt here had no stream, so they prove nothing:
+R-boot | PASS | R-boot.log: boot ok, no panic
+E-6 | PASS | E-6.log: internal used 49944, left 7520; PSRAM used 142436, left 4800; largest while running 31744
+E-6 | PASS | E-6-joined.log: internal used 9988, left -32440; PSRAM used 71076, left -66552; largest while running 31744
+E-2 | PASS | E-2.log: aka_walkman resolved with an address
+E-4 | FAIL | first pass: pyatv stopped at its AirPlay remote-control channel; no stream
+X-local | FAIL | board-local.log: stream=False, local file played=True
+X-bt | PASS | board-bt.log: stream=False, internal free/largest/PSRAM [(93979, 31744, 9520416), (44327, 31744, 9377968), (44327, 31744, 9377988), (86679, 31744, 9515636)]
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+# Last pass and the board as left:
+X-stream | FAIL | board-alac.log: underruns=[0]; 29 samples, internal free 37479..69215, largest block 31744, stalls after start-up 119
+X-local | PASS | board-local.log: stream=True, local file played=True
+X-bt | PASS | board-bt.log: underruns=[0]; 10 samples, internal free 12035..12275, largest block 8704, stalls after start-up 0
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+final | PASS | board-036.log: app ['45d55b7-dirty'], settings different: [], keys this image lacks: ['airplay_48k', 'device_name'], saved networks: 1, queue entries: 0

@@ -1,0 +1,780 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 11:49:45
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c200020 size=94300h (606976) map
+I (278) esp_image: segment 1: paddr=001b4328 vaddr=3fc9b300 size=0a9c8h ( 43464) load
+I (290) esp_image: segment 2: paddr=001becf8 vaddr=40374000 size=01320h (  4896) load
+I (297) esp_image: segment 3: paddr=001c0020 vaddr=42000020 size=1fc69ch (2082460) map
+I (811) esp_image: segment 4: paddr=003bc6c4 vaddr=40375320 size=15ef0h ( 89840) load
+I (837) esp_image: segment 5: paddr=003d25bc vaddr=50000128 size=00024h (    36) load
+I (838) esp_image: segment 6: paddr=003d25e8 vaddr=600fe000 size=00058h (    88) load
+I (852) boot: Loaded app from partition at offset 0x120000
+I (852) boot: Disabling RNG early entropy source...
+I (863) MSPI Timing: Enter flash timing tuning
+I (864) octal_psram: vendor id    : 0x0d (AP)
+I (864) octal_psram: dev id       : 0x03 (generation 4)
+I (865) octal_psram: density      : 0x05 (128 Mbit)
+I (870) octal_psram: good-die     : 0x01 (Pass)
+I (874) octal_psram: Latency      : 0x01 (Fixed)
+I (879) octal_psram: VCC          : 0x00 (1.8V)
+I (883) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (888) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (893) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (897) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (902) octal_psram: DriveStrength: 0x00 (1/1)
+I (906) MSPI Timing: Enter psram timing tuning
+I (911) esp_psram: Found 16MB PSRAM device
+I (914) esp_psram: Speed: 80MHz
+I (953) mmu_psram: Read only data copied and mapped to SPIRAM
+I (1079) mmu_psram: Instructions copied and mapped to SPIRAM
+I (1079) cpu_start: Multicore app
+I (1791) esp_psram: SPI SRAM memory test OK
+I (1800) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1801) cpu_start: Pro cpu start user code
+I (1801) cpu_start: cpu freq: 240000000 Hz
+I (1803) app_init: Application information:
+I (1807) app_init: Project name:     aka_walkman
+I (1811) app_init: App version:      d8d14db
+I (1815) app_init: Compile time:     Dec 27 2026 22:04:42
+I (1820) app_init: ELF file SHA256:  4b6a6fb33...
+I (1825) app_init: ESP-IDF:          v6.1
+I (1828) efuse_init: Min chip rev:     v0.0
+I (1832) efuse_init: Max chip rev:     v0.99 
+I (1836) efuse_init: Chip rev:         v0.2
+I (1840) heap_init: Initializing. RAM available for dynamic allocation:
+I (1847) heap_init: At 3FCB9AA0 len 0002FC70 (191 KiB): RAM
+I (1852) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1857) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1862) heap_init: At 600FE058 len 00001F90 (7 KiB): RTCRAM
+I (1868) esp_psram: Adding pool of 13660K of PSRAM memory to heap allocator
+I (1875) esp_psram: Adding pool of 47K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1886) spi_flash: detected chip: mxic (opi)
+I (1890) spi_flash: flash io: opi_dtr
+I (1895) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1900) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1906) esp_core_dump_flash: Init core dump to flash
+I (1911) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+I (1929) coexist: coex firmware version: a830d28
+I (1929) coexist: coexist rom version e7ae62f
+I (1930) main_task: Started on CPU0
+I (1930) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1938) main_task: Calling app_main()
+I (1982) core: module aka_ota_boot init rc=ESP_OK
+I (1982) core: module events init rc=ESP_OK
+I (1982) core: module aka_diag_record init rc=ESP_OK
+I (1986) core: assets mounted files=1
+I (1987) core: module assets init rc=ESP_OK
+I (1991) core: module screens_early init rc=ESP_OK
+I (1996) core: module aka_sd init rc=ESP_OK
+I (1999) SD_HOST: src_freq_hz: 160000000
+W (2045) SD_HOST: input line delay not supported, fallback to 0 delay
+W (2046) SD_HOST: input line delay not supported, fallback to 0 delay
+I (2049) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (2052) core: module aka_sd_mount init rc=ESP_OK
+I (2069) core: module lcd init rc=ESP_OK
+I (2070) core: module power init rc=ESP_OK
+I (2071) core: module input init rc=ESP_OK
+I (2114) cs43131: id=0x43131 rev=A1
+I (2130) core: module cs43131 init rc=ESP_OK
+I (2130) core: module aka_library init rc=ESP_OK
+I (2133) lib: loaded tracks=33
+I (2133) core: module aka_library_load init rc=ESP_OK
+I (2135) audio: ring_kb=4096 psram=1 feed core=1
+I (2139) core: module audio init rc=ESP_OK
+I (2143) core: module ui init rc=ESP_OK
+I (2149) ui: screen=splash
+I (2150) ui: splash shown
+I (2151) core: module screens init rc=ESP_OK
+I (2156) core: module aka_player init rc=ESP_OK
+I (2160) dsp: vol=30 db=-30.0
+I (2163) core: module aka_dsp init rc=ESP_OK
+I (2181) settings: restored volume=30
+I (2181) core: module aka_settings init rc=ESP_OK
+I (2182) hp: dac volume pcm=60 dsd=60 (half dB down)
+I (2182) core: module aka_headphones_safe init rc=ESP_OK
+I (2188) core: module aka_screen_bluetooth init rc=ESP_OK
+I (2193) core: module aka_screen_settings init rc=ESP_OK
+I (2198) ui: screen=now
+I (2201) core: module aka_screen_now_playing init rc=ESP_OK
+I (2203) ui: screen=splash
+I (2209) core: module aka_spoken init rc=ESP_OK
+I (2212) core: module aka_ams_ancs init rc=ESP_OK
+I (2217) core: module aka_lyrics init rc=ESP_OK
+I (2221) core: module aka_screen_library init rc=ESP_OK
+I (2225) core: module aka_ble init rc=ESP_OK
+I (2230) core: module pm init rc=ESP_OK
+I (2234) core: module aka_ota init rc=ESP_OK
+I (2238) core: module aka_wifi init rc=ESP_OK
+I (2243) settings: task stack free=3976
+I (2245) core: module aka_settings_resume init rc=ESP_OK
+I (2250) core: module aka_headphones init rc=ESP_OK
+I (2254) core: module aka_mode init rc=ESP_OK
+I (2258) core: module aka_spoken_booted init rc=ESP_OK
+I (2263) core: module power_monitor init rc=ESP_OK
+I (2264) pm: state=active cpu_mhz=80
+I (2275) core: module console init rc=ESP_OK
+I (2276) core: module aka_diag init rc=ESP_OK
+I (2277) core: module aka_ota_confirm init rc=ESP_OK
+I (2277) aka_walkman: fw=d8d14db idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2277) aka_walkman: boot ok
+I (2277) main_task: Returned from app_main()
+aka> wifi connect
+I (2322) pp: pp rom version: e7ae62f
+I (2322) net80211: net80211 rom version: e7ae62f
+I (2324) wifi:wifi driver task: 3fcbe878, prio:23, stack:6656, core=0
+I (2333) wifi:wifi firmware version: e12a754
+I (2333) wifi:wifi certification version: v7.0
+I (2334) wifi:config NVS flash: enabled
+I (2334) wifi:config nano formatting: disabled
+I (2334) wifi:Init data frame dynamic rx buffer num: 32
+I (2335) wifi:Init static rx mgmt buffer num: 5
+I (2335) wifi:Init management short buffer num: 32
+I (2336) wifi:Init static tx buffer num: 8
+I (2338) wifi:Init tx cache buffer num: 32
+I (2338) wifi:Init static tx FG buffer num: 2
+I (2338) wifi:Init static rx buffer size: 1600
+I (2339) wifi:Init static rx buffer num: 4
+I (2339) wifi:Init dynamic rx buffer num: 32
+I (2341) wifi_init: rx ba win: 8
+I (2341) wifi_init: accept mbox: 6
+I (2341) wifi_init: tcpip mbox: 32
+I (2341) wifi_init: udp mbox: 32
+I (2342) wifi_init: tcp mbox: 6
+I (2342) wifi_init: tcp tx win: 5760
+I (2342) wifi_init: tcp rx win: 5760
+I (2342) wifi_init: tcp mss: 1440
+I (2342) wifi_init: WiFi/LWIP prefer SPIRAM
+I (2343) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+I (2386) wifi:mode : sta (<mac>)
+I (2386) wifi:enable tsf
+I (2389) wifi: connecting
+I (2567) wifi:state: init -> auth (0xb0)
+I (2570) wifi:state: auth -> assoc (0x0)
+I (2573) wifi:state: assoc -> run (0x10)
+I (2592) wifi:connected with <ssid>, aid = 3, channel 1, BW20, bssid = <mac>
+I (2592) wifi:security: WPA2-PSK, phy: bgn, rssi: -48, cipher(pairwise:0x3, group:0x3), pmf:1
+I (2593) wifi:pm start, type: 1
+
+I (2593) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+W (2597) ui: slow draw ms=27
+I (2650) wifi:AP's beacon interval = 204800 us, DTIM period = 1
+I (2862) wifi:<ba-add>idx:0 (ifx:0, <mac>), tid:7, ssn:0, winSize:64
+I (2920) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+I (3312) ui: screen=now
+I (4168) esp_netif_handlers: sta ip: <ip>, mask: 255.255.255.0, gw: <ip>
+I (4171) wifi:Set ps type: 1, coexist: 0
+
+I (4174) mdns_mem: mDNS task will be created from SPIRAM
+I (4179) wifi:<ba-add>idx:1 (ifx:0, <mac>), tid:0, ssn:2, winSize:64
+I (4181) wifi: task stack free=6092
+I (4183) wifi: state=up ssid=<ssid> ip=<ip> rssi=-47
+I (4210) wifi: time synced
+OK
+aka> vol 20
+dsp: vol=20 db=-46.7
+OK
+aka> mode set airplay
+I (4392) airplay: keys stack free=4460
+I (4400) mode: local -> airplay ok free_int=74751 free_psram=9433960 ms=61
+OK
+aka> 
+E (5744) mdns_responder: mdns_service_remove_for_host(1592): Service doesn't exist
+E (5744) mdns_responder: mdns_service_remove_for_host(1592): Service doesn't exist
+I (5748) airplay: advertised
+aka> 
+I (7268) ui: screen=charging
+aka> status
+status: uptime_s=7 heap_int_free=69427 heap_psram_free=9426404 tasks=34 heap_int_largest=31744
+OK
+aka> 
+I (12273) ui: screen=now
+aka> status
+status: uptime_s=12 heap_int_free=69003 heap_psram_free=9409920 tasks=35 heap_int_largest=31744
+OK
+aka> 
+W (15274) dacp: mDNS DACP query failed or no results (err=ESP_OK)
+W (15275) dacp: DACP service not found for ID '5D64FD64AE99FD4D' after 1 attempts
+aka> 
+I (17269) pm: state=dim cpu_mhz=80
+aka> 
+W (18019) airplay: unsupported codec
+W (18019) rtsp_handlers: Unknown codec type 1, defaulting to ALAC
+I (18020) airplay: decoder codec=ALAC rate=44100 channels=2
+I (18032) airplay: playing
+I (18033) airplay: stream start rate=44100
+I (18039) wifi:Set ps type: 0, coexist: 0
+
+I (18066) cs43131: format rate=44100 bits=16 clk=pll
+aka> 
+W (18364) airplay: decode errors=8
+W (18424) airplay: decode errors=16
+I (18430) cs43131: format rate=44100 bits=16 clk=pll
+W (18488) airplay: decode errors=24
+aka> 
+W (18551) airplay: decode errors=32
+W (18615) airplay: decode errors=40
+W (18679) airplay: decode errors=48
+aka> 
+W (18743) airplay: decode errors=56
+W (18807) airplay: decode errors=64
+W (18873) airplay: decode errors=72
+aka> 
+W (18936) airplay: decode errors=80
+W (18998) airplay: decode errors=88
+W (19062) airplay: decode errors=96
+W (19128) airplay: decode errors=104
+aka> 
+W (19191) airplay: decode errors=112
+W (19253) airplay: decode errors=120
+aka> status
+status: uptime_s=17 heap_int_free=36419 heap_psram_free=8580548 tasks=38 heap_int_largest=31744
+OK
+aka> 
+W (19317) airplay: decode errors=128
+W (19385) airplay: decode errors=136
+W (19445) airplay: decode errors=144
+W (19509) airplay: decode errors=152
+aka> 
+W (19573) airplay: decode errors=160
+W (19636) airplay: decode errors=168
+W (19700) airplay: decode errors=176
+aka> 
+W (19765) airplay: decode errors=184
+W (19829) airplay: decode errors=192
+W (19899) airplay: decode errors=200
+aka> 
+W (19956) airplay: decode errors=208
+W (20021) airplay: decode errors=216
+W (20084) airplay: decode errors=224
+aka> 
+W (20148) airplay: decode errors=232
+W (20212) airplay: decode errors=240
+W (20275) airplay: decode errors=248
+aka> 
+W (20339) airplay: decode errors=256
+W (20410) airplay: decode errors=264
+W (20469) airplay: decode errors=272
+aka> 
+W (20533) airplay: decode errors=280
+W (20594) airplay: decode errors=288
+W (20658) airplay: decode errors=296
+aka> 
+W (20723) airplay: decode errors=304
+W (20787) airplay: decode errors=312
+W (20850) airplay: decode errors=320
+aka> 
+W (20923) airplay: decode errors=328
+W (20978) airplay: decode errors=336
+W (21045) airplay: decode errors=344
+W (21106) airplay: decode errors=352
+aka> 
+W (21170) airplay: decode errors=360
+W (21239) airplay: decode errors=368
+W (21297) airplay: decode errors=376
+aka> 
+W (21361) airplay: decode errors=384
+W (21435) airplay: decode errors=392
+W (21489) airplay: decode errors=400
+aka> 
+W (21552) airplay: decode errors=408
+W (21616) airplay: decode errors=416
+W (21681) airplay: decode errors=424
+aka> 
+W (21744) airplay: decode errors=432
+W (21811) airplay: decode errors=440
+W (21872) airplay: decode errors=448
+aka> 
+W (21935) airplay: decode errors=456
+W (22001) airplay: decode errors=464
+W (22064) airplay: decode errors=472
+aka> 
+W (22127) airplay: decode errors=480
+W (22191) airplay: decode errors=488
+W (22255) airplay: decode errors=496
+aka> 
+W (22319) airplay: decode errors=504
+W (22382) airplay: decode errors=512
+W (22447) airplay: decode errors=520
+W (22510) airplay: decode errors=528
+aka> 
+W (22574) airplay: decode errors=536
+W (22638) airplay: decode errors=544
+W (22702) airplay: decode errors=552
+aka> 
+W (22767) airplay: decode errors=560
+W (22831) airplay: decode errors=568
+W (22893) airplay: decode errors=576
+aka> 
+W (22957) airplay: decode errors=584
+W (23021) airplay: decode errors=592
+W (23030) audio_rt: packets: rx=593 decrypt_failed=0 rejected=593 accepted=0 playing=0 encrypt=2 key_len=32 gates=0/0
+W (23085) airplay: decode errors=600
+aka> 
+W (23149) airplay: decode errors=608
+W (23212) airplay: decode errors=616
+W (23280) airplay: decode errors=624
+aka> 
+W (23340) airplay: decode errors=632
+W (23404) airplay: decode errors=640
+W (23468) airplay: decode errors=648
+aka> 
+W (23532) airplay: decode errors=656
+W (23597) airplay: decode errors=664
+W (23661) airplay: decode errors=672
+aka> 
+W (23723) airplay: decode errors=680
+W (23790) airplay: decode errors=688
+W (23852) airplay: decode errors=696
+aka> 
+W (23914) airplay: decode errors=704
+W (23979) airplay: decode errors=712
+W (24043) airplay: decode errors=720
+W (24106) airplay: decode errors=728
+aka> 
+W (24172) airplay: decode errors=736
+W (24234) airplay: decode errors=744
+W (24303) airplay: decode errors=752
+aka> status
+status: uptime_s=22 heap_int_free=36419 heap_psram_free=8580548 tasks=38 heap_int_largest=31744
+OK
+aka> 
+W (24364) airplay: decode errors=760
+W (24425) airplay: decode errors=768
+W (24490) airplay: decode errors=776
+aka> 
+W (24554) airplay: decode errors=784
+W (24618) airplay: decode errors=792
+W (24681) airplay: decode errors=800
+aka> 
+W (24746) airplay: decode errors=808
+W (24812) airplay: decode errors=816
+W (24873) airplay: decode errors=824
+aka> 
+W (24937) airplay: decode errors=832
+W (25000) airplay: decode errors=840
+W (25066) airplay: decode errors=848
+aka> 
+W (25130) airplay: decode errors=856
+W (25193) airplay: decode errors=864
+W (25257) airplay: decode errors=872
+aka> 
+W (25325) airplay: decode errors=880
+W (25384) airplay: decode errors=888
+W (25448) airplay: decode errors=896
+W (25511) airplay: decode errors=904
+aka> 
+W (25575) airplay: decode errors=912
+W (25639) airplay: decode errors=920
+W (25703) airplay: decode errors=928
+aka> 
+W (25768) airplay: decode errors=936
+W (25837) airplay: decode errors=944
+W (25894) airplay: decode errors=952
+aka> 
+W (25960) airplay: decode errors=960
+W (26023) airplay: decode errors=968
+W (26086) airplay: decode errors=976
+aka> 
+W (26150) airplay: decode errors=984
+W (26214) airplay: decode errors=992
+W (26278) airplay: decode errors=1000
+aka> 
+W (26342) airplay: decode errors=1008
+W (26405) airplay: decode errors=1016
+W (26472) airplay: decode errors=1024
+aka> 
+W (26534) airplay: decode errors=1032
+W (26598) airplay: decode errors=1040
+W (26662) airplay: decode errors=1048
+aka> 
+W (26725) airplay: decode errors=1056
+W (26788) airplay: decode errors=1064
+W (26862) airplay: decode errors=1072
+aka> 
+W (26916) airplay: decode errors=1080
+W (26984) airplay: decode errors=1088
+W (27045) airplay: decode errors=1096
+W (27108) airplay: decode errors=1104
+aka> 
+W (27171) airplay: decode errors=1112
+W (27235) airplay: decode errors=1120
+W (27299) airplay: decode errors=1128
+aka> 
+W (27374) airplay: decode errors=1136
+W (27427) airplay: decode errors=1144
+W (27491) airplay: decode errors=1152
+aka> 
+W (27554) airplay: decode errors=1160
+W (27619) airplay: decode errors=1168
+W (27683) airplay: decode errors=1176
+aka> 
+W (27747) airplay: decode errors=1184
+W (27810) airplay: decode errors=1192
+W (27874) airplay: decode errors=1200
+aka> 
+W (27938) airplay: decode errors=1208
+W (28002) airplay: decode errors=1216
+W (28036) audio_rt: packets: rx=627 decrypt_failed=0 rejected=627 accepted=0 playing=0 encrypt=2 key_len=32 gates=0/0
+I (28040) airplay: stats underruns=0 buffer_ms=150
+W (28066) airplay: decode errors=1224
+aka> 
+W (28130) airplay: decode errors=1232
+W (28193) airplay: decode errors=1240
+W (28259) airplay: decode errors=1248
+aka> 
+W (28321) airplay: decode errors=1256
+W (28385) airplay: decode errors=1264
+W (28449) airplay: decode errors=1272
+aka> 
+W (28513) airplay: decode errors=1280
+W (28577) airplay: decode errors=1288
+W (28640) airplay: decode errors=1296
+W (28707) airplay: decode errors=1304
+aka> 
+W (28770) airplay: decode errors=1312
+W (28832) airplay: decode errors=1320
+W (28896) airplay: decode errors=1328
+aka> 
+W (28960) airplay: decode errors=1336
+W (29024) airplay: decode errors=1344
+W (29088) airplay: decode errors=1352
+aka> 
+W (29151) airplay: decode errors=1360
+W (29217) airplay: decode errors=1368
+W (29279) airplay: decode errors=1376
+aka> status
+status: uptime_s=27 heap_int_free=36419 heap_psram_free=8576920 tasks=38 heap_int_largest=31744
+OK
+aka> 
+W (29342) airplay: decode errors=1384
+W (29407) airplay: decode errors=1392
+W (29470) airplay: decode errors=1400
+aka> 
+W (29534) airplay: decode errors=1408
+W (29600) airplay: decode errors=1416
+W (29667) airplay: decode errors=1424
+aka> 
+W (29728) airplay: decode errors=1432
+W (29791) airplay: decode errors=1440
+W (29853) airplay: decode errors=1448
+W (29917) airplay: decode errors=1456
+aka> 
+W (29982) airplay: decode errors=1464
+W (30044) airplay: decode errors=1472
+W (30112) airplay: decode errors=1480
+aka> 
+W (30172) airplay: decode errors=1488
+W (30241) airplay: decode errors=1496
+W (30302) airplay: decode errors=1504
+aka> 
+W (30365) airplay: decode errors=1512
+W (30428) airplay: decode errors=1520
+W (30494) airplay: decode errors=1528
+aka> 
+W (30555) airplay: decode errors=1536
+W (30620) airplay: decode errors=1544
+W (30684) airplay: decode errors=1552
+aka> 
+W (30751) airplay: decode errors=1560
+W (30811) airplay: decode errors=1568
+W (30875) airplay: decode errors=1576
+aka> 
+W (30939) airplay: decode errors=1584
+W (31003) airplay: decode errors=1592
+W (31066) airplay: decode errors=1600
+aka> 
+W (31131) airplay: decode errors=1608
+W (31195) airplay: decode errors=1616
+W (31266) airplay: decode errors=1624
+aka> 
+W (31324) airplay: decode errors=1632
+W (31387) airplay: decode errors=1640
+W (31450) airplay: decode errors=1648
+aka> 
+W (31534) airplay: decode errors=1656
+W (31578) airplay: decode errors=1664
+W (31642) airplay: decode errors=1672
+W (31706) airplay: decode errors=1680
+aka> 
+W (31776) airplay: decode errors=1688
+W (31833) airplay: decode errors=1696
+W (31899) airplay: decode errors=1704
+aka> 
+W (31960) airplay: decode errors=1712
+W (32025) airplay: decode errors=1720
+W (32090) airplay: decode errors=1728
+aka> 
+W (32152) airplay: decode errors=1736
+W (32216) airplay: decode errors=1744
+W (32289) airplay: decode errors=1752
+aka> 
+W (32344) airplay: decode errors=1760
+W (32408) airplay: decode errors=1768
+W (32473) airplay: decode errors=1776
+aka> 
+W (32536) airplay: decode errors=1784
+W (32599) airplay: decode errors=1792
+W (32663) airplay: decode errors=1800
+aka> 
+W (32727) airplay: decode errors=1808
+W (32791) airplay: decode errors=1816
+W (32855) airplay: decode errors=1824
+W (32918) airplay: decode errors=1832
+aka> 
+W (32985) airplay: decode errors=1840
+W (33038) audio_rt: packets: rx=627 decrypt_failed=0 rejected=627 accepted=0 playing=0 encrypt=2 key_len=32 gates=0/0
+W (33047) airplay: decode errors=1848
+W (33110) airplay: decode errors=1856
+aka> 
+W (33175) airplay: decode errors=1864
+W (33238) airplay: decode errors=1872
+W (33304) airplay: decode errors=1880
+aka> 
+W (33366) airplay: decode errors=1888
+W (33430) airplay: decode errors=1896
+W (33493) airplay: decode errors=1904
+aka> 
+W (33557) airplay: decode errors=1912
+W (33626) airplay: decode errors=1920
+W (33686) airplay: decode errors=1928
+aka> 
+W (33748) airplay: decode errors=1936
+W (33813) airplay: decode errors=1944
+W (33877) airplay: decode errors=1952
+aka> 
+W (33940) airplay: decode errors=1960
+W (34004) airplay: decode errors=1968
+W (34068) airplay: decode errors=1976
+aka> 
+W (34133) airplay: decode errors=1984
+W (34198) airplay: decode errors=1992
+W (34259) airplay: decode errors=2000
+aka> status
+status: uptime_s=32 heap_int_free=36419 heap_psram_free=8580548 tasks=38 heap_int_largest=31744
+OK
+aka> 
+W (34323) airplay: decode errors=2008
+W (34387) airplay: decode errors=2016
+W (34451) airplay: decode errors=2024
+W (34515) airplay: decode errors=2032
+aka> 
+W (34578) airplay: decode errors=2040
+W (34644) airplay: decode errors=2048
+W (34706) airplay: decode errors=2056
+aka> 
+W (34770) airplay: decode errors=2064
+W (34834) airplay: decode errors=2072
+W (34899) airplay: decode errors=2080
+aka> 
+W (34962) airplay: decode errors=2088
+W (35027) airplay: decode errors=2096
+W (35089) airplay: decode errors=2104
+aka> 
+W (35155) airplay: decode errors=2112
+W (35218) airplay: decode errors=2120
+W (35281) airplay: decode errors=2128
+aka> 
+W (35345) airplay: decode errors=2136
+W (35409) airplay: decode errors=2144
+W (35473) airplay: decode errors=2152
+aka> 
+W (35539) airplay: decode errors=2160
+W (35600) airplay: decode errors=2168
+W (35669) airplay: decode errors=2176
+aka> 
+W (35730) airplay: decode errors=2184
+W (35792) airplay: decode errors=2192
+W (35856) airplay: decode errors=2200
+aka> 
+W (35921) airplay: decode errors=2208
+W (35984) airplay: decode errors=2216
+W (36047) airplay: decode errors=2224
+W (36112) airplay: decode errors=2232
+aka> 
+W (36180) airplay: decode errors=2240
+W (36239) airplay: decode errors=2248
+W (36302) airplay: decode errors=2256
+aka> 
+W (36367) airplay: decode errors=2264
+W (36433) airplay: decode errors=2272
+W (36495) airplay: decode errors=2280
+aka> 
+W (36558) airplay: decode errors=2288
+W (36622) airplay: decode errors=2296
+W (36694) airplay: decode errors=2304
+aka> 
+W (36751) airplay: decode errors=2312
+W (36815) airplay: decode errors=2320
+W (36878) airplay: decode errors=2328
+aka> 
+W (36941) airplay: decode errors=2336
+W (37005) airplay: decode errors=2344
+W (37069) airplay: decode errors=2352
+aka> 
+W (37136) airplay: decode errors=2360
+W (37204) airplay: decode errors=2368
+W (37260) airplay: decode errors=2376
+aka> 
+W (37327) airplay: decode errors=2384
+W (37388) airplay: decode errors=2392
+W (37453) airplay: decode errors=2400
+W (37518) airplay: decode errors=2408
+aka> 
+W (37580) airplay: decode errors=2416
+W (37644) airplay: decode errors=2424
+W (37717) airplay: decode errors=2432
+aka> 
+W (37774) airplay: decode errors=2440
+W (37839) airplay: decode errors=2448
+W (37899) airplay: decode errors=2456
+aka> 
+W (37965) airplay: decode errors=2464
+W (38029) airplay: decode errors=2472
+I (38040) airplay: stats underruns=0 buffer_ms=157
+W (38043) audio_rt: packets: rx=627 decrypt_failed=0 rejected=627 accepted=0 playing=0 encrypt=2 key_len=32 gates=0/0
+W (38091) airplay: decode errors=2480
+aka> 
+W (38155) airplay: decode errors=2488
+W (38219) airplay: decode errors=2496
+W (38282) airplay: decode errors=2504
+aka> 
+W (38346) airplay: decode errors=2512
+W (38411) airplay: decode errors=2520
+W (38474) airplay: decode errors=2528
+aka> 
+W (38538) airplay: decode errors=2536
+W (38601) airplay: decode errors=2544
+W (38666) airplay: decode errors=2552
+aka> 
+W (38729) airplay: decode errors=2560
+W (38794) airplay: decode errors=2568
+W (38857) airplay: decode errors=2576
+aka> 
+W (38920) airplay: decode errors=2584
+W (38985) airplay: decode errors=2592
+W (39050) airplay: decode errors=2600
+W (39114) airplay: decode errors=2608
+aka> 
+W (39177) airplay: decode errors=2616
+W (39251) airplay: decode errors=2624
+W (39304) airplay: decode errors=2632
+aka> status
+status: uptime_s=37 heap_int_free=36419 heap_psram_free=8578716 tasks=38 heap_int_largest=31744
+OK
+aka> 
+W (39368) airplay: decode errors=2640
+W (39432) airplay: decode errors=2648
+W (39495) airplay: decode errors=2656
+aka> 
+W (39561) airplay: decode errors=2664
+W (39625) airplay: decode errors=2672
+W (39688) airplay: decode errors=2680
+aka> 
+W (39751) airplay: decode errors=2688
+W (39816) airplay: decode errors=2696
+W (39878) airplay: decode errors=2704
+aka> 
+W (39943) airplay: decode errors=2712
+W (40010) airplay: decode errors=2720
+W (40075) airplay: decode errors=2728
+aka> 
+W (40134) airplay: decode errors=2736
+W (40199) airplay: decode errors=2744
+W (40262) airplay: decode errors=2752
+aka> session
+session: src=AirPlay title= state=playing pos_ms=21767
+OK
+aka> 
+W (40325) airplay: decode errors=2760
+W (40389) airplay: decode errors=2768
+W (40454) airplay: decode errors=2776
+aka> 
+W (40518) airplay: decode errors=2784
+W (40583) airplay: decode errors=2792
+W (40645) airplay: decode errors=2800
+W (40709) airplay: decode errors=2808
+aka> 
+W (40772) airplay: decode errors=2816
+W (40836) airplay: decode errors=2824
+W (40900) airplay: decode errors=2832
+aka> 
+W (40965) airplay: decode errors=2840
+W (41028) airplay: decode errors=2848
+W (41097) airplay: decode errors=2856
+aka> 
+W (41157) airplay: decode errors=2864
+W (41220) airplay: decode errors=2872
+W (41284) airplay: decode errors=2880
+aka> mode set local
+W (41348) airplay: decode errors=2888
+W (41412) airplay: decode errors=2896
+I (42005) wifi:Set ps type: 1, coexist: 0
+
+I (42005) airplay: task stack free=7528
+I (42009) wifi:state: run -> init (0x0)
+I (42010) wifi:pm stop, total sleep time: 12109523 us / 39416613 us
+
+I (42010) wifi:<ba-del>idx:1, tid:0
+I (42010) wifi:<ba-del>idx:0, tid:7
+I (42025) wifi:flush txq
+I (42025) wifi:stop sw txq
+I (42025) wifi:lmac stop hw txq
+I (42028) wifi:Deinit lldesc rx mblock:4
+I (42030) wifi: off
+I (42082) mode: airplay -> local ok free_int=119531 free_psram=9559548 ms=757
+OK
+aka> status
+status: uptime_s=43 heap_int_free=111831 heap_psram_free=9559548 tasks=26 heap_int_largest=31744
+OK
+aka> wifi off
+OK
+aka> 
+I (67282) pm: state=display_off cpu_mhz=80
+aka> 
+I (71488) cs43131: power down
+aka> 
+--- pyatv (atv.py): exit 1:  293, in exchange
+    resp = await self.connection.send_and_receive(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "<worktree>/.job/pyatv/lib/python3.14/site-packages/pyatv/support/http.py", line 455, in send_and_receive
+    raise RuntimeError("not connected to remote")
+RuntimeError: not connected to remote
+
+>>> An error occurred, full stack trace above
+
+--- mDNS:
++;wlp4s0;IPv4;aka_walkman;AirPlay Remote Video;local
++;eno1;IPv4;aka_walkman;AirPlay Remote Video;local
+=;wlp4s0;IPv4;aka_walkman;AirPlay Remote Video;local;walkman.local;<ip>;7000
+=;eno1;IPv4;aka_walkman;AirPlay Remote Video;local;walkman.local;<ip>;7000
