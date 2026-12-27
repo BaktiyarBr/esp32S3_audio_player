@@ -46,7 +46,7 @@
 | 045 | Spotify Connect receiver (optional) | ready | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
 | 046 | iPhone media remote and notifications over BLE (AMS and ANCS) | ready | solo | waits for 023, 030: needs now-playing screen, BLE core |
 | 047 | Scrobbling to Last.fm and ListenBrainz | ready | solo | waits for 036: needs Wi-Fi |
-| 048 | Podcast and audiobook mode | ready | solo | waits for 011, 024: needs AAC/ALAC, browse screens |
+| 048 | Podcast and audiobook mode | done | solo | waits for 011, 024: needs AAC/ALAC, browse screens |
 | 049 | Lyrics display (.lrc and embedded) | done | solo | waits for 023: needs now-playing screen |
 | 050 | Alarm clock and sleep timer | ready | solo | waits for 027, 041: needs sleep states, HTTP source |
 | 051 | Headphone detect, automatic gain and per-headphone EQ profiles | ready | solo | waits for 025: needs settings registry |
