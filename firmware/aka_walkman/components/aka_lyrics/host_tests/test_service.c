@@ -139,8 +139,19 @@ static void test_a_cue_track_uses_the_times_of_its_file(void)
     fake_lyrics_play("a.flac", 2100, DURATION_MS);
 
     changed();
-
     TEST_ASSERT_NOT_NULL(strstr(report(), "text=Line 3\n"));
+
+    // The queue is cleared, or has moved on to a track that is not heard yet.
+    fake_lyrics.queue_current = -1;
+    step();
+    TEST_ASSERT_NOT_NULL(strstr(report(), "text=Line 3\n"));
+    fake_lyrics.queue_current = 0;
+    fake_lyrics.queue_entry.start_ms = 6000;
+    step();
+    TEST_ASSERT_NOT_NULL(strstr(report(), "text=Line 3\n"));
+
+    changed(); // now it is
+    TEST_ASSERT_NOT_NULL(strstr(report(), "text=Line 4\n"));
 }
 
 static void test_how_long_the_task_sleeps(void)
