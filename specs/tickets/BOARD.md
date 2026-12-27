@@ -35,7 +35,7 @@
 | 033 | USB audio device (DAC mode) for iPhone 15+ and computers | done | solo | waits for 031, 035: needs USB verdict, mode manager |
 | 035 | Runtime mode manager | done | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
 | 036 | Wi-Fi manager, setup portal, mDNS and time | done | solo | waits for 035: needs mode manager |
-| 037 | Web UI, file upload, OTA over Wi-Fi and WebDAV share | ready | solo | waits for 029, 036: needs OTA, Wi-Fi |
+| 037 | Web UI, file upload, OTA over Wi-Fi and WebDAV share | done | solo | waits for 029, 036: needs OTA, Wi-Fi |
 | 038 | AirPlay receiver (iPhone audio sink over Wi-Fi) | ready | solo | waits for 023, 036: needs now-playing screen, Wi-Fi |
 | 039 | Multi-room playback (AirPlay 2 groups with PTP timing) | ready | solo | waits for 038: needs AirPlay |
 | 040 | DLNA/UPnP media renderer | ready | solo | waits for 041: needs HTTP source |

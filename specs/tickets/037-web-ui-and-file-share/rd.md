@@ -1,6 +1,6 @@
 # 037: Web UI, file upload, OTA over Wi-Fi and WebDAV share
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 An HTTP server in network and setup modes serving a web UI from the assets partition: settings, EQ, library upload, firmware update and system info; plus a WebDAV server so the iPhone Files app and desktops can copy music to the SD card.
