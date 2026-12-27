@@ -23,4 +23,5 @@ list(APPEND AKA_TEST_LIBS m
     "-Wl,--wrap=cs43131_write"
     "-Wl,--wrap=cs43131_read"
     "-Wl,--wrap=aka_cs43131_power_down"
-    "-Wl,--wrap=aka_cs43131_port_write")
+    "-Wl,--wrap=aka_cs43131_port_write"
+    "-Wl,--wrap=aka_cs43131_port_set_reset")

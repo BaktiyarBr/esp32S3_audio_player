@@ -31,10 +31,13 @@ esp_err_t __real_aka_pm_dac_up(void);
 esp_err_t __wrap_aka_pm_dac_up(void);
 esp_err_t __real_aka_cs43131_power_down(void);
 esp_err_t __wrap_aka_cs43131_power_down(void);
+esp_err_t __real_aka_cs43131_port_set_reset(bool asserted);
+esp_err_t __wrap_aka_cs43131_port_set_reset(bool asserted);
 
 static const char *TAG = "hp";
 
 static atomic_bool plugged;
+static atomic_uint power_ups;
 static _Thread_local bool idle_down; // this task is in aka_pm's power-down
 static bool parked;                  // behind the DAC lock
 static uint8_t detect_setup;         // CS_REG_HP_DETECT while parked
@@ -138,6 +141,20 @@ esp_err_t aka_hp_standby_off(void)
     parked = false;
     aka_cs43131_port_unlock();
     return err;
+}
+
+unsigned aka_hp_standby_power_ups(void)
+{
+    return atomic_load(&power_ups);
+}
+
+// The driver releases the reset in every power-up, and only there.
+esp_err_t __wrap_aka_cs43131_port_set_reset(bool asserted)
+{
+    if (!asserted) {
+        atomic_fetch_add(&power_ups, 1);
+    }
+    return __real_aka_cs43131_port_set_reset(asserted);
 }
 
 esp_err_t __wrap_aka_cs43131_power_down(void)

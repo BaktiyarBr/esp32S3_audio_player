@@ -20,6 +20,7 @@ static struct {
     aka_cs43131_gain_t gain;
     int volume;
     int volume_writes;
+    unsigned power_ups;
     bool auto_gain;
     aka_cs43131_gain_t manual;
     bool playing;
@@ -66,6 +67,8 @@ aka_hp_read_t aka_hp_port_read(void)
 }
 
 bool aka_hp_port_waking(void) { return fake.waking; }
+unsigned aka_hp_port_power_ups(void) { return fake.power_ups; }
+
 void aka_hp_port_lift(void)
 {
     TEST_ASSERT_TRUE_MESSAGE(fake.volume <= VOL_SAFE || fake.same_headphones,
@@ -872,6 +875,23 @@ static void test_a_stall_unproves_the_plug_until_it_is_measured(void)
     TEST_ASSERT_FALSE(hp.unproven);
 }
 
+// An audio restart after a fault: off and on again with no poll in between.
+static void test_a_power_up_that_was_not_seen_is_measured(void)
+{
+    plug();
+    run(2000);
+    fake.volume = VOL_MINUS_10_DB;
+    fake.same_headphones = true;
+    fake.calls = 0;
+    fake.power_ups++;
+    run(2000);
+    TEST_ASSERT_EQUAL(2, fake.calls);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_MINUS_10_DB, fake.volume);
+    run(2000);
+    TEST_ASSERT_EQUAL(2, fake.calls); // once
+}
+
 static void test_wake_with_auto_off_keeps_the_gain_picked_by_hand(void)
 {
     fake.auto_gain = false;
@@ -953,6 +973,7 @@ int main(void)
     RUN_TEST(test_wake_waits_for_a_slow_plug);
     RUN_TEST(test_the_wake_after_a_missed_one_measures_again);
     RUN_TEST(test_a_stall_unproves_the_plug_until_it_is_measured);
+    RUN_TEST(test_a_power_up_that_was_not_seen_is_measured);
     RUN_TEST(test_new_headphones_get_the_volume_written_even_when_low);
     RUN_TEST(test_auto_off_never_leaves_an_unchosen_gain);
     return UNITY_END();

@@ -18,6 +18,8 @@ typedef enum {
 aka_hp_read_t aka_hp_port_read(void);
 // The DAC is waking and whoever wants sound is waiting for aka_hp_logic_wake().
 bool aka_hp_port_waking(void);
+// How often the DAC has been powered up, seen from outside or not.
+unsigned aka_hp_port_power_ups(void);
 // aka_hp_gate_lift(): only for a plug just measured or proven the same.
 void aka_hp_port_lift(void);
 // Whether that happened; true once.

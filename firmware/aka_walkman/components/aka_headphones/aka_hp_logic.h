@@ -28,6 +28,7 @@ typedef struct {
     aka_cs43131_gain_t auto_gain; // what Auto picked for it
     aka_cs43131_gain_t given; // to it: the gain its volume was last set for
     bool dac_was_off;   // the DAC lost power since the last poll
+    unsigned power_ups; // of the DAC, as far as they are dealt with
     bool recheck;       // the same plug is measured again after that
     bool unchecked;     // a wake went on without a look: measure at the next one
     bool unproven;      // not watched all along: no standby until measured again

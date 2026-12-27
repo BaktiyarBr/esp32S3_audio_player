@@ -148,6 +148,7 @@ bool aka_hp_port_gain_now(aka_cs43131_gain_t *out)
 }
 esp_err_t aka_hp_port_set_gain(aka_cs43131_gain_t gain) { return aka_cs43131_set_gain(gain); }
 void aka_hp_port_lift(void) { aka_hp_gate_lift(); }
+unsigned aka_hp_port_power_ups(void) { return aka_hp_standby_power_ups(); }
 int aka_hp_port_start_volume(void) { return VOL_SAFE; }
 // The player's scale stands for half dB steps here.
 int aka_hp_port_volume(void) { return VOL_SAFE + (int)((world.volume_db - VOL_SAFE_DB) * 2.0f); }
@@ -369,6 +370,34 @@ static void dac_off_on(void)
     }
 }
 
+// An audio restart after a fault: down and up at once, the levels put back,
+// and whatever played goes on. No poll sees the DAC off.
+static void restart(void)
+{
+    if (!cs43131_state.on) {
+        return;
+    }
+    const bool playing = audible();
+    const float db = -(float)cs43131_state.volume_steps / 2.0f;
+    const aka_cs43131_gain_t gain = cs43131_state.gain;
+    (void)__wrap_aka_cs43131_power_down();
+    world.proven = world.jack != 0 && world.jack == world.measured;
+    (void)aka_cs43131_init();
+    set_chip();
+    (void)aka_cs43131_set_volume_db(db);
+    (void)aka_cs43131_set_gain(gain);
+    if (playing) {
+        (void)aka_cs43131_mute(false);
+    }
+}
+
+// Whether the chip has what was asked for: nothing is held down.
+static bool at_its_level(void)
+{
+    return fake_register(CS_REG_PCM_VOL_A) == cs43131_state.volume_steps &&
+           fake_register(CS_REG_HP_OUTPUT) >> 4 == (int)cs43131_state.gain;
+}
+
 static const struct {
     const char *name;
     void (*run)(void);
@@ -383,6 +412,7 @@ static const struct {
     {"high", high_gain},      {"measure", hp_measure},
     {"setting", settings_changed}, {"dsd", dsd},
     {"off-on", dac_off_on},
+    {"restart", restart},
 };
 
 static unsigned draw(unsigned below)
@@ -442,6 +472,24 @@ static void test_a_measured_plug_gets_its_level_back_and_a_swapped_one_does_not(
     TEST_ASSERT_FALSE_MESSAGE(above_cap(), "a late command got through");
 }
 
+static void test_a_restart_under_sound_gets_its_level_back(void)
+{
+    boot(1);
+    unplug();
+    swap(250.0f);
+    settle();
+    loud_volume();
+    play();
+    TEST_ASSERT_TRUE(audible() && above_cap());
+    restart();
+    TEST_ASSERT_TRUE(audible());
+    TEST_ASSERT_FALSE(above_cap()); // the power-up closed the gate
+    settle();
+    settle();
+    TEST_ASSERT_TRUE_MESSAGE(at_its_level(), "stuck low after a restart");
+    TEST_ASSERT_TRUE(above_cap());
+}
+
 static void test_events_in_any_order_never_pass_the_cap_without_proof(void)
 {
     static const unsigned COUNT = sizeof(EVENT) / sizeof(EVENT[0]);
@@ -458,6 +506,16 @@ static void test_events_in_any_order_never_pass_the_cap_without_proof(void)
             quiet_unproven += audible() && !world.proven;
         }
         world.abandoned = false;
+        // And never stuck: a plug that is in and was not given up on has its
+        // level back once the task has had a few polls.
+        note("end:");
+        world.polled_lately = true;
+        settle();
+        settle();
+        if (cs43131_state.on && world.jack != 0 && !hp.unchecked) {
+            TEST_ASSERT_TRUE_MESSAGE(at_its_level(), history);
+        }
+        check();
     }
     // Both sides of the rule were really visited.
     TEST_ASSERT_GREATER_THAN_UINT(1000, loud);
@@ -468,6 +526,7 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_a_measured_plug_gets_its_level_back_and_a_swapped_one_does_not);
+    RUN_TEST(test_a_restart_under_sound_gets_its_level_back);
     RUN_TEST(test_events_in_any_order_never_pass_the_cap_without_proof);
     return UNITY_END();
 }

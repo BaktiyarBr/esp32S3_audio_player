@@ -11,6 +11,7 @@
 #include "aka_hp_gate.h"
 #include "aka_hp_port.h"
 #include "aka_hp_port_idf.h"
+#include "aka_hp_standby.h"
 #include "aka_hp_wake.h"
 #include "aka_player.h"
 #include "aka_session.h"
@@ -60,6 +61,11 @@ static cs43131_state_t dac_now(void)
 bool aka_hp_port_waking(void)
 {
     return aka_hp_task_waking();
+}
+
+unsigned aka_hp_port_power_ups(void)
+{
+    return aka_hp_standby_power_ups();
 }
 
 void aka_hp_port_lift(void)

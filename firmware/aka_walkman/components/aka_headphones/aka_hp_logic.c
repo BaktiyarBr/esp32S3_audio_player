@@ -301,6 +301,13 @@ static void poll_plugged(aka_hp_logic_t *hp, aka_hp_read_t read, uint32_t now_ms
     }
 }
 
+// A power-up that a wake deals with is no news to the next poll.
+static void powered_up_known(aka_hp_logic_t *hp)
+{
+    hp->dac_was_off = false;
+    hp->power_ups = aka_hp_port_power_ups();
+}
+
 // The DAC lost power: the headphones may have been changed meanwhile.
 static void dac_is_back(aka_hp_logic_t *hp, uint32_t now_ms)
 {
@@ -351,7 +358,7 @@ static void keep_plug(aka_hp_logic_t *hp)
 // The playback is waiting for this: nothing is paused or resumed here.
 void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms)
 {
-    hp->dac_was_off = false;
+    powered_up_known(hp);
     hp->owes_resume = false; // whoever woke the DAC decides what plays
     if (same_plug && hp->state == AKA_HP_IN && !hp->unchecked) {
         keep_plug(hp);
@@ -387,7 +394,7 @@ void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms)
 // as dealt with, at low gain, until the next wake or plug-in measures it.
 void aka_hp_logic_wake_missed(aka_hp_logic_t *hp, uint32_t now_ms)
 {
-    hp->dac_was_off = false;
+    powered_up_known(hp);
     hp->owes_resume = false;
     hp->given = AKA_CS43131_GAIN_LOW;
     set_gain(AKA_CS43131_GAIN_LOW);
@@ -425,6 +432,11 @@ void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms)
     // Before anything that pauses: sound may be running since that wake.
     if (aka_hp_logic_catch_up(hp, now_ms)) {
         return;
+    }
+    // Off and on again between two polls: as if it had been seen off.
+    if (aka_hp_port_power_ups() != hp->power_ups) {
+        hp->power_ups = aka_hp_port_power_ups();
+        hp->dac_was_off = true;
     }
     if (read == AKA_HP_READ_OFF) {
         if (!hp->dac_was_off) {

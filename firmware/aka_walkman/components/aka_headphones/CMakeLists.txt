@@ -36,4 +36,5 @@ target_link_libraries(${COMPONENT_LIB} INTERFACE
     "-Wl,--wrap=aka_player_pause"
     "-Wl,--wrap=aka_pm_dac_down"
     "-Wl,--wrap=aka_pm_dac_up"
-    "-Wl,--wrap=aka_cs43131_power_down")
+    "-Wl,--wrap=aka_cs43131_power_down"
+    "-Wl,--wrap=aka_cs43131_port_set_reset")

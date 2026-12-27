@@ -21,6 +21,7 @@ The headphones component reaches into other components with `--wrap` (listed in 
 - aka_hp_wraps.c: `aka_audio_set_process` (profile preamp ahead of the equaliser), `aka_player_pause` (a pause by the user is not undone)
 - aka_hp_dsd.c: `cs43131_write_list` (preamp on DSD, and the level gate on register lists)
 - aka_hp_gate.c: `cs43131_write` (the level gate on single registers)
+- aka_hp_standby.c also wraps `aka_cs43131_port_set_reset` (counts the DAC's power-ups)
 - aka_hp_standby.c, wake from power saving: `aka_pm_dac_down`, `aka_pm_dac_up`, `aka_cs43131_power_down`
 
 aka_hp_standby.c, aka_hp_dsd.c and aka_hp_port_idf.c also include private headers of aka_cs43131, aka_hp_standby.c one of aka_pm and aka_hp_task.c one of aka_settings.
@@ -37,7 +38,8 @@ The gate itself had no way round it. Read from the code, not reproduced:
 
 - Loud, very narrow, in the proof of "same plug": headphones unplugged and others plugged in during the last 0.9 s before the standby starts are taken for the same ones, because the standby discards the DAC's unplug flag (aka_hp_standby.c).
 - Loud, needs a failing I2C write: if the volume cannot be lowered for new headphones, the gain asked for is still noted as given, and a later wake with the same plug restores the old volume (aka_hp_logic.c).
-- Quiet: an audio restart after a fault, or `dac off` and `dac on` within 250 ms, powers the DAC up without the headphones task seeing it off. The level then stays at gain low and -30 dB, while the menu shows the old values, until a replug, `hp measure` or an idle power-down.
+- Fixed since: an audio restart after a fault, or a quick `dac off` and `dac on`, left the level at gain low and -30 dB. The task now counts power-ups and measures the plug again.
+- As before the gate: a plug measured again after `dac off` or a fault keeps its volume if the impedance agrees, so headphones of the same impedance swapped while the DAC was off pass as the same.
 - Under a wake that was given up on, a profile change can remove preamp attenuation from running sound; it stays under the gate.
 - While the gate holds, `hp status` and the menu report the gain asked for, not the low gain on the chip.
 - host_tests/test_gate.c checks that nothing gets too loud, not that a measured plug gets its level back.
