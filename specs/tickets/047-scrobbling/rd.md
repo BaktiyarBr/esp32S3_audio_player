@@ -1,6 +1,6 @@
 # 047: Scrobbling to Last.fm and ListenBrainz
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Record what was played and submit it to Last.fm or ListenBrainz when Wi-Fi is available, queueing submissions offline.
