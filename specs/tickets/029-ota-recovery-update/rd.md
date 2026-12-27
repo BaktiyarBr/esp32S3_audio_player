@@ -1,6 +1,6 @@
 # 029: OTA update, recovery app and SD card update
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Dual-slot firmware update with signature verification and rollback, a small recovery app, and update from an image file on the SD card.
