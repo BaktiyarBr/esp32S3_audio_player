@@ -12,8 +12,8 @@
 
 #include "aka_msc_bot.h"
 #include "aka_msc_card.h"
+#include "aka_msc_pipe.h"
 #include "aka_msc_session.h"
-#include "aka_msc_split.h"
 #include "aka_msc_usb.h"
 #include "aka_ui.h"
 #include "class/msc/msc.h"
@@ -71,13 +71,15 @@ static void (*on_ejected)(void);
 static aka_msc_bot_t bot;
 static uint8_t ep_in;
 static uint8_t ep_out;
-static aka_msc_split_t split_in; // the rest of the transfer under way, per direction
-static aka_msc_split_t split_out;
+static aka_msc_pipe_t transfers; // between the bot and the two endpoints
 
 // ---------------- the card and the endpoints for aka_msc_bot.c ----------------
 
-static void queue_transfer(uint8_t endpoint, uint8_t *data, uint32_t bytes)
+// One piece, as aka_msc_pipe.c asks for it.
+static bool queue_transfer(void *ctx, bool in, uint8_t *data, uint32_t bytes)
 {
+    (void)ctx;
+    const uint8_t endpoint = in ? ep_in : ep_out;
 #if TUSB_VERSION_MINOR >= 21
     const bool queued = usbd_edpt_xfer(RHPORT, endpoint, data, (uint16_t)bytes, false);
 #else
@@ -86,30 +88,33 @@ static void queue_transfer(uint8_t endpoint, uint8_t *data, uint32_t bytes)
     if (!queued) {
         ESP_LOGE(TAG, "transfer not queued ep=0x%02x bytes=%u", endpoint, (unsigned)bytes);
     }
+    return queued;
 }
 
 static void op_receive(void *ctx, uint8_t *data, uint32_t bytes)
 {
     (void)ctx;
-    queue_transfer(ep_out, data, aka_msc_split_start(&split_out, data, bytes));
+    aka_msc_pipe_queue(&transfers, false, data, bytes);
 }
 
 static void op_send(void *ctx, uint8_t *data, uint32_t bytes)
 {
     (void)ctx;
-    queue_transfer(ep_in, data, aka_msc_split_start(&split_in, data, bytes));
+    aka_msc_pipe_queue(&transfers, true, data, bytes);
 }
 
 static void op_stall(void *ctx, bool in)
 {
     (void)ctx;
     usbd_edpt_stall(RHPORT, in ? ep_in : ep_out);
+    aka_msc_pipe_stalled(&transfers, in);
 }
 
 static bool op_out_idle(void *ctx)
 {
     (void)ctx;
-    return usbd_edpt_ready(RHPORT, ep_out);
+    // TinyUSB says ready after any clear-halt, also with a receive still armed.
+    return usbd_edpt_ready(RHPORT, ep_out) && !aka_msc_pipe_out_armed(&transfers);
 }
 
 static bool op_present(void *ctx)
@@ -148,13 +153,6 @@ static const aka_msc_bot_ops_t BOT_OPS = {
     .ejected = op_ejected,
 };
 
-// A reset ends what was under way: its pieces are not carried on.
-static void forget_transfers(void)
-{
-    split_in = (aka_msc_split_t){0};
-    split_out = (aka_msc_split_t){0};
-}
-
 // ---------------- the class driver ----------------
 
 static void driver_init(void) {}
@@ -167,7 +165,7 @@ static bool driver_deinit(void)
 static void driver_reset(uint8_t rhport)
 {
     (void)rhport;
-    forget_transfers();
+    aka_msc_pipe_bus_reset(&transfers);
     aka_msc_bot_reset(&bot);
 }
 
@@ -196,13 +194,18 @@ static bool driver_control(uint8_t rhport, uint8_t stage, const tusb_control_req
             && request->wValue == TUSB_REQ_FEATURE_EDPT_HALT) {
             aka_msc_bot_halt_cleared(&bot, tu_u16_low(request->wIndex) == ep_in);
         }
+        if (request->bmRequestType_bit.recipient == TUSB_REQ_RCPT_ENDPOINT
+            && request->bRequest == TUSB_REQ_SET_FEATURE
+            && request->wValue == TUSB_REQ_FEATURE_EDPT_HALT) {
+            aka_msc_pipe_stalled(&transfers, tu_u16_low(request->wIndex) == ep_in);
+        }
         return true;
     }
     if (request->bmRequestType_bit.type != TUSB_REQ_TYPE_CLASS) {
         return false;
     }
     if (request->bRequest == MSC_REQUEST_RESET && request->wLength == 0) {
-        forget_transfers();
+        aka_msc_pipe_class_reset(&transfers);
         aka_msc_bot_reset(&bot);
         return tud_control_status(rhport, request);
     }
@@ -217,15 +220,7 @@ static bool driver_xfer(uint8_t rhport, uint8_t endpoint, xfer_result_t result, 
 {
     (void)rhport;
     (void)result;
-    const bool in = endpoint == ep_in;
-    uint8_t *data = NULL;
-    uint32_t size = 0;
-    uint32_t total = 0;
-    if (aka_msc_split_next(in ? &split_in : &split_out, bytes, &data, &size, &total)) {
-        queue_transfer(endpoint, data, size);
-    } else {
-        aka_msc_bot_done(&bot, in, total);
-    }
+    aka_msc_pipe_done(&transfers, endpoint == ep_in, bytes);
     return true;
 }
 
@@ -432,6 +427,7 @@ esp_err_t aka_msc_usb_start(uint32_t sectors, void (*ejected)(void))
     }
     on_ejected = ejected;
     aka_msc_bot_init(&bot, &BOT_OPS, NULL, buffer, BUFFER_BYTES, sectors);
+    aka_msc_pipe_init(&transfers, queue_transfer, NULL, &bot, buffer);
     const esp_err_t err = phy_take();
     if (err != ESP_OK) {
         heap_caps_free(buffer);

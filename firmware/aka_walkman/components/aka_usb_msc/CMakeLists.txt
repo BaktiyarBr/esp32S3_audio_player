@@ -6,6 +6,7 @@ if(CONFIG_AKA_USB_MSC)
         aka_msc_dirty.c
         aka_msc_guard.c
         aka_msc_mode.c
+        aka_msc_pipe.c
         aka_msc_pm.c
         aka_msc_screen.c
         aka_msc_session.c
