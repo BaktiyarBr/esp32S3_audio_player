@@ -1,6 +1,7 @@
 // The equaliser behind the real engine: a change made while nothing sounds is
 // there from the first frame, one made during sound ramps.
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "aka_dsp_priv.h"
@@ -11,7 +12,7 @@
 
 #define BLOCK AUDIO_BLOCK_FRAMES
 #define FRAMES 9600
-#define KEPT 16384
+#define KEPT 32768
 
 static int32_t source[FRAMES * 2];
 static int32_t tapped[KEPT * 2];
@@ -187,6 +188,46 @@ static void test_a_change_during_sound_still_ramps(void)
     TEST_ASSERT_EQUAL(ESP_OK, aka_audio_close());
 }
 
+// A Bass+ track at 192 kHz; `next` is set after four blocks.
+static void play_switching(aka_dsp_preset_t next)
+{
+    boot();
+    tapped_frames = 0;
+    aka_dsp_set_eq_preset(AKA_DSP_PRESET_BASS);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_add_tap(tap, NULL));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_open(192000, 32, 2, 0));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_write(source, FRAMES, 0));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_write(source, FRAMES, 0)); // 100 ms: it starts
+    fake_step(4);
+    aka_dsp_set_eq_preset(next);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_close());
+    TEST_ASSERT_EQUAL(ESP_OK, aka_audio_remove_tap(tap, NULL));
+}
+
+// The largest difference from `other` over the left samples of `n` frames.
+static int64_t apart(const int32_t *other, size_t from, size_t n)
+{
+    int64_t most = 0;
+    for (size_t i = from; i < from + n; i++) {
+        const int64_t diff = llabs((int64_t)tapped[2 * i] - other[2 * i]);
+        most = diff > most ? diff : most;
+    }
+    return most;
+}
+
+// The first frames after the change are still those of the old preset.
+static void test_a_preset_change_during_sound_still_ramps(void)
+{
+    static int32_t unchanged[KEPT * 2];
+    play_switching(AKA_DSP_PRESET_BASS);
+    memcpy(unchanged, tapped, sizeof(unchanged));
+    play_switching(AKA_DSP_PRESET_VOCAL);
+    const size_t at = 4 * BLOCK;
+    const int64_t after_the_ramp = apart(unchanged, at + 4 * BLOCK, 4 * BLOCK);
+    TEST_ASSERT_TRUE(after_the_ramp > 0);
+    TEST_ASSERT_TRUE(apart(unchanged, at, 16) < after_the_ramp / 20);
+}
+
 // The CRC of a Bass+ track with a pause in it; `rg` is set during the pause.
 static uint32_t play_with_a_pause(aka_dsp_rg_mode_t rg)
 {
@@ -222,6 +263,7 @@ int main(void)
     RUN_TEST(test_eq_off_while_paused_is_exact_on_resume);
     RUN_TEST(test_a_ramp_cut_off_by_the_end_is_over_at_the_next_start);
     RUN_TEST(test_a_change_during_sound_still_ramps);
+    RUN_TEST(test_a_preset_change_during_sound_still_ramps);
     RUN_TEST(test_a_pause_leaves_the_filters_as_they_are);
     return UNITY_END();
 }

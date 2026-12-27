@@ -137,17 +137,32 @@ unsigned aka_dsp_cpu_pct(void)
     return atomic_load(&cpu_pct);
 }
 
+// A change of ReplayGain counts as one too; it must not touch the filters.
+static bool filters_have(const aka_dsp_shared_t *now)
+{
+    if (now->eq_active != eq.filters.running || eq.filters.stopping) {
+        return false;
+    }
+    for (size_t i = 0; now->eq_active && i < AKA_DSP_BANDS; i++) {
+        if (memcmp(&now->coefs[i], &eq.filters.section[i].target, sizeof(now->coefs[i])) != 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static void follow_settings(const aka_dsp_shared_t *now)
 {
     const bool restart = now->eq_restarts != eq.restarts;
     // After silence a ramp would only put the old setting on the new sound.
     const bool at_once = restart || aka_audio_block_fades_in();
     const bool cut_off = at_once && eq.filters.ramp_left > 0; // a ramp from before
-    if (!restart && now->eq_changes == eq.changes && !cut_off) {
+    const bool changed = now->eq_changes != eq.changes && !filters_have(now);
+    eq.changes = now->eq_changes;
+    if (!restart && !changed && !cut_off) {
         return;
     }
     eq.restarts = now->eq_restarts;
-    eq.changes = now->eq_changes;
     if (restart) { // the figures of another rate say nothing
         eq.busy_us = 0;
         eq.frames = 0;

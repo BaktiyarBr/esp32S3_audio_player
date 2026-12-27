@@ -46,7 +46,6 @@ static void bands_in_use(aka_dsp_band_t bands[AKA_DSP_BANDS])
 // Works out the filters for `next` and hands it to the hooks. Lock held.
 static void publish(aka_dsp_shared_t *next)
 {
-    const aka_dsp_shared_t before = *next;
     aka_dsp_band_t bands[AKA_DSP_BANDS];
     bands_in_use(bands);
     const bool wanted = !settings.eq_off && !aka_dsp_eq_flat(bands);
@@ -55,9 +54,7 @@ static void publish(aka_dsp_shared_t *next)
     for (size_t i = 0; next->eq_active && i < AKA_DSP_BANDS; i++) {
         next->coefs[i] = aka_dsp_eq_design(&bands[i], next->rate);
     }
-    const bool same_eq = next->eq_active == before.eq_active
-                         && memcmp(next->coefs, before.coefs, sizeof(next->coefs)) == 0;
-    next->eq_changes += same_eq ? 0 : 1; // not for a change of ReplayGain
+    next->eq_changes++;
     next->rg_mode = settings.rg_mode;
     next->rg_preamp_db = settings.rg_preamp_db;
 
