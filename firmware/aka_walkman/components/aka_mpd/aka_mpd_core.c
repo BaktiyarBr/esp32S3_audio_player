@@ -247,8 +247,38 @@ static void toggle(void)
     }
 }
 
+// A wish to hear something: it may take the screens and the player. The other
+// wishes only change the server.
+static bool claims_sound(aka_mpd_op_t op)
+{
+    switch (op) {
+    case AKA_MPD_OP_PLAY:
+    case AKA_MPD_OP_PLAY_POS:
+    case AKA_MPD_OP_PLAY_ID:
+    case AKA_MPD_OP_TOGGLE:
+    case AKA_MPD_OP_NEXT:
+    case AKA_MPD_OP_PREV:
+    case AKA_MPD_OP_PLAY_URI:
+    case AKA_MPD_OP_PLAY_ALBUM:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Choosing something else while the player is held: what is buffered is old,
+// and the pause is over. The stream starts again.
+static void release_held(aka_mpd_op_t op)
+{
+    const bool goes_on = op == AKA_MPD_OP_PLAY || op == AKA_MPD_OP_TOGGLE;
+    if (aka_mpd_core->held && claims_sound(op) && !goes_on) {
+        aka_mpd_audio_drop();
+    }
+}
+
 static void execute(const aka_mpd_cmd_t *command)
 {
+    release_held(command->op);
     switch (command->op) {
     case AKA_MPD_OP_PLAY: play(); break;
     case AKA_MPD_OP_TOGGLE: toggle(); break;
@@ -401,6 +431,10 @@ static void open_connection(const char *host, uint16_t port, const char *passwor
         no_connection(core->conn.error);
     } else if (result != AKA_MPD_OK) {
         no_connection("no connection");
+    } else if (aka_mpd_conn_run(&core->conn, "status\n", NULL, NULL) != AKA_MPD_OK) {
+        // Without a password that it wants, a server greets and refuses all.
+        no_connection(core->conn.error[0] != '\0' ? core->conn.error : "no connection");
+        aka_mpd_conn_close(&core->conn);
     } else {
         ESP_LOGI(TAG, "connected version=%s", core->conn.version);
         refresh();
@@ -408,8 +442,6 @@ static void open_connection(const char *host, uint16_t port, const char *passwor
             core->tries = 0;
             core->toasted = false;
             core->announced = core->announced || !quiet;
-        } else {
-            aka_mpd_conn_close(&core->conn); // it takes no command from us
         }
     }
 }
@@ -532,17 +564,24 @@ void aka_mpd_core_command(const aka_mpd_cmd_t *command)
     case AKA_MPD_OP_STREAM_CHANGED:
         stream_changed();
         break;
+    case AKA_MPD_OP_WAKE:
+        wake(true);
+        break;
     case AKA_MPD_OP_BROWSE:
         wake(true);
         keep(&core->browse, &core->has_browse, command);
         serve();
         break;
-    default:
-        wake(false);
-        quiet = false;
-        core->announced = true;
+    default: {
+        const bool claims = claims_sound(command->op);
+        wake(!claims);
+        if (claims) {
+            quiet = false;
+            core->announced = true;
+        }
         keep(&core->wish, &core->has_wish, command);
         serve();
         break;
+    }
     }
 }

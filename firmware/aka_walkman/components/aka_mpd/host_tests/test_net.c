@@ -35,6 +35,11 @@ uint32_t aka_mpd_port_now_ms(void)
     return (uint32_t)(now.tv_sec * 1000 + now.tv_nsec / 1000000);
 }
 
+bool aka_mpd_port_quitting(void)
+{
+    return false;
+}
+
 // Starts the fake server and reads its port.
 static void start_fake(void)
 {

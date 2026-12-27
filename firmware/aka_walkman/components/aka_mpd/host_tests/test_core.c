@@ -237,6 +237,7 @@ const char *aka_stream_error_text(aka_stream_error_t error)
 // ---------------- the fake port ----------------
 
 uint32_t aka_mpd_port_now_ms(void) { return fake.now; }
+bool aka_mpd_port_quitting(void) { return false; }
 void *aka_mpd_port_alloc(size_t bytes) { return malloc(bytes); }
 void aka_mpd_port_free(void *memory) { free(memory); }
 void aka_mpd_port_wifi(bool wanted) { fake.wifi_wanted = wanted; }
@@ -675,6 +676,57 @@ static void test_a_changed_setting_is_taken_up(void)
     TEST_ASSERT_TRUE(fake.view.connected);
 }
 
+// A server that wants a password which is not set: told once, not every 10 s.
+static void test_a_missing_password_is_told_once(void)
+{
+    snprintf(fake.password, sizeof(fake.password), "needed");
+    start("stop");
+    TEST_ASSERT_FALSE(fake.view.connected);
+    TEST_ASSERT_EQUAL_STRING("MPD: you don't have permission", fake.toast);
+    fake.toast[0] = '\0';
+    step_after(AKA_MPD_RETRY_MS);
+    step_after(AKA_MPD_RETRY_MS);
+    TEST_ASSERT_EQUAL(3, fake.connects);
+    TEST_ASSERT_EQUAL_STRING("", fake.toast);
+}
+
+// After another source took the player, changing the queue or looking at the
+// server leaves that source alone.
+static void test_only_a_wish_to_hear_takes_the_player_back(void)
+{
+    start("stop");
+    fake.busy = true;
+    command(AKA_MPD_OP_PLAYER_STARTED, 0);
+    TEST_ASSERT_FALSE(aka_mpd_core_awake());
+    command(AKA_MPD_OP_CLEAR, 0);
+    step_after(100);
+    TEST_ASSERT_TRUE(fake.view.connected);
+    TEST_ASSERT_FALSE(fake.session_on);
+    changed("play"); // another client
+    step_after(100);
+    step_after(100);
+    TEST_ASSERT_EQUAL(0, fake.opens);
+    TEST_ASSERT_TRUE(fake.busy);
+    command(AKA_MPD_OP_WAKE, 0); // nothing to do: it is awake
+    TEST_ASSERT_FALSE(fake.session_on);
+    command(AKA_MPD_OP_PLAY, 0);
+    sound();
+    TEST_ASSERT_TRUE(fake.session_on);
+    TEST_ASSERT_EQUAL(1, fake.plays);
+}
+
+static void test_choosing_a_song_ends_a_hold(void)
+{
+    start("stop");
+    command(AKA_MPD_OP_PLAY, 0);
+    sound();
+    command(AKA_MPD_OP_PLAYER_PAUSED, 0);
+    command(AKA_MPD_OP_NEXT, 0);
+    sound();
+    TEST_ASSERT_EQUAL(2, fake.opens);
+    TEST_ASSERT_EQUAL(AKA_SESSION_PLAYING, fake.session.state);
+}
+
 static void test_a_browse_without_a_server_fails(void)
 {
     fake.down = true;
@@ -708,6 +760,9 @@ int main(void)
     RUN_TEST(test_queue_commands);
     RUN_TEST(test_artists_come_in_pages);
     RUN_TEST(test_a_changed_setting_is_taken_up);
+    RUN_TEST(test_a_missing_password_is_told_once);
+    RUN_TEST(test_only_a_wish_to_hear_takes_the_player_back);
+    RUN_TEST(test_choosing_a_song_ends_a_hold);
     RUN_TEST(test_a_browse_without_a_server_fails);
     return UNITY_END();
 }

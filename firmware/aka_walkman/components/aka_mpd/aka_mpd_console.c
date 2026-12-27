@@ -74,7 +74,7 @@ static esp_err_t fetch(const aka_mpd_query_t *query, aka_mpd_page_t *page)
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));
         ms = pdTICKS_TO_MS(xTaskGetTickCount() - since);
         err = aka_mpd_page(ticket, page);
-    } while (err == ESP_ERR_NOT_FINISHED && ms < ANSWER_WAIT_MS);
+    } while (err == ESP_ERR_TIMEOUT && ms < ANSWER_WAIT_MS);
     if (err != ESP_OK) {
         return aka_console_fail("no list");
     }

@@ -77,7 +77,8 @@ typedef struct {
     bool more;      // there is a page after this one
 } aka_mpd_page_t;
 
-// Switches to the mode if another one is on. ESP_ERR_NOT_FOUND: no such mode.
+// Switches to the mode if another one is on, and connects again if the
+// connection was let go for another source. ESP_ERR_NOT_FOUND: no such mode.
 esp_err_t aka_mpd_open(void);
 bool aka_mpd_connected(void);
 

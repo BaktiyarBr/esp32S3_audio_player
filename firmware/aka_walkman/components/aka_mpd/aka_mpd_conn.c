@@ -5,6 +5,7 @@
 #include "aka_mpd_conn.h"
 
 #define PASSWORD_LINE_BYTES 160
+#define IDLE_LINES_A_CALL 32
 
 void aka_mpd_conn_close(aka_mpd_conn_t *conn)
 {
@@ -69,8 +70,11 @@ static int read_line(aka_mpd_conn_t *conn, uint32_t wait_ms)
 // The reply up to its OK or ACK.
 static aka_mpd_result_t reply(aka_mpd_conn_t *conn, aka_mpd_pair_fn pair, void *ctx)
 {
+    const uint32_t since = aka_mpd_port_now_ms();
     for (;;) {
-        if (read_line(conn, AKA_MPD_REPLY_MS) != 1) {
+        if (aka_mpd_port_quitting()
+            || aka_mpd_port_now_ms() - since > AKA_MPD_REPLY_MS_MAX
+            || read_line(conn, AKA_MPD_REPLY_MS) != 1) {
             return lost(conn);
         }
         const char *key = NULL;
@@ -176,7 +180,11 @@ aka_mpd_result_t aka_mpd_conn_idle(aka_mpd_conn_t *conn)
 
 bool aka_mpd_conn_changed(aka_mpd_conn_t *conn)
 {
-    while (conn->idling) {
+    // A few lines a call: a server that never ends its answer holds nothing up.
+    for (int lines = 0; conn->idling; lines++) {
+        if (lines >= IDLE_LINES_A_CALL) {
+            return false;
+        }
         const int got = read_line(conn, 0);
         if (got == 0) {
             return false;

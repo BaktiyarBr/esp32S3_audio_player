@@ -14,6 +14,7 @@
 #define AKA_MPD_CONNECT_MS 3000
 #define AKA_MPD_REPLY_MS 3000 // of silence while a reply is due
 #define AKA_MPD_LINE_MS_MAX 8000 // for one line, however it trickles
+#define AKA_MPD_REPLY_MS_MAX 30000 // for a whole reply, however long
 
 typedef enum {
     AKA_MPD_OK,
@@ -59,3 +60,5 @@ int aka_mpd_port_recv(char *data, size_t size, uint32_t timeout_ms);
 bool aka_mpd_port_send(const char *data, size_t length);
 void aka_mpd_port_close(void);
 uint32_t aka_mpd_port_now_ms(void);
+// The mode is being left: a reply that is being read is given up.
+bool aka_mpd_port_quitting(void);

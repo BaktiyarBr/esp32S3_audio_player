@@ -43,7 +43,9 @@ static StaticSemaphore_t mutex_memory;
 static SemaphoreHandle_t mutex;
 static atomic_bool running; // the task is there
 static atomic_bool wifi_held;
+static atomic_bool quitting; // the mode is being left
 static atomic_uint latest_ticket;
+static atomic_uint asked_at; // of that request
 static aka_session_t *session; // the mpd task's
 
 // Behind the mutex.
@@ -74,6 +76,11 @@ static void unlock(void)
 uint32_t aka_mpd_port_now_ms(void)
 {
     return (uint32_t)(esp_timer_get_time() / US_PER_MS);
+}
+
+bool aka_mpd_port_quitting(void)
+{
+    return atomic_load(&quitting);
 }
 
 void *aka_mpd_port_alloc(size_t bytes)
@@ -393,6 +400,7 @@ static esp_err_t mpd_start(void)
     answer = page;
     unlock();
     watch_player();
+    atomic_store(&quitting, false);
     atomic_store(&running, true);
     if (xTaskCreatePinnedToCoreWithCaps(mpd_task, "mpd", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
                                         NULL, TASK_CORE, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
@@ -408,6 +416,7 @@ static esp_err_t mpd_start(void)
 
 static esp_err_t mpd_stop(void)
 {
+    atomic_store(&quitting, true);
     drain();
     const aka_mpd_cmd_t quit = {.op = AKA_MPD_OP_QUIT};
     if (xQueueSendToFront(queue, &quit, pdMS_TO_TICKS(SEND_WAIT_MS)) != pdTRUE) {
@@ -446,7 +455,8 @@ bool aka_mpd_connected(void)
 
 esp_err_t aka_mpd_open(void)
 {
-    return atomic_load(&running) ? ESP_OK : aka_mode_request(AKA_MPD_MODE);
+    return atomic_load(&running) ? ask(AKA_MPD_OP_WAKE, 0, NULL)
+                                 : aka_mode_request(AKA_MPD_MODE);
 }
 
 static void *copy_of(const void *data, size_t size)
@@ -479,6 +489,7 @@ esp_err_t aka_mpd_browse(const aka_mpd_query_t *query, uint32_t *ticket)
         return ESP_ERR_INVALID_ARG;
     }
     *ticket = atomic_fetch_add(&latest_ticket, 1) + 1;
+    atomic_store(&asked_at, aka_mpd_port_now_ms());
     return ask_with(AKA_MPD_OP_BROWSE, *ticket, query, sizeof(*query));
 }
 
@@ -498,6 +509,11 @@ esp_err_t aka_mpd_page(uint32_t ticket, aka_mpd_page_t *page)
         }
     }
     unlock();
+    // A switch to the mode that was refused leaves nobody to answer.
+    if (err == ESP_ERR_TIMEOUT && !atomic_load(&running)
+        && aka_mpd_port_now_ms() - atomic_load(&asked_at) >= AKA_MPD_BROWSE_WAIT_MS) {
+        err = ESP_FAIL;
+    }
     return err;
 }
 

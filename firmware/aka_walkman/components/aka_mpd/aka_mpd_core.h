@@ -41,6 +41,7 @@ typedef enum {
     AKA_MPD_OP_PLAY_ALBUM, // data: the query; value: index of the track
     AKA_MPD_OP_BROWSE,     // data: the query; value: the ticket
     AKA_MPD_OP_QUIT,       // the task's: the mode is being left
+    AKA_MPD_OP_WAKE,       // connect again if the connection was let go
     AKA_MPD_OP_SERVER_CHANGED, // the setting mpd_server or mpd_password
     AKA_MPD_OP_STREAM_CHANGED, // the setting mpd_stream
     // What the player reports.
