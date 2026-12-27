@@ -75,6 +75,12 @@ bool aka_web_dav_response(const aka_web_dav_item_t *item, char *out, size_t size
     return len > 0 && (size_t)len < size;
 }
 
+// "name:80" is "name".
+static size_t without_port_80(const char *authority, size_t len)
+{
+    return len > 3 && strncmp(authority + len - 3, ":80", 3) == 0 ? len - 3 : len;
+}
+
 bool aka_web_dav_destination(const char *header, const char *host, char path[AKA_WEB_PATH_MAX],
                              aka_web_path_t *made)
 {
@@ -82,7 +88,9 @@ bool aka_web_dav_destination(const char *header, const char *host, char path[AKA
     if (strncasecmp(header, SCHEME, strlen(SCHEME)) == 0) {
         header += strlen(SCHEME);
         const size_t len = strcspn(header, "/");
-        if (strlen(host) != len || strncasecmp(header, host, len) != 0) {
+        const size_t named = without_port_80(header, len);
+        if (without_port_80(host, strlen(host)) != named
+            || strncasecmp(header, host, named) != 0) {
             return false;
         }
         header += len;
