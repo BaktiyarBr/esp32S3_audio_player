@@ -479,6 +479,7 @@ static aka_pm_view_t step_machine(uint32_t now)
         .busy_ms = run.busy_ms,
         .backlight_timeout_s = (uint32_t)setting("bl_timeout", DEFAULT_BL_TIMEOUT_S),
         .may_sleep = may_sleep(),
+        .waiting_for_user = aka_pm_waiting_for_user(),
     };
     const aka_pm_view_t view = aka_pm_machine_step(run.machine, conditions);
     run.machine = view.machine;

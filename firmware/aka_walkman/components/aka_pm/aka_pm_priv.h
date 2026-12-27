@@ -1,5 +1,5 @@
-// Internal pieces of aka_pm. aka_pm_policy.c, aka_pm_battery.c and aka_pm_dac.c
-// are plain C, tested on the host.
+// Internal pieces of aka_pm. aka_pm_policy.c, aka_pm_battery.c, aka_pm_dac.c
+// and aka_pm_waiting.c are plain C, tested on the host.
 #pragma once
 
 #include <stdbool.h>
@@ -44,6 +44,9 @@ typedef struct {
     uint32_t busy_ms;          // last time something played or worked
     uint32_t backlight_timeout_s; // 0: the light never goes out
     bool may_sleep;            // nothing forbids idle_sleep
+    // The display shows something the user has to read, with no control to
+    // touch: it stays lit, and the idle time starts after it.
+    bool waiting_for_user;
 } aka_pm_conditions_t;
 
 typedef struct {
@@ -64,6 +67,11 @@ aka_pm_view_t aka_pm_machine_step(aka_pm_machine_t machine, aka_pm_conditions_t 
 // counted. An input since then cancels it.
 aka_pm_machine_t aka_pm_machine_sleep(aka_pm_machine_t machine, uint32_t inputs);
 const char *aka_pm_state_name(aka_pm_state_t state);
+
+// ---------------- something to read (aka_pm_waiting.c) ----------------
+
+// The `waiting_for_user` of now.
+bool aka_pm_waiting_for_user(void);
 
 // ---------------- CPU frequency (aka_pm_policy.c) ----------------
 
