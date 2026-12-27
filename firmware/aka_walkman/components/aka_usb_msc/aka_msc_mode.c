@@ -18,6 +18,9 @@
 #include "aka_ui.h"
 #include "esp_event.h"
 #include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
 #include "sdkconfig.h"
 
 #define TAG AKA_MSC_TAG
@@ -27,6 +30,8 @@
 #define SHUTDOWN_PRIORITY 190 // after the audio, before the card is unmounted
 #define INTERNAL_KB (CONFIG_AKA_USB_MSC_BUFFER_KB + 12) // and the task, TinyUSB
 #define TOAST_NOT_EJECTED "Card not ejected"
+#define RETRY_MS 1000
+#define RETRY_PRIORITY 2
 
 static atomic_bool rescan_wanted;
 
@@ -86,14 +91,59 @@ static const aka_msc_port_t PORT = {
 
 // ---------------- the mode ----------------
 
+// The mode manager never runs start and stop at once. These only guard them
+// against the task that tries a failed stop again.
+static StaticSemaphore_t turn_memory;
+static SemaphoreHandle_t turn;
+static unsigned sessions; // under `turn`: counts the starts
+static atomic_bool retrying;
+
+// A USB task that did not end in time ends later, but the mode manager is in
+// "local" by then and will not call stop again: without this the player would
+// stay without its card until a reboot.
+static void retry_task(void *arg)
+{
+    const unsigned stuck = (unsigned)(uintptr_t)arg;
+    bool done = false;
+    while (!done) {
+        vTaskDelay(pdMS_TO_TICKS(RETRY_MS));
+        (void)xSemaphoreTake(turn, portMAX_DELAY);
+        // Another start has dealt with the old one itself.
+        done = sessions != stuck || aka_msc_session_stop(&PORT) == ESP_OK;
+        (void)xSemaphoreGive(turn);
+    }
+    atomic_store(&retrying, false);
+    vTaskDelete(NULL);
+}
+
 static esp_err_t storage_start(void)
 {
-    return aka_msc_session_start(&PORT);
+    if (turn == NULL) {
+        turn = xSemaphoreCreateMutexStatic(&turn_memory);
+    }
+    (void)xSemaphoreTake(turn, portMAX_DELAY);
+    sessions++;
+    const esp_err_t err = aka_msc_session_start(&PORT);
+    (void)xSemaphoreGive(turn);
+    return err;
 }
 
 static esp_err_t storage_stop(void)
 {
-    return aka_msc_session_stop(&PORT);
+    if (turn == NULL) {
+        return ESP_OK; // never started
+    }
+    (void)xSemaphoreTake(turn, portMAX_DELAY);
+    const esp_err_t err = aka_msc_session_stop(&PORT);
+    const unsigned now = sessions;
+    (void)xSemaphoreGive(turn);
+    if (err == ESP_ERR_TIMEOUT && !atomic_exchange(&retrying, true)
+        && xTaskCreate(retry_task, "usb_retry", AKA_MODE_STACK_BYTES, (void *)(uintptr_t)now,
+                       RETRY_PRIORITY, NULL) != pdPASS) {
+        atomic_store(&retrying, false);
+        ESP_LOGE(TAG, "no retry: enter USB storage again, or restart");
+    }
+    return err;
 }
 
 AKA_MODE_STACK(MODE_NAME, storage_start, storage_stop,

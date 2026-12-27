@@ -11,9 +11,32 @@
 #define SD_SLOT SDMMC_HOST_SLOT_1 // the one aka_sd uses
 #define TRIES 3
 #define SECTOR_BYTES 512
+#define LOW_KHZ 10000 // last resort on a noisy bus, as in aka_sd
 
 static sdmmc_card_t card;
 static bool open_now;
+
+// The errors a bad signal causes, which a slower clock may cure (as in aka_sd).
+static void slow_down_after(esp_err_t err)
+{
+    if (err != ESP_ERR_INVALID_CRC && err != ESP_ERR_INVALID_RESPONSE) {
+        return;
+    }
+    const uint32_t khz = card.real_freq_khz > SDMMC_FREQ_DEFAULT ? SDMMC_FREQ_DEFAULT : LOW_KHZ;
+    if ((int)khz >= card.real_freq_khz) {
+        return;
+    }
+    esp_err_t rc = card.host.set_card_clk(card.host.slot, khz);
+    if (rc == ESP_OK) {
+        rc = card.host.get_real_freq(card.host.slot, &card.real_freq_khz);
+    }
+    if (rc != ESP_OK) {
+        ESP_LOGE(TAG, "clock change rc=%s", esp_err_to_name(rc));
+        return;
+    }
+    card.max_freq_khz = (int)khz;
+    ESP_LOGW(TAG, "clock lowered khz=%d", card.real_freq_khz);
+}
 
 static esp_err_t open_at(int width, int khz)
 {
@@ -51,7 +74,7 @@ static esp_err_t open_at(int width, int khz)
 esp_err_t aka_msc_card_open(uint32_t *sectors)
 {
     static const int widths[] = {4, 1};
-    static const int clocks[] = {SDMMC_FREQ_HIGHSPEED, SDMMC_FREQ_DEFAULT};
+    static const int clocks[] = {SDMMC_FREQ_HIGHSPEED, SDMMC_FREQ_DEFAULT, LOW_KHZ};
     esp_err_t err = ESP_FAIL;
     for (size_t w = 0; w < sizeof(widths) / sizeof(widths[0]) && err != ESP_OK; w++) {
         for (size_t c = 0; c < sizeof(clocks) / sizeof(clocks[0]) && err != ESP_OK; c++) {
@@ -95,6 +118,7 @@ bool aka_msc_card_read(uint8_t *data, uint32_t lba, uint32_t count)
         if (err == ESP_OK) {
             return true;
         }
+        slow_down_after(err);
     }
     ESP_LOGE(TAG, "read lba=%" PRIu32 " rc=%s", lba, esp_err_to_name(err));
     return false;
@@ -109,6 +133,7 @@ bool aka_msc_card_write(const uint8_t *data, uint32_t lba, uint32_t count)
         if (err == ESP_OK) {
             return true;
         }
+        slow_down_after(err);
     }
     ESP_LOGE(TAG, "write lba=%" PRIu32 " rc=%s", lba, esp_err_to_name(err));
     return false;
