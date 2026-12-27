@@ -18,10 +18,11 @@ void spk_stretch_init(spk_stretch_t *s, int32_t *buf, uint32_t rate, float speed
     s->search = (int)(rate / SEARCH_PER_S);
 }
 
-// Mono, 15 bits: enough to compare and cannot overflow the sums.
+// One channel to compare by, 16 bits: enough, and the sums cannot overflow. The
+// right one counts half, so that channels in opposite phase do not cancel.
 static int32_t mono(const int32_t *buf, size_t i)
 {
-    return (buf[CH * i] >> 17) + (buf[CH * i + 1] >> 17);
+    return (buf[CH * i] >> 17) + (buf[CH * i + 1] >> 18);
 }
 
 // How well the input at `at` continues like the input at `ref`: the normalised

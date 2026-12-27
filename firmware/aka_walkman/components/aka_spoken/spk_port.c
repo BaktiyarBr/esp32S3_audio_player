@@ -1,19 +1,8 @@
-// The component on the board: its task, what it listens to, and the two places
-// where it hooks into other components at link time.
-//
-// TEMPORARY (ticket 048), both with a follow-up for the component concerned:
-// - --wrap=aka_player_report_describe: aka_player has no public way to learn the
-//   path of the file that is heard.
-// - --wrap=aka_session_cmd: there is no way for a component to say what "next"
-//   and "previous" mean for what plays.
-#include <string.h>
-
+// The component on the board: its task and what it listens to.
 #include "aka_events.h"
 #include "aka_module.h"
 #include "aka_player.h"
-#include "aka_player_report.h"
 #include "aka_sd.h"
-#include "aka_session.h"
 #include "aka_shutdown.h"
 #include "aka_spoken.h"
 #include "esp_event.h"
@@ -26,6 +15,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "spk_engine.h"
+#include "spk_hooks.h"
 #include "spk_keys.h"
 #include "spk_library.h"
 #include "spk_port.h"
@@ -55,7 +45,6 @@ static const char *TAG = "spoken";
 static SemaphoreHandle_t locks[SPK_LOCK_COUNT];
 static StaticSemaphore_t lock_memory[SPK_LOCK_COUNT];
 static QueueHandle_t queue;
-static spk_keys_t keys; // behind SPK_LOCK_TOLD
 
 __attribute__((constructor)) static void create_locks(void)
 {
@@ -103,6 +92,11 @@ static void post(msg_type_t type, spk_do_t act)
     }
 }
 
+void spk_port_do(spk_do_t act)
+{
+    post(MSG_DO, act);
+}
+
 void aka_spoken_scan(void)
 {
     post(MSG_SCAN, SPK_DO_NOTHING);
@@ -114,47 +108,7 @@ esp_err_t aka_spoken_play(size_t index)
     return aka_spoken_item(index, &item) ? aka_player_play(item.path) : ESP_ERR_NOT_FOUND;
 }
 
-// ---------------- the player's track changes ----------------
-
-void __real_aka_player_report_describe(aka_session_info_t *info, const aka_queue_entry_t *entry,
-                                       const aka_session_info_t *given, const char *hint,
-                                       const aka_codec_info_t *codec);
-
-// Runs in the player task.
-void __wrap_aka_player_report_describe(aka_session_info_t *info, const aka_queue_entry_t *entry,
-                                       const aka_session_info_t *given, const char *hint,
-                                       const aka_codec_info_t *codec)
-{
-    __real_aka_player_report_describe(info, entry, given, hint, codec);
-    if (given == NULL) {
-        spk_engine_told(entry->path, entry->start_ms, entry->end_ms);
-    } else {
-        spk_engine_told("", 0, 0); // a stream: no file
-    }
-}
-
-// ---------------- the keys ----------------
-
-esp_err_t __real_aka_session_cmd(aka_session_cmd_t cmd, int32_t value);
-
-// Runs in the task that sends the command.
-esp_err_t __wrap_aka_session_cmd(aka_session_cmd_t cmd, int32_t value)
-{
-    aka_session_info_t info;
-    const bool step = cmd == AKA_SESSION_CMD_NEXT || cmd == AKA_SESSION_CMD_PREV;
-    if (!step || !aka_spoken_active() || aka_session_info(&info) != ESP_OK
-        || strcmp(info.source, "local") != 0) {
-        return __real_aka_session_cmd(cmd, value);
-    }
-    spk_do_t act;
-    spk_port_lock(SPK_LOCK_TOLD);
-    keys = spk_keys_command(keys, cmd == AKA_SESSION_CMD_NEXT, now_ms(), &act);
-    spk_port_unlock(SPK_LOCK_TOLD);
-    if (act != SPK_DO_NOTHING) {
-        post(MSG_DO, act);
-    }
-    return ESP_OK;
-}
+// ---------------- events ----------------
 
 // Runs in the event loop task: it must not wait for the player.
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
@@ -162,16 +116,9 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)arg;
     (void)base;
     switch (id) {
-    case AKA_EVENT_KEY: {
-        spk_do_t act;
-        spk_port_lock(SPK_LOCK_TOLD);
-        keys = spk_keys_event(keys, data, now_ms(), &act);
-        spk_port_unlock(SPK_LOCK_TOLD);
-        if (act != SPK_DO_NOTHING) {
-            post(MSG_DO, act);
-        }
+    case AKA_EVENT_KEY:
+        spk_hooks_key(data);
         break;
-    }
     case AKA_EVENT_PLAY_STARTED:
     case AKA_EVENT_PLAY_PAUSED:
     case AKA_EVENT_PLAY_STOPPED:
@@ -184,21 +131,6 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 }
 
 // ---------------- the task ----------------
-
-static void act_on(spk_do_t act)
-{
-    esp_err_t err = ESP_OK;
-    switch (act) {
-    case SPK_DO_BACK: err = aka_spoken_skip(-AKA_SPOKEN_SKIP_BACK_S); break;
-    case SPK_DO_FORWARD: err = aka_spoken_skip(AKA_SPOKEN_SKIP_FORWARD_S); break;
-    case SPK_DO_CHAPTER_PREV: err = aka_spoken_chapter_step(-1); break;
-    case SPK_DO_CHAPTER_NEXT: err = aka_spoken_chapter_step(1); break;
-    default: break;
-    }
-    if (err != ESP_OK) {
-        ESP_LOGW(TAG, "key rc=%s", esp_err_to_name(err));
-    }
-}
 
 static void tick(void)
 {
@@ -214,7 +146,7 @@ static void spoken_task(void *arg)
             if (msg.type == MSG_SCAN && aka_sd_is_mounted()) {
                 spk_library_scan(spk_engine_root(), tick);
             } else if (msg.type == MSG_DO) {
-                act_on(msg.act);
+                spk_hooks_act(msg.act);
             }
         }
         tick();

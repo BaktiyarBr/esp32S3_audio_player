@@ -6,6 +6,7 @@ idf_component_register(SRCS
         spk_chapters_mp4.c
         spk_console.c
         spk_engine.c
+        spk_hooks.c
         spk_keys.c
         spk_library.c
         spk_path.c
@@ -27,6 +28,6 @@ target_compile_options(${COMPONENT_LIB} PRIVATE -O2)
 target_include_directories(${COMPONENT_LIB} PRIVATE "${COMPONENT_DIR}/../aka_dsp"
                                                     "${COMPONENT_DIR}/../aka_player")
 
-# spk_port.c sees every track that starts to be heard, and every next/previous.
+# spk_hooks.c sees every track that starts to be heard, and every next/previous.
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=aka_player_report_describe"
                       "-Wl,--wrap=aka_session_cmd")

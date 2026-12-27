@@ -12,7 +12,7 @@
 #include "spk_path.h"
 
 #define LINE_BYTES (SPK_PATH_BYTES + 64)
-#define NAME_BYTES 128
+#define NAME_BYTES 320 // of the database, under the root
 
 spk_pos_t spk_pos_make(uint64_t size, uint32_t position_ms, uint32_t duration_ms)
 {
@@ -72,26 +72,35 @@ static bool next_entry(FILE *file, char *line, spk_pos_t *pos, char **path)
     return false;
 }
 
+// Calls `fn` for every entry of the open file, which may be NULL: none.
+static esp_err_t each_in(FILE *file, spk_store_each_fn fn, void *ctx)
+{
+    char *line = malloc(LINE_BYTES);
+    if (line == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    spk_pos_t pos;
+    char *path;
+    if (file != NULL) {
+        rewind(file);
+    }
+    while (file != NULL && next_entry(file, line, &pos, &path)) {
+        fn(ctx, path, &pos);
+    }
+    free(line);
+    return file != NULL && ferror(file) ? ESP_FAIL : ESP_OK;
+}
+
 esp_err_t spk_store_each(const char *root, spk_store_each_fn fn, void *ctx)
 {
     char db[NAME_BYTES];
     char fresh[NAME_BYTES];
     names(root, db, fresh);
-    char *line = malloc(LINE_BYTES);
-    if (line == NULL) {
-        return ESP_ERR_NO_MEM;
-    }
     FILE *file = open_db(db, fresh);
-    spk_pos_t pos;
-    char *path;
-    while (file != NULL && next_entry(file, line, &pos, &path)) {
-        fn(ctx, path, &pos);
-    }
-    const esp_err_t err = file != NULL && ferror(file) ? ESP_FAIL : ESP_OK;
+    const esp_err_t err = each_in(file, fn, ctx);
     if (file != NULL) {
         fclose(file);
     }
-    free(line);
     return err;
 }
 
@@ -158,12 +167,11 @@ static void copy_other(void *ctx, const char *path, const spk_pos_t *pos)
     write_entry(copy, path, pos);
 }
 
-// The whole new file, on the card before it is used.
-static esp_err_t write_new(const char *root, const char *fresh, const char *path,
-                           const spk_pos_t *pos)
+// The whole new file from the old one, on the card before it is used.
+static esp_err_t write_new(FILE *old, const char *fresh, const char *path, const spk_pos_t *pos)
 {
     copy_t copy = {.skip = path};
-    esp_err_t err = spk_store_each(root, count_other, &copy);
+    esp_err_t err = each_in(old, count_other, &copy);
     if (err != ESP_OK) {
         return err;
     }
@@ -172,7 +180,7 @@ static esp_err_t write_new(const char *root, const char *fresh, const char *path
     if (copy.to == NULL) {
         return ESP_FAIL;
     }
-    err = spk_store_each(root, copy_other, &copy);
+    err = each_in(old, copy_other, &copy);
     if (err == ESP_OK) {
         write_entry(&copy, path, pos);
     }
@@ -193,7 +201,12 @@ esp_err_t spk_store_put(const char *root, const char *path, const spk_pos_t *pos
     names(root, db, fresh);
     snprintf(folder, sizeof(folder), "%s/.aka", root);
     (void)mkdir(folder, 0775); // there already is fine
-    const esp_err_t err = write_new(root, fresh, path, pos);
+    // Opened before the new file exists: opening recovers a lone new file.
+    FILE *old = open_db(db, fresh);
+    const esp_err_t err = write_new(old, fresh, path, pos);
+    if (old != NULL) {
+        fclose(old);
+    }
     if (err != ESP_OK) {
         (void)remove(fresh);
         return err;

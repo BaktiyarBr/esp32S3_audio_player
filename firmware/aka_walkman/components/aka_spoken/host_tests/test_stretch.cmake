@@ -1,0 +1,2 @@
+list(APPEND AKA_TEST_SOURCES "${AKA_COMPONENT_DIR}/spk_stretch.c")
+list(APPEND AKA_TEST_LIBS m)
