@@ -78,9 +78,20 @@ static ble_addr_t to_nimble(const aka_ble_addr_t *addr)
     return out;
 }
 
+// The all-zero address is nobody's, but a device can claim it, and NimBLE reads
+// it as "any device": it would match, replace and delete the records of others.
+static bool is_nobody(const ble_addr_t *addr)
+{
+    static const uint8_t zero[sizeof(addr->val)];
+    return memcmp(addr->val, zero, sizeof(zero)) == 0;
+}
+
 static void delete_keys(const aka_ble_addr_t *addr)
 {
     const ble_addr_t peer = to_nimble(addr);
+    if (is_nobody(&peer)) {
+        return;
+    }
     const int rc = ble_store_util_delete_peer(&peer);
     if (rc != 0) {
         ESP_LOGW(TAG, "keys not deleted rc=%d", rc);
@@ -256,7 +267,8 @@ static void on_encrypted(uint16_t handle, int status)
     struct ble_gap_conn_desc desc;
     const bool found = ble_gap_conn_find(handle, &desc) == 0;
     const aka_ble_addr_t peer = found ? from_nimble(&desc.peer_id_addr) : (aka_ble_addr_t){0};
-    if (status != 0 || !found || !desc.sec_state.encrypted || !desc.sec_state.authenticated) {
+    if (status != 0 || !found || is_nobody(&desc.peer_id_addr) || !desc.sec_state.encrypted ||
+        !desc.sec_state.authenticated) {
         pairing_failed();
         terminate(handle);
         return;
@@ -290,7 +302,7 @@ static void on_encrypted(uint16_t handle, int status)
 static int on_repeat_pairing(uint16_t handle)
 {
     struct ble_gap_conn_desc desc;
-    if (ble_gap_conn_find(handle, &desc) != 0) {
+    if (ble_gap_conn_find(handle, &desc) != 0 || is_nobody(&desc.peer_id_addr)) {
         return BLE_GAP_REPEAT_PAIRING_IGNORE;
     }
     restore_keys(); // of an earlier attempt on this connection
@@ -302,6 +314,9 @@ static int on_repeat_pairing(uint16_t handle)
 
 static bool has_keys(const ble_addr_t *addr)
 {
+    if (is_nobody(addr)) {
+        return false;
+    }
     union ble_store_key key = {0};
     union ble_store_value value;
     key.sec.peer_addr = *addr;
@@ -319,7 +334,7 @@ static int write_record(int obj_type, const union ble_store_value *value)
     switch (obj_type) {
     case BLE_STORE_OBJ_TYPE_OUR_SEC:
     case BLE_STORE_OBJ_TYPE_PEER_SEC:
-        wanted = value->sec.authenticated;
+        wanted = value->sec.authenticated && !is_nobody(&value->sec.peer_addr);
         break;
     case BLE_STORE_OBJ_TYPE_CCCD:
         wanted = has_keys(&value->cccd.peer_addr);
@@ -372,6 +387,12 @@ static void on_connect(uint16_t handle, int status)
     aka_ble_gatt_connected(handle);
     ESP_LOGI(TAG, "connected");
     aka_ble_set_state(AKA_BLE_CONNECTED);
+    struct ble_gap_conn_desc desc;
+    if (ble_gap_conn_find(handle, &desc) == 0 && is_nobody(&desc.peer_id_addr)) {
+        ESP_LOGW(TAG, "device without an address");
+        terminate(handle);
+        return;
+    }
     // A new device is asked to pair at once, a known one to encrypt.
     const int rc = ble_gap_security_initiate(handle);
     if (rc != 0 && rc != BLE_HS_EALREADY) {
