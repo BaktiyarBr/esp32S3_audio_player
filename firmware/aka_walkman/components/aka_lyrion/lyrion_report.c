@@ -214,8 +214,8 @@ void lyrion_report_progress(lyrion_core_t *core)
     lyrion_core_try_decode(core);
     lyrion_decode_t decode;
     lyrion_port_decode_status(&decode);
+    follow_decoder(core, &decode); // "decoded" goes before "heard to the end"
     follow_output(core, &decode);
-    follow_decoder(core, &decode);
 }
 
 static void periodic(lyrion_core_t *core, uint32_t now)
