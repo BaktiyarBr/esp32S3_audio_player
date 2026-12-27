@@ -1,6 +1,6 @@
 # 048: Podcast and audiobook mode
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Per-file remembered positions, playback speed with pitch preserved, chapter marks and quick skip for files in `Podcasts` and `Audiobooks` folders.

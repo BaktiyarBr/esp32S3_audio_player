@@ -1,0 +1,16 @@
+menu "aka_ble"
+
+    config AKA_BLE
+        bool "Bluetooth LE: pairing and firmware update"
+        depends on BT_NIMBLE_ENABLED
+        default y
+
+    config AKA_BLE_MIN_FREE_KB
+        int "Free internal RAM (KB) needed to turn Bluetooth on"
+        depends on AKA_BLE
+        default 64
+        help
+            The Bluetooth controller does not fail cleanly when it runs out of
+            memory, so turning it on is refused below this.
+
+endmenu

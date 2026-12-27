@@ -29,7 +29,7 @@
 | 027 | Power saving and low-battery policy | ready | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
 | 028 | Boot self-test, system info, crash log and fault recovery | done | solo | waits for 026: needs event, progress and error screens |
 | 029 | OTA update, recovery app and SD card update | done | solo | waits for 026: needs event, progress and error screens |
-| 030 | BLE core, pairing manager and BLE DFU | ready | solo | waits for 025, 029: needs settings registry, OTA |
+| 030 | BLE core, pairing manager and BLE DFU | done | solo | waits for 025, 029: needs settings registry, OTA |
 | 031 | USB OTG wiring feasibility report | done | solo | waits for 001: needs the skeleton for its build and test checks |
 | 032 | USB mass storage of the SD card | ready | solo | waits for 018, 031, 035: needs library, USB verdict, mode manager |
 | 033 | USB audio device (DAC mode) for iPhone 15+ and computers | ready | solo | waits for 031, 035: needs USB verdict, mode manager |
@@ -46,7 +46,7 @@
 | 045 | Spotify Connect receiver (optional) | ready | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
 | 046 | iPhone media remote and notifications over BLE (AMS and ANCS) | ready | solo | waits for 023, 030: needs now-playing screen, BLE core |
 | 047 | Scrobbling to Last.fm and ListenBrainz | ready | solo | waits for 036: needs Wi-Fi |
-| 048 | Podcast and audiobook mode | ready | solo | waits for 011, 024: needs AAC/ALAC, browse screens |
+| 048 | Podcast and audiobook mode | done | solo | waits for 011, 024: needs AAC/ALAC, browse screens |
 | 049 | Lyrics display (.lrc and embedded) | done | solo | waits for 023: needs now-playing screen |
 | 050 | Alarm clock and sleep timer | ready | solo | waits for 027, 041: needs sleep states, HTTP source |
 | 051 | Headphone detect, automatic gain and per-headphone EQ profiles | ready | solo | waits for 025: needs settings registry |
