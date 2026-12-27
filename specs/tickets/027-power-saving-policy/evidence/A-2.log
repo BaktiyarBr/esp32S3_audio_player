@@ -251,3 +251,19 @@ Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a
 100% tests passed out of 119
 
 Total Test time (real) =  48.21 sec
+
+## Again at abebfa0 (main 7e0358c with ticket 035 merged in), fresh build folder
+        Start  72: aka_mode.test_mode
+ 57/120 Test  #72: aka_mode.test_mode ...................   Passed    0.00 sec
+        Start  83: aka_pm.test_battery
+ 68/120 Test  #83: aka_pm.test_battery ..................   Passed    0.00 sec
+        Start  84: aka_pm.test_dac
+ 69/120 Test  #84: aka_pm.test_dac ......................   Passed    0.00 sec
+        Start  85: aka_pm.test_policy
+ 70/120 Test  #85: aka_pm.test_policy ...................   Passed    0.00 sec
+119/120 Test  #11: aka_codec_aac.test_damaged ...........   Passed    3.80 sec
+120/120 Test #117: fixtures.tools .......................   Passed   32.50 sec
+
+100% tests passed out of 120
+
+Total Test time (real) =  33.15 sec

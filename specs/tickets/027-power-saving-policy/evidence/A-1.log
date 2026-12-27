@@ -243,3 +243,8 @@ or
  python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0xf000 build/otadata_ota0.bin 0x120000 build/aka_walkman.bin 0xd
 or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build" directory
  python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"
+
+## Again at abebfa0 (main 7e0358c with ticket 035 merged in), clean build
+Successfully created ESP32-S3 image.
+Project build complete. To flash, run:
+compiler warnings in main/ or components/aka_*: 0
