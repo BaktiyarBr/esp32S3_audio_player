@@ -110,23 +110,26 @@ static void try_next(void)
     round_failed(aka_wifi_core.round_failure);
 }
 
-// The strongest of that name, NULL if there is none: the list is strongest first.
-static const aka_wifi_seen_t *seen_as(const aka_wifi_seen_t *seen, int count, const char *ssid)
+// The strongest of that name that is not on channel `not_on` (0: on any), NULL if
+// there is none: the list is strongest first.
+static const aka_wifi_seen_t *seen_as(const aka_wifi_seen_t *seen, int count, const char *ssid,
+                                      int not_on)
 {
     for (int i = 0; i < count; i++) {
-        if (strcmp(seen[i].ssid, ssid) == 0) {
+        if (strcmp(seen[i].ssid, ssid) == 0 && (not_on == 0 || seen[i].channel != not_on)) {
             return &seen[i];
         }
     }
     return NULL;
 }
 
+static bool skipped(const char *ssid)
+{
+    return strcmp(ssid, aka_wifi_core.skip) == 0;
+}
+
 static void add_to_order(const aka_wifi_network_t *network, int channel)
 {
-    if (strcmp(network->ssid, aka_wifi_core.skip) == 0
-        && (aka_wifi_core.skip_channel == 0 || channel == aka_wifi_core.skip_channel)) {
-        return; // it just refused, or did not answer
-    }
     const int at = aka_wifi_core.order_count++;
     aka_wifi_core.order[at] = *network;
     aka_wifi_core.order_channel[at] = (uint8_t)channel;
@@ -144,9 +147,18 @@ void aka_wifi_join_scanned(void)
     bool any = false;
     aka_wifi_core.order_count = 0;
     for (int i = 0; i < saved; i++) {
-        const aka_wifi_seen_t *there = seen_as(seen, found, list[i].ssid);
+        const aka_wifi_seen_t *there = seen_as(seen, found, list[i].ssid, 0);
+        if (there == NULL) {
+            continue;
+        }
+        any = true;
+        if (skipped(list[i].ssid)) {
+            // Refused: not again. Silent: another access point of that name may do.
+            there = aka_wifi_core.skip_channel == 0
+                        ? NULL
+                        : seen_as(seen, found, list[i].ssid, aka_wifi_core.skip_channel);
+        }
         if (there != NULL) {
-            any = true;
             add_to_order(&list[i], there->channel);
         }
     }
@@ -156,9 +168,9 @@ void aka_wifi_join_scanned(void)
         return;
     }
     // A saved network that hides its name shows as one without a name.
-    const bool hidden = seen_as(seen, found, "") != NULL;
+    const bool hidden = seen_as(seen, found, "", 0) != NULL;
     for (int i = 0; hidden && i < saved; i++) {
-        if (seen_as(seen, found, list[i].ssid) == NULL) {
+        if (seen_as(seen, found, list[i].ssid, 0) == NULL && !skipped(list[i].ssid)) {
             add_to_order(&list[i], 0);
         }
     }

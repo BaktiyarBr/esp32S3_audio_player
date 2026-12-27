@@ -266,6 +266,28 @@ static void test_after_a_silence_another_channel_of_that_name_is_tried(void)
     TEST_ASSERT_EQUAL_INT(6, fake.channel_asked);
 }
 
+static void test_after_a_silence_a_weaker_access_point_of_that_name_is_tried(void)
+{
+    join_home_and_come_back();
+    fake_after(AKA_WIFI_JOIN_TIMEOUT_MS);
+    fake_in_reach("home", "home");
+    fake.seen[0].channel = 11; // the silent one is still the strongest
+    fake_scanned();
+    TEST_ASSERT_EQUAL_INT(3, fake.joins);
+    TEST_ASSERT_EQUAL_INT(6, fake.channel_asked);
+}
+
+static void test_a_silent_network_that_is_gone_is_not_tried_again_by_name(void)
+{
+    join_home_and_come_back();
+    fake_after(AKA_WIFI_JOIN_TIMEOUT_MS);
+    fake_in_reach("", NULL); // some neighbour hides its name
+    fake_scanned();
+    fake_scanned(); // the second look
+    TEST_ASSERT_EQUAL_INT(2, fake.joins);
+    TEST_ASSERT_EQUAL_UINT32(1, status().rounds);
+}
+
 static void test_a_password_refused_directly_is_not_tried_again_in_that_round(void)
 {
     join_home_and_come_back();
@@ -468,6 +490,8 @@ int main(void)
     RUN_TEST(test_a_direct_join_that_fails_is_followed_by_a_search);
     RUN_TEST(test_a_direct_join_with_no_answer_is_followed_by_a_search);
     RUN_TEST(test_after_a_silence_another_channel_of_that_name_is_tried);
+    RUN_TEST(test_after_a_silence_a_weaker_access_point_of_that_name_is_tried);
+    RUN_TEST(test_a_silent_network_that_is_gone_is_not_tried_again_by_name);
     RUN_TEST(test_a_password_refused_directly_is_not_tried_again_in_that_round);
     RUN_TEST(test_the_portals_join_is_tried_twice);
     RUN_TEST(test_a_join_that_does_not_answer_is_given_up);
