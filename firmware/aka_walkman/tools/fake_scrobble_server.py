@@ -7,6 +7,7 @@ It prints every listen it receives. It never prints a token, key or signature.
 import argparse
 import hashlib
 import json
+import ssl
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -42,6 +43,9 @@ def listens_of_lastfm(params):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        say("connection dropped")  # not the traceback, which names the client
 
     def __init__(self, address, failures, status, secret):
         super().__init__(address, Handler)
@@ -133,9 +137,17 @@ def main(argv):
     parser.add_argument("--status", type=int, default=500, help="the status of those")
     parser.add_argument("--secret", default="",
                         help="check Last.fm signatures with this (a made-up test secret)")
+    parser.add_argument("--tls-cert", help="serve https with this certificate (PEM)")
+    parser.add_argument("--tls-key", help="and its key")
     args = parser.parse_args(argv)
     with Server((args.bind, args.port), args.fail, args.status, args.secret) as server:
-        say(f"listening on port {args.port}")
+        if args.tls_cert:
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.load_cert_chain(args.tls_cert, args.tls_key)
+            # The handshake happens in the request's own thread, on first read.
+            server.socket = context.wrap_socket(server.socket, server_side=True,
+                                                do_handshake_on_connect=False)
+        say(f"listening on port {args.port}{' with TLS' if args.tls_cert else ''}")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

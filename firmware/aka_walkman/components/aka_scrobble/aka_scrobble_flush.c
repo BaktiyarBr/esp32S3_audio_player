@@ -207,7 +207,8 @@ typedef struct {
     uint32_t base;       // the number of the first line when the pass began
     uint32_t generation; // of the file the marks are for
     uint8_t *marks;      // by number - base: the services through with it
-    bool marked;
+    bool marked; // the file has something to shed
+    bool found;  // the file holds an entry
     buffers_t buffers;
     aka_scrobble_entry_t *entries; // AKA_SCROBBLE_BATCH_MAX
     uint32_t *numbers;
@@ -223,6 +224,11 @@ static bool take(void *ctx, uint32_t number, const aka_scrobble_entry_t *entry)
     const uint32_t at = number - pass->base;
     if (at >= MARKS) {
         return false;
+    }
+    pass->found = true;
+    // Every service that is left has it: a token was taken away since.
+    if ((entry->done & pass->configured) == pass->configured) {
+        pass->marked = true;
     }
     // Without a time it cannot be sent; it gets one when the clock is set.
     if (((entry->done | pass->marks[at]) & pass->service) == 0 && entry->start > 0) {
@@ -377,6 +383,8 @@ aka_scrobble_outcome_t aka_scrobble_flush(aka_scrobble_queue_t *queue,
             }
             outcome.more = outcome.more || more;
         }
+        // Lines that are no entries would count as waiting for good.
+        pass.marked = pass.marked || (!pass.found && queue->count > 0);
         if (!compact(&pass)) {
             // Not at once again: the same entries would go over and over.
             for (unsigned service = AKA_SCROBBLE_LB; service <= AKA_SCROBBLE_LASTFM;

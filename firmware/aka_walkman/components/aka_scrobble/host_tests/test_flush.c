@@ -245,6 +245,32 @@ static void test_an_entry_stays_until_both_services_have_it(void)
     TEST_ASSERT_EQUAL_UINT32(0, queue.count);
 }
 
+static void test_removing_a_token_lets_go_of_what_the_other_has(void)
+{
+    both();
+    append(1);
+    statuses[1] = 503; // ListenBrainz takes it, Last.fm does not
+    statuses[0] = 200;
+    scripted = 2;
+    flush();
+    TEST_ASSERT_EQUAL_UINT32(1, queue.count);
+    config.lastfm_session[0] = '\0';
+    requests = scripted = 0;
+    TEST_ASSERT_FALSE(flush().failed);
+    TEST_ASSERT_EQUAL(0, requests);
+    TEST_ASSERT_EQUAL_UINT32(0, queue.count);
+}
+
+static void test_a_file_of_damaged_lines_is_emptied(void)
+{
+    FILE *file = fopen(PATH, "wb");
+    fputs("not an entry\n{\"artist\":\"cu", file);
+    fclose(file);
+    TEST_ASSERT_FALSE(flush().failed);
+    TEST_ASSERT_EQUAL(0, requests);
+    TEST_ASSERT_EQUAL_UINT32(0, queue.count);
+}
+
 // ---------------- E-7: no clock ----------------
 
 static bool first(void *ctx, uint32_t number, const aka_scrobble_entry_t *found)
@@ -313,6 +339,8 @@ int main(void)
     RUN_TEST(test_low_memory_keeps_the_queue);
     RUN_TEST(test_only_the_entry_at_fault_is_rejected);
     RUN_TEST(test_an_entry_stays_until_both_services_have_it);
+    RUN_TEST(test_removing_a_token_lets_go_of_what_the_other_has);
+    RUN_TEST(test_a_file_of_damaged_lines_is_emptied);
     RUN_TEST(test_without_a_clock_nothing_is_sent);
     RUN_TEST(test_the_time_is_stamped_once_the_clock_is_set);
     RUN_TEST(test_an_entry_of_an_earlier_start_is_marked_unknown);

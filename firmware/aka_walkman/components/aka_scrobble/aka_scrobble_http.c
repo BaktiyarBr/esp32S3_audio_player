@@ -18,6 +18,17 @@
 
 #define TAG AKA_SCROBBLE_TAG
 
+// Internal memory is the scarce one: what is left of it around a request, the
+// lowest since the start included.
+static void log_memory(const char *when)
+{
+    const uint32_t caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+    ESP_LOGI(TAG, "%s heap_int=%u largest=%u min=%u", when,
+             (unsigned)heap_caps_get_free_size(caps),
+             (unsigned)heap_caps_get_largest_free_block(caps),
+             (unsigned)heap_caps_get_minimum_free_size(caps));
+}
+
 static esp_err_t exchange(esp_http_client_handle_t client,
                           const aka_scrobble_request_t *request, int *status, char *answer,
                           size_t size)
@@ -26,6 +37,7 @@ static esp_err_t exchange(esp_http_client_handle_t client,
     if (err != ESP_OK) {
         return err;
     }
+    log_memory("connected"); // TLS's buffers are taken by now
     size_t sent = 0;
     while (sent < request->length) {
         const int wrote =
@@ -84,6 +96,7 @@ esp_err_t aka_scrobble_port_post(const aka_scrobble_request_t *request, int *sta
     if (err != ESP_OK) {
         // The URL and the headers stay out of the log.
         ESP_LOGW(TAG, "no answer rc=%s", esp_err_to_name(err));
+        log_memory("failed");
     }
     esp_http_client_cleanup(client);
     return err;
