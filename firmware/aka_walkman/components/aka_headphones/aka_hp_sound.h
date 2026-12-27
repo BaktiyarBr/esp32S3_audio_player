@@ -21,9 +21,10 @@ void aka_hp_preamp_apply(int32_t *frames, size_t n);
 // The preamp of the profile that was in force before the restart.
 void aka_hp_sound_restore(void);
 // Puts the profile in force. The user's own equaliser is kept for _off().
-// No step on the way is louder than the sound before or after. Its preamp stays
-// until _off() or another profile: the equaliser may be changed meanwhile, and
-// taking the preamp away then could make the sound louder.
+// No step on the way is louder than the sound before or after. A preamp above
+// 0 dB is not applied. The preamp stays until _off() or another profile: the
+// equaliser may be changed meanwhile, and taking it away then could make the
+// sound louder.
 void aka_hp_sound_use(const aka_hp_profile_t *profile);
 // Back to the user's own equaliser. Does nothing without a profile.
 void aka_hp_sound_off(void);

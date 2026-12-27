@@ -160,20 +160,36 @@ static void test_off_brings_back_the_latest_own_equaliser(void)
     TEST_ASSERT_EQUAL(AKA_DSP_PRESET_BASS, fake.preset);
 }
 
+static void test_what_the_user_did_over_a_profile_survives_off(void)
+{
+    aka_hp_sound_use(&QUIET);
+    fake.on = false; // eq off
+    aka_hp_sound_off();
+    TEST_ASSERT_FALSE(fake.on);
+
+    fake.on = true;
+    aka_hp_sound_use(&QUIET);
+    fake.custom[3].gain_db = 2; // a band moved
+    (void)aka_settings_set_str("eq_bands", "moved"); // as aka_settings records it
+    aka_hp_sound_off();
+    TEST_ASSERT_EQUAL(AKA_DSP_PRESET_CUSTOM, fake.preset);
+    TEST_ASSERT_EQUAL_STRING("moved", fake.eq_bands);
+}
+
+static void test_a_boost_preamp_is_not_applied(void)
+{
+    static const aka_hp_profile_t BOOST = {
+        .name = "boost", .preamp_db = 6.0f, .bands = 1, .band = {{100, -6, 1}}};
+    aka_hp_sound_use(&BOOST);
+    TEST_ASSERT_EQUAL_FLOAT(0, aka_hp_preamp_db());
+}
+
 static void test_restart_puts_the_preamp_back(void)
 {
     aka_hp_sound_use(&QUIET);
     aka_hp_preamp_set(0.0f);
     aka_hp_sound_restore();
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, aka_hp_preamp_db());
-
-    // A boost is left out: the user may have had it dropped before the restart.
-    static const aka_hp_profile_t BOOST = {
-        .name = "boost", .preamp_db = 6.0f, .bands = 1, .band = {{100, -6, 1}}};
-    aka_hp_sound_use(&BOOST);
-    aka_hp_preamp_set(0.0f);
-    aka_hp_sound_restore();
-    TEST_ASSERT_EQUAL_FLOAT(0, aka_hp_preamp_db());
 }
 
 static void test_preamp_samples(void)
@@ -198,6 +214,8 @@ int main(void)
     RUN_TEST(test_the_lower_preamp_covers_a_switch);
     RUN_TEST(test_a_preset_picked_over_a_profile_is_kept);
     RUN_TEST(test_off_brings_back_the_latest_own_equaliser);
+    RUN_TEST(test_what_the_user_did_over_a_profile_survives_off);
+    RUN_TEST(test_a_boost_preamp_is_not_applied);
     RUN_TEST(test_restart_puts_the_preamp_back);
     RUN_TEST(test_preamp_samples);
     return UNITY_END();

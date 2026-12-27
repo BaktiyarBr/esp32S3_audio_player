@@ -314,6 +314,11 @@ bool aka_hp_logic_measure(aka_hp_logic_t *hp, uint32_t now_ms)
     return true;
 }
 
+aka_cs43131_gain_t aka_hp_logic_auto_off_gain(const aka_hp_logic_t *hp)
+{
+    return hp->state == AKA_HP_IN && hp->measured ? hp->auto_gain : AKA_CS43131_GAIN_LOW;
+}
+
 void aka_hp_logic_settings_changed(aka_hp_logic_t *hp)
 {
     if (hp->state != AKA_HP_IN || !hp->measured) {

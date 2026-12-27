@@ -106,7 +106,8 @@ aka_hp_import_state_t aka_hp_task_import_state(void)
 }
 
 // The `gain` or `gain_auto` setting was set. A gain picked by hand ends Auto;
-// Auto switched off keeps the gain it had picked, so that nothing gets louder.
+// Auto switched off keeps the gain it had picked, or `low` without one: the
+// `gain` setting's own value was never chosen by anyone.
 static void follow_settings(aka_hp_logic_t *hp, bool *was_auto)
 {
     const bool by_hand = atomic_exchange(&gain_changed, false);
@@ -119,8 +120,8 @@ static void follow_settings(aka_hp_logic_t *hp, bool *was_auto)
     if (by_hand && !toggled && is_auto) {
         err = aka_settings_set_int("gain_auto", 0);
         is_auto = false;
-    } else if (*was_auto && !is_auto && !by_hand && hp->state == AKA_HP_IN && hp->measured) {
-        err = aka_settings_set_int("gain", hp->auto_gain);
+    } else if (*was_auto && !is_auto && !by_hand) {
+        err = aka_settings_set_int("gain", aka_hp_logic_auto_off_gain(hp));
     }
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "setting not saved rc=%s", esp_err_to_name(err));

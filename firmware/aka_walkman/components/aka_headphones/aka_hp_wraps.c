@@ -1,7 +1,6 @@
 // Calls of other components that the linker sends through here
 // (CMakeLists.txt).
 #include "aka_audio.h"
-#include "aka_dsp.h"
 #include "aka_hp_port_idf.h"
 #include "aka_hp_sound.h"
 #include "aka_player.h"
@@ -31,45 +30,6 @@ esp_err_t __wrap_aka_audio_set_process(aka_audio_process_fn fn, void *ctx)
     equaliser = fn; // set once at boot, before anything plays
     equaliser_ctx = ctx;
     return __real_aka_audio_set_process(preamp_then_equaliser, NULL);
-}
-
-// ---------------- a preamp that boosts ----------------
-
-// It belongs to the profile's bands. When they are about to change or to be
-// switched off it goes first: without them it would only make things louder.
-static void drop_boost(void)
-{
-    if (aka_hp_preamp_db() > 0.0f) {
-        aka_hp_preamp_set(0.0f);
-    }
-}
-
-esp_err_t __real_aka_dsp_set_eq_preset(aka_dsp_preset_t preset);
-esp_err_t __wrap_aka_dsp_set_eq_preset(aka_dsp_preset_t preset);
-esp_err_t __real_aka_dsp_set_eq_band(size_t index, const aka_dsp_band_t *band);
-esp_err_t __wrap_aka_dsp_set_eq_band(size_t index, const aka_dsp_band_t *band);
-
-esp_err_t __wrap_aka_dsp_set_eq_preset(aka_dsp_preset_t preset)
-{
-    drop_boost();
-    return __real_aka_dsp_set_eq_preset(preset);
-}
-
-esp_err_t __wrap_aka_dsp_set_eq_band(size_t index, const aka_dsp_band_t *band)
-{
-    drop_boost();
-    return __real_aka_dsp_set_eq_band(index, band);
-}
-
-void __real_aka_dsp_set_eq_enabled(bool on);
-void __wrap_aka_dsp_set_eq_enabled(bool on);
-
-void __wrap_aka_dsp_set_eq_enabled(bool on)
-{
-    if (!on) {
-        drop_boost();
-    }
-    __real_aka_dsp_set_eq_enabled(on);
 }
 
 // ---------------- a pause ----------------

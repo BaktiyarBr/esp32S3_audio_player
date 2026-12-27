@@ -493,6 +493,20 @@ static void test_auto_switched_on_while_playing_raises_last(void)
     TEST_ASSERT_EQUAL_STRING("pause profile vol high resume ", fake.trace);
 }
 
+static void test_auto_off_never_leaves_an_unchosen_gain(void)
+{
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, aka_hp_logic_auto_off_gain(&hp)); // empty
+    plug();
+    run(500);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, aka_hp_logic_auto_off_gain(&hp)); // settling
+    run(2000);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, aka_hp_logic_auto_off_gain(&hp));
+    fake.err[0] = fake.err[1] = ESP_ERR_INVALID_RESPONSE;
+    fake.calls = 0;
+    TEST_ASSERT_TRUE(aka_hp_logic_measure(&hp, fake.now));
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, aka_hp_logic_auto_off_gain(&hp)); // failed
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -518,5 +532,6 @@ int main(void)
     RUN_TEST(test_dac_power_cycle_keeps_the_same_headphones);
     RUN_TEST(test_auto_switched_on_lowers_the_volume_to_raise);
     RUN_TEST(test_auto_switched_on_while_playing_raises_last);
+    RUN_TEST(test_auto_off_never_leaves_an_unchosen_gain);
     return UNITY_END();
 }

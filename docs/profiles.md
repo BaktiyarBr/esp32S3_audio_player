@@ -41,7 +41,7 @@ picks the gain from it.
 | `name` | Required, at most 63 bytes. |
 | `impedance` | Optional `[min, max]` in ohm. A profile without it is never picked by itself. |
 | `gain` | Optional `low`, `mid` or `high`. It replaces the gain from the table above while `Auto gain` is on and the measured impedance is inside `impedance`. |
-| `preamp` | Optional global gain in dB, applied before the equaliser. -24 to +12; values beyond are clamped, above 100 rejected. |
+| `preamp` | Optional global gain in dB, applied before the equaliser. -24 to +12; values beyond are clamped, above 100 rejected. Only 0 dB and below is applied: a preamp that boosts is ignored with a warning, so that it can never make the headphones louder than intended. |
 | `bands` | Optional parametric equaliser, at most 10 peaking filters: `freq` in Hz (20 to 20000), `gain` in dB (-12 to +12), `q` (0.3 to 4, default 1). Values outside are clamped. More than 10: the first 10 are used, with a warning. |
 
 The list holds 32 profiles and the file at most 64 KB. A profile with nonsense
@@ -61,12 +61,10 @@ its range are plugged in is preferred the next time. If none matches, a profile
 that has a range is taken out; one without a range stays.
 
 The profile's bands become the `Custom` preset of the equaliser, and the user's
-own equaliser comes back with `profile off`. A preset picked by hand while a
-profile is on is kept as the user's own. The profile's preamp stays until
-`profile off` or another profile, so that changing the equaliser never makes
-the sound louder. A preamp above 0 dB is the exception: it is dropped as soon as
-the equaliser is changed or switched off, and after a restart it is back only
-once the profile is put in force again.
+own equaliser comes back with `profile off`. A preset picked, a band moved or
+the equaliser switched off while a profile is on is kept as the user's own. The
+profile's preamp stays until `profile off` or another profile, so that changing
+the equaliser never makes the sound louder.
 
 ## Importing AutoEq files
 

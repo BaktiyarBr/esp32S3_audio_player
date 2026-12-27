@@ -3,6 +3,11 @@
 
 #include "aka_hp_json.h"
 
+#define UTF8_MAX 4
+#define SURROGATE_HIGH 0xD800
+#define SURROGATE_LOW 0xDC00
+#define SURROGATE_END 0xDFFF
+
 #define DEPTH_MAX 8
 
 static void skip_space(aka_hp_json_t *json)
@@ -32,32 +37,68 @@ void aka_hp_json_expect(aka_hp_json_t *json, char c)
     }
 }
 
-// The character after a backslash; '\0' for one that there is not. A \u escape
-// beyond ASCII reads as '?'.
-static char unescaped(aka_hp_json_t *json)
+// The four digits of a \u escape; -1 if they are not there.
+static long hex4(aka_hp_json_t *json)
+{
+    char hex[5] = {0};
+    for (int i = 0; i < 4; i++) {
+        if (*json->at == '\0' || strchr("0123456789abcdefABCDEF", *json->at) == NULL) {
+            return -1;
+        }
+        hex[i] = *json->at++;
+    }
+    return strtol(hex, NULL, 16);
+}
+
+// The code point of a \u escape, a surrogate pair taken together; 0 if it is
+// none.
+static long code_point(aka_hp_json_t *json)
+{
+    const long first = hex4(json);
+    if (first < SURROGATE_HIGH || first > SURROGATE_END) {
+        return first > 0 ? first : 0;
+    }
+    if (first >= SURROGATE_LOW || json->at[0] != '\\' || json->at[1] != 'u') {
+        return 0;
+    }
+    json->at += 2;
+    const long second = hex4(json);
+    if (second < SURROGATE_LOW || second > SURROGATE_END) {
+        return 0;
+    }
+    return 0x10000 + ((first - SURROGATE_HIGH) << 10) + (second - SURROGATE_LOW);
+}
+
+static size_t utf8(long code, char out[UTF8_MAX])
+{
+    static const unsigned char LEAD[UTF8_MAX] = {0x00, 0xC0, 0xE0, 0xF0};
+    const size_t length = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+    for (size_t i = length - 1; i > 0; i--) {
+        out[i] = (char)(0x80 | (code & 0x3F));
+        code >>= 6;
+    }
+    out[0] = (char)(LEAD[length - 1] | code);
+    return length;
+}
+
+// What follows a backslash, as bytes; 0 if there is no such escape.
+static size_t unescaped(aka_hp_json_t *json, char out[UTF8_MAX])
 {
     const char c = *json->at++;
     switch (c) {
     case '"':
     case '\\':
-    case '/': return c;
-    case 'b': return '\b';
-    case 'f': return '\f';
-    case 'n': return '\n';
-    case 'r': return '\r';
-    case 't': return '\t';
+    case '/': out[0] = c; return 1;
+    case 'b': out[0] = '\b'; return 1;
+    case 'f': out[0] = '\f'; return 1;
+    case 'n': out[0] = '\n'; return 1;
+    case 'r': out[0] = '\r'; return 1;
+    case 't': out[0] = '\t'; return 1;
     case 'u': {
-        char hex[5] = {0};
-        for (int i = 0; i < 4; i++) {
-            if (*json->at == '\0' || strchr("0123456789abcdefABCDEF", *json->at) == NULL) {
-                return '\0';
-            }
-            hex[i] = *json->at++;
-        }
-        const long code = strtol(hex, NULL, 16);
-        return code > 0 && code < 0x80 ? (char)code : '?';
+        const long code = code_point(json);
+        return code > 0 ? utf8(code, out) : 0;
     }
-    default: return '\0';
+    default: return 0;
     }
 }
 
@@ -66,18 +107,19 @@ void aka_hp_json_string(aka_hp_json_t *json, char *out, size_t size)
     size_t used = 0;
     aka_hp_json_expect(json, '"');
     while (!json->failed && *json->at != '"') {
-        char c = *json->at;
-        if ((unsigned char)c < 0x20) { // the end of the text included
+        char bytes[UTF8_MAX] = {*json->at};
+        size_t length = 1;
+        if ((unsigned char)bytes[0] < 0x20) { // the end of the text included
             json->failed = true;
             break;
         }
         json->at++;
-        if (c == '\\') {
-            c = unescaped(json);
-            json->failed = c == '\0';
+        if (bytes[0] == '\\') {
+            length = unescaped(json, bytes);
+            json->failed = length == 0;
         }
-        if (used + 1 < size) {
-            out[used++] = c;
+        for (size_t i = 0; i < length && used + 1 < size; i++) {
+            out[used++] = bytes[i];
         }
     }
     if (!json->failed) {

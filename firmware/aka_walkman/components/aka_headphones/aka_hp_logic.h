@@ -40,6 +40,9 @@ void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms);
 bool aka_hp_logic_measure(aka_hp_logic_t *hp, uint32_t now_ms);
 // The `gain` or `gain_auto` setting has changed.
 void aka_hp_logic_settings_changed(aka_hp_logic_t *hp);
+// The manual gain to leave behind when Auto is switched off: the one it picked,
+// `low` with nothing measured.
+aka_cs43131_gain_t aka_hp_logic_auto_off_gain(const aka_hp_logic_t *hp);
 // The user has put a profile in force (`has_gain`: it names one that counts for
 // this load) or taken it out. Does nothing without Auto and a good measurement.
 void aka_hp_logic_profile_gain(aka_hp_logic_t *hp, bool has_gain, aka_cs43131_gain_t gain);

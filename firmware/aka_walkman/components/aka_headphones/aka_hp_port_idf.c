@@ -149,11 +149,12 @@ bool aka_hp_port_playing(void)
 
 bool aka_hp_port_pause(void)
 {
+    const aka_session_state_t state = local_state();
     // Held by us already: who took that hold is the one to let it go.
-    if (held != HELD_NOTHING && held_at == atomic_load(&user_moves)) {
+    if (held == HELD_ENGINE && held_at == atomic_load(&user_moves)
+        && state != AKA_SESSION_PLAYING) {
         return false;
     }
-    const aka_session_state_t state = local_state();
     if (state == AKA_SESSION_PLAYING) {
         const esp_err_t err = aka_player_pause();
         if (err != ESP_OK) {

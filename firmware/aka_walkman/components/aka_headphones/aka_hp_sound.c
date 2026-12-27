@@ -21,6 +21,11 @@ AKA_SETTING(hp_eq_band, STRING, "", 0, AKA_SETTING_STRING_MAX, 0);
 // Whether the equaliser holds a profile's bands instead of the user's.
 AKA_SETTING(hp_eq_held, BOOL, 0, 0, 1, 0);
 
+// The bands as the profile left them, to tell the user's changes from them.
+// Unknown after a restart. One task only.
+static aka_dsp_band_t applied[AKA_DSP_BANDS];
+static bool applied_known;
+
 static const float FLAT_HZ[AKA_DSP_BANDS] = {32.0f,   64.0f,   125.0f,  250.0f,  500.0f,
                                              1000.0f, 2000.0f, 4000.0f, 8000.0f, 16000.0f};
 
@@ -79,11 +84,41 @@ static void keep_own_eq(void)
     keep_own_choice();
 }
 
-// A preset the user has picked over a profile's bands is theirs to keep.
+static void remember_applied(void)
+{
+    applied_known = true;
+    for (size_t i = 0; i < AKA_DSP_BANDS; i++) {
+        applied_known = aka_dsp_eq_band(i, &applied[i]) == ESP_OK && applied_known;
+    }
+}
+
+static bool bands_edited(void)
+{
+    for (size_t i = 0; applied_known && i < AKA_DSP_BANDS; i++) {
+        aka_dsp_band_t now = {0};
+        if (aka_dsp_eq_band(i, &now) == ESP_OK
+            && (now.hz != applied[i].hz || now.gain_db != applied[i].gain_db
+                || now.q != applied[i].q)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// What the user did while a profile's bands were in is theirs to keep: a preset
+// picked, a band moved, the equaliser switched off.
 static void note_own_choice(void)
 {
-    if (eq_held() && aka_dsp_eq_preset() != AKA_DSP_PRESET_CUSTOM) {
+    if (!eq_held()) {
+        return;
+    }
+    if (aka_dsp_eq_preset() != AKA_DSP_PRESET_CUSTOM) {
         keep_own_choice();
+    } else if (bands_edited()) {
+        keep_own_eq();
+    }
+    if (!aka_dsp_eq_enabled()) {
+        failed("keep eq", aka_settings_set_int("hp_eq_on", 0));
     }
 }
 
@@ -124,20 +159,25 @@ static void profile_eq(const aka_hp_profile_t *profile)
         failed("eq band", aka_dsp_set_eq_band(i, &profile->band[i]));
     }
     aka_dsp_set_eq_enabled(true);
+    remember_applied();
     set_eq_held(true);
 }
 
 void aka_hp_sound_use(const aka_hp_profile_t *profile)
 {
-    const bool eq = profile->bands > 0;
-    const float preamp_db = eq || profile->preamp_db < 0.0f ? profile->preamp_db : 0.0f;
+    // Never a boost: it would stay when the equaliser is changed, switched off
+    // or left out for the track's rate, and then only make things louder.
+    const float preamp_db = fminf(profile->preamp_db, 0.0f);
+    if (profile->preamp_db > 0.0f) {
+        ESP_LOGW(TAG, "profile %s: preamp above 0 dB not applied", profile->name);
+    }
     aka_hp_preamp_set(fminf(aka_hp_preamp_db(), preamp_db));
     if (eq_held()) {
         note_own_choice();
     } else {
         keep_own_eq(); // what is in the equaliser now is the user's
     }
-    if (eq) {
+    if (profile->bands > 0) {
         profile_eq(profile);
     } else if (eq_held()) {
         own_eq_back();
@@ -153,10 +193,9 @@ void aka_hp_sound_off(void)
     if (!in_force()) {
         return;
     }
-    aka_hp_preamp_set(fminf(aka_hp_preamp_db(), 0.0f));
     if (eq_held()) {
         note_own_choice();
-        own_eq_back();
+        own_eq_back(); // under the preamp, which goes last
     }
     aka_hp_preamp_set(0.0f);
     set_name("", 0.0f);
@@ -170,7 +209,5 @@ void aka_hp_sound_restore(void)
         aka_hp_preamp_set(0.0f);
         return;
     }
-    // Never a boost: it may have been dropped since it was saved. It comes back
-    // when the profile is put in force again.
     aka_hp_preamp_set(fminf((float)tenths / TENTHS, 0.0f));
 }

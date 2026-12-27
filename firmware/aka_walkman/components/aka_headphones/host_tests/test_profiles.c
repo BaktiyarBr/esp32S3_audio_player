@@ -173,6 +173,16 @@ static void test_what_a_rewrite_would_lose_is_noted(void)
     TEST_ASSERT_FALSE(list.lossy);
 }
 
+static void test_json_escapes_in_a_name(void)
+{
+    TEST_ASSERT_EQUAL(ESP_OK, aka_hp_profiles_parse(
+                                  "{\"profiles\":[{\"name\":\"H\\u00e9 \\u20ac \\ud83c\\udfa7\"}]}",
+                                  &list));
+    TEST_ASSERT_EQUAL_STRING("H\xc3\xa9 \xe2\x82\xac \xf0\x9f\x8e\xa7", list.item[0].name);
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG,
+                      aka_hp_profiles_parse("{\"profiles\":[{\"name\":\"\\ud83c\"}]}", &list));
+}
+
 static void test_second_profile_for_250_ohm(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_hp_profiles_parse(TWO, &list));
@@ -255,6 +265,7 @@ int main(void)
     RUN_TEST(test_json_malformed_is_rejected);
     RUN_TEST(test_json_nonsense_profile_is_left_out);
     RUN_TEST(test_what_a_rewrite_would_lose_is_noted);
+    RUN_TEST(test_json_escapes_in_a_name);
     RUN_TEST(test_second_profile_for_250_ohm);
     RUN_TEST(test_a_profile_picked_by_hand_is_preferred);
     RUN_TEST(test_import_and_save);
