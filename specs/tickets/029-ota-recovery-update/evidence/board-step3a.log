@@ -1,0 +1,116 @@
+   0.31s ota recovery
+   0.31s I (20503) ota: update task start heap_int=97155 largest=31744
+   0.36s I (20551) ota: restarting
+   0.36s OK
+   1.36s aka>
+   1.36s I (21551) core: shutdown aka_settings rc=ESP_OK
+   1.36s I (21551) core: shutdown aka_player rc=ESP_OK
+   1.37s I (21551) core: shutdown audio rc=ESP_OK
+   1.37s I (21552) sd: unmounted
+   1.37s I (21552) core: shutdown aka_sd rc=ESP_OK
+   1.37s I (21569) core: shutdown console rc=ESP_OK
+   1.38s I (21571) core: shutdown cs43131 rc=ESP_OK
+   1.39s ESP-ROM:esp32s3-20210327
+   1.39s Build:Mar 27 2021
+   1.40s rst:0xc (RTC_SW_CPU_RST),boot:0xb (SPI_FAST_FLASH_BOOT)
+   1.40s Saved PC:0x40381939
+   1.40s SPIWP:0xee
+   1.40s Octal Flash Mode Enabled
+   1.41s For OPI Flash, Use Default Flash Boot Mode
+   1.41s mode:SLOW_RD, clock div:1
+   1.41s load:0x3fce2820,len:0x1520
+   1.41s load:0x403c8700,len:0xee8
+   1.41s load:0x403cb700,len:0x2ff0
+   1.42s entry 0x403c8924
+   1.42s I (37) boot: ESP-IDF v6.1 2nd stage bootloader
+   1.43s I (37) boot: compile time Dec 27 2026 10:36:50
+   1.43s I (37) boot: Multicore bootloader
+   1.43s I (37) boot: chip revision: v0.2
+   1.44s I (40) boot: efuse block revision: v1.4
+   1.44s I (44) boot.esp32s3: Boot SPI Speed : 80MHz
+   1.44s I (47) boot.esp32s3: SPI Mode       : SLOW READ
+   1.45s I (52) boot.esp32s3: SPI Flash Size : 32MB
+   1.45s I (56) boot: Enabling RNG early entropy source...
+   1.45s I (60) boot: Partition Table:
+   1.46s I (63) boot: ## Label            Usage          Type ST Offset   Length
+   1.47s I (69) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+   1.48s I (76) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+   1.48s I (82) boot:  2 phy_init         RF data          01 01 00011000 00001000
+   1.49s I (89) boot:  3 recovery         factory app      00 00 00020000 00100000
+   1.49s I (95) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+   1.50s I (102) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+   1.51s I (108) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+   1.51s I (115) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+   1.52s I (121) boot: End of partition table
+   1.52s I (125) boot: Defaulting to factory image
+   1.53s I (129) esp_image: segment 0: paddr=00020020 vaddr=3c040020 size=13900h ( 80128) map
+   1.55s I (156) esp_image: segment 1: paddr=00033928 vaddr=3fc94500 size=03c50h ( 15440) load
+   1.55s I (160) esp_image: segment 2: paddr=00037580 vaddr=40374000 size=08a98h ( 35480) load
+   1.56s I (171) esp_image: segment 3: paddr=00040020 vaddr=42000020 size=38ba8h (232360) map
+   1.62s I (229) esp_image: segment 4: paddr=00078bd0 vaddr=4037ca98 size=0795ch ( 31068) load
+   1.63s I (238) esp_image: segment 5: paddr=00080534 vaddr=50000000 size=00024h (    36) load
+   1.63s I (246) boot: Loaded app from partition at offset 0x20000
+   1.64s I (246) boot: Disabling RNG early entropy source...
+   1.64s I (256) MSPI Timing: Enter flash timing tuning
+   1.65s I (257) octal_psram: vendor id    : 0x0d (AP)
+   1.65s I (257) octal_psram: dev id       : 0x03 (generation 4)
+   1.66s I (258) octal_psram: density      : 0x05 (128 Mbit)
+   1.66s I (263) octal_psram: good-die     : 0x01 (Pass)
+   1.66s I (267) octal_psram: Latency      : 0x01 (Fixed)
+   1.67s I (271) octal_psram: VCC          : 0x00 (1.8V)
+   1.67s I (276) octal_psram: SRF          : 0x01 (Fast Refresh)
+   1.68s I (280) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+   1.68s I (285) octal_psram: BurstLen     : 0x01 (32 Byte)
+   1.69s I (290) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+   1.69s I (295) octal_psram: DriveStrength: 0x00 (1/1)
+   1.70s I (299) MSPI Timing: Enter psram timing tuning
+   1.70s I (304) esp_psram: Found 16MB PSRAM device
+   1.70s I (307) esp_psram: Speed: 80MHz
+   1.71s I (310) cpu_start: Multicore app
+   2.52s I (1139) esp_psram: SPI SRAM memory test OK
+   2.54s I (1147) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+   2.54s I (1147) cpu_start: Pro cpu start user code
+   2.54s I (1147) cpu_start: cpu freq: 240000000 Hz
+   2.55s I (1150) app_init: Application information:
+   2.55s I (1154) app_init: Project name:     recovery
+   2.55s I (1158) app_init: App version:      f9bc2a6
+   2.56s I (1162) app_init: Compile time:     Dec 27 2026 11:08:49
+   2.57s I (1167) app_init: ELF file SHA256:  a2b1090cb...
+   2.57s I (1171) app_init: ESP-IDF:          v6.1
+   2.57s I (1175) efuse_init: Min chip rev:     v0.0
+   2.58s I (1179) efuse_init: Max chip rev:     v0.99
+   2.58s I (1183) efuse_init: Chip rev:         v0.2
+   2.59s I (1187) heap_init: Initializing. RAM available for dynamic allocation:
+   2.59s I (1193) heap_init: At 3FC99E70 len 0004F8A0 (318 KiB): RAM
+   2.60s I (1198) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+   2.60s I (1204) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+   2.61s I (1209) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+   2.61s I (1214) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+   2.62s I (1221) spi_flash: detected chip: mxic (opi)
+   2.62s I (1225) spi_flash: flash io: opi_dtr
+   2.66s I (1274) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+   2.67s I (1274) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+   2.67s I (1276) main_task: Started on CPU0
+   2.68s I (1279) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+   2.68s I (1287) main_task: Calling app_main()
+   2.69s I (1290) core: module events init rc=ESP_OK
+   2.69s I (1298) core: assets mounted files=1
+   2.69s I (1298) core: module assets init rc=ESP_OK
+   2.70s I (1302) core: module aka_sd init rc=ESP_OK
+   2.70s I (1306) SD_HOST: src_freq_hz: 160000000
+   2.74s W (1351) SD_HOST: input line delay not supported, fallback to 0 delay
+   2.75s W (1352) SD_HOST: input line delay not supported, fallback to 0 delay
+   2.75s I (1354) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+   2.75s I (1357) core: module aka_sd_mount init rc=ESP_OK
+   2.76s I (1374) core: module lcd init rc=ESP_OK
+   2.76s I (1375) core: module console init rc=ESP_OK
+   2.77s W (1375) recovery: this is the recovery app, not the player: fw=f9bc2a6 failed modules=0
+  11.34s aka> help
+  11.34s cat        cat <path>: print the start of a text file
+  11.35s help       list the commands
+  11.35s lcd        display: test text clear flush dump bl contrast
+  11.35s ls         ls <path>: list a folder
+  11.36s reboot     restart the player
+  11.36s status     uptime, free heap and task count
+  11.36s version    firmware and ESP-IDF version
+  11.36s OK

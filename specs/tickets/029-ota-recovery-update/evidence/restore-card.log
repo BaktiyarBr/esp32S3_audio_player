@@ -1,0 +1,12 @@
+put_update: version: fw=0.0.2 idf=v6.1
+put_update: removed bin
+put_update: removed sig
+put_update: removed bin.done
+put_update: removed sig.done
+put_update: version: fw=0.0.2 idf=v6.1
+put_update: bin: absent
+put_update: sig: absent
+put_update: bin.done: absent
+put_update: sig.done: absent
+   0.31s ls /sdcard/update
+   0.31s OK

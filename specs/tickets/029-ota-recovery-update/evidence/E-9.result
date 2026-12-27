@@ -1,0 +1,1 @@
+E-9 | PASS | specs/tickets/029-ota-recovery-update/evidence/ota-host-tests.log (aka_ota.test_image signature_missing and board_mismatch: 'signature missing', 'board mismatch')

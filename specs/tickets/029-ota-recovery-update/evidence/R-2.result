@@ -1,0 +1,1 @@
+R-2 | PASS | specs/tickets/029-ota-recovery-update/evidence/R-2.log (boot ok, only the POWERON rst line, no Guru Meditation/abort()/panic)
