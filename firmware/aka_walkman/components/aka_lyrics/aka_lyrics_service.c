@@ -22,10 +22,12 @@ static struct {
     char path[AKA_QUEUE_PATH_MAX]; // whose `doc` is, "": nothing plays
     bool loading;
     uint32_t serial;
-    // Where the track that is heard begins in its file, and the title it had
-    // when that was looked up, which names the track.
+    // Where the track that is heard begins in its file, and the title and length
+    // it had when that was looked up, which tell the track from others. The
+    // title of a long file name is cut before the track number.
     bool cue_known;
     uint32_t cue_start_ms;
+    uint32_t cue_duration_ms;
     char cue_title[AKA_SESSION_TEXT_MAX];
 } now;
 
@@ -83,15 +85,17 @@ void aka_lyrics_watch(aka_lyrics_watch_fn fn)
 // Lock held. 0 unless the track that is heard is a CUE track of `now.path`.
 // Looked up when another track or file is heard, not on every look: the queue
 // may change under a track that plays, and moves on before the next is heard.
-static uint32_t cue_start_of(const char *title)
+static uint32_t cue_start_of(const aka_session_info_t *heard)
 {
     aka_queue_entry_t *const entry = &scratch->entry;
-    if (!now.cue_known || strcmp(title, now.cue_title) != 0) {
+    if (!now.cue_known || heard->duration_ms != now.cue_duration_ms
+        || strcmp(heard->title, now.cue_title) != 0) {
         const int index = aka_queue_current();
         const bool part = index >= 0 && aka_queue_get((size_t)index, entry) == ESP_OK
                           && entry->cue_track != 0 && strcmp(entry->path, now.path) == 0;
         now.cue_start_ms = part ? entry->start_ms : 0;
-        snprintf(now.cue_title, sizeof(now.cue_title), "%s", title);
+        snprintf(now.cue_title, sizeof(now.cue_title), "%s", heard->title);
+        now.cue_duration_ms = heard->duration_ms;
         now.cue_known = true;
     }
     return now.cue_start_ms;
@@ -120,7 +124,7 @@ void aka_lyrics_lock(aka_lyrics_view_t *view)
     if (now.doc.synced) {
         // The lyrics have the times of the file, of which a CUE track is a part.
         view->line =
-            aka_lyrics_line_at(&now.doc, view->position_ms + cue_start_of(session->title));
+            aka_lyrics_line_at(&now.doc, view->position_ms + cue_start_of(session));
     }
 }
 

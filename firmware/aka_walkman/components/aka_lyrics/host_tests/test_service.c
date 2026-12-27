@@ -180,8 +180,13 @@ static void test_a_cue_track_whose_event_is_lost_is_still_looked_up(void)
     queue_on_cue_track(3, 6000);
     hear("a #3"); // and no event
     step();
-
     assert_current("text=Line 4\n");
+
+    // A long name leaves no room for the number: the lengths differ.
+    queue_on_cue_track(4, 2000);
+    fake_lyrics.session.duration_ms = DURATION_MS - 1;
+    step();
+    assert_current("text=Line 2\n");
 }
 
 static void test_how_long_the_task_sleeps(void)
