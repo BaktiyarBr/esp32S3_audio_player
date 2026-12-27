@@ -33,8 +33,9 @@ typedef enum {
     AKA_SP_PLAY_TAKEN,   // not started: the user has picked something else
 } aka_sp_play_result_t;
 
-// Asked by play() at the last moment before the player gets the track, however
-// long its start took. false: the player is not to be touched.
+// Asked by play() right before the player gets the track, however long its
+// start took, and right after. false: the user has a file there, which is to be
+// left alone.
 typedef bool (*aka_sp_may_start_fn)(void *arg);
 
 typedef struct {

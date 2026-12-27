@@ -323,7 +323,7 @@ static bool may_start(void *arg)
 }
 
 // The key and the names are there: the address, the cover and then sound.
-static void begin(aka_sp_core_t *core)
+static void start_track(aka_sp_core_t *core)
 {
     core->load = AKA_SP_LOAD_NONE;
     const char *why = resolve_file(core);
@@ -371,6 +371,17 @@ static void begin(aka_sp_core_t *core)
     core->moved_at = now_ms(core) - HEARD_MS;
     publish(core);
     notify(core);
+}
+
+// Starting takes seconds, however it ends. A file picked meanwhile makes what
+// has queued up by now older than the pick.
+static void begin(aka_sp_core_t *core)
+{
+    const bool had = core->port.local_file(core->port.ctx);
+    start_track(core);
+    if (!had && core->port.local_file(core->port.ctx)) {
+        core->stale = STALE_STEPS;
+    }
 }
 
 static void request_key(aka_sp_core_t *core)
@@ -552,7 +563,7 @@ static void set_level(aka_sp_core_t *core, int level)
 // it asks for sound.
 static void hush_to_restart(aka_sp_core_t *core, bool there_is_one)
 {
-    if (core->status == AKA_SP_STATUS_STOP && there_is_one) {
+    if (core->status == AKA_SP_STATUS_STOP && there_is_one && !outdated(core)) {
         core->port.hush(core->port.ctx);
     }
 }

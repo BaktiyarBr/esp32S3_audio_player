@@ -225,6 +225,14 @@ aka_sp_play_result_t aka_sp_player_play(void *ctx, const char *url,
     atomic_store(&ours, true);
     aka_wifi_streaming(true);
     esp_err_t err = aka_player_play_src(aka_sp_audio_src(track->audio), "ogg", info);
+    // A pick made while the player opened the track is ahead of anything sent to
+    // it now: the seek below would move the user's file.
+    if (err == ESP_OK && !may_start(arg)) {
+        if (atomic_exchange(&ours, false)) {
+            aka_wifi_streaming(false);
+        }
+        return AKA_SP_PLAY_TAKEN;
+    }
     if (err == ESP_OK && position_ms > 0) {
         base_out = frames_out();
         base_ms = position_ms;

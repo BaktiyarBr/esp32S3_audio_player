@@ -41,6 +41,7 @@ static struct {
     unsigned hushes;
     bool local;             // the player has a file of its own
     bool pick_during_fetch; // the user picks one while a track is being started
+    bool fails_after_pick;  // and that start then fails
 } fake;
 
 static aka_sp_core_t *core;
@@ -107,6 +108,11 @@ static aka_sp_play_result_t port_play(void *ctx, const char *url,
     fake.plays++;
     TEST_ASSERT_EQUAL_STRING("https://cdn.test/file", url);
     TEST_ASSERT_EQUAL_UINT8(0x4b, key[0]);
+    if (fake.fails_after_pick) {
+        fake.fails_after_pick = false;
+        fake.local = true;
+        return AKA_SP_PLAY_FAILED;
+    }
     if (fake.pick_during_fetch) {
         fake.pick_during_fetch = false;
         fake.local = true;
@@ -830,6 +836,25 @@ static void test_next_in_the_app_after_the_end_takes_the_sound(void)
     TEST_ASSERT_TRUE(fake.loaded);
 }
 
+static void test_a_queued_play_does_not_stop_a_file_picked_while_a_start_failed(void)
+{
+    log_in();
+    fake.fails_after_pick = true;
+    uint8_t frame[1024];
+    sp_server_frame(frame, sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_LOAD,
+                                         DEVICE_ID, 3, 0, 0, AKA_SP_STATUS_PLAY));
+    for (int i = 0; i < 8 && !fake.local; i++) {
+        run(1);
+    }
+    TEST_ASSERT_TRUE(fake.local);
+    aka_sp_core_event(core, AKA_SP_EVENT_PLAY_PAUSE, 0);
+    sp_server_frame(frame, sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_NEXT,
+                                         DEVICE_ID, 0, 0, 0, 0));
+    run(1);
+    TEST_ASSERT_TRUE(fake.local);
+    TEST_ASSERT_FALSE(fake.loaded);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -856,6 +881,7 @@ int main(void)
     RUN_TEST(test_a_paused_hand_over_leaves_a_local_file_alone);
     RUN_TEST(test_a_play_from_before_the_pick_does_not_stop_the_file);
     RUN_TEST(test_next_in_the_app_after_the_end_takes_the_sound);
+    RUN_TEST(test_a_queued_play_does_not_stop_a_file_picked_while_a_start_failed);
     RUN_TEST(test_a_file_picked_while_a_track_starts_wins);
     RUN_TEST(test_play_in_the_app_takes_the_sound_back);
     RUN_TEST(test_a_file_picked_while_the_track_is_loaded_again_wins);
