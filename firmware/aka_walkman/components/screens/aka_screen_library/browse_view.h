@@ -1,0 +1,92 @@
+// The browsing state that the screens share, and how it is drawn. One screen is
+// visible at a time, so there is one state: a stack of levels (a list, a list
+// inside it, a menu, the character picker). Only the UI task uses it.
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "aka_ui.h"
+#include "aka_ui_widgets.h"
+#include "browse_data.h"
+#include "browse_picker.h"
+
+#define AKA_BROWSE_LEVELS 16
+
+typedef enum {
+    AKA_BROWSE_LIST,
+    AKA_BROWSE_TRACK_MENU,    // of the track `target`
+    AKA_BROWSE_PLAYLIST_MENU, // of the playlist `text`
+    AKA_BROWSE_PICKER,
+} aka_browse_level_type_t;
+
+typedef enum {
+    AKA_BROWSE_FOR_SEARCH,
+    AKA_BROWSE_FOR_NEW,         // `text`: the default name
+    AKA_BROWSE_FOR_NEW_AND_ADD, // `text`: the default name
+    AKA_BROWSE_FOR_RENAME,      // `text`: the old name
+} aka_browse_purpose_t;
+
+// The rows of the track menu.
+typedef enum {
+    AKA_BROWSE_PLAY_NEXT,
+    AKA_BROWSE_ADD_TO_QUEUE,
+    AKA_BROWSE_ADD_TO_PLAYLIST,
+    AKA_BROWSE_FAVOURITE,
+    AKA_BROWSE_PLAY_ALBUM,
+    AKA_BROWSE_REMOVE, // only for an entry of a playlist
+    AKA_BROWSE_TRACK_MENU_ROWS,
+} aka_browse_track_row_t;
+
+typedef enum {
+    AKA_BROWSE_RENAME,
+    AKA_BROWSE_DELETE,
+    AKA_BROWSE_PLAYLIST_MENU_ROWS,
+} aka_browse_playlist_row_t;
+
+typedef struct {
+    aka_browse_level_type_t type;
+    aka_browse_kind_t kind;
+    uint32_t album_id;
+    char text[AKA_LIBRARY_PATH_BYTES];
+    char title[AKA_LIBRARY_NAME_BYTES]; // of the header
+    aka_list_t list;                    // selection and scroll position
+    aka_browse_purpose_t purpose;
+    aka_browse_picker_t picker;
+} aka_browse_level_t;
+
+// The track a menu was opened for.
+typedef struct {
+    aka_library_item_t item;
+    size_t index; // of its row in the list
+    bool favourite;
+} aka_browse_target_t;
+
+// Makes the state that of the screen with this first level. The same screen
+// again keeps where it was; its list is read again, by the first draw.
+void aka_browse_view_open(aka_browse_level_type_t type, aka_browse_kind_t kind);
+void aka_browse_view_draw(void);
+
+// The level on top; NULL before aka_browse_view_open() or without memory.
+aka_browse_level_t *aka_browse_top(void);
+int aka_browse_depth(void);
+// A new level on top, with its list not yet read; NULL if there is no room.
+// `title` may be NULL.
+aka_browse_level_t *aka_browse_push_level(aka_browse_level_type_t type, aka_browse_kind_t kind,
+                                          const char *text, const char *title);
+void aka_browse_pop_level(void);
+// Pops menus, the playlist choice and the picker, down to the list under them.
+void aka_browse_close_menus(void);
+// The list on top is out of date.
+void aka_browse_invalidate(void);
+// Reads what the top level shows, if it is not at hand. After every change.
+void aka_browse_sync(void);
+
+// The selected row of the list on top, or NULL.
+const aka_library_item_t *aka_browse_selected(void);
+aka_browse_query_t aka_browse_query_of(const aka_browse_level_t *level);
+aka_browse_target_t *aka_browse_target(void);
+
+// The keys (browse_actions.c).
+bool aka_browse_on_event(const aka_event_key_t *key);
