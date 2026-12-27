@@ -9,6 +9,7 @@
 #include "esp_random.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
@@ -122,8 +123,11 @@ static esp_err_t player_init(void)
     if (callers == NULL || wake == NULL || done == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    return xTaskCreatePinnedToCore(player_task, "player", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
-                                   &task, TASK_CORE) == pdPASS
+    // The stack is in PSRAM: internal RAM is scarce. So this task must not call
+    // esp_light_sleep_start(), which refuses such a caller.
+    return xTaskCreatePinnedToCoreWithCaps(player_task, "player", TASK_STACK_BYTES, NULL,
+                                           TASK_PRIORITY, &task, TASK_CORE,
+                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS
                ? ESP_OK
                : ESP_ERR_NO_MEM;
 }
