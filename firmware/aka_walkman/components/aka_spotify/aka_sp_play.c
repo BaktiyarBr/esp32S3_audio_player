@@ -538,6 +538,9 @@ static void load(aka_sp_core_t *core, const aka_sp_frame_t *frame)
 {
     become_active(core);
     drop(core);
+    // A file left playing would take the next pick without a sound of it: only a
+    // start from pause or stop is told.
+    core->port.hush(core->port.ctx);
     take_list(core, frame);
     if (core->tracks.count == 0) {
         aka_sp_play_halt(core);

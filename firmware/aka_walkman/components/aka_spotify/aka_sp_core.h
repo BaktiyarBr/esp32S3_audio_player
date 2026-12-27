@@ -47,6 +47,8 @@ typedef struct {
     aka_sp_play_result_t (*play)(void *ctx, const char *url,
                                  const uint8_t key[AKA_SP_KEY_BYTES],
                                  const aka_session_info_t *info, uint32_t position_ms);
+    // Pauses a file of the player's own, if it has one: the app wants the sound.
+    void (*hush)(void *ctx);
     bool (*pause)(void *ctx, bool pause);
     bool (*seek)(void *ctx, uint32_t ms);
     // Lets go of what play() started; its end is then not reported.

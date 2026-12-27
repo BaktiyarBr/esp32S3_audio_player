@@ -270,6 +270,25 @@ static bool port_cover(void *ctx, const uint8_t *jpeg, size_t len,
     return aka_sp_jpeg_cover(jpeg, len, bits);
 }
 
+// Whether the player has a file of its own loaded, paused or not.
+static bool local_file(void)
+{
+    char path[2]; // only whether there is one counts
+    const esp_err_t err = aka_player_current_path(path, sizeof(path));
+    return err == ESP_OK || err == ESP_ERR_INVALID_SIZE;
+}
+
+static void port_hush(void *ctx)
+{
+    (void)ctx;
+    if (local_file()) {
+        const esp_err_t err = aka_player_pause();
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "pause rc=%s", esp_err_to_name(err));
+        }
+    }
+}
+
 static const aka_sp_port_t PORT_FNS = {
     .now_ms = port_now_ms,
     .unix_ms = port_unix_ms,
@@ -277,6 +296,7 @@ static const aka_sp_port_t PORT_FNS = {
     .disconnect = port_disconnect,
     .https = port_https,
     .play = port_play,
+    .hush = port_hush,
     .pause = aka_sp_player_pause,
     .seek = aka_sp_player_seek,
     .stop = aka_sp_player_stop,
@@ -331,24 +351,24 @@ static void watch_player(void)
 
 // ---------------- the session task ----------------
 
-// Whether the player has a file of its own loaded, paused or not.
-static bool local_file(void)
+// What the player says about a file of its own is not about our track: its start
+// means that it has taken over, its pause nothing.
+static void player_event(aka_sp_core_t *core, aka_sp_event_t event, uint32_t value)
 {
-    char path[2]; // only whether there is one counts
-    const esp_err_t err = aka_player_current_path(path, sizeof(path));
-    return err == ESP_OK || err == ESP_ERR_INVALID_SIZE;
+    const bool told = event == AKA_SP_EVENT_PAUSED || event == AKA_SP_EVENT_RESUMED;
+    if (told && local_file()) {
+        if (event == AKA_SP_EVENT_PAUSED) {
+            return;
+        }
+        event = AKA_SP_EVENT_LOCAL;
+    }
+    aka_sp_core_event(core, event, value);
 }
 
 static void take(aka_sp_core_t *core, const cmd_t *command)
 {
     switch (command->kind) {
-    case CMD_EVENT:
-        aka_sp_core_event(core,
-                          command->event == AKA_SP_EVENT_RESUMED && local_file()
-                              ? AKA_SP_EVENT_LOCAL
-                              : command->event,
-                          command->value);
-        break;
+    case CMD_EVENT: player_event(core, command->event, command->value); break;
     case CMD_PLAYER:
         if (aka_sp_player_current(command->value)) {
             aka_sp_core_event(core, command->event, 0);

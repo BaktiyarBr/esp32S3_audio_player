@@ -38,6 +38,7 @@ static struct {
     int volume;
     int loudest;
     int limit; // of a low battery; 0: none
+    unsigned hushes;
 } fake;
 
 static aka_sp_core_t *core;
@@ -111,6 +112,8 @@ static aka_sp_play_result_t port_play(void *ctx, const char *url,
     }
     return fake.play_result;
 }
+
+static void port_hush(void *ctx) { (void)ctx; fake.hushes++; }
 
 static bool port_pause(void *ctx, bool pause)
 {
@@ -186,7 +189,7 @@ static bool port_cover(void *ctx, const uint8_t *jpeg, size_t len,
 static const aka_sp_port_t PORT = {
     .now_ms = port_now, .unix_ms = port_unix, .connect = port_connect,
     .disconnect = port_disconnect, .https = port_https, .play = port_play,
-    .pause = port_pause, .seek = port_seek, .stop = port_stop, .position_ms = port_position,
+    .hush = port_hush, .pause = port_pause, .seek = port_seek, .stop = port_stop, .position_ms = port_position,
     .publish = port_publish, .toast = port_toast, .save = port_save, .app_key = port_app_key,
     .volume = port_volume, .set_volume = port_set_volume, .cover = port_cover,
 };
@@ -302,6 +305,7 @@ static void test_a_load_ends_in_sound(void)
     sp_server.product = "premium";
     log_in();
     load(3);
+    TEST_ASSERT_EQUAL(1, fake.hushes); // a file that played is paused
     TEST_ASSERT_EQUAL(1, sp_server.meta_requests);
     TEST_ASSERT_EQUAL(1, sp_server.key_requests);
     TEST_ASSERT_EQUAL(1, fake.plays);
