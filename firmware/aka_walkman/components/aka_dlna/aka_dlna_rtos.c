@@ -41,6 +41,7 @@
 #define NET_STACK_BYTES (8 * 1024)
 #define PLAY_PRIORITY 3
 #define PLAY_STACK_BYTES (12 * 1024) // a TLS handshake, and the player's calls
+#define MODE_STACK_BYTES (4 * 1024)
 #define MODULE_PRIORITY 610          // after the settings and the screens, before the modes
 #define NET_STEP_MS 50
 #define NET_DOWN_MS 500
@@ -499,15 +500,13 @@ AKA_MODE_STACK(AKA_DLNA_MODE, mode_start, mode_stop,
 
 // ---------------- events ----------------
 
-// The mode "airplay" has the renderer beside it. In the event task, which must
-// not wait: a mode that has been left is only asked to end.
-static void on_mode(void *arg, esp_event_base_t base, int32_t id, void *data)
+// The mode "airplay" has the renderer beside it. Starting and stopping is done
+// by a task of its own: the event task's stack is small, and it must not wait.
+// It looks at the mode as it is by then, so quick changes settle right.
+static void follow_airplay(void *arg)
 {
     (void)arg;
-    (void)base;
-    (void)id;
-    const aka_event_mode_t *change = data;
-    if (strcmp(change->new_mode, "airplay") == 0) {
+    if (strcmp(aka_mode_current(), "airplay") == 0) {
         const esp_err_t err = hold(HOLD_AIRPLAY);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "start rc=%s", esp_err_to_name(err));
@@ -517,6 +516,23 @@ static void on_mode(void *arg, esp_event_base_t base, int32_t id, void *data)
         (void)drop(HOLD_AIRPLAY, 0);
     }
     aka_ui_redraw(); // the DLNA screen says whether it is on
+    vTaskDeleteWithCaps(NULL);
+}
+
+static void on_mode(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    (void)id;
+    const aka_event_mode_t *change = data;
+    if (strcmp(change->new_mode, "airplay") != 0 && strcmp(change->old_mode, "airplay") != 0) {
+        return;
+    }
+    if (xTaskCreatePinnedToCoreWithCaps(follow_airplay, "dlna_mode", MODE_STACK_BYTES, NULL,
+                                        PLAY_PRIORITY, NULL, TASK_CORE, SPIRAM)
+        != pdPASS) {
+        ESP_LOGE(TAG, "no memory");
+    }
 }
 
 static void on_player(void *arg, esp_event_base_t base, int32_t id, void *data)

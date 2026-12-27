@@ -17,6 +17,7 @@
 #include "esp_heap_caps.h"
 #include "esp_http_client.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
@@ -56,6 +57,11 @@ struct aka_dlna_get {
 };
 
 static atomic_int running;
+
+uint32_t aka_dlna_get_now_ms(void)
+{
+    return (uint32_t)(esp_timer_get_time() / 1000);
+}
 
 void *aka_dlna_get_alloc(size_t bytes)
 {
@@ -281,7 +287,8 @@ static bool start_task(aka_dlna_get_t *get)
     return true;
 }
 
-aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, aka_dlna_answer_t *answer)
+aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, uint32_t wait_ms,
+                                  aka_dlna_answer_t *answer)
 {
     *answer = (aka_dlna_answer_t){.total = -1};
     aka_dlna_get_t *get = aka_dlna_get_alloc(sizeof(*get));
@@ -299,7 +306,8 @@ aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, aka_dlna_answe
         part_with(get);
         return NULL;
     }
-    const bool told = xSemaphoreTake(get->head, pdMS_TO_TICKS(OPEN_MS)) == pdTRUE;
+    const bool told = xSemaphoreTake(get->head, pdMS_TO_TICKS(wait_ms < OPEN_MS ? wait_ms : OPEN_MS))
+                      == pdTRUE;
     if (told) {
         *answer = get->answer;
     }
@@ -310,9 +318,10 @@ aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, aka_dlna_answe
     return get;
 }
 
-int aka_dlna_get_read(aka_dlna_get_t *get, void *buffer, size_t len)
+int aka_dlna_get_read(aka_dlna_get_t *get, void *buffer, size_t len, uint32_t wait_ms)
 {
-    for (uint32_t waited = 0; waited < READ_MS; waited += WAIT_MS) {
+    const uint32_t most = wait_ms < READ_MS ? wait_ms : READ_MS;
+    for (uint32_t waited = 0; waited < most + WAIT_MS; waited += WAIT_MS) {
         const bool ended = atomic_load(&get->ended); // before the store is looked at
         const size_t got = xStreamBufferReceive(get->store, buffer, len,
                                                 ended ? 0 : pdMS_TO_TICKS(WAIT_MS));

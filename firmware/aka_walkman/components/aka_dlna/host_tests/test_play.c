@@ -24,6 +24,7 @@ static struct {
     uint64_t from;
     int64_t total;
     bool stalls;
+    uint32_t read_ms; // that each read takes
     // The stream of ticket 041.
     esp_err_t open_err;
     esp_err_t wait_err;
@@ -65,9 +66,16 @@ struct aka_dlna_get {
     uint64_t at;
 };
 
-aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, aka_dlna_answer_t *answer)
+uint32_t aka_dlna_get_now_ms(void)
+{
+    return fake.now;
+}
+
+aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, uint32_t wait_ms,
+                                  aka_dlna_answer_t *answer)
 {
     (void)url;
+    (void)wait_ms;
     fake.gets++;
     fake.from = from;
     *answer = (aka_dlna_answer_t){.status = fake.status, .total = fake.total,
@@ -81,11 +89,13 @@ aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, aka_dlna_answe
     return get;
 }
 
-int aka_dlna_get_read(aka_dlna_get_t *get, void *buffer, size_t len)
+int aka_dlna_get_read(aka_dlna_get_t *get, void *buffer, size_t len, uint32_t wait_ms)
 {
-    if (fake.stalls) {
+    if (fake.stalls || fake.read_ms > wait_ms) {
+        fake.now += wait_ms < 3500 ? wait_ms : 3500;
         return AKA_DLNA_GET_STALLED;
     }
+    fake.now += fake.read_ms;
     size_t n = len < 1000 ? len : 1000;
     n = get->at + n > FILE_BYTES ? (size_t)(FILE_BYTES - get->at) : n;
     for (size_t i = 0; i < n; i++) {
@@ -513,6 +523,41 @@ static void test_a_server_that_stalls_is_not_waited_for_twice(void)
     TEST_ASSERT_EQUAL(1, fake.gets);
 }
 
+// Each read brings something, so none stalls; together they must still end
+// before the watchdog does (10 s).
+static void test_a_trickling_server_cannot_hold_the_player(void)
+{
+    open("http://192.168.1.9/a.wav", "");
+    fake.read_ms = 3000;
+    const uint32_t since = fake.now;
+    static uint8_t buffer[32 * 1024];
+    size_t got = 0;
+    TEST_ASSERT_EQUAL(ESP_FAIL, aka_src_read_full(fake.src, buffer, sizeof(buffer), &got));
+    TEST_ASSERT_TRUE(fake.now - since <= 8000);
+    TEST_ASSERT_EQUAL(-1, fake.src->read(fake.src, buffer, 16)); // and at once
+    TEST_ASSERT_TRUE(fake.now - since <= 8000);
+}
+
+static void test_a_fast_enough_server_is_never_given_up(void)
+{
+    open("http://192.168.1.9/a.wav", "");
+    fake.read_ms = 20; // 50 kB/s
+    static uint8_t buffer[FILE_BYTES];
+    size_t got = 0;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_src_read_full(fake.src, buffer, sizeof(buffer), &got));
+    TEST_ASSERT_EQUAL(FILE_BYTES, got);
+}
+
+static void test_a_seek_leaves_music_that_was_started_meanwhile(void)
+{
+    open(URL, "");
+    snprintf(fake.info.source, sizeof(fake.info.source), "local");
+    job(AKA_DLNA_DO_SEEK, 1, URL, "");
+    TEST_ASSERT_EQUAL(AKA_DLNA_ERR_TRANSITION, fake.sought_code);
+    TEST_ASSERT_EQUAL(0, fake.seeks);
+    TEST_ASSERT_EQUAL(0, fake.gets);
+}
+
 static void test_a_stop_during_the_opening_keeps_the_player_quiet(void)
 {
     fake.overtaken = true;
@@ -634,6 +679,9 @@ int main(void)
     RUN_TEST(test_a_file_too_large_to_copy_cannot_be_seeked);
     RUN_TEST(test_a_server_that_stalls_is_not_waited_for_twice);
     RUN_TEST(test_a_stop_during_the_opening_keeps_the_player_quiet);
+    RUN_TEST(test_a_trickling_server_cannot_hold_the_player);
+    RUN_TEST(test_a_fast_enough_server_is_never_given_up);
+    RUN_TEST(test_a_seek_leaves_music_that_was_started_meanwhile);
     RUN_TEST(test_the_end_of_the_music_is_told_once);
     RUN_TEST(test_a_radio_that_ran_dry_goes_on);
     RUN_TEST(test_a_radio_that_ran_dry_leaves_other_music_alone);

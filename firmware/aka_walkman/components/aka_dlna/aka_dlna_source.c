@@ -18,6 +18,7 @@ typedef struct {
     uint64_t at;         // where `get` is
     uint64_t offset;     // where the reader is
     int64_t total;
+    uint32_t credit_ms; // that the reader may still be kept waiting
     aka_dlna_source_closed_fn closed;
     void *ctx;
     char url[];
@@ -31,7 +32,7 @@ static void disconnect(range_t *range)
 
 // Puts the connection at the reader's place. A short step forward is over what
 // has arrived; else it is asked for anew.
-static bool reach(range_t *range)
+static bool reach(range_t *range, uint32_t wait_ms)
 {
     if (range->get != NULL && range->offset > range->at
         && range->offset - range->at <= INT32_MAX
@@ -43,9 +44,29 @@ static bool reach(range_t *range)
     }
     disconnect(range);
     aka_dlna_answer_t answer;
-    range->get = aka_dlna_get_open(range->url, range->offset, &answer);
+    range->get = aka_dlna_get_open(range->url, range->offset, wait_ms, &answer);
     range->at = range->offset;
     return range->get != NULL;
+}
+
+// Connects if need be and reads once, within the credit. The bytes, or what
+// aka_dlna_get_read() says; *connected false if there is no connection.
+static int fetch(range_t *range, void *buffer, size_t len, bool *connected)
+{
+    const uint32_t since = aka_dlna_get_now_ms();
+    int got = AKA_DLNA_GET_STALLED;
+    *connected = reach(range, range->credit_ms);
+    const uint32_t reaching = aka_dlna_get_now_ms() - since;
+    if (*connected && reaching < range->credit_ms) {
+        got = aka_dlna_get_read(range->get, buffer, len, range->credit_ms - reaching);
+    }
+    const uint32_t waited = aka_dlna_get_now_ms() - since;
+    range->credit_ms -= waited < range->credit_ms ? waited : range->credit_ms;
+    if (got > 0) {
+        const uint32_t back = range->credit_ms + (uint32_t)got / AKA_DLNA_BYTES_PER_WAIT_MS;
+        range->credit_ms = back < AKA_DLNA_WAIT_CREDIT_MS ? back : AKA_DLNA_WAIT_CREDIT_MS;
+    }
+    return got;
 }
 
 static int range_read(aka_src_t *src, void *buffer, size_t len)
@@ -56,15 +77,16 @@ static int range_read(aka_src_t *src, void *buffer, size_t len)
     }
     // Twice: a connection that the server has let go of is made again. Not after
     // a stall: the player cannot wait that long.
-    for (int attempt = 0; attempt < 2; attempt++) {
-        if (!reach(range)) {
-            break;
-        }
-        const int got = aka_dlna_get_read(range->get, buffer, len);
+    for (int attempt = 0; attempt < 2 && range->credit_ms > 0; attempt++) {
+        bool connected = false;
+        const int got = fetch(range, buffer, len, &connected);
         if (got > 0) {
             range->at += (uint64_t)got;
             range->offset += (uint64_t)got;
             return got;
+        }
+        if (!connected) {
+            break;
         }
         disconnect(range);
         if (got == AKA_DLNA_GET_STALLED) {
@@ -122,7 +144,7 @@ esp_err_t aka_dlna_range_open(const char *url, aka_dlna_source_closed_fn closed,
     }
     memset(range, 0, sizeof(*range));
     memcpy(range->url, url, len + 1);
-    range->get = aka_dlna_get_open(url, 0, answer);
+    range->get = aka_dlna_get_open(url, 0, UINT32_MAX, answer);
     if (range->get == NULL) {
         aka_dlna_get_release(range);
         return ESP_FAIL;
@@ -132,6 +154,7 @@ esp_err_t aka_dlna_range_open(const char *url, aka_dlna_source_closed_fn closed,
                               .size = range_size, .close = range_close,
                               .seekable = answer->ranges && answer->total >= 0};
     range->closed = closed;
+    range->credit_ms = AKA_DLNA_WAIT_CREDIT_MS;
     range->ctx = ctx;
     *out = &range->base;
     return ESP_OK;
@@ -187,13 +210,13 @@ static void copy_close(aka_src_t *src)
     aka_dlna_get_release(copy);
 }
 
-esp_err_t aka_dlna_copy_open(const char *url, size_t max, uint32_t (*now_ms)(void),
-                             bool (*give_up)(void *ctx), void *give_up_ctx,
+esp_err_t aka_dlna_copy_open(const char *url, size_t max, bool (*give_up)(void *ctx),
+                             void *give_up_ctx,
                              aka_dlna_source_closed_fn closed, void *ctx, aka_src_t **out)
 {
-    const uint32_t since = now_ms();
+    const uint32_t since = aka_dlna_get_now_ms();
     aka_dlna_answer_t answer;
-    aka_dlna_get_t *get = aka_dlna_get_open(url, 0, &answer);
+    aka_dlna_get_t *get = aka_dlna_get_open(url, 0, UINT32_MAX, &answer);
     if (get == NULL) {
         return ESP_FAIL;
     }
@@ -207,13 +230,14 @@ esp_err_t aka_dlna_copy_open(const char *url, size_t max, uint32_t (*now_ms)(voi
     }
     size_t have = 0;
     while (err == ESP_OK && have < (size_t)answer.total) {
-        if (give_up(give_up_ctx) || now_ms() - since >= COPY_MS) {
+        if (give_up(give_up_ctx) || aka_dlna_get_now_ms() - since >= COPY_MS) {
             err = ESP_ERR_TIMEOUT;
             break;
         }
         const size_t left = (size_t)answer.total - have;
         const int got = aka_dlna_get_read(get, copy->data + have,
-                                          left < COPY_CHUNK ? left : COPY_CHUNK);
+                                          left < COPY_CHUNK ? left : COPY_CHUNK,
+                                          UINT32_MAX);
         if (got <= 0) {
             err = ESP_FAIL;
             break;

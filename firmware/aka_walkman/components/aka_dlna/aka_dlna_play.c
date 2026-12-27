@@ -345,8 +345,8 @@ static int open_seekable(aka_dlna_play_t *play, aka_src_t **src, unsigned *seria
     if (err == ESP_OK && !(*src)->seekable) {
         (*src)->close(*src);
         *serial = ++play->issued; // the one just closed is not to count
-        err = aka_dlna_copy_open(play->job.uri, AKA_DLNA_COPY_MAX, play->ports.now_ms,
-                                 copy_given_up, play, ranged_closed,
+        err = aka_dlna_copy_open(play->job.uri, AKA_DLNA_COPY_MAX, copy_given_up, play,
+                                 ranged_closed,
                                  (void *)(uintptr_t)*serial, src);
     }
     if (err == ESP_ERR_NO_MEM) {
@@ -369,6 +369,15 @@ static int open_seekable(aka_dlna_play_t *play, aka_src_t **src, unsigned *seria
     return 0;
 }
 
+// Whether what the player has is still our music: another may have been started
+// while something here was waiting.
+static bool player_ours(aka_dlna_play_t *play)
+{
+    return aka_session_info(&play->now) == ESP_OK
+           && strcmp(play->now.source, AKA_DLNA_SOURCE) == 0
+           && play->now.state != AKA_SESSION_STOPPED;
+}
+
 // Puts a seekable source in the player's place of the one there, which plays on
 // while that one is opened. 0, or the UPnP error.
 static int change_to_seekable(aka_dlna_play_t *play)
@@ -379,7 +388,7 @@ static int change_to_seekable(aka_dlna_play_t *play)
     if (code != 0) {
         return code;
     }
-    if (copy_given_up(play)) {
+    if (copy_given_up(play) || !player_ours(play)) {
         src->close(src);
         return AKA_DLNA_ERR_TRANSITION;
     }
@@ -403,7 +412,7 @@ static int change_to_seekable(aka_dlna_play_t *play)
 static void seek(aka_dlna_play_t *play, const aka_dlna_job_t *job)
 {
     int code = AKA_DLNA_ERR_TRANSITION;
-    if (play->loaded && job->play_id == play->job.play_id) {
+    if (play->loaded && job->play_id == play->job.play_id && player_ours(play)) {
         code = play->seekable ? 0 : change_to_seekable(play);
         if (code == 0) {
             code = seek_code(aka_player_seek(job->seek_ms));
