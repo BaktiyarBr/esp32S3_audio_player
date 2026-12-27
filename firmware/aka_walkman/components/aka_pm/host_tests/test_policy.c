@@ -1,6 +1,8 @@
 // The power states, the CPU frequency and the PM lock table.
+#include <stdio.h>
 #include <string.h>
 
+#include "aka_pm_ble.h"
 #include "aka_pm_priv.h"
 #include "unity.h"
 
@@ -157,6 +159,33 @@ static void test_the_lock_table_is_read(void)
     TEST_ASSERT_FALSE(aka_pm_lock_parse("Lock stats:", &lock));
 }
 
+// A line as esp_pm_dump_locks() writes it, without profiling.
+static aka_pm_lock_line_t dumped(const char *name, const char *type, int held)
+{
+    char line[64];
+    snprintf(line, sizeof(line), "%-15.15s %-14s  %-5d  %-8d", name, type, 0, held);
+    aka_pm_lock_line_t lock = {0};
+    TEST_ASSERT_TRUE(aka_pm_lock_parse(line, &lock));
+    return lock;
+}
+
+// The controller takes "btLS" while Bluetooth is on and gives it back when off.
+static void test_the_bluetooth_controller_lock_forbids_sleep(void)
+{
+    const aka_pm_lock_line_t on = dumped("btLS", "NO_LIGHT_SLEEP", 1);
+    const aka_pm_lock_line_t off = dumped("btLS", "NO_LIGHT_SLEEP", 0);
+    TEST_ASSERT_TRUE(aka_pm_lock_blocks_sleep(&on));
+    TEST_ASSERT_FALSE(aka_pm_lock_blocks_sleep(&off));
+}
+
+static void test_a_bluetooth_update_holds_until_it_fails(void)
+{
+    TEST_ASSERT_TRUE(aka_pm_ble_step_holds(AKA_BLE_UPDATE_RECEIVING));
+    TEST_ASSERT_TRUE(aka_pm_ble_step_holds(AKA_BLE_UPDATE_INSTALLING));
+    TEST_ASSERT_TRUE(aka_pm_ble_step_holds(AKA_BLE_UPDATE_RESTARTING));
+    TEST_ASSERT_FALSE(aka_pm_ble_step_holds(AKA_BLE_UPDATE_FAILED));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -169,5 +198,7 @@ int main(void)
     RUN_TEST(test_the_clock_may_wrap);
     RUN_TEST(test_the_frequency_follows_the_format);
     RUN_TEST(test_the_lock_table_is_read);
+    RUN_TEST(test_the_bluetooth_controller_lock_forbids_sleep);
+    RUN_TEST(test_a_bluetooth_update_holds_until_it_fails);
     return UNITY_END();
 }

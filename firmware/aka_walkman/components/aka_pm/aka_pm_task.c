@@ -10,10 +10,12 @@
 #include "../aka_audio/aka_audio_priv.h"
 #include "../aka_ota/aka_ota_app.h"
 #include "aka_audio.h"
+#include "aka_ble.h"
 #include "aka_dsp.h"
 #include "aka_events.h"
 #include "aka_lcd.h"
 #include "aka_module.h"
+#include "aka_pm_ble.h"
 #include "aka_pm_board.h"
 #include "aka_power.h"
 #include "aka_session.h"
@@ -75,6 +77,7 @@ static atomic_bool underran;
 static atomic_uint underrun_base;
 static atomic_uint output_off_ms;
 static atomic_bool had_output;
+static atomic_bool ble_updating;
 
 // Behind `mux` too: what `pm status` shows.
 static struct {
@@ -223,6 +226,18 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     poke();
 }
 
+#if CONFIG_AKA_BLE
+static void on_ble_update(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    (void)id;
+    const aka_ble_event_update_t *update = data;
+    atomic_store(&ble_updating, aka_pm_ble_step_holds(update->step));
+    poke();
+}
+#endif
+
 // ---------------- CPU frequency ----------------
 
 static bool eq_active(void)
@@ -308,14 +323,16 @@ static bool session_is_playing(void)
     return aka_session_info(session) == ESP_OK && session->state == AKA_SESSION_PLAYING;
 }
 
-// An update writes the flash: no sleep and no auto-off until it is over.
+// An update writes the flash: no sleep and no auto-off until it is over. One
+// over Bluetooth counts from the start of its transfer.
 static bool updating(void)
 {
 #if CONFIG_AKA_OTA
-    return aka_ota_app_busy();
-#else
-    return false;
+    if (aka_ota_app_busy()) {
+        return true;
+    }
 #endif
+    return atomic_load(&ble_updating);
 }
 
 // Loading or scanning: the library's worker task lives only that long.
@@ -545,6 +562,8 @@ static const char *awake_reason(void)
     if (!aka_pm_dac_is_down() && aka_pm_port_dac_snapshot().on) {
         return "dac on";
     }
+    // The Bluetooth controller holds one while it is on (modem sleep is off), so
+    // advertising and connections are never put to sleep.
     const aka_pm_locks_t locks = aka_pm_locks(false);
     return locks.cpu + locks.apb + locks.no_sleep > 0 ? "pm lock" : NULL;
 }
@@ -703,8 +722,13 @@ static esp_err_t pm_init(void)
                                 TASK_CORE) != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
-    const esp_err_t err =
-        esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
+    esp_err_t err = esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
+#if CONFIG_AKA_BLE
+    if (err == ESP_OK) {
+        err = esp_event_handler_register(AKA_BLE_EVENT, AKA_BLE_EVENT_UPDATE, on_ble_update,
+                                         NULL);
+    }
+#endif
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "event handler rc=%s", esp_err_to_name(err));
     }
