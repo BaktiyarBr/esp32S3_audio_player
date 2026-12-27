@@ -1,0 +1,14 @@
+E-1 | PASS | radio.log: title logged=True, playing after 584 ms, underruns [0, 0]
+E-7 | PASS | radio.log: PSRAM used 1200728, internal used 41352, free/largest internal idle 81627/31744 streaming 40275/31744, lowest sampled free 40275, smallest largest-block 31744 over 15 samples, start 584 ms
+E-2 | PASS | radio.log + radio-lcd1.png: listed; screen below the header as the host picture=True (differs if other stations are saved)
+E-3 | FAIL | radio.log: reconnect n=['1', '2', '3'], audio then ['playing'], underruns [0]
+E-8 | PASS | radio.log: radio: unsupported
+E-4 | PASS | radio.log: radio: tls error, the board goes on
+R-2 | PASS | radio.log: boot ok once, no panic
+restore | PASS | settings different: []; queue 0 entries, had 0; stations 0, had 0
+still-saved | PASS | one network is saved
+E-3 | PASS | radio.log (judged again from the same log, the first rule counted the expected connect warnings): reconnect n=['1', '2', '3'], a new source starts, audio ['playing'], underruns [0]
+E-5-log | PASS | public.log: HTTPS, 180 s, started=True, underruns [0, 0], reconnects 0; internal free idle 81627 (largest 31744), streaming 39927 (largest 31744), lowest sampled 39927, smallest largest-block 31744, PSRAM used 1222636, after stop 74895, 26 samples
+restore | PASS | settings different: []; queue 0 entries, had 0; stations 0, had 0
+still-saved | PASS | one network is saved
+restore-036 | PASS | 036 image (45d55b7-dirty) flashed back; 50 settings, queue, local mode, Wi-Fi off, 1 saved network and the files in /sdcard/.aka as before; no station list left
