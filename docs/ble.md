@@ -174,3 +174,33 @@ it: set `CONFIG_AKA_BLE=n` and `CONFIG_BT_ENABLED=n`.
 
 Wi-Fi coexistence is off; a change that adds Wi-Fi has to turn it on again
 (`CONFIG_ESP_COEX_SW_COEXIST_ENABLE` in `components/aka_ble/sdkconfig.defaults`).
+
+## iPhone: media keys and notifications
+
+With a paired iPhone connected, the player uses Apple's media service (AMS) and
+notification center service (ANCS). Pair it as above; the iPhone then asks
+whether the player may receive its notifications.
+
+- `Phone` in the main menu pauses the player and shows what the iPhone plays on
+  the now-playing screen. The keys control the iPhone: play/pause, previous,
+  next, and the knob for its volume. The volume number on the screen stays the
+  player's own. Starting a file on the player, or `Sources`, `Local SD`, gives
+  the keys back.
+- `Phone idle` means that the iPhone plays nothing, or none is connected.
+- Calls and messages show for 5 s with the app's name; any key closes the
+  notice. A message does not replace a ringing call's notice, it follows it. `Call alert`, `Msg alert`, `Mail alert` and `Other alert` in the
+  settings menu choose what is shown (mail and other are off at first).
+- The knob does nothing on the iPhone in the direction in which the player's own
+  volume is already at its end (0 or 100).
+
+```
+ble ams            ble: ams on
+ble ams off        no media keys and no notifications; frees their memory
+ble ams on
+ble ams like       also `dislike`, if the app on the iPhone offers it
+```
+
+Names and texts of notifications are never written to the serial log or the SD
+card. `CONFIG_AKA_ANCS_LOG_TEXT` (off by default) writes them to the serial log
+for debugging.
+

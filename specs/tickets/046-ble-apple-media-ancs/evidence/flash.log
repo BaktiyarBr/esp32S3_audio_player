@@ -1,0 +1,109 @@
+esptool v5.6.0
+Serial port /dev/ttyUSB0:
+Connecting....
+Connected to ESP32-S3 on /dev/ttyUSB0:
+Chip type:          ESP32-S3 (QFN56) (revision v0.2)
+Features:           Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz, Embedded PSRAM 16MB (AP_1v8)
+Crystal frequency:  40MHz
+MAC:                d8:85:ac:b8:9d:30
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+Changing baud rate to 921600...
+Changed.
+
+Configuring flash size...
+
+Writing '/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aab55903bc3e56965/.job/images/046/otadata_ota0.bin' at 0x0000f000...
+Flash will be erased from 0x0000f000 to 0x00010fff...
+Compressed 8192 bytes to 43...
+Writing at 0x00011000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.0% 43B/43B [0s] 
+Wrote 8192 bytes (43 compressed) at 0x0000f000 in 0.1 seconds (1205.9 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Writing '/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-aab55903bc3e56965/.job/images/046/aka_walkman.bin' at 0x00120000...
+Flash will be erased from 0x00120000 to 0x002dcfff...
+Compressed 1822016 bytes to 1224826...
+Writing at 0x0012af09                                  1.3% 16.00kB/1.17MB [0s] 
+Writing at 0x00139245 ╸                                2.7% 32.00kB/1.17MB [0s] 
+Writing at 0x00143e0c ━                                4.0% 48.00kB/1.17MB [0s] 
+Writing at 0x00148969 ━╸                               5.4% 64.00kB/1.17MB [1s] 
+Writing at 0x0014df85 ━━                               6.7% 80.00kB/1.17MB [1s] 
+Writing at 0x00153f00 ━━                               8.0% 96.00kB/1.17MB [1s] 
+Writing at 0x00158b14 ━━╸                              9.4% 112.00kB/1.17MB [1s] 
+Writing at 0x0015d897 ━━━                             10.7% 128.00kB/1.17MB [2s] 
+Writing at 0x00162d5c ━━━╸                            12.0% 144.00kB/1.17MB [2s] 
+Writing at 0x0016734f ━━━━                            13.4% 160.00kB/1.17MB [2s] 
+Writing at 0x0016b4e6 ━━━━                            14.7% 176.00kB/1.17MB [2s] 
+Writing at 0x0016f8de ━━━━╸                           16.1% 192.00kB/1.17MB [2s] 
+Writing at 0x00173bd4 ━━━━━                           17.4% 208.00kB/1.17MB [3s] 
+Writing at 0x001798e5 ━━━━━╸                          18.7% 224.00kB/1.17MB [3s] 
+Writing at 0x001808cc ━━━━━━                          20.1% 240.00kB/1.17MB [3s] 
+Writing at 0x001898c6 ━━━━━━                          21.4% 256.00kB/1.17MB [3s] 
+Writing at 0x00191d7e ━━━━━━╸                         22.7% 272.00kB/1.17MB [4s] 
+Writing at 0x001977a5 ━━━━━━━                         24.1% 288.00kB/1.17MB [4s] 
+Writing at 0x0019d0ee ━━━━━━━╸                        25.4% 304.00kB/1.17MB [4s] 
+Writing at 0x001a2b3c ━━━━━━━━                        26.8% 320.00kB/1.17MB [4s] 
+Writing at 0x001a8417 ━━━━━━━━                        28.1% 336.00kB/1.17MB [5s] 
+Writing at 0x001ade9c ━━━━━━━━╸                       29.4% 352.00kB/1.17MB [5s] 
+Writing at 0x001b2db9 ━━━━━━━━━                       30.8% 368.00kB/1.17MB [5s] 
+Writing at 0x001b8b9d ━━━━━━━━━╸                      32.1% 384.00kB/1.17MB [5s] 
+Writing at 0x001bde72 ━━━━━━━━━━                      33.4% 400.00kB/1.17MB [6s] 
+Writing at 0x001c3773 ━━━━━━━━━━                      34.8% 416.00kB/1.17MB [6s] 
+Writing at 0x001c89b5 ━━━━━━━━━━╸                     36.1% 432.00kB/1.17MB [6s] 
+Writing at 0x001ce0e5 ━━━━━━━━━━━                     37.5% 448.00kB/1.17MB [6s] 
+Writing at 0x001d3622 ━━━━━━━━━━━╸                    38.8% 464.00kB/1.17MB [6s] 
+Writing at 0x001d8c45 ━━━━━━━━━━━━                    40.1% 480.00kB/1.17MB [7s] 
+Writing at 0x001de08e ━━━━━━━━━━━━                    41.5% 496.00kB/1.17MB [7s] 
+Writing at 0x001e3472 ━━━━━━━━━━━━╸                   42.8% 512.00kB/1.17MB [7s] 
+Writing at 0x001e9a9b ━━━━━━━━━━━━━                   44.1% 528.00kB/1.17MB [7s] 
+Writing at 0x001f1a29 ━━━━━━━━━━━━━╸                  45.5% 544.00kB/1.17MB [8s] 
+Writing at 0x001f750b ━━━━━━━━━━━━━━                  46.8% 560.00kB/1.17MB [8s] 
+Writing at 0x001fc500 ━━━━━━━━━━━━━━                  48.2% 576.00kB/1.17MB [8s] 
+Writing at 0x0020122e ━━━━━━━━━━━━━━╸                 49.5% 592.00kB/1.17MB [8s] 
+Writing at 0x00206513 ━━━━━━━━━━━━━━━                 50.8% 608.00kB/1.17MB [8s] 
+Writing at 0x0020b264 ━━━━━━━━━━━━━━━╸                52.2% 624.00kB/1.17MB [9s] 
+Writing at 0x00210160 ━━━━━━━━━━━━━━━━                53.5% 640.00kB/1.17MB [9s] 
+Writing at 0x002157eb ━━━━━━━━━━━━━━━━                54.8% 656.00kB/1.17MB [9s] 
+Writing at 0x0021a8a1 ━━━━━━━━━━━━━━━━╸               56.2% 672.00kB/1.17MB [9s] 
+Writing at 0x0021fa49 ━━━━━━━━━━━━━━━━━               57.5% 688.00kB/1.17MB [10s] 
+Writing at 0x0022520c ━━━━━━━━━━━━━━━━━╸              58.9% 704.00kB/1.17MB [10s] 
+Writing at 0x0022b2b1 ━━━━━━━━━━━━━━━━━━              60.2% 720.00kB/1.17MB [10s] 
+Writing at 0x00231a58 ━━━━━━━━━━━━━━━━━━              61.5% 736.00kB/1.17MB [10s] 
+Writing at 0x002379b4 ━━━━━━━━━━━━━━━━━━╸             62.9% 752.00kB/1.17MB [10s] 
+Writing at 0x0023e332 ━━━━━━━━━━━━━━━━━━━             64.2% 768.00kB/1.17MB [11s] 
+Writing at 0x00244461 ━━━━━━━━━━━━━━━━━━━╸            65.5% 784.00kB/1.17MB [11s] 
+Writing at 0x0024a640 ━━━━━━━━━━━━━━━━━━━━            66.9% 800.00kB/1.17MB [11s] 
+Writing at 0x002504c8 ━━━━━━━━━━━━━━━━━━━━            68.2% 816.00kB/1.17MB [11s] 
+Writing at 0x00256684 ━━━━━━━━━━━━━━━━━━━━╸           69.6% 832.00kB/1.17MB [11s] 
+Writing at 0x0025c7ff ━━━━━━━━━━━━━━━━━━━━━           70.9% 848.00kB/1.17MB [12s] 
+Writing at 0x00262017 ━━━━━━━━━━━━━━━━━━━━━╸          72.2% 864.00kB/1.17MB [12s] 
+Writing at 0x00267910 ━━━━━━━━━━━━━━━━━━━━━━          73.6% 880.00kB/1.17MB [12s] 
+Writing at 0x0026d0a3 ━━━━━━━━━━━━━━━━━━━━━━          74.9% 896.00kB/1.17MB [12s] 
+Writing at 0x00272402 ━━━━━━━━━━━━━━━━━━━━━━╸         76.2% 912.00kB/1.17MB [12s] 
+Writing at 0x00277a24 ━━━━━━━━━━━━━━━━━━━━━━━         77.6% 928.00kB/1.17MB [13s] 
+Writing at 0x0027ce64 ━━━━━━━━━━━━━━━━━━━━━━━╸        78.9% 944.00kB/1.17MB [13s] 
+Writing at 0x00282546 ━━━━━━━━━━━━━━━━━━━━━━━━        80.3% 960.00kB/1.17MB [13s] 
+Writing at 0x00287a88 ━━━━━━━━━━━━━━━━━━━━━━━━        81.6% 976.00kB/1.17MB [13s] 
+Writing at 0x0028d04e ━━━━━━━━━━━━━━━━━━━━━━━━╸       82.9% 992.00kB/1.17MB [13s] 
+Writing at 0x002931a6 ━━━━━━━━━━━━━━━━━━━━━━━━━       84.3% 1008.00kB/1.17MB [14s] 
+Writing at 0x002988ed ━━━━━━━━━━━━━━━━━━━━━━━━━╸      85.6% 1.00MB/1.17MB [14s] 
+Writing at 0x0029dfd1 ━━━━━━━━━━━━━━━━━━━━━━━━━━      86.9% 1.02MB/1.17MB [14s] 
+Writing at 0x002a37a7 ━━━━━━━━━━━━━━━━━━━━━━━━━━      88.3% 1.03MB/1.17MB [14s] 
+Writing at 0x002a8bbd ━━━━━━━━━━━━━━━━━━━━━━━━━━╸     89.6% 1.05MB/1.17MB [15s] 
+Writing at 0x002ae877 ━━━━━━━━━━━━━━━━━━━━━━━━━━━     91.0% 1.06MB/1.17MB [15s] 
+Writing at 0x002b4709 ━━━━━━━━━━━━━━━━━━━━━━━━━━━╸    92.3% 1.08MB/1.17MB [15s] 
+Writing at 0x002babd0 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━    93.6% 1.09MB/1.17MB [15s] 
+Writing at 0x002c4a2a ━━━━━━━━━━━━━━━━━━━━━━━━━━━━    95.0% 1.11MB/1.17MB [15s] 
+Writing at 0x002cb679 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸   96.3% 1.12MB/1.17MB [16s] 
+Writing at 0x002d1ba3 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   97.6% 1.14MB/1.17MB [16s] 
+Writing at 0x002d812e ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸  99.0% 1.16MB/1.17MB [16s] 
+Writing at 0x002dcd40 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.0% 1.17MB/1.17MB [16s] 
+Wrote 1822016 bytes (1224826 compressed) at 0x00120000 in 16.7 seconds (874.6 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Staying in bootloader.
+7f2fca94e771c150a9645ab743f0cc343ea5345d1ac297b1e416c232434a4e97  aka_walkman.bin
