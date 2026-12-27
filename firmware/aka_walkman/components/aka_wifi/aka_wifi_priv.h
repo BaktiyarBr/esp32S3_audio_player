@@ -53,6 +53,7 @@ void aka_wifi_ip_text(uint32_t ip4, char *out, size_t size);
 #define AKA_WIFI_RETRY_MS 30000
 #define AKA_WIFI_JOIN_TIMEOUT_MS 10000
 #define AKA_WIFI_SCAN_TIMEOUT_MS 8000
+#define AKA_WIFI_JOIN_NOT_FOUND 201 // WIFI_REASON_NO_AP_FOUND
 #define AKA_WIFI_NO_DEADLINE UINT32_MAX
 
 typedef enum {

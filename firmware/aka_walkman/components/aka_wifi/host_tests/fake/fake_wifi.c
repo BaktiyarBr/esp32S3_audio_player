@@ -101,6 +101,11 @@ void fake_refused(void)
     deliver((aka_wifi_msg_t){.type = AKA_WIFI_MSG_DOWN, .number = 15, .flag = true});
 }
 
+void fake_down(int reason)
+{
+    deliver((aka_wifi_msg_t){.type = AKA_WIFI_MSG_DOWN, .number = reason});
+}
+
 void fake_lost(void)
 {
     deliver((aka_wifi_msg_t){.type = AKA_WIFI_MSG_DOWN, .number = 200});

@@ -55,5 +55,6 @@ void fake_mode(bool network_mode);
 void fake_scanned(void);
 void fake_joined(void);        // the address arrives
 void fake_refused(void);       // the password is wrong
+void fake_down(int reason);    // a join or a connection ends
 void fake_lost(void);          // the network goes
 void fake_after(uint32_t ms);  // time passes; a due deadline ticks

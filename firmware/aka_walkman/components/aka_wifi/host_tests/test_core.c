@@ -185,6 +185,26 @@ static void test_a_join_that_does_not_answer_is_given_up(void)
     TEST_ASSERT_EQUAL_UINT32(1, status().rounds);
 }
 
+static void test_an_absent_network_tried_by_name_is_still_not_in_reach(void)
+{
+    save("away");
+    fake_in_reach("", NULL); // some neighbour hides its name
+    fake_send(AKA_WIFI_MSG_CONNECT);
+    fake_scanned();
+    fake_down(AKA_WIFI_JOIN_NOT_FOUND);
+    TEST_ASSERT_EQUAL(AKA_WIFI_FAIL_NOT_FOUND, status().failure);
+}
+
+static void test_a_join_that_fails_otherwise_is_not_called_out_of_reach(void)
+{
+    save("home");
+    fake_in_reach("home", NULL);
+    fake_send(AKA_WIFI_MSG_CONNECT);
+    fake_scanned();
+    fake_down(200);
+    TEST_ASSERT_EQUAL(AKA_WIFI_FAIL_OTHER, status().failure);
+}
+
 static void test_a_hidden_network_is_tried_when_a_nameless_one_is_seen(void)
 {
     save("hidden");
@@ -335,6 +355,8 @@ int main(void)
     RUN_TEST(test_a_lost_network_starts_a_round_at_once);
     RUN_TEST(test_with_nothing_in_reach_it_waits_thirty_seconds);
     RUN_TEST(test_a_join_that_does_not_answer_is_given_up);
+    RUN_TEST(test_an_absent_network_tried_by_name_is_still_not_in_reach);
+    RUN_TEST(test_a_join_that_fails_otherwise_is_not_called_out_of_reach);
     RUN_TEST(test_a_hidden_network_is_tried_when_a_nameless_one_is_seen);
     RUN_TEST(test_a_forgotten_network_is_left);
     RUN_TEST(test_modem_sleep_is_off_while_something_streams);

@@ -255,7 +255,11 @@ void aka_wifi_join_down(int reason, bool refused)
     if (aka_wifi_core.phase != AKA_WIFI_PHASE_JOINING) {
         return;
     }
-    const aka_wifi_failure_t failure = refused ? AKA_WIFI_FAIL_AUTH : AKA_WIFI_FAIL_OTHER;
+    // Not found: a saved network tried by name because one nearby hides its own.
+    const aka_wifi_failure_t failure = refused ? AKA_WIFI_FAIL_AUTH
+                                       : reason == AKA_WIFI_JOIN_NOT_FOUND
+                                           ? AKA_WIFI_FAIL_NOT_FOUND
+                                           : AKA_WIFI_FAIL_OTHER;
     if (refused) {
         ESP_LOGW(TAG, "auth failed");
     } else {
@@ -269,7 +273,8 @@ void aka_wifi_join_down(int reason, bool refused)
         set_phase(AKA_WIFI_PHASE_IDLE);
         return;
     }
-    if (aka_wifi_core.round_failure != AKA_WIFI_FAIL_AUTH) {
+    // A refused password says the most, then any other failure.
+    if (aka_wifi_core.round_failure != AKA_WIFI_FAIL_AUTH && failure != AKA_WIFI_FAIL_NOT_FOUND) {
         aka_wifi_core.round_failure = failure;
     }
     aka_wifi_core.order_at++;
