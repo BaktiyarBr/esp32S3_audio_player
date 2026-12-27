@@ -1,0 +1,19 @@
+E-5: embedded tags. Run: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure -> exit 0; case lines from: ctest -R lyrics -V (exit 0)
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:338:test_sylt_comes_before_uslt_and_lrc:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:339:test_uslt_comes_before_lrc:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:340:test_the_lrc_file_beside_it_without_embedded_lyrics:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:341:test_a_file_without_any:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:342:test_a_file_that_is_not_there:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:343:test_unsynced_rows_break_between_words:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:344:test_syllables_are_joined_up_to_the_next_line_break:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:345:test_utf16_sylt:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:346:test_sylt_in_mpeg_frames_is_passed_over:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:347:test_lyrics_behind_a_picture:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:348:test_an_unsynchronised_2_3_tag:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:349:test_an_unsynchronised_2_4_frame:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:350:test_an_extended_header_and_a_compressed_frame:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:351:test_a_frame_longer_than_the_tag_is_not_trusted:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:352:test_a_tag_longer_than_the_file:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:353:test_damaged_bodies:PASS
+69: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_sources.c:354:test_a_huge_lrc_file_is_read_in_part:PASS
+69: 17 Tests 0 Failures 0 Ignored 

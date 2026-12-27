@@ -31,6 +31,7 @@ typedef enum {
     AKA_PLAYER_OP_TRANSFORM,
     AKA_PLAYER_OP_GAPLESS,
     AKA_PLAYER_OP_SHUTDOWN,
+    AKA_PLAYER_OP_CURRENT_PATH,
 } aka_player_op_t;
 
 // The caller waits for the command, so the pointers stay valid.
@@ -44,6 +45,8 @@ typedef struct {
     bool on; // gapless
     aka_player_transform_fn transform;
     void *transform_ctx;
+    char *path_out; // current path
+    size_t path_out_size;
 } aka_player_cmd_t;
 
 // ---------------- the engine: one task, no locks of its own ----------------

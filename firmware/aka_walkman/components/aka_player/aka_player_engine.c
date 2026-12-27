@@ -556,8 +556,31 @@ static esp_err_t set_gapless(bool on)
     return ESP_OK;
 }
 
+// Only a question: nothing of the player's state changes but what catching up
+// with a join changes anyway.
+static esp_err_t current_path(char *out, size_t size)
+{
+    if (!player.halted) { // powering off: the card may be gone, read no more
+        catch_up();
+    }
+    if (player.state == AKA_SESSION_STOPPED || current()->codec == NULL) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    if (current()->path[0] == '\0') {
+        return ESP_ERR_NOT_SUPPORTED; // a byte source of another component
+    }
+    if (strlen(current()->path) >= size) {
+        return ESP_ERR_INVALID_SIZE;
+    }
+    snprintf(out, size, "%s", current()->path);
+    return ESP_OK;
+}
+
 esp_err_t aka_player_engine_handle(const aka_player_cmd_t *command)
 {
+    if (command->op == AKA_PLAYER_OP_CURRENT_PATH) {
+        return current_path(command->path_out, command->path_out_size);
+    }
     catch_up();
     const bool asked_for_a_track = command->op == AKA_PLAYER_OP_PLAY
                                    || command->op == AKA_PLAYER_OP_PLAY_QUEUE

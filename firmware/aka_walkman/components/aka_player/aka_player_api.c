@@ -68,6 +68,16 @@ esp_err_t aka_player_seek(uint32_t ms)
     return aka_player_port_call(&command);
 }
 
+esp_err_t aka_player_current_path(char *path, size_t size)
+{
+    if (path == NULL || size == 0) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    const aka_player_cmd_t command = {
+        .op = AKA_PLAYER_OP_CURRENT_PATH, .path_out = path, .path_out_size = size};
+    return aka_player_port_call(&command);
+}
+
 esp_err_t aka_player_set_gapless(bool on)
 {
     const aka_player_cmd_t command = {.op = AKA_PLAYER_OP_GAPLESS, .on = on};
