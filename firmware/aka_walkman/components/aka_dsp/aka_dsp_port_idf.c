@@ -5,8 +5,10 @@
 #include "aka_dsp_port.h"
 #include "aka_dsp_priv.h"
 #include "aka_module.h"
+#include "esp_heap_caps.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
@@ -69,8 +71,10 @@ esp_err_t aka_dsp_port_lookup_start(void)
     if (lookup_wanted == NULL || lookup_answered == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    return xTaskCreatePinnedToCore(lookup_task, "dsp_tags", LOOKUP_STACK_BYTES, NULL,
-                                   LOOKUP_PRIORITY, NULL, LOOKUP_CORE) == pdPASS
+    // Stack in PSRAM: the task only reads the card.
+    return xTaskCreatePinnedToCoreWithCaps(lookup_task, "dsp_tags", LOOKUP_STACK_BYTES, NULL,
+                                           LOOKUP_PRIORITY, NULL, LOOKUP_CORE,
+                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS
                ? ESP_OK
                : ESP_ERR_NO_MEM;
 }

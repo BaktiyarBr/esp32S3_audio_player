@@ -9,8 +9,10 @@
 #include "aka_player_report.h"
 #include "aka_ui.h"
 #include "esp_event.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/idf_additions.h"
 #include "freertos/task.h"
 
 // A feature: after the player, and after the boot splash, which stays on top of
@@ -135,12 +137,14 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     }
 }
 
-// NULL if there is no memory for it.
+// NULL if there is no memory for it. The stack is in PSRAM: neither task is in
+// a hurry, and neither writes flash.
 static TaskHandle_t start_task(TaskFunction_t run, const char *name, uint32_t stack_bytes)
 {
     TaskHandle_t started = NULL;
-    if (xTaskCreatePinnedToCore(run, name, stack_bytes, NULL, TASK_PRIORITY, &started,
-                                TASK_CORE) != pdPASS) {
+    if (xTaskCreatePinnedToCoreWithCaps(run, name, stack_bytes, NULL, TASK_PRIORITY, &started,
+                                        TASK_CORE,
+                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
         ESP_LOGE(TAG, "no task %s", name);
         return NULL;
     }

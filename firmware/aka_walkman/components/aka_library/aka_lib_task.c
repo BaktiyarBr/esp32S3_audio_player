@@ -11,9 +11,11 @@
 #include "aka_module.h"
 #include "aka_sd.h"
 #include "esp_event.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
@@ -217,7 +219,7 @@ static void worker(void *arg)
             }
         }
     }
-    vTaskDelete(NULL);
+    vTaskDeleteWithCaps(NULL); // frees the stack, which vTaskDelete() would leak
 }
 
 // Call with the lock held.
@@ -227,8 +229,10 @@ static esp_err_t request_locked(uint32_t job)
     if (worker_running) {
         return ESP_OK;
     }
-    if (xTaskCreatePinnedToCore(worker, "library", TASK_STACK_BYTES, NULL, TASK_PRIORITY, NULL,
-                                TASK_CORE) != pdPASS) {
+    // Stack in PSRAM: a scan writes the card, never flash.
+    if (xTaskCreatePinnedToCoreWithCaps(worker, "library", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
+                                        NULL, TASK_CORE,
+                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
         pending &= ~job;
         ESP_LOGE(AKA_LIB_TAG, "cannot start the library task");
         return ESP_ERR_NO_MEM;

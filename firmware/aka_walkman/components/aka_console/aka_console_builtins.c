@@ -43,10 +43,13 @@ static esp_err_t cmd_status(int argc, char **argv)
 {
     (void)argc;
     (void)argv;
-    printf("status: uptime_s=%" PRId64 " heap_int_free=%" PRIu32 " heap_psram_free=%u tasks=%u\n",
+    // The largest block says whether a driver or a task stack can still be had.
+    printf("status: uptime_s=%" PRId64 " heap_int_free=%" PRIu32 " heap_psram_free=%u tasks=%u"
+           " heap_int_largest=%u\n",
            esp_timer_get_time() / US_PER_S, esp_get_free_internal_heap_size(),
            (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
-           (unsigned)uxTaskGetNumberOfTasks());
+           (unsigned)uxTaskGetNumberOfTasks(),
+           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
     return ESP_OK;
 }
 
