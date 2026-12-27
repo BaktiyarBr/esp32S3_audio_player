@@ -76,26 +76,78 @@ static aka_otadata_entry_t with_state(aka_otadata_entry_t entry, uint32_t state)
     return entry;
 }
 
-aka_otadata_changes_t aka_otadata_activate(const aka_otadata_t *data, int slot)
+// The first sequence number above `floor` that selects `slot`.
+static uint32_t seq_after(uint32_t floor, int slot)
+{
+    const uint32_t seq = floor + 1;
+    return (int)((seq - 1) % AKA_OTA_SLOTS) == slot ? seq : seq + 1;
+}
+
+static aka_otadata_entry_t make_entry(uint32_t seq, uint32_t state)
+{
+    aka_otadata_entry_t entry = {.seq = seq, .state = state, .crc = aka_otadata_crc(seq)};
+    memset(entry.label, 0xFF, sizeof(entry.label));
+    return entry;
+}
+
+// The newest bootable entry that selects `slot`, or -1.
+static int newest_for(const aka_otadata_t *data, int slot)
+{
+    int found = -1;
+    for (int i = 0; i < AKA_OTADATA_ENTRIES; i++) {
+        if (bootable(&data->entry[i]) && slot_of(&data->entry[i]) == slot &&
+            (found < 0 || data->entry[i].seq > data->entry[found].seq)) {
+            found = i;
+        }
+    }
+    return found;
+}
+
+int aka_otadata_keep_slot(const aka_otadata_t *data, int running,
+                          const bool loadable[AKA_OTA_SLOTS])
+{
+    if (running != AKA_OTA_SLOT_NONE) {
+        return running;
+    }
+    const int selected = aka_otadata_boot_slot(data);
+    if (selected != AKA_OTA_SLOT_NONE && loadable[selected]) {
+        return selected;
+    }
+    for (int slot = 0; slot < AKA_OTA_SLOTS; slot++) {
+        if (loadable[slot]) {
+            return slot;
+        }
+    }
+    return AKA_OTA_SLOT_NONE;
+}
+
+aka_otadata_changes_t aka_otadata_activate(const aka_otadata_t *data, int slot, int keep)
 {
     aka_otadata_changes_t changes = {0};
-    if (slot < 0 || slot >= AKA_OTA_SLOTS) {
+    if (slot < 0 || slot >= AKA_OTA_SLOTS || slot == keep) {
         return changes;
     }
     const int active = aka_otadata_active(data);
-    uint32_t seq = (uint32_t)slot + 1;
-    int index = 0;
-    if (active >= 0) {
-        index = 1 - active;
-        seq = data->entry[active].seq + 1;
-        if ((int)((seq - 1) % AKA_OTA_SLOTS) != slot) {
-            seq++;
+    uint32_t newest = active >= 0 ? data->entry[active].seq : 0;
+    const int spare = active >= 0 ? 1 - active : 0;
+    if (keep == AKA_OTA_SLOT_NONE) {
+        add_change(&changes, spare, make_entry(seq_after(newest, slot), AKA_OTA_STATE_NEW));
+        // Another entry for the same slot would start the image off trial.
+        const aka_otadata_entry_t *other = &data->entry[1 - spare];
+        if (bootable(other) && slot_of(other) == slot) {
+            add_change(&changes, 1 - spare, with_state(*other, AKA_OTA_STATE_INVALID));
         }
+        return changes;
     }
-    aka_otadata_entry_t entry = {.seq = seq, .state = AKA_OTA_STATE_NEW,
-                                 .crc = aka_otadata_crc(seq)};
-    memset(entry.label, 0xFF, sizeof(entry.label));
-    add_change(&changes, index, entry);
+    int way_back = newest_for(data, keep);
+    if (way_back < 0) {
+        // Nothing selects the image to go back to: record it first.
+        way_back = spare;
+        newest = seq_after(newest, keep);
+        add_change(&changes, way_back, make_entry(newest, AKA_OTA_STATE_UNDEFINED));
+    }
+    add_change(&changes, 1 - way_back,
+               make_entry(seq_after(newest, slot), AKA_OTA_STATE_NEW));
     return changes;
 }
 
@@ -166,21 +218,34 @@ static void by_seq(const aka_otadata_t *data, int order[AKA_OTADATA_ENTRIES])
     order[1] = swapped ? 0 : 1;
 }
 
+static aka_otadata_entry_t set_aside_entry(aka_otadata_entry_t entry)
+{
+    entry.state = AKA_OTA_STATE_INVALID;
+    memset(entry.label, 0, sizeof(entry.label));
+    memcpy(entry.label, ASIDE_LABEL, sizeof(ASIDE_LABEL));
+    return entry;
+}
+
 aka_otadata_changes_t aka_otadata_set_aside(const aka_otadata_t *data)
 {
     aka_otadata_changes_t changes = {0};
     int order[AKA_OTADATA_ENTRIES];
     by_seq(data, order);
-    // Oldest first: until the last write the newest image still boots.
+    // Oldest first: the newer image keeps booting until its own entry is
+    // rewritten.
     for (int i = 0; i < AKA_OTADATA_ENTRIES; i++) {
         const aka_otadata_entry_t *entry = &data->entry[order[i]];
-        if (!bootable(entry)) {
-            continue;
+        if (bootable(entry)) {
+            add_change(&changes, order[i], set_aside_entry(*entry));
         }
-        aka_otadata_entry_t aside = with_state(*entry, AKA_OTA_STATE_INVALID);
-        memset(aside.label, 0, sizeof(aside.label));
-        memcpy(aside.label, ASIDE_LABEL, sizeof(ASIDE_LABEL));
-        add_change(&changes, order[i], aside);
+    }
+    if (changes.count == 1) {
+        // The only entry: its twin goes into the other sector first.
+        const int only = changes.index[0];
+        const aka_otadata_entry_t aside = changes.entry[0];
+        changes = (aka_otadata_changes_t){0};
+        add_change(&changes, 1 - only, aside);
+        add_change(&changes, only, aside);
     }
     return changes;
 }

@@ -23,12 +23,13 @@ project(recovery)
 
 aka_link_modules()
 
-# "idf.py flash" must not touch otadata: a blank one would make the board start
-# recovery instead of the player from then on.
+# "idf.py flash" here writes the recovery app and nothing else: a blank otadata
+# would make the board start recovery instead of the player from then on, and the
+# bootloader and partition table are the player's to write.
 foreach(property FLASH_FILE FLASH_ENTRY IMAGES)
     get_target_property(entries flash ${property})
     if(entries)
-        list(FILTER entries EXCLUDE REGEX "ota_data_initial")
+        list(FILTER entries EXCLUDE REGEX "ota_data_initial|bootloader|partition[-_]table")
         set_target_properties(flash PROPERTIES ${property} "${entries}")
     endif()
 endforeach()

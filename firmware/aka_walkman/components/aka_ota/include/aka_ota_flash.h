@@ -24,5 +24,8 @@ bool aka_ota_flash_take_rollback(void);
 // factory partition holds no app, then nothing is changed.
 esp_err_t aka_ota_flash_select_recovery(void);
 
-// The target of an install into `slot`, with the built-in public key.
-aka_ota_target_t aka_ota_flash_target(int slot);
+// The slot holds an image that the bootloader can load. Reads all of it.
+bool aka_ota_flash_slot_loadable(int slot);
+// The target of an install into `slot`, with the built-in public key. `keep`
+// is the slot to go back to if the new image does not stay.
+aka_ota_target_t aka_ota_flash_target(int slot, int keep);

@@ -55,8 +55,17 @@ int aka_otadata_active(const aka_otadata_t *data);
 // The slot (0 or 1) of the active entry, or AKA_OTA_SLOT_NONE.
 int aka_otadata_boot_slot(const aka_otadata_t *data);
 
-// Make `slot` boot next, on trial. The entry that boots now is left alone.
-aka_otadata_changes_t aka_otadata_activate(const aka_otadata_t *data, int slot);
+// The slot that must stay the way back while the other one is written: the
+// running one. In the recovery app none runs; then it is a slot that holds a
+// bootable image (`bootable`, per slot), the one otadata selects if it does.
+// AKA_OTA_SLOT_NONE if neither slot does. It need not be the slot otadata
+// selects: the bootloader passes over an image that it cannot load.
+int aka_otadata_keep_slot(const aka_otadata_t *data, int running,
+                          const bool bootable[AKA_OTA_SLOTS]);
+// Make `slot` boot next, on trial, with `keep` (from aka_otadata_keep_slot) as
+// what a reset during the trial goes back to. With AKA_OTA_SLOT_NONE it goes
+// back to the recovery app.
+aka_otadata_changes_t aka_otadata_activate(const aka_otadata_t *data, int slot, int keep);
 // At the start of the image in `running`: if it is on trial, mark it so that a
 // reset goes back.
 aka_otadata_changes_t aka_otadata_begin_trial(const aka_otadata_t *data, int running);
@@ -65,7 +74,10 @@ aka_otadata_changes_t aka_otadata_confirm(const aka_otadata_t *data, int running
 // Changes, if a newer image was tried and did not stay: it is then recorded as
 // handled, so this is reported once. count 0: no rollback.
 aka_otadata_changes_t aka_otadata_take_rollback(const aka_otadata_t *data, int running);
-// So that the bootloader starts the recovery app.
+// So that the bootloader starts the recovery app. A single entry is written
+// twice, so that a power cut while it is rewritten cannot lose it. With two
+// entries a cut in that moment can lose the newer one: the previous firmware
+// then comes back.
 aka_otadata_changes_t aka_otadata_set_aside(const aka_otadata_t *data);
 // Undoes aka_otadata_set_aside(). count 0: nothing was aside.
 aka_otadata_changes_t aka_otadata_restore(const aka_otadata_t *data);

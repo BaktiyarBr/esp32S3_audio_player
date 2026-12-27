@@ -84,6 +84,7 @@ def sign(image_path: str, key_path: str, out_path: str, board: str) -> tuple[str
     stem, extension = os.path.splitext(out_path)
     if extension != ".bin":
         stem, out_path = out_path, out_path + ".bin"
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     with open(out_path, "wb") as out:
         out.write(image)
     with open(stem + ".sig", "wb") as out:

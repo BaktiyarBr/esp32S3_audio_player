@@ -36,7 +36,8 @@ idf.py -p /dev/ttyUSB0 app-flash      # the recovery app, into the factory parti
 ```
 
 The recovery app has to be flashed once. `idf.py flash` for the player does not
-write it, and neither command of the recovery project changes which slot boots.
+write it. In `firmware/recovery`, `flash` and `app-flash` both write the factory
+partition and nothing else, so flash the player first on a blank board.
 
 ## Your own key
 
@@ -127,13 +128,18 @@ start goes back to the previous firmware and logs `ota: rollback`.
 
 An image flashed over serial is never on trial.
 
+After a rollback the player does not look at the card by itself for that one
+start, so an image whose files could not be renamed is not installed again at
+once.
+
 The board keeps ESP-IDF's stock bootloader settings. The trial is kept by the
 new image itself: before anything else runs it marks its own `otadata` entry so
 that the bootloader skips it (see `components/aka_ota/include/aka_ota_slots.h`).
 Two limits follow:
 
-- An image that dies before that first step (in ESP-IDF's own early start-up)
-  is not rolled back. Flash over serial, or boot the recovery app.
+- An image that dies before that first step (in ESP-IDF's own early start-up,
+  before the flash driver is ready) is **not rolled back**: it restarts over and
+  over, and the MX1 check is never reached. Flash over serial to get back.
 - An image built without the `aka_ota` component is not on trial.
 
 Enabling `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` would close the first gap. It
@@ -155,7 +161,12 @@ It starts:
 
 The first two are for one time only: switch the player off and on (hold the knob
 for about 7 s, the power controller then cuts the power) and it starts the
-previous firmware again. `reboot` on the serial console does the same.
+previous firmware again. `reboot` on the serial console does the same. While a
+new image is still on trial, `ota recovery` is refused.
+
+Switching to recovery and back rewrites `otadata`. A power cut in the few
+milliseconds of that write can bring back the firmware before the last update; it
+does not leave the board without a player.
 
 The recovery app never prints `aka_walkman: boot ok`; it says `recovery: this is
 the recovery app, not the player`.

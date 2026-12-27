@@ -14,6 +14,7 @@ static const char *TAG = "ota";
 static psa_hash_operation_t hash;
 static const esp_partition_t *slot_partition;
 static int slot_index;
+static int keep_index;
 
 static esp_err_t logged(esp_err_t err, const char *what)
 {
@@ -112,13 +113,25 @@ static esp_err_t activate(void *ctx)
     if (err != ESP_OK) {
         return err;
     }
-    const aka_otadata_changes_t changes = aka_otadata_activate(&data, slot_index);
+    const aka_otadata_changes_t changes = aka_otadata_activate(&data, slot_index, keep_index);
     return logged(aka_ota_flash_write_otadata(&changes), "otadata write");
 }
 
-aka_ota_target_t aka_ota_flash_target(int slot)
+bool aka_ota_flash_slot_loadable(int slot)
+{
+    const esp_partition_t *partition = aka_ota_flash_slot(slot);
+    if (partition == NULL) {
+        return false;
+    }
+    const esp_partition_pos_t position = {.offset = partition->address, .size = partition->size};
+    esp_image_metadata_t metadata;
+    return esp_image_verify(ESP_IMAGE_VERIFY_SILENT, &position, &metadata) == ESP_OK;
+}
+
+aka_ota_target_t aka_ota_flash_target(int slot, int keep)
 {
     slot_index = slot;
+    keep_index = keep;
     slot_partition = aka_ota_flash_slot(slot);
     return (aka_ota_target_t){
         .hash_start = hash_start,

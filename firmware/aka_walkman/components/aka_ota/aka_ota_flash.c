@@ -11,8 +11,9 @@
 #include "esp_private/startup_internal.h"
 
 #define SECTOR_BYTES 4096
-// After the flash driver (130) and before anything of ours or any constructor.
-#define TRIAL_INIT_PRIORITY 180
+// Right after the flash driver (130): the earlier the image marks itself, the
+// less of the start-up can fail without a rollback (docs/ota.md).
+#define TRIAL_INIT_PRIORITY 131
 
 static const char *TAG = "ota";
 
@@ -81,17 +82,21 @@ esp_err_t aka_ota_flash_write_otadata(const aka_otadata_changes_t *changes)
 }
 
 // Before constructors and app_main, so that even an image that dies early goes
-// back. Nothing to log with yet.
+// back. Only the early log works here.
 static void start_of_image(void)
 {
     aka_otadata_t data;
-    if (aka_ota_flash_read_otadata(&data) != ESP_OK) {
+    esp_err_t err = aka_ota_flash_read_otadata(&data);
+    if (err != ESP_OK) {
+        ESP_EARLY_LOGE(TAG, "otadata read rc=0x%x, no rollback for this start", (unsigned)err);
         return;
     }
     // Entries set aside to start the recovery app are given back at once.
     const aka_otadata_changes_t restored = aka_otadata_restore(&data);
     if (restored.count > 0) {
-        if (aka_ota_flash_write_otadata(&restored) != ESP_OK) {
+        err = aka_ota_flash_write_otadata(&restored);
+        if (err != ESP_OK) {
+            ESP_EARLY_LOGE(TAG, "otadata restore rc=0x%x", (unsigned)err);
             return;
         }
         data = aka_otadata_apply(data, &restored);
@@ -99,7 +104,12 @@ static void start_of_image(void)
     const aka_otadata_changes_t trial =
         aka_otadata_begin_trial(&data, aka_ota_flash_running_slot());
     if (trial.count > 0) {
-        on_trial = aka_ota_flash_write_otadata(&trial) == ESP_OK;
+        err = aka_ota_flash_write_otadata(&trial);
+        on_trial = err == ESP_OK;
+        if (err != ESP_OK) {
+            ESP_EARLY_LOGE(TAG, "otadata trial rc=0x%x, no rollback for this image",
+                           (unsigned)err);
+        }
     }
 }
 

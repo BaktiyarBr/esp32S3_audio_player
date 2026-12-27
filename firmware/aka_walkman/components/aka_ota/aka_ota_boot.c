@@ -5,6 +5,7 @@
 
 #include "aka_module.h"
 #include "aka_ota.h"
+#include "aka_ota_app.h"
 #include "aka_ota_flash.h"
 #include "aka_ota_slots.h"
 #include "board_pins.h"
@@ -27,6 +28,14 @@
 #define PERMILLE 1000
 
 static const char *TAG = "ota";
+
+// Written once, by the first module.
+static bool rolled_back;
+
+bool aka_ota_app_rolled_back(void)
+{
+    return rolled_back;
+}
 
 // Reads the MX1/MX2 ladder in thousandths of the supply. Without calibration
 // data the reading cannot be trusted, so that is an error.
@@ -106,7 +115,7 @@ static void start_recovery_if_asked(void)
 
 static esp_err_t boot_init(void)
 {
-    (void)aka_ota_report_rollback();
+    rolled_back = aka_ota_report_rollback();
     start_recovery_if_asked();
     return ESP_OK;
 }

@@ -27,6 +27,9 @@ static esp_err_t run_status(void)
 static esp_err_t run_recovery(void)
 {
     const esp_err_t err = aka_ota_app_recovery();
+    if (err == ESP_ERR_INVALID_STATE) {
+        return aka_console_fail("%s", aka_ota_result_text(AKA_OTA_UNCONFIRMED));
+    }
     if (err == ESP_ERR_NOT_FOUND) {
         return aka_console_fail("no recovery app in the factory partition");
     }

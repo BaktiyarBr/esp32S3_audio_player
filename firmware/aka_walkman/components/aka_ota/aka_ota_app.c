@@ -45,13 +45,13 @@ typedef enum {
     REQUEST_CONSOLE,
     REQUEST_MENU,
     REQUEST_CONFIRM,
-    REQUEST_RESTART,
+    REQUEST_RECOVERY,
 } request_t;
 
 static QueueHandle_t queue;
 static SemaphoreHandle_t console_done;
 static atomic_int last_result = AKA_OTA_NO_FILE;
-static atomic_bool installing;
+static atomic_int recovery_result = ESP_FAIL;
 
 static esp_err_t post(request_t request)
 {
@@ -98,9 +98,7 @@ static aka_ota_result_t update(aka_ota_from_t from)
         (void)aka_player_stop();
     }
     int shown = -1;
-    atomic_store(&installing, true);
     const aka_ota_result_t result = aka_ota_run(true, show_progress, &shown);
-    atomic_store(&installing, false);
     atomic_store(&last_result, result);
     if (result != AKA_OTA_OK) {
         show_failure(from, result);
@@ -122,14 +120,31 @@ static void confirm(void)
     }
 }
 
+// Looks for an update at start. Not right after a rollback: if the files of
+// the image that failed could not be renamed, it would be installed again.
+static aka_ota_result_t boot_check(void)
+{
+    vTaskDelay(pdMS_TO_TICKS(BOOT_CHECK_DELAY_MS)); // behind the splash
+    if (aka_ota_app_rolled_back() || !aka_ota_files_present(AKA_OTA_UPDATE_DIR)) {
+        return AKA_OTA_NO_FILE;
+    }
+    return update(AKA_OTA_FROM_BOOT);
+}
+
+// Here, so that otadata is never changed by two requests at once, and no
+// switch happens between a finished install and its restart.
+static esp_err_t select_recovery(void)
+{
+    // On trial the running image has no entry to come back to.
+    return aka_ota_flash_on_trial() ? ESP_ERR_INVALID_STATE : aka_ota_flash_select_recovery();
+}
+
 static void handle(request_t request)
 {
     aka_ota_result_t result = AKA_OTA_NO_FILE;
     switch (request) {
     case REQUEST_BOOT:
-        vTaskDelay(pdMS_TO_TICKS(BOOT_CHECK_DELAY_MS)); // behind the splash
-        result = aka_ota_files_present(AKA_OTA_UPDATE_DIR) ? update(AKA_OTA_FROM_BOOT)
-                                                            : AKA_OTA_NO_FILE;
+        result = boot_check();
         break;
     case REQUEST_CONSOLE:
         result = update(AKA_OTA_FROM_CONSOLE);
@@ -141,9 +156,15 @@ static void handle(request_t request)
     case REQUEST_CONFIRM:
         confirm();
         return;
-    case REQUEST_RESTART:
-        restart();
+    case REQUEST_RECOVERY: {
+        const esp_err_t err = select_recovery();
+        atomic_store(&recovery_result, err);
+        xSemaphoreGive(console_done);
+        if (err == ESP_OK) {
+            restart();
+        }
         return;
+    }
     }
     if (result == AKA_OTA_OK) {
         restart();
@@ -161,17 +182,25 @@ static void update_task(void *arg)
     }
 }
 
-aka_ota_result_t aka_ota_app_install(void)
+// Hands a request to the update task and waits for it. For the console task
+// only: there is one semaphore. False if the task cannot take it.
+static bool run_for_console(request_t request)
 {
     if (console_done == NULL) {
-        return AKA_OTA_FLASH_ERROR;
+        return false;
     }
     (void)xSemaphoreTake(console_done, 0);
-    if (post(REQUEST_CONSOLE) != ESP_OK) {
-        return AKA_OTA_BUSY;
+    if (post(request) != ESP_OK) {
+        return false;
     }
     (void)xSemaphoreTake(console_done, portMAX_DELAY);
-    return (aka_ota_result_t)atomic_load(&last_result);
+    return true;
+}
+
+aka_ota_result_t aka_ota_app_install(void)
+{
+    return run_for_console(REQUEST_CONSOLE) ? (aka_ota_result_t)atomic_load(&last_result)
+                                            : AKA_OTA_BUSY;
 }
 
 void aka_ota_app_start_from_menu(void)
@@ -188,12 +217,8 @@ aka_ota_result_t aka_ota_app_last_result(void)
 
 esp_err_t aka_ota_app_recovery(void)
 {
-    // Both write otadata.
-    if (atomic_load(&installing)) {
-        return ESP_ERR_INVALID_STATE;
-    }
-    const esp_err_t err = aka_ota_flash_select_recovery();
-    return err != ESP_OK ? err : post(REQUEST_RESTART);
+    return run_for_console(REQUEST_RECOVERY) ? (esp_err_t)atomic_load(&recovery_result)
+                                             : ESP_ERR_TIMEOUT;
 }
 
 static esp_err_t app_init(void)
@@ -239,4 +264,4 @@ AKA_MODULE(aka_ota_test_crash, test_crash, CRASH_PRIORITY);
 #endif
 
 AKA_MODULE(aka_ota, app_init, APP_PRIORITY);
-AKA_MODULE(aka_ota_trial, trial_init, TRIAL_PRIORITY);
+AKA_MODULE(aka_ota_confirm, trial_init, TRIAL_PRIORITY);

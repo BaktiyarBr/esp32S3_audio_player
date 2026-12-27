@@ -48,7 +48,7 @@ static void crc_is_the_bootloaders(void)
 static void install_switches_slot_on_trial(void)
 {
     aka_otadata_t data = serial_flashed();
-    const aka_otadata_changes_t changes = aka_otadata_activate(&data, 1);
+    const aka_otadata_changes_t changes = aka_otadata_activate(&data, 1, 0);
     TEST_ASSERT_EQUAL_INT(1, changes.count);
     TEST_ASSERT_EQUAL_INT(1, changes.index[0]); // the entry in use is kept
     TEST_ASSERT_EQUAL_HEX32(AKA_OTA_STATE_NEW, changes.entry[0].state);
@@ -61,7 +61,7 @@ static void install_alternates_the_sequence(void)
     aka_otadata_t data = serial_flashed();
     for (int round = 0; round < 6; round++) {
         const int slot = 1 - bootloader(&data);
-        data = apply(data, aka_otadata_activate(&data, slot));
+        data = apply(data, aka_otadata_activate(&data, slot, 1 - slot));
         TEST_ASSERT_EQUAL_INT(slot, bootloader(&data));
         data = apply(data, aka_otadata_begin_trial(&data, slot));
         data = apply(data, aka_otadata_confirm(&data, slot));
@@ -72,7 +72,7 @@ static void install_alternates_the_sequence(void)
 static void confirmed_image_stays(void)
 {
     aka_otadata_t data = serial_flashed();
-    data = apply(data, aka_otadata_activate(&data, 1));
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
     data = apply(data, aka_otadata_begin_trial(&data, 1));
     data = apply(data, aka_otadata_confirm(&data, 1));
     TEST_ASSERT_EQUAL_INT(1, bootloader(&data));
@@ -82,7 +82,7 @@ static void confirmed_image_stays(void)
 static void reset_during_trial_rolls_back_and_says_so_once(void)
 {
     aka_otadata_t data = serial_flashed();
-    data = apply(data, aka_otadata_activate(&data, 1));
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
     data = apply(data, aka_otadata_begin_trial(&data, 1));
     // Crash: the next boot.
     TEST_ASSERT_EQUAL_INT(0, bootloader(&data));
@@ -92,7 +92,7 @@ static void reset_during_trial_rolls_back_and_says_so_once(void)
     TEST_ASSERT_EQUAL_INT(0, aka_otadata_take_rollback(&data, 0).count);
     TEST_ASSERT_EQUAL_INT(0, bootloader(&data));
     // The next update goes to the slot that failed.
-    data = apply(data, aka_otadata_activate(&data, 1));
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
     TEST_ASSERT_EQUAL_INT(1, bootloader(&data));
 }
 
@@ -100,7 +100,7 @@ static void image_that_never_started_counts_as_rollback(void)
 {
     // The new slot is corrupt: the bootloader falls back, the entry stays NEW.
     aka_otadata_t data = serial_flashed();
-    data = apply(data, aka_otadata_activate(&data, 1));
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
     TEST_ASSERT_EQUAL_INT(1, aka_otadata_take_rollback(&data, 0).count);
 }
 
@@ -116,7 +116,7 @@ static void serial_flashed_image_is_never_on_trial(void)
 static void trial_is_only_for_the_running_slot(void)
 {
     aka_otadata_t data = serial_flashed();
-    data = apply(data, aka_otadata_activate(&data, 1));
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
     TEST_ASSERT_EQUAL_INT(0, aka_otadata_begin_trial(&data, 0).count);
     TEST_ASSERT_EQUAL_INT(0, aka_otadata_begin_trial(&data, AKA_OTA_SLOT_NONE).count);
 }
@@ -124,7 +124,7 @@ static void trial_is_only_for_the_running_slot(void)
 static void a_bootloader_with_rollback_is_handled_too(void)
 {
     aka_otadata_t data = serial_flashed();
-    data = apply(data, aka_otadata_activate(&data, 1));
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
     data.entry[1].state = AKA_OTA_STATE_PENDING;
     TEST_ASSERT_EQUAL_INT(1, aka_otadata_begin_trial(&data, 1).count);
 }
@@ -132,7 +132,7 @@ static void a_bootloader_with_rollback_is_handled_too(void)
 static void recovery_is_entered_once(void)
 {
     aka_otadata_t data = serial_flashed();
-    data = apply(data, aka_otadata_activate(&data, 1));
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
     data = apply(data, aka_otadata_begin_trial(&data, 1));
     data = apply(data, aka_otadata_confirm(&data, 1));
 
@@ -159,11 +159,110 @@ static void recovery_is_entered_once(void)
 static void restore_leaves_rolled_back_entries_alone(void)
 {
     aka_otadata_t data = serial_flashed();
-    data = apply(data, aka_otadata_activate(&data, 1));
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
     data = apply(data, aka_otadata_begin_trial(&data, 1));
     TEST_ASSERT_EQUAL_INT(0, aka_otadata_restore(&data).count);
     data = apply(data, aka_otadata_take_rollback(&data, 0));
     TEST_ASSERT_EQUAL_INT(0, aka_otadata_restore(&data).count);
+}
+
+// otadata selects ota_1, which cannot be loaded, so ota_0 runs. The update
+// goes to ota_1 and ota_0 stays the way back.
+static void update_while_the_selected_slot_is_broken(void)
+{
+    aka_otadata_t data = serial_flashed();
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
+    data = apply(data, aka_otadata_begin_trial(&data, 1));
+    data = apply(data, aka_otadata_confirm(&data, 1));
+    TEST_ASSERT_EQUAL_INT(1, bootloader(&data)); // selected, but running is 0
+
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
+    TEST_ASSERT_EQUAL_INT(1, bootloader(&data));
+    data = apply(data, aka_otadata_begin_trial(&data, 1));
+    TEST_ASSERT_EQUAL_INT(0, bootloader(&data)); // not the new image again
+}
+
+// Nothing selects the running slot: it is recorded before the switch.
+static void the_way_back_is_recorded_first(void)
+{
+    aka_otadata_t data = blank();
+    data.entry[0] = serial_flashed().entry[0];
+    data.entry[0].seq = 2; // ota_1, broken; ota_0 runs
+    data.entry[0].crc = aka_otadata_crc(2);
+    const aka_otadata_changes_t changes = aka_otadata_activate(&data, 1, 0);
+    TEST_ASSERT_EQUAL_INT(2, changes.count);
+    aka_otadata_t half = data; // power lost after the first write
+    half.entry[changes.index[0]] = changes.entry[0];
+    TEST_ASSERT_EQUAL_INT(0, bootloader(&half));
+    data = apply(data, changes);
+    TEST_ASSERT_EQUAL_INT(1, bootloader(&data));
+    data = apply(data, aka_otadata_begin_trial(&data, 1));
+    TEST_ASSERT_EQUAL_INT(0, bootloader(&data));
+}
+
+// No slot can be loaded: a trial that fails ends in recovery, never in the
+// same image off trial.
+static void with_no_way_back_a_failed_trial_ends_in_recovery(void)
+{
+    aka_otadata_t data = serial_flashed();
+    data = apply(data, aka_otadata_activate(&data, 0, AKA_OTA_SLOT_NONE));
+    data = apply(data, aka_otadata_begin_trial(&data, 0));
+    TEST_ASSERT_EQUAL_INT(RECOVERY, bootloader(&data));
+
+    data = blank();
+    data = apply(data, aka_otadata_activate(&data, 0, AKA_OTA_SLOT_NONE));
+    TEST_ASSERT_EQUAL_INT(0, bootloader(&data));
+    data = apply(data, aka_otadata_begin_trial(&data, 0));
+    TEST_ASSERT_EQUAL_INT(RECOVERY, bootloader(&data));
+}
+
+static void the_slot_to_keep(void)
+{
+    const aka_otadata_t data = serial_flashed(); // selects ota_0
+    const bool both[] = {true, true};
+    const bool only_1[] = {false, true};
+    const bool only_0[] = {true, false};
+    const bool none[] = {false, false};
+    // Running: that one, whatever otadata says.
+    TEST_ASSERT_EQUAL_INT(1, aka_otadata_keep_slot(&data, 1, none));
+    // Recovery: never the only good image.
+    TEST_ASSERT_EQUAL_INT(0, aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, both));
+    TEST_ASSERT_EQUAL_INT(1, aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, only_1));
+    TEST_ASSERT_EQUAL_INT(0, aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, only_0));
+    TEST_ASSERT_EQUAL_INT(AKA_OTA_SLOT_NONE,
+                          aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, none));
+}
+
+// A serial-flashed board has one entry. However the power goes while entering
+// or leaving recovery, the player comes back.
+static void a_single_entry_survives_power_cuts_around_recovery(void)
+{
+    const aka_otadata_t start = serial_flashed();
+    const aka_otadata_changes_t aside = aka_otadata_set_aside(&start);
+    TEST_ASSERT_EQUAL_INT(2, aside.count);
+    aka_otadata_t data = apply(start, aside);
+    TEST_ASSERT_EQUAL_INT(RECOVERY, bootloader(&data));
+    const aka_otadata_changes_t back = aka_otadata_restore(&data);
+    TEST_ASSERT_EQUAL_INT(2, back.count);
+    // Cut after the erase of either write: that sector is blank.
+    for (int write = 0; write < back.count; write++) {
+        aka_otadata_t cut = data;
+        for (int done = 0; done < write; done++) {
+            cut.entry[back.index[done]] = back.entry[done];
+        }
+        memset(&cut.entry[back.index[write]], 0xFF, sizeof(cut.entry[0]));
+        cut = apply(cut, aka_otadata_restore(&cut)); // the next start
+        TEST_ASSERT_EQUAL_INT(0, bootloader(&cut));
+    }
+    for (int write = 0; write < aside.count; write++) {
+        aka_otadata_t cut = start;
+        for (int done = 0; done < write; done++) {
+            cut.entry[aside.index[done]] = aside.entry[done];
+        }
+        memset(&cut.entry[aside.index[write]], 0xFF, sizeof(cut.entry[0]));
+        cut = apply(cut, aka_otadata_restore(&cut));
+        TEST_ASSERT_EQUAL_INT(0, bootloader(&cut));
+    }
 }
 
 // E-10: MX1 held, not held, both slots invalid.
@@ -212,6 +311,11 @@ int main(void)
     RUN_TEST(a_bootloader_with_rollback_is_handled_too);
     RUN_TEST(recovery_is_entered_once);
     RUN_TEST(restore_leaves_rolled_back_entries_alone);
+    RUN_TEST(update_while_the_selected_slot_is_broken);
+    RUN_TEST(the_way_back_is_recorded_first);
+    RUN_TEST(with_no_way_back_a_failed_trial_ends_in_recovery);
+    RUN_TEST(the_slot_to_keep);
+    RUN_TEST(a_single_entry_survives_power_cuts_around_recovery);
     RUN_TEST(boot_decision);
     RUN_TEST(only_a_clear_mx1_reading_counts);
     return UNITY_END();

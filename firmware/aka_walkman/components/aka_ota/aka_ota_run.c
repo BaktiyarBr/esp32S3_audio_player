@@ -28,20 +28,25 @@ bool aka_ota_report_rollback(void)
     return rolled_back;
 }
 
-// The slot that neither runs nor boots next. In the recovery app none runs:
-// then the one that would boot is kept, as the way back.
-static int target_slot(void)
+// The slot that must survive the update: see aka_otadata_keep_slot().
+static esp_err_t keep_slot(int *keep)
 {
-    const int active = aka_ota_flash_running_slot();
-    if (active != AKA_OTA_SLOT_NONE) {
-        return 1 - active;
-    }
     aka_otadata_t data;
-    if (aka_ota_flash_read_otadata(&data) != ESP_OK) {
-        return 0;
+    const esp_err_t err = aka_ota_flash_read_otadata(&data);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "otadata rc=%s", esp_err_to_name(err));
+        return err;
     }
-    const int boot = aka_otadata_boot_slot(&data);
-    return boot == AKA_OTA_SLOT_NONE ? 0 : 1 - boot;
+    const int running_slot = aka_ota_flash_running_slot();
+    bool loadable[AKA_OTA_SLOTS] = {false};
+    // Only the recovery app has to ask: it takes a moment per slot.
+    if (running_slot == AKA_OTA_SLOT_NONE) {
+        for (int slot = 0; slot < AKA_OTA_SLOTS; slot++) {
+            loadable[slot] = aka_ota_flash_slot_loadable(slot);
+        }
+    }
+    *keep = aka_otadata_keep_slot(&data, running_slot, loadable);
+    return ESP_OK;
 }
 
 static aka_ota_result_t install(bool check_version, void (*progress)(void *ctx, int percent),
@@ -53,8 +58,12 @@ static aka_ota_result_t install(bool check_version, void (*progress)(void *ctx, 
     if (!aka_sd_is_mounted() || !aka_ota_files_present(AKA_OTA_UPDATE_DIR)) {
         return AKA_OTA_NO_FILE;
     }
-    const int slot = target_slot();
-    const aka_ota_target_t target = aka_ota_flash_target(slot);
+    int keep = AKA_OTA_SLOT_NONE;
+    if (keep_slot(&keep) != ESP_OK) {
+        return AKA_OTA_FLASH_ERROR;
+    }
+    const int slot = keep == AKA_OTA_SLOT_NONE ? 0 : 1 - keep;
+    const aka_ota_target_t target = aka_ota_flash_target(slot, keep);
     if (target.slot_bytes == 0) {
         return AKA_OTA_FLASH_ERROR;
     }
