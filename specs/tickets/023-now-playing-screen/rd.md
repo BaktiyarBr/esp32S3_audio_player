@@ -1,6 +1,6 @@
 # 023: Now playing screen
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 The main screen: format and battery line, title, artist, progress bar, times, control line and volume, in a text layout and a dense layout with a dithered cover thumbnail, switchable with a long press.
