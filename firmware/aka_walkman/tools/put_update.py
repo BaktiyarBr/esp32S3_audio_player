@@ -26,6 +26,8 @@ from typing import NamedTuple
 
 BOARD_PORT = "/dev/ttyUSB0"
 PIECE = 4096
+BAUD = 115200
+READ_TIMEOUT_S = 0.05
 NAMES = ("bin", "sig", "bin.done", "sig.done")
 MAX_BYTES = {"bin": 4 * 1024 * 1024, "sig": 256}
 LINE_TIMEOUT_S = 30.0
@@ -72,6 +74,21 @@ def save_state(path: str, state: dict) -> None:
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="ascii") as out:
         json.dump(state, out)
+
+
+def open_running(port: str):
+    """Opens the port without resetting the board: with DTR and RTS both
+    asserted, as the kernel opens them, the reset circuit leaves EN alone."""
+    import serial  # pyserial comes with ESP-IDF: load export.sh first
+
+    link = serial.Serial()
+    link.port = port
+    link.baudrate = BAUD
+    link.timeout = READ_TIMEOUT_S
+    link.dtr = True
+    link.rts = True
+    link.open()
+    return link
 
 
 class Console:
@@ -211,15 +228,10 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     if (args.action == "put") != (args.image is not None):
         parser.error("put takes the signed .bin; stat and rm take nothing")
-    sys.path.insert(0, tools)
     try:
-        # pyserial comes with ESP-IDF: load export.sh first.
-        import serial
-        from hwlog import open_port
-
         # The lock is the board's; another port is not the board.
         lock = take_lock(project) if args.port == BOARD_PORT else contextlib.nullcontext()
-        with lock, open_port(args.port) as link:
+        with lock, open_running(args.port) as link:
             console = Console(link)
             print(f"put_update: {console.hello()}")
             if args.action == "put":
