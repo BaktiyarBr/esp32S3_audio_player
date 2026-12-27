@@ -24,3 +24,30 @@ E-4 | FAIL | walkman.local -> no answer
 E-6 | PASS | board-E-6.log: up after 7334 ms
 E-7 | FAIL | board-E-7.log: auth failed, no crash, the echo shows ***
 X-forget | PASS | board-forget.log: nothing stays saved
+E-3-log | PASS | board-E-3.log: saved, joined, access point closed, mode back to local
+E-1 | FAIL | board-join-1..5.log: up in 5 of 5, clock synced in 3 (network given by phone)
+E-6 | FAIL | board-join-1..5.log: up after [16588, 2481, 2550, 7346, 2470] ms
+E-4 | PASS | walkman.local -> the player's address (own query)
+X-play-flac-joined | PASS | board-play-flac-joined.log: played=True, underruns=[0, 0, 0], free/largest joined idle, playing, after = ['81159/31744', '49743/31744', '81059/31744']
+X-play-dsd128-joined | PASS | board-play-dsd128-joined.log: played=True, underruns=[0, 0], free/largest joined idle, playing, after = ['81139/31744', '56947/31744', '81055/31744']
+X-restore-joined | PASS | settings as before the measurement; different: []
+E-1 | PASS | board-join-1..10.log: up in 10 of 10, clock synced in 10 (network given by phone)
+E-6 | PASS | board-join-1..10.log: up after [2596, 2622, 2476, 2501, 2576, 2623, 4518, 2525, 2576, 2827] ms
+E-4 | PASS | walkman.local -> the player's address (own query)
+X-play-flac-joined | PASS | board-play-flac-joined.log: played=True, underruns=[0, 0, 0], free/largest joined idle, playing, after = ['81283/31744', '49743/31744', '81051/31744']
+X-play-dsd128-joined | PASS | board-play-dsd128-joined.log: played=True, underruns=[0, 0], free/largest joined idle, playing, after = ['81275/31744', '56939/31744', '81047/31744']
+X-restore-joined | PASS | settings as before the measurement; different: []
+E-7 | PASS | board-E-7.log: auth failed, no crash, the echo shows ***
+X-forget | PASS | board-forget.log: nothing stays saved
+R-2 | PASS | board-boot.log: boot ok, no panic
+E-8 | PASS | board-boot.log: state=off at boot, free/largest=['121135/47104']; the Wi-Fi row is in the lcd dump (look)
+X-echo | PASS | board-nonet.log: the echo of wifi add shows ***, the password nowhere
+X-nonet | PASS | board-nonet.log: free/largest off, after search, off, off = ['121135/47104', '83059/31744', '116335/31744', '116335/31744']
+X-queue | PASS | board-restore.log: the queue has 0 entries, had 0
+X-restore | PASS | board-restore.log: put back []; still different: []; new keys: ['ams', 'ntf_calls', 'ntf_mail', 'ntf_msgs', 'ntf_other', 'wifi_last', 'wifi_net0', 'wifi_net1', 'wifi_net2', 'wifi_net3', 'wifi_net4', 'wifi_net5', 'wifi_net6', 'wifi_net7', 'wifi_on']
+R-2 | PASS | board-boot.log: boot ok, no panic
+E-8 | PASS | board-boot.log: state=off at boot, free/largest=['121135/47104']; the Wi-Fi row is in the lcd dump (look)
+X-echo | PASS | board-nonet.log: the echo of wifi add shows ***, the password nowhere
+X-nonet | PASS | board-nonet.log: free/largest off, after search, off, off = ['121135/47104', '83059/31744', '116335/31744', '116335/31744']
+X-queue | PASS | board-restore.log: the queue has 0 entries, had 0
+X-restore | PASS | board-restore.log: put back []; still different: []; new keys: ['ams', 'ntf_calls', 'ntf_mail', 'ntf_msgs', 'ntf_other', 'wifi_last', 'wifi_net0', 'wifi_net1', 'wifi_net2', 'wifi_net3', 'wifi_net4', 'wifi_net5', 'wifi_net6', 'wifi_net7', 'wifi_on']
