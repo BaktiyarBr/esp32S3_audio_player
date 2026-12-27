@@ -124,6 +124,10 @@ aka_wifi_status_t aka_wifi_core_status(void);
 // The radio and its memory. Off also ends a join and the access point.
 esp_err_t aka_wifi_port_radio_on(void);
 void aka_wifi_port_radio_off(void);
+// While on, the player does not light-sleep: a sleep would stop the radio, also
+// halfway through its start, and stretch the wait before a retry, which counts
+// ticks that stand still while asleep.
+void aka_wifi_port_awake(bool on);
 // Answered by AKA_WIFI_MSG_SCANNED.
 esp_err_t aka_wifi_port_scan(void);
 int aka_wifi_port_seen(aka_wifi_seen_t *out, int max);

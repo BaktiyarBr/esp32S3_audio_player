@@ -34,12 +34,11 @@ static int seen_count;
 // Set by a leave, cleared by its event or by the next address.
 static volatile bool leaving;
 
-// Held while the radio is on. A light sleep would stop it, also while a network
-// is only being looked for, when nothing else keeps the player awake.
+// Held while Wi-Fi is wanted (aka_wifi_port_awake).
 static esp_pm_lock_handle_t awake;
 static bool awake_held;
 
-static void keep_awake(bool on)
+void aka_wifi_port_awake(bool on)
 {
     if (on == awake_held) {
         return;
@@ -150,8 +149,6 @@ esp_err_t aka_wifi_port_radio_on(void)
     err = start_driver();
     if (err != ESP_OK) {
         destroy(&sta_netif);
-    } else {
-        keep_awake(true);
     }
     return err;
 }
@@ -167,7 +164,6 @@ void aka_wifi_port_radio_off(void)
     }
     destroy(&ap_netif);
     destroy(&sta_netif);
-    keep_awake(false);
     aka_wifi_port_lock();
     seen_count = 0;
     aka_wifi_port_unlock();

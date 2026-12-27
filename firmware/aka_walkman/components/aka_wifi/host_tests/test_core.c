@@ -45,6 +45,25 @@ static void connect_to(const char *ssid)
     TEST_ASSERT_EQUAL(AKA_WIFI_UP, status().state);
 }
 
+static void test_no_light_sleep_from_before_the_start_until_wifi_is_off(void)
+{
+    TEST_ASSERT_FALSE(fake.awake);
+    fake_reason(AKA_WIFI_MSG_ACQUIRE, "web");
+    TEST_ASSERT_TRUE(fake.awake_at_start);
+    TEST_ASSERT_TRUE(fake.awake);
+    fake_reason(AKA_WIFI_MSG_RELEASE, "web");
+    TEST_ASSERT_FALSE(fake.awake);
+}
+
+static void test_no_light_sleep_while_a_failed_start_waits_to_be_retried(void)
+{
+    fake.radio_result = ESP_ERR_NO_MEM;
+    fake_reason(AKA_WIFI_MSG_ACQUIRE, "web");
+    TEST_ASSERT_TRUE(fake.awake);
+    fake_send(AKA_WIFI_MSG_OFF);
+    TEST_ASSERT_FALSE(fake.awake);
+}
+
 static void test_two_holds_start_the_radio_once_and_the_last_release_stops_it(void)
 {
     save("home");
@@ -305,6 +324,8 @@ static void test_a_radio_that_does_not_start_is_tried_again_later(void)
 int main(void)
 {
     UNITY_BEGIN();
+    RUN_TEST(test_no_light_sleep_from_before_the_start_until_wifi_is_off);
+    RUN_TEST(test_no_light_sleep_while_a_failed_start_waits_to_be_retried);
     RUN_TEST(test_two_holds_start_the_radio_once_and_the_last_release_stops_it);
     RUN_TEST(test_the_same_reason_holds_twice_and_a_stranger_releases_nothing);
     RUN_TEST(test_wifi_connect_lasts_until_the_mode_changes);

@@ -117,8 +117,14 @@ void fake_after(uint32_t ms)
 
 // ---------------- the port ----------------
 
+void aka_wifi_port_awake(bool on)
+{
+    fake.awake = on;
+}
+
 esp_err_t aka_wifi_port_radio_on(void)
 {
+    fake.awake_at_start = fake.awake;
     if (fake.radio_result == ESP_OK) {
         fake.radio_on++;
         fake.radio = true;

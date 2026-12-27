@@ -179,8 +179,10 @@ static void reconcile(void)
         }
         aka_wifi_core.status.state = AKA_WIFI_OFF;
         aka_wifi_core.deadline = AKA_WIFI_NO_DEADLINE;
+        aka_wifi_port_awake(false); // after the radio is off
         return;
     }
+    aka_wifi_port_awake(true); // before the radio starts, and while a retry waits
     if (!aka_wifi_core.radio && !radio_on()) {
         return;
     }

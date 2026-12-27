@@ -26,6 +26,8 @@ typedef struct {
     bool services;
     bool power_save;
     bool wanted;
+    bool awake;          // no light sleep
+    bool awake_at_start; // as it was when the radio was last asked to start
     char ssid[AKA_WIFI_SSID_MAX + 1];
     char pass[AKA_WIFI_PASS_MAX + 1];
     char ap_pass[AKA_WIFI_AP_PASS_DIGITS + 1];
