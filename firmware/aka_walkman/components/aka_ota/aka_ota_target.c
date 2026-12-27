@@ -75,7 +75,15 @@ static esp_err_t verify(void *ctx, const uint8_t digest[AKA_OTA_DIGEST_BYTES],
         psa_verify_hash(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), digest, AKA_OTA_DIGEST_BYTES,
                         signature, AKA_OTA_RAW_SIG_BYTES);
     (void)psa_destroy_key(key);
-    return status == PSA_SUCCESS ? ESP_OK : ESP_ERR_INVALID_CRC;
+    if (status == PSA_SUCCESS) {
+        return ESP_OK;
+    }
+    // Tells a bad signature (-149) from a fault of the check itself, and the
+    // start of the hash can be compared with the file's on a computer.
+    ESP_LOGE(TAG, "verify psa=%d digest=%02x%02x%02x%02x%02x%02x%02x%02x", (int)status,
+             digest[0], digest[1], digest[2], digest[3], digest[4], digest[5], digest[6],
+             digest[7]);
+    return ESP_ERR_INVALID_CRC;
 }
 
 static esp_err_t erase_slot(void *ctx, uint32_t offset, uint32_t len)
