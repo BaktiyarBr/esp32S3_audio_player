@@ -148,6 +148,9 @@ static void test_how_long_the_task_sleeps(void)
     fake_lyrics_play("a.flac", 100, DURATION_MS);
     TEST_ASSERT_EQUAL_UINT32(200, changed()); // synced: followed for the log
 
+    fake_lyrics.session.state = AKA_SESSION_PAUSED;
+    TEST_ASSERT_EQUAL_UINT32(AKA_LYRICS_WAIT_FOREVER, step());
+
     fake_lyrics_play("c.flac", 100, DURATION_MS);
     TEST_ASSERT_EQUAL_UINT32(AKA_LYRICS_WAIT_FOREVER, changed());
 }
@@ -173,7 +176,7 @@ static void test_a_watcher_is_called_and_finds_a_change_without_an_event(void)
 
 static void test_the_path_is_not_asked_without_reason(void)
 {
-    fake_lyrics_play("c.flac", 100, DURATION_MS);
+    fake_lyrics_play("a.flac", 100, DURATION_MS);
     changed();
     const int asked = fake_lyrics.path_asked;
 

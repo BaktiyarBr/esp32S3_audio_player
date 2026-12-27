@@ -64,6 +64,7 @@ const char *aka_lyrics_src_name(aka_lyrics_src_t src);
 typedef struct {
     const aka_lyrics_t *lyrics; // all zero: none
     bool loading;
+    bool playing;          // not paused
     uint32_t serial;       // changes with the lyrics
     int line;              // of synced lyrics, -1 before the first
     uint32_t position_ms;  // of the track, as heard

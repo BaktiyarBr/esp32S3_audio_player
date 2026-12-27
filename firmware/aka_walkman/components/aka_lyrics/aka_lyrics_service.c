@@ -12,9 +12,9 @@
 #include "esp_log.h"
 
 #define LOCAL_SOURCE "local" // the player's session (aka_session.h)
-#define CHECK_MS 1000        // the path is asked again, should an event be lost
+#define CHECK_MS 1000        // watched: the path is asked again, an event may be lost
 #define WATCHED_MS 30
-#define FOLLOW_MS 200 // synced lyrics that nobody watches: for the log
+#define FOLLOW_MS 200 // synced lyrics that play unwatched: for the log
 
 // Behind the lock.
 static struct {
@@ -89,6 +89,7 @@ void aka_lyrics_lock(aka_lyrics_view_t *view)
     }
     view->lyrics = &now.doc;
     view->loading = now.loading;
+    view->playing = session.state == AKA_SESSION_PLAYING;
     view->position_ms = session.position_ms > AKA_LYRICS_OUTPUT_DELAY_MS
                             ? session.position_ms - AKA_LYRICS_OUTPUT_DELAY_MS
                             : 0;
@@ -144,8 +145,8 @@ static void refresh(bool reload)
              (unsigned)doc.count);
 }
 
-// Logs each line of synced lyrics as it is reached. True while there are lines
-// to follow.
+// Logs each line of synced lyrics as it is reached. True while more of them are
+// to come by themselves.
 static bool follow(void)
 {
     static char text[AKA_LYRICS_LINE_BYTES];
@@ -168,7 +169,7 @@ static bool follow(void)
         ESP_LOGI(AKA_LYRICS_TAG, "line=%d/%u ms=%" PRIu32 " text=%s", logged_line + 1,
                  (unsigned)count, ms, text);
     }
-    return following;
+    return following && view.playing;
 }
 
 uint32_t aka_lyrics_step(uint32_t now_ms)
@@ -176,8 +177,8 @@ uint32_t aka_lyrics_step(uint32_t now_ms)
     const unsigned ticket = atomic_load(&asked);
     const bool reload = atomic_exchange(&stale, false);
     const aka_lyrics_watch_fn watch = atomic_load(&watcher);
-    const bool busy = watch != NULL || (now.doc.synced && now.doc.count > 0);
-    if (reload || ticket != atomic_load(&answered) || (busy && now_ms - checked_ms >= CHECK_MS)) {
+    const bool check_due = watch != NULL && now_ms - checked_ms >= CHECK_MS;
+    if (reload || ticket != atomic_load(&answered) || check_due) {
         refresh(reload);
         checked_ms = now_ms;
         atomic_store(&answered, ticket);
