@@ -11,7 +11,7 @@
 #define AKA_PLAYER_LOCAL_SOURCE "local"
 #define AKA_PLAYER_IDLE UINT32_MAX // nothing to do until a command comes
 
-#define AKA_PLAYER_CHUNK_FRAMES 2048 // decoded per step, into internal RAM
+#define AKA_PLAYER_CHUNK_FRAMES 4096 // decoded per step
 // Room for what a transform makes of one chunk.
 #define AKA_PLAYER_TRANSFORM_FRAMES (3 * AKA_PLAYER_CHUNK_FRAMES)
 
