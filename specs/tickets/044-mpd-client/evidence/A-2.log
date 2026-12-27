@@ -1,6 +1,8 @@
- 35/166 Test  #89: aka_mpd.test_net ...........................   Passed    0.08 sec
- 66/166 Test #156: aka_screen_mpd.test_mpd_screen .............   Passed    0.21 sec
-141/166 Test  #88: aka_mpd.test_core ..........................   Passed    0.00 sec
-160/166 Test  #90: aka_mpd.test_proto .........................   Passed    0.00 sec
-100% tests passed out of 166
-Total Test time (real) =  47.90 sec
+host tests of 7729ad9, ctest -j4
+ 33/167 Test  #90: aka_mpd.test_net ...........................   Passed    0.08 sec
+ 56/167 Test #157: aka_screen_mpd.test_mpd_screen .............   Passed    0.00 sec
+ 75/167 Test  #89: aka_mpd.test_flac_join .....................   Passed    0.02 sec
+138/167 Test  #88: aka_mpd.test_core ..........................   Passed    0.00 sec
+160/167 Test  #91: aka_mpd.test_proto .........................   Passed    0.00 sec
+100% tests passed out of 167
+Total Test time (real) =  31.94 sec
