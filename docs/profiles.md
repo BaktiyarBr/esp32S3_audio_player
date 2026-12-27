@@ -53,6 +53,12 @@ Importing rewrites the file, so fields other than the ones above are not kept.
 While the file holds a profile that was left out or cut short (bad values, more
 than 10 bands, more than 32 profiles, two of one name), importing is refused.
 
+## DSD files
+
+DSD plays bit-perfect, so the equaliser and a profile's bands do not act on it.
+The profile's preamp does: the DAC turns DSD down by the same amount, so that a
+DSD file does not come out louder than the music around it.
+
 ## Which profile is used
 
 With `Auto gain` on, plugging in picks the first profile whose `impedance` range

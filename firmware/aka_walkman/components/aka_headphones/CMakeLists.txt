@@ -2,6 +2,7 @@ idf_component_register(SRCS
         aka_hp_autoeq.c
         aka_hp_commands.c
         aka_hp_console.c
+        aka_hp_dsd.c
         aka_hp_json.c
         aka_hp_logic.c
         aka_hp_measure.c
@@ -21,7 +22,9 @@ idf_component_register(SRCS
 set_source_files_properties(aka_hp_preamp.c PROPERTIES COMPILE_OPTIONS -O2)
 
 # aka_hp_wraps.c puts the preamp of a profile ahead of aka_dsp's equaliser, and
-# learns when a pause is asked for.
+# learns when a pause is asked for. aka_hp_dsd.c puts that preamp on the DAC's
+# DSD volume, which the preamp stage does not reach.
 target_link_libraries(${COMPONENT_LIB} INTERFACE
     "-Wl,--wrap=aka_audio_set_process"
+    "-Wl,--wrap=cs43131_write_list"
     "-Wl,--wrap=aka_player_pause")

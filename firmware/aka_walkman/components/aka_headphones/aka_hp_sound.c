@@ -134,6 +134,13 @@ static void profile_eq(const aka_hp_profile_t *profile)
     set_eq_held(true);
 }
 
+// On PCM and on DSD.
+static void set_preamp(float db)
+{
+    aka_hp_preamp_set(db);
+    aka_hp_dsd_follow_preamp();
+}
+
 void aka_hp_sound_use(const aka_hp_profile_t *profile)
 {
     // Never a boost: it would stay when the equaliser is changed, switched off
@@ -142,7 +149,7 @@ void aka_hp_sound_use(const aka_hp_profile_t *profile)
     if (profile->preamp_db > 0.0f) {
         ESP_LOGW(TAG, "profile %s: preamp above 0 dB not applied", profile->name);
     }
-    aka_hp_preamp_set(fminf(aka_hp_preamp_db(), preamp_db));
+    set_preamp(fminf(aka_hp_preamp_db(), preamp_db));
     if (eq_held()) {
         note_own_choice();
     } else {
@@ -153,7 +160,7 @@ void aka_hp_sound_use(const aka_hp_profile_t *profile)
     } else if (eq_held()) {
         own_eq_back();
     }
-    aka_hp_preamp_set(preamp_db);
+    set_preamp(preamp_db);
     set_name(profile->name, preamp_db);
     ESP_LOGI(TAG, "profile %s preamp=%.1f bands=%u", profile->name, (double)preamp_db,
              (unsigned)profile->bands);
@@ -168,7 +175,7 @@ void aka_hp_sound_off(void)
         note_own_choice();
         own_eq_back(); // under the preamp, which goes last
     }
-    aka_hp_preamp_set(0.0f);
+    set_preamp(0.0f);
     set_name("", 0.0f);
     ESP_LOGI(TAG, "profile off");
 }
@@ -177,8 +184,8 @@ void aka_hp_sound_restore(void)
 {
     int32_t tenths = 0;
     if (!in_force() || aka_settings_get_int("hp_preamp", &tenths) != ESP_OK) {
-        aka_hp_preamp_set(0.0f);
+        set_preamp(0.0f);
         return;
     }
-    aka_hp_preamp_set(fminf((float)tenths / TENTHS, 0.0f));
+    set_preamp(fminf((float)tenths / TENTHS, 0.0f));
 }

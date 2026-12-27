@@ -13,9 +13,11 @@
 #include "aka_settings.h"
 #include "aka_ui.h"
 #include "esp_event.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
@@ -25,7 +27,7 @@
 // The task starts after the resume of ticket 025 (850), whose silent loading
 // must not be taken for playback, and before the console.
 #define TASK_MODULE_PRIORITY 860
-// Parses files and writes settings; internal, as it writes flash.
+// Parses files and writes settings.
 #define TASK_STACK_BYTES 6144
 #define TASK_PRIORITY 3
 #define TASK_CORE 0
@@ -218,8 +220,12 @@ static esp_err_t task_init(void)
     if (err != ESP_OK) {
         return err;
     }
-    return xTaskCreatePinnedToCore(headphones_task, "hp", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
-                                   &task, TASK_CORE) == pdPASS
+    // Stack in PSRAM: internal RAM is scarce. The task writes NVS, which is safe
+    // on such a stack only with CONFIG_SPIRAM_XIP_FROM_PSRAM (sdkconfig.defaults);
+    // it must not call esp_light_sleep_start().
+    return xTaskCreatePinnedToCoreWithCaps(headphones_task, "hp", TASK_STACK_BYTES, NULL,
+                                           TASK_PRIORITY, &task, TASK_CORE,
+                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS
                ? ESP_OK
                : ESP_ERR_NO_MEM;
 }

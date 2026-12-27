@@ -16,6 +16,10 @@ void aka_hp_preamp_set(float db);
 float aka_hp_preamp_db(void);
 void aka_hp_preamp_apply(int32_t *frames, size_t n);
 
+// DSD passes the preamp stage by, so the DAC's DSD volume takes the preamp
+// (aka_hp_dsd.c). Call after every change of the preamp; not from the feed task.
+void aka_hp_dsd_follow_preamp(void);
+
 // The following are called from one task only.
 
 // The preamp of the profile that was in force before the restart.

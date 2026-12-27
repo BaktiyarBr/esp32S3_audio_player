@@ -19,6 +19,11 @@ static struct {
 
 void aka_setting_register(aka_setting_t *setting) { (void)setting; }
 
+// The preamp the DAC's DSD volume was last told of.
+static float dsd_preamp;
+
+void aka_hp_dsd_follow_preamp(void) { dsd_preamp = aka_hp_preamp_db(); }
+
 static int32_t *number_of(const char *key)
 {
     return strcmp(key, "hp_preamp") == 0   ? &fake.hp_preamp
@@ -115,6 +120,7 @@ static void test_use_and_off(void)
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, aka_hp_preamp_db());
     TEST_ASSERT_EQUAL_STRING("quiet", fake.hp_profile);
     TEST_ASSERT_EQUAL(-60, fake.hp_preamp);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, dsd_preamp);
     // The preamp was down before the first band changed.
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, fake.loudest_preamp);
 
@@ -123,6 +129,7 @@ static void test_use_and_off(void)
     TEST_ASSERT_FALSE(fake.on); // as it was
     TEST_ASSERT_EQUAL_FLOAT(0, aka_hp_preamp_db());
     TEST_ASSERT_EQUAL_STRING("", fake.hp_profile);
+    TEST_ASSERT_EQUAL_FLOAT(0, dsd_preamp);
 }
 
 static void test_the_lower_preamp_covers_a_switch(void)
@@ -194,8 +201,10 @@ static void test_restart_puts_the_preamp_back(void)
 {
     aka_hp_sound_use(&QUIET);
     aka_hp_preamp_set(0.0f);
+    dsd_preamp = 0;
     aka_hp_sound_restore();
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, aka_hp_preamp_db());
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, dsd_preamp);
 }
 
 static void test_preamp_samples(void)
