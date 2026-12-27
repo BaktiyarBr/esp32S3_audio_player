@@ -184,6 +184,8 @@ static void serve_wake(aka_hp_logic_t *hp)
             xSemaphoreGive(woken);
         }
     }
+    // Before any command or setting acts on what was known before that wake.
+    (void)aka_hp_logic_catch_up(hp, now_ms());
 }
 
 static void set_import_state(const aka_hp_import_state_t *next)

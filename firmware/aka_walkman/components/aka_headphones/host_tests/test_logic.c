@@ -786,6 +786,27 @@ static void test_the_poll_after_a_missed_wake_pauses_nothing(void)
     TEST_ASSERT_TRUE(hp.unchecked);
 }
 
+// As the task does it: the miss is noted first, then what was queued meanwhile.
+static void test_what_was_queued_acts_after_the_missed_wake(void)
+{
+    fake.auto_gain = false;
+    fake.manual = AKA_CS43131_GAIN_LOW;
+    asleep();
+    fake.dac_on = true;
+    fake.missed = true;
+    fake.playing = true;
+    fake.auto_gain = true; // switched on while the task was busy
+    TEST_ASSERT_TRUE(aka_hp_logic_catch_up(&hp, fake.now));
+    aka_hp_logic_settings_changed(&hp);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain); // not from the old reading
+    TEST_ASSERT_TRUE(fake.playing);
+    TEST_ASSERT_TRUE(aka_hp_logic_measure(&hp, fake.now)); // a queued `hp measure`
+    run(250);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain); // and it stays
+    TEST_ASSERT_TRUE(hp.measured);
+    TEST_ASSERT_FALSE(aka_hp_logic_catch_up(&hp, fake.now));
+}
+
 // Still going in well after the wake began.
 static void test_wake_waits_for_a_slow_plug(void)
 {
@@ -898,6 +919,7 @@ int main(void)
     RUN_TEST(test_wake_lets_a_plug_settle_first);
     RUN_TEST(test_a_missed_wake_after_a_new_plug_in_is_not_paused);
     RUN_TEST(test_the_poll_after_a_missed_wake_pauses_nothing);
+    RUN_TEST(test_what_was_queued_acts_after_the_missed_wake);
     RUN_TEST(test_wake_waits_for_a_slow_plug);
     RUN_TEST(test_the_wake_after_a_missed_one_measures_again);
     RUN_TEST(test_an_abandoned_wake_leaves_the_profile_alone);

@@ -394,6 +394,15 @@ void aka_hp_logic_wake_missed(aka_hp_logic_t *hp, uint32_t now_ms)
     hp->unchecked = true;
 }
 
+bool aka_hp_logic_catch_up(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    if (aka_hp_port_waking() || !aka_hp_port_wake_missed()) {
+        return false;
+    }
+    aka_hp_logic_wake_missed(hp, now_ms);
+    return true;
+}
+
 void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms)
 {
     const aka_hp_read_t read = aka_hp_port_read();
@@ -403,8 +412,7 @@ void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms)
         return;
     }
     // Before anything that pauses: sound may be running since that wake.
-    if (aka_hp_port_wake_missed()) {
-        aka_hp_logic_wake_missed(hp, now_ms);
+    if (aka_hp_logic_catch_up(hp, now_ms)) {
         return;
     }
     if (read == AKA_HP_READ_OFF) {

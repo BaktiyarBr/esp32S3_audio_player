@@ -46,6 +46,9 @@ void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms);
 void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms);
 // A wake went on without aka_hp_logic_wake(): nothing is measured over sound.
 void aka_hp_logic_wake_missed(aka_hp_logic_t *hp, uint32_t now_ms);
+// Takes note of such a wake, before anything else acts on the state from before
+// it. true: there was one.
+bool aka_hp_logic_catch_up(aka_hp_logic_t *hp, uint32_t now_ms);
 // `hp measure`: measures again now. false: nothing plugged in, or not settled.
 bool aka_hp_logic_measure(aka_hp_logic_t *hp, uint32_t now_ms);
 // The `gain` or `gain_auto` setting has changed.
