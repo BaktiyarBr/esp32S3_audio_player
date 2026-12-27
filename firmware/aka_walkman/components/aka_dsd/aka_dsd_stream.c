@@ -17,6 +17,11 @@
 #define DSD_SILENCE 0x69 // as many ones as zeros
 #define MARKER_EVEN 0x05u
 #define MARKER_ODD 0xFAu
+// Turns one marker into the other.
+#define MARKER_FLIP ((MARKER_EVEN ^ MARKER_ODD) << 24)
+
+_Static_assert(AKA_DSD_CHANNELS == 2 && BYTES_PER_FRAME == 2,
+               "the packing loops take two bytes of each of two channels");
 
 struct aka_dsd_stream {
     aka_src_t *src;
@@ -31,6 +36,14 @@ struct aka_dsd_stream {
 static uint32_t marker(uint64_t frame)
 {
     return (frame & 1) != 0 ? MARKER_ODD : MARKER_EVEN;
+}
+
+// DSF keeps the oldest bit at the bottom: turns round the bits of each byte.
+static inline uint32_t turn_round(uint32_t bytes)
+{
+    bytes = (bytes & 0xF0F0F0F0u) >> 4 | (bytes & 0x0F0F0F0Fu) << 4;
+    bytes = (bytes & 0xCCCCCCCCu) >> 2 | (bytes & 0x33333333u) << 2;
+    return (bytes & 0xAAAAAAAAu) >> 1 | (bytes & 0x55555555u) << 1;
 }
 
 // `first` holds the older eight bits, its most significant bit the oldest.
@@ -149,13 +162,8 @@ static bool sound_byte(const aka_dsd_stream_t *stream, int channel, size_t at, u
     if (index >= stream->filled) {
         return false;
     }
-    uint8_t value = stream->data[index];
-    if (dsf) { // least significant bit first: turn it round
-        value = (uint8_t)((value & 0xF0) >> 4 | (value & 0x0F) << 4);
-        value = (uint8_t)((value & 0xCC) >> 2 | (value & 0x33) << 2);
-        value = (uint8_t)((value & 0xAA) >> 1 | (value & 0x55) << 1);
-    }
-    *byte = value;
+    const uint8_t value = stream->data[index];
+    *byte = dsf ? (uint8_t)turn_round(value) : value;
     return true;
 }
 
@@ -173,6 +181,67 @@ static bool pack_frame(const aka_dsd_stream_t *stream, int32_t *frame)
     return true;
 }
 
+// How many frames of the loaded group, counted from its first, lie whole in the
+// sound data and in what was read of the file.
+static size_t whole_frames(const aka_dsd_stream_t *stream)
+{
+    const uint64_t sound = channel_bytes(&stream->info) - stream->group * BLOCK_BYTES;
+    size_t bytes = sound < BLOCK_BYTES ? (size_t)sound : BLOCK_BYTES; // of a channel
+    const size_t had = stream->info.format == AKA_DSD_DSF
+                           ? (stream->filled > BLOCK_BYTES ? stream->filled - BLOCK_BYTES : 0)
+                           : stream->filled / AKA_DSD_CHANNELS;
+    bytes = had < bytes ? had : bytes;
+    return bytes / BYTES_PER_FRAME;
+}
+
+// The two packing loops do nothing per frame that could be done once: DSD128 is
+// 352800 frames a second, and the player has little more than one core for it.
+// `mark` is the marker of the first frame, in place.
+static void pack_dsf(const uint8_t *left, const uint8_t *right, int32_t *frames, size_t n,
+                     uint32_t mark)
+{
+    for (size_t i = 0; i < n; i++, mark ^= MARKER_FLIP) {
+        const uint32_t both = turn_round((uint32_t)left[0] << 24 | (uint32_t)left[1] << 16
+                                         | (uint32_t)right[0] << 8 | right[1]);
+        frames[0] = (int32_t)(mark | (both >> 16) << 8);
+        frames[1] = (int32_t)(mark | (both & 0xFFFFu) << 8);
+        left += BYTES_PER_FRAME;
+        right += BYTES_PER_FRAME;
+        frames += AKA_DSD_CHANNELS;
+    }
+}
+
+static void pack_dff(const uint8_t *data, int32_t *frames, size_t n, uint32_t mark)
+{
+    for (size_t i = 0; i < n; i++, mark ^= MARKER_FLIP) {
+        frames[0] = (int32_t)(mark | (uint32_t)data[0] << 16 | (uint32_t)data[2] << 8);
+        frames[1] = (int32_t)(mark | (uint32_t)data[1] << 16 | (uint32_t)data[3] << 8);
+        data += AKA_DSD_CHANNELS * BYTES_PER_FRAME;
+        frames += AKA_DSD_CHANNELS;
+    }
+}
+
+// Packs up to `max` frames from the stream's position on that are whole in the
+// loaded group. 0 at the end of the sound and of the file: pack_frame() then
+// fills in silence, or says that the file is cut.
+static size_t pack_run(const aka_dsd_stream_t *stream, int32_t *frames, size_t max)
+{
+    const size_t at = (size_t)(stream->frame % GROUP_FRAMES);
+    const size_t whole = whole_frames(stream);
+    if (at >= whole) {
+        return 0;
+    }
+    const size_t n = whole - at < max ? whole - at : max;
+    const uint32_t mark = marker(stream->sent) << 24;
+    if (stream->info.format == AKA_DSD_DSF) {
+        const uint8_t *left = stream->data + at * BYTES_PER_FRAME;
+        pack_dsf(left, left + BLOCK_BYTES, frames, n, mark);
+    } else {
+        pack_dff(stream->data + at * BYTES_PER_FRAME * AKA_DSD_CHANNELS, frames, n, mark);
+    }
+    return n;
+}
+
 esp_err_t aka_dsd_stream_read(aka_dsd_stream_t *stream, int32_t *frames, size_t max_frames,
                               size_t *got)
 {
@@ -181,15 +250,23 @@ esp_err_t aka_dsd_stream_read(aka_dsd_stream_t *stream, int32_t *frames, size_t 
     esp_err_t err = ESP_OK;
     while (done < max_frames && stream->frame < total) {
         err = load_group(stream, stream->frame / GROUP_FRAMES);
-        if (err == ESP_OK && !pack_frame(stream, &frames[done * AKA_DSD_CHANNELS])) {
-            err = ESP_ERR_INVALID_SIZE;
-        }
         if (err != ESP_OK) {
             break;
         }
-        done++;
-        stream->frame++;
-        stream->sent++;
+        int32_t *out = &frames[done * AKA_DSD_CHANNELS];
+        const uint64_t left = total - stream->frame;
+        const size_t room = max_frames - done;
+        size_t n = pack_run(stream, out, left < room ? (size_t)left : room);
+        if (n == 0) { // the edge of the sound or of the file
+            if (!pack_frame(stream, out)) {
+                err = ESP_ERR_INVALID_SIZE;
+                break;
+            }
+            n = 1;
+        }
+        done += n;
+        stream->frame += n;
+        stream->sent += n;
     }
     *got = done;
     if (err == ESP_OK && done == 0 && stream->info.truncated) {

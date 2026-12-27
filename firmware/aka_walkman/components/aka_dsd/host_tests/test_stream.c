@@ -22,6 +22,7 @@ static aka_src_t *src;
 static aka_dsd_stream_t *stream;
 static const char *why;
 static int32_t frames[(FRAMES + 16) * 2];
+static size_t sound_bytes = BYTES; // per channel: silence is expected after them
 
 void setUp(void)
 {
@@ -29,6 +30,7 @@ void setUp(void)
     src = NULL;
     stream = NULL;
     why = NULL;
+    sound_bytes = BYTES;
 }
 
 static void close_all(void)
@@ -65,8 +67,9 @@ static void open_file(writer_t write, const dsd_spec_t spec)
 static int32_t expected_word(size_t sent, size_t frame, int channel)
 {
     const uint32_t marker = sent % 2 == 0 ? 0x05 : 0xFA;
-    const uint8_t first = 2 * frame < BYTES ? dsd_sound(channel, 2 * frame) : 0x69;
-    const uint8_t second = 2 * frame + 1 < BYTES ? dsd_sound(channel, 2 * frame + 1) : 0x69;
+    const uint8_t first = 2 * frame < sound_bytes ? dsd_sound(channel, 2 * frame) : 0x69;
+    const uint8_t second =
+        2 * frame + 1 < sound_bytes ? dsd_sound(channel, 2 * frame + 1) : 0x69;
     return (int32_t)(marker << 24 | (uint32_t)first << 16 | (uint32_t)second << 8);
 }
 
@@ -157,6 +160,71 @@ static void test_truncated_file_plays_what_it_holds(void)
     TEST_ASSERT_EQUAL((4096 + 100) / 2, got);
     check_words(frames, 0, got);
     TEST_ASSERT_EQUAL(0, read_frames(FRAMES, ESP_ERR_INVALID_SIZE));
+}
+
+// Reads all there is in pieces of `piece` frames and checks every word.
+static size_t read_all(size_t piece, esp_err_t end)
+{
+    size_t done = 0;
+    size_t got = 0;
+    esp_err_t err = ESP_OK;
+    do {
+        err = aka_dsd_stream_read(stream, frames, piece, &got);
+        check_words(frames, done, got);
+        done += got;
+    } while (err == ESP_OK && got > 0);
+    TEST_ASSERT_EQUAL(end, err);
+    return done;
+}
+
+// The last frame of a piece of sound, of a block and of a group, where the
+// packing changes from runs of frames to single ones.
+static void test_every_length_around_a_block(void)
+{
+    const size_t lengths[] = {1, 2, 3, 4095, 4096, 4097, 8191, 8192, 8193};
+    const writer_t writers[] = {dsd_write_dsf, dsd_write_dff};
+    const size_t pieces[] = {1, 7, FRAMES};
+    for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); i++) {
+        for (size_t w = 0; w < 2; w++) {
+            for (size_t p = 0; p < 3; p++) {
+                sound_bytes = lengths[i];
+                open_file(writers[w],
+                          (dsd_spec_t){.rate = DSD128, .channels = 2, .bytes = lengths[i]});
+                TEST_ASSERT_EQUAL((lengths[i] + 1) / 2, read_all(pieces[p], ESP_OK));
+                close_all();
+            }
+        }
+    }
+}
+
+// A file cut at any byte around the second group: what it holds of both channels
+// plays, then it is called truncated.
+static void check_cut(writer_t write, size_t keep)
+{
+    sound_bytes = BYTES;
+    const dsd_spec_t spec = {.rate = DSD64, .channels = 2, .bytes = BYTES};
+    write(path, &spec);
+    TEST_ASSERT_EQUAL(ESP_OK, open_path());
+    const size_t offset = (size_t)aka_dsd_stream_info(stream)->data_offset;
+    stream = (aka_dsd_stream_close(stream), NULL);
+    src->close(src);
+    src = NULL;
+    dsd_truncate(path, offset + keep);
+    TEST_ASSERT_EQUAL(ESP_OK, open_path());
+    const uint64_t held = aka_dsd_stream_info(stream)->sample_frames / 8;
+    sound_bytes = (size_t)held;
+    TEST_ASSERT_EQUAL((held + 1) / 2, read_all(FRAMES, ESP_ERR_INVALID_SIZE));
+    close_all();
+}
+
+static void test_a_file_cut_at_any_byte(void)
+{
+    const size_t keeps[] = {8192 - 2, 8192, 8192 + 1, 8192 + 2, 8192 + 3, 8192 + 5,
+                            8192 + 4096, 8192 + 4096 + 1, 8192 + 4096 + 3, 16384 - 1};
+    for (size_t i = 0; i < sizeof(keeps) / sizeof(keeps[0]); i++) {
+        check_cut(dsd_write_dsf, keeps[i]);
+        check_cut(dsd_write_dff, keeps[i]);
+    }
 }
 
 static void test_seek(void)
@@ -253,6 +321,8 @@ int main(void)
     RUN_TEST(test_packs_dop_words);
     RUN_TEST(test_odd_byte_count_is_padded_with_silence);
     RUN_TEST(test_truncated_file_plays_what_it_holds);
+    RUN_TEST(test_every_length_around_a_block);
+    RUN_TEST(test_a_file_cut_at_any_byte);
     RUN_TEST(test_seek);
     RUN_TEST(test_refuses_dsd256);
     RUN_TEST(test_refuses_dst);
