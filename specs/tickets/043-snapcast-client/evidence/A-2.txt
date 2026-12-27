@@ -1,0 +1,7 @@
+commit tested: 7ad0423 (round 3)
+cmake, cmake --build -j4, ctest with $TMPDIR/host-build: exit 0 (incremental)
+100% tests passed out of 148
+Total Test time (real) = 86.86 sec
+110/148 aka_snapcast.test_play ..... Passed
+111/148 aka_snapcast.test_proto .... Passed
+112/148 aka_snapcast.test_session .. Passed
