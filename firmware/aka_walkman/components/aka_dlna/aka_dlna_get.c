@@ -17,6 +17,7 @@
 #include "esp_heap_caps.h"
 #include "esp_http_client.h"
 #include "esp_log.h"
+#include "esp_task_wdt.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/idf_additions.h"
@@ -61,6 +62,14 @@ static atomic_int running;
 uint32_t aka_dlna_get_now_ms(void)
 {
     return (uint32_t)(esp_timer_get_time() / 1000);
+}
+
+void aka_dlna_get_alive(void)
+{
+    // Only a watched task may say so; asking first keeps the log quiet.
+    if (esp_task_wdt_status(NULL) == ESP_OK) {
+        (void)esp_task_wdt_reset();
+    }
 }
 
 void *aka_dlna_get_alloc(size_t bytes)

@@ -1,0 +1,7 @@
+R-1: host tests still pass (same command as A-2)
+Commit 401a319: ctest exit 0
+100% tests passed out of 166
+Total Test time (real) =  69.65 sec
+With the uncommitted changes: ctest exit 0
+100% tests passed out of 166
+Total Test time (real) =  53.02 sec

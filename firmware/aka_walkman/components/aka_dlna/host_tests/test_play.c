@@ -25,6 +25,8 @@ static struct {
     int64_t total;
     bool stalls;
     uint32_t read_ms; // that each read takes
+    uint32_t alive_at;
+    uint32_t longest_quiet;
     // The stream of ticket 041.
     esp_err_t open_err;
     esp_err_t wait_err;
@@ -70,6 +72,16 @@ uint32_t aka_dlna_get_now_ms(void)
 {
     return fake.now;
 }
+
+// The longest the reader went without a sign of life.
+static void sign_of_life(void)
+{
+    const uint32_t quiet = fake.now - fake.alive_at;
+    fake.longest_quiet = quiet > fake.longest_quiet ? quiet : fake.longest_quiet;
+    fake.alive_at = fake.now;
+}
+
+void aka_dlna_get_alive(void) { sign_of_life(); }
 
 aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, uint32_t wait_ms,
                                   aka_dlna_answer_t *answer)
@@ -538,6 +550,21 @@ static void test_a_trickling_server_cannot_hold_the_player(void)
     TEST_ASSERT_TRUE(fake.now - since <= 8000);
 }
 
+// A slow server that is fast enough to be kept, and much to read in one go.
+static void test_a_long_read_shows_signs_of_life(void)
+{
+    open("http://192.168.1.9/a.wav", "");
+    fake.read_ms = 25; // 40 kB/s
+    fake.alive_at = fake.now;
+    static uint8_t buffer[FILE_BYTES];
+    size_t got = 0;
+    const uint32_t since = fake.now;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_src_read_full(fake.src, buffer, sizeof(buffer), &got));
+    sign_of_life();
+    TEST_ASSERT_TRUE(fake.now - since > 4000);
+    TEST_ASSERT_TRUE(fake.longest_quiet <= 100);
+}
+
 static void test_a_fast_enough_server_is_never_given_up(void)
 {
     open("http://192.168.1.9/a.wav", "");
@@ -680,6 +707,7 @@ int main(void)
     RUN_TEST(test_a_server_that_stalls_is_not_waited_for_twice);
     RUN_TEST(test_a_stop_during_the_opening_keeps_the_player_quiet);
     RUN_TEST(test_a_trickling_server_cannot_hold_the_player);
+    RUN_TEST(test_a_long_read_shows_signs_of_life);
     RUN_TEST(test_a_fast_enough_server_is_never_given_up);
     RUN_TEST(test_a_seek_leaves_music_that_was_started_meanwhile);
     RUN_TEST(test_the_end_of_the_music_is_told_once);

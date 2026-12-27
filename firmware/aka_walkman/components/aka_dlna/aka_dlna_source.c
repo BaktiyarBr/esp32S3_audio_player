@@ -63,6 +63,7 @@ static int fetch(range_t *range, void *buffer, size_t len, bool *connected)
     const uint32_t waited = aka_dlna_get_now_ms() - since;
     range->credit_ms -= waited < range->credit_ms ? waited : range->credit_ms;
     if (got > 0) {
+        aka_dlna_get_alive();
         const uint32_t back = range->credit_ms + (uint32_t)got / AKA_DLNA_BYTES_PER_WAIT_MS;
         range->credit_ms = back < AKA_DLNA_WAIT_CREDIT_MS ? back : AKA_DLNA_WAIT_CREDIT_MS;
     }

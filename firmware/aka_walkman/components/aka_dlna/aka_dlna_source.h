@@ -33,6 +33,8 @@ aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, uint32_t wait_
 // AKA_DLNA_GET_STALLED if nothing came.
 int aka_dlna_get_read(aka_dlna_get_t *get, void *buffer, size_t len, uint32_t wait_ms);
 uint32_t aka_dlna_get_now_ms(void);
+// Data has come: the calling task is at work, not stuck (the task watchdog).
+void aka_dlna_get_alive(void);
 // Steps over `len` bytes that are there already, without waiting. false: not
 // that many are.
 bool aka_dlna_get_skip(aka_dlna_get_t *get, size_t len);
@@ -46,9 +48,11 @@ void aka_dlna_get_release(void *memory);
 typedef void (*aka_dlna_source_closed_fn)(void *ctx);
 
 // How long the reader of such a source may be kept waiting. The player's task
-// reads it, and many reads in a row are one step of its loop, which the watchdog
-// times. Waiting uses this up; data that comes gives it back, at the rate of the
-// second figure. A server much slower than that ends the song.
+// reads it, and many reads in a row can be one step of its loop, which the
+// watchdog times (an MP4 file's whole index, say). So data that comes counts as
+// a sign of life, and without any the reader waits no longer than this credit.
+// Data gives the credit back at the rate of the second figure: a server much
+// slower than that ends the song.
 #define AKA_DLNA_WAIT_CREDIT_MS 4000u
 #define AKA_DLNA_BYTES_PER_WAIT_MS 32u
 
