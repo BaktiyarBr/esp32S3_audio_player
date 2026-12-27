@@ -1,6 +1,6 @@
-R-1: same run as A-2 (host test command, exit=0)
-119/119 Test #119: check_pins.alias_pins ................   Passed    0.03 sec
-
-100% tests passed out of 119
-
-Total Test time (real) =  50.38 sec
+R-1: host tests still pass. Uses the A-2 runs (round 4, commit 4b83442); same command, no separate run.
+cmd: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
+result: PASS on run 2 (exit 0, 100% tests passed out of 130, 121.43 sec)
+run 1: exit 8, 129/130 passed; aka_spoken.test_spoken timed out at 30 s (31.49 sec), no other failure
+load average: run 1 13.27 -> 23.40, run 2 15.25 -> 24.76 (1-minute, start -> end)
+details: A-2.txt

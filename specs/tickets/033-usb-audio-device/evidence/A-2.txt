@@ -1,10 +1,20 @@
 cmd: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
 TMPDIR=/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/.job/tmp
-exit=0
-1762:105/119 Test #105: aka_usb_audio.test_uac_desc ..........   Passed    0.00 sec
-1764:106/119 Test #106: aka_usb_audio.test_uac_stream ........   Passed    0.00 sec
-119/119 Test #119: check_pins.alias_pins ................   Passed    0.03 sec
+round 4, commit 4b83442, 12 cores
 
-100% tests passed out of 119
+run 1: exit=8, load average at start 13.27 17.94 18.01, at end 23.40 19.53 18.53
+100/130 Test #100: aka_spoken.test_spoken ................***Timeout  31.49 sec
+101/130 Test #101: aka_spoken.test_store .................   Passed   19.34 sec
+114/130 Test #114: aka_usb_audio.test_uac_desc ...........   Passed    0.00 sec
+115/130 Test #115: aka_usb_audio.test_uac_stream .........   Passed    0.01 sec
+99% tests passed, 1 tests failed out of 130
+Total Test time (real) = 168.76 sec
+	100 - aka_spoken.test_spoken (Timeout)
 
-Total Test time (real) =  50.38 sec
+run 2 (whole command again, because run 1 failed only by the 30 s timeout): exit=0, load average at start 15.25 18.17 18.16, at end 24.76 19.44 18.52
+100/130 Test #100: aka_spoken.test_spoken ................   Passed    3.06 sec
+101/130 Test #101: aka_spoken.test_store .................   Passed    0.78 sec
+114/130 Test #114: aka_usb_audio.test_uac_desc ...........   Passed    0.00 sec
+115/130 Test #115: aka_usb_audio.test_uac_stream .........   Passed    0.01 sec
+100% tests passed out of 130
+Total Test time (real) = 121.43 sec
