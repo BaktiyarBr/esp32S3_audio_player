@@ -11,6 +11,8 @@
 #define AKA_HP_POLL_MS 250
 #define AKA_HP_STABLE_MS 1000   // present without a break before a measurement
 #define AKA_HP_UNKNOWN_MS 750   // neither plugged nor unplugged for this long: out
+#define AKA_HP_PLUG_MS 4000     // at a wake: to say which of the two, and to stay
+#define AKA_HP_WAKE_STEP_MS 20
 
 typedef enum {
     AKA_HP_OUT,      // nothing plugged in
@@ -26,7 +28,10 @@ typedef struct {
     aka_cs43131_gain_t auto_gain; // what Auto picked for it
     aka_cs43131_gain_t given; // to it: the gain its volume was last set for
     bool dac_was_off;   // the DAC lost power since the last poll
+    unsigned power_ups; // of the DAC, as far as they are dealt with
     bool recheck;       // the same plug is measured again after that
+    bool unchecked;     // a wake went on without a look: measure at the next one
+    bool unproven;      // not watched all along: no standby until measured again
     bool owes_resume;   // we paused the playback and have to start it again
     bool toast_owed;    // `No headphones` was not yet shown for this playback
     uint32_t since_ms;  // start of the unbroken presence
@@ -37,6 +42,18 @@ typedef struct {
 aka_hp_logic_t aka_hp_logic_start(void);
 // Every AKA_HP_POLL_MS, and once after each DAC power-up.
 void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms);
+// The DAC was powered down while idle and is coming back, before anything is
+// heard. `same_plug`: the DAC has watched the jack all along and saw nothing
+// come out. Never pauses or resumes.
+void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms);
+// A wake went on without aka_hp_logic_wake(): nothing is measured over sound.
+void aka_hp_logic_wake_missed(aka_hp_logic_t *hp, uint32_t now_ms);
+// Takes note of such a wake, before anything else acts on the state from before
+// it. true: there was one.
+bool aka_hp_logic_catch_up(aka_hp_logic_t *hp, uint32_t now_ms);
+// Nobody looked at the jack for longer than a poll or so. Headphones swapped
+// meanwhile would look unchanged, so a standby must not vouch for this plug.
+void aka_hp_logic_stalled(aka_hp_logic_t *hp);
 // `hp measure`: measures again now. false: nothing plugged in, or not settled.
 bool aka_hp_logic_measure(aka_hp_logic_t *hp, uint32_t now_ms);
 // The `gain` or `gain_auto` setting has changed.
