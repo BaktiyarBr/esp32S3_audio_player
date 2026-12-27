@@ -1,7 +1,7 @@
 # 036-wifi-manager results
 
-A-1 | PASS | specs/tickets/036-wifi-manager/evidence/A-1-build.log (clean build from defaults of 59f4889 exit 0, no compiler warnings)
-A-2 | PASS | specs/tickets/036-wifi-manager/evidence/A-2-host-tests.log (144/144 host tests)
+A-1 | PASS | specs/tickets/036-wifi-manager/evidence/A-1-build.log (clean build from defaults of 27d28cd exit 0, no compiler warnings)
+A-2 | PASS | specs/tickets/036-wifi-manager/evidence/A-2-host-tests.log (145/145 host tests)
 E-1 | FAIL | specs/tickets/036-wifi-manager/evidence/board-E-1.log (two join attempts ended with reason 201, network not found)
 E-2 | HUMAN | failover needs two networks, one of which is switched off
 E-3 | PASS | specs/tickets/036-wifi-manager/evidence/board-E-3.log (saved, joined, access point closed, mode back to local); the user saw the page open by itself and list networks
@@ -11,11 +11,13 @@ E-6 | PASS | specs/tickets/036-wifi-manager/evidence/board-E-6.log (up 7334 ms a
 E-8 | PASS | specs/tickets/036-wifi-manager/evidence/board-boot-lcd1.png (the Wi-Fi row; state=off at boot in board-boot.log)
 E-9 | PASS | specs/tickets/036-wifi-manager/evidence/E-5-E-9-wifi-tests.log (the tests send the messages that aka_wifi_acquire/release post, not the two calls themselves)
 E-7 | FAIL | specs/tickets/036-wifi-manager/evidence/board-E-7.log (the join ended with reason 201, so the wrong password was never tried; echo shows ***, no crash)
-R-1 | PASS | specs/tickets/036-wifi-manager/evidence/A-2-host-tests.log (144/144; see the note below)
+R-1 | PASS | specs/tickets/036-wifi-manager/evidence/A-2-host-tests.log (145/145; see the note below)
 R-2 | PASS | specs/tickets/036-wifi-manager/evidence/board-boot.log (boot ok, no panic)
 
 R-1: two `aka_screen_library` tests fail when `TMPDIR` contains `..` (they use it
-for card paths, which may not contain it); with a plain path they pass.
+for card paths, which may not contain it); with a plain path they pass. On a
+loaded computer `aka_spoken.test_spoken` once ran into its 30 s limit (2.5 s
+alone).
 
 E-5 and E-9 were checked by the tester at b78d18a. After that, main was merged up
 to 046 and two changes made (no light sleep while Wi-Fi is wanted; the reason
@@ -40,8 +42,10 @@ The first run is kept as `evidence/run1-*`. Its boots resumed a paused track.
 
 ## Internal RAM (bytes, free / largest free block)
 
-Static, against a build of main at fd7745e: 193267 used with Wi-Fi, 182559
-without (+10708).
+The tables were measured on image 59f4889, before the card buffer fix from main.
+
+Static, image 27d28cd against a build of main at a9a22fe: 201523 used with
+Wi-Fi, 190767 without (+10756).
 
 Boot with nothing to resume, underruns of one run in brackets:
 
@@ -84,6 +88,13 @@ Looking for a network (station, none in reach): 91331 / 31744, with Bluetooth
    longer than the default 120 ms an active scan listens on a channel, so one
    lost probe answer can hide it. Setting `failure_retry_cnt` for the join, so
    that the driver scans once more before giving up, is the likely fix.
+
+   Changed in 27d28cd, **not yet checked on the board**: the last network is
+   joined again on its channel without a search; a search that shows no saved
+   network is repeated with 300 ms per channel (not with Bluetooth on, where the
+   driver refuses other times); a network that is there is tried twice.
+   `failure_retry_cnt` is not used. Problem 2 is addressed by the card buffer fix
+   from main, which is merged; also not measured again.
 
 ## Network checks without a password on the computer
 

@@ -1,146 +1,147 @@
-# ctest, one at a time, commit 59f4889: exit 0
-  1/144 Test   #1: aka_ams_ancs.test_ams .................   Passed    0.16 sec
-  2/144 Test   #2: aka_ams_ancs.test_ancs ................   Passed    0.00 sec
-  3/144 Test   #3: aka_ams_ancs.test_notices .............   Passed    0.00 sec
-  4/144 Test   #4: aka_ams_ancs.test_screens .............   Passed    0.01 sec
-  5/144 Test   #5: aka_audio.test_dop ....................   Passed    0.02 sec
-  6/144 Test   #6: aka_audio.test_hooks ..................   Passed    0.01 sec
-  7/144 Test   #7: aka_audio.test_invalid ................   Passed    0.01 sec
-  8/144 Test   #8: aka_audio.test_locks_fault ............   Passed    0.02 sec
-  9/144 Test   #9: aka_audio.test_tone ...................   Passed    0.20 sec
- 10/144 Test  #10: aka_audio.test_underrun ...............   Passed    0.14 sec
- 11/144 Test  #11: aka_ble.test_bonds ....................   Passed    0.00 sec
- 12/144 Test  #12: aka_ble.tool ..........................   Passed    0.87 sec
- 13/144 Test  #13: aka_ble.test_dfu ......................   Passed    0.22 sec
- 14/144 Test  #14: aka_ble.test_policy ...................   Passed    0.00 sec
- 15/144 Test  #15: aka_codec.test_aiff ...................   Passed    0.01 sec
- 16/144 Test  #16: aka_codec.test_codec ..................   Passed    0.14 sec
- 17/144 Test  #17: aka_codec.test_decode .................   Passed    0.01 sec
- 18/144 Test  #18: aka_codec.test_wav ....................   Passed    0.01 sec
- 19/144 Test  #19: aka_codec_aac.test_damaged ............   Passed    5.49 sec
- 20/144 Test  #20: aka_codec_aac.test_decoder ............   Passed    0.03 sec
- 21/144 Test  #21: aka_codec_aac.test_mp4 ................   Passed    0.00 sec
- 22/144 Test  #22: aka_codec_ape.test_ape ................   Passed    1.40 sec
- 23/144 Test  #23: aka_codec_flac.test_flac ..............   Passed    1.68 sec
- 24/144 Test  #24: aka_codec_mp3.test_mp3 ................   Passed    0.18 sec
- 25/144 Test  #25: aka_codec_vorbis.test_damaged .........   Passed    0.75 sec
- 26/144 Test  #26: aka_codec_vorbis.test_decoder .........   Passed    0.70 sec
- 27/144 Test  #27: aka_codec_vorbis.test_matroska ........   Passed    0.51 sec
- 28/144 Test  #28: aka_codec_vorbis.test_timestamps ......   Passed    2.82 sec
- 29/144 Test  #29: aka_codec_wavpack.test_wavpack ........   Passed    3.10 sec
- 30/144 Test  #30: aka_codec_wma.test_wma ................   Passed    6.46 sec
- 31/144 Test  #31: aka_console.test_execute ..............   Passed    0.01 sec
- 32/144 Test  #32: aka_console.test_files ................   Passed    0.01 sec
- 33/144 Test  #33: aka_console.test_line .................   Passed    0.16 sec
- 34/144 Test  #34: aka_console.test_log ..................   Passed    0.16 sec
- 35/144 Test  #35: aka_console.test_split ................   Passed    0.00 sec
- 36/144 Test  #36: aka_console.test_task_config ..........   Passed    0.00 sec
- 37/144 Test  #37: aka_core.test_events ..................   Passed    0.00 sec
- 38/144 Test  #38: aka_core.test_module_failure ..........   Passed    0.00 sec
- 39/144 Test  #39: aka_core.test_module_order ............   Passed    0.19 sec
- 40/144 Test  #40: aka_core.test_shutdown ................   Passed    0.21 sec
- 41/144 Test  #41: aka_core.test_shutdown_overlap ........   Passed    0.21 sec
- 42/144 Test  #42: aka_cs43131.test_console ..............   Passed    0.01 sec
- 43/144 Test  #43: aka_cs43131.test_control ..............   Passed    0.01 sec
- 44/144 Test  #44: aka_cs43131.test_format ...............   Passed    0.00 sec
- 45/144 Test  #45: aka_cs43131.test_load .................   Passed    0.00 sec
- 46/144 Test  #46: aka_cs43131.test_power ................   Passed    0.17 sec
- 47/144 Test  #47: aka_diag.test_crashfile ...............   Passed    0.71 sec
- 48/144 Test  #48: aka_diag.test_recover .................   Passed    0.00 sec
- 49/144 Test  #49: aka_diag.test_selftest ................   Passed    0.00 sec
- 50/144 Test  #50: aka_diag.test_sysinfo .................   Passed    0.00 sec
- 51/144 Test  #51: aka_dsd.test_play .....................   Passed    0.34 sec
- 52/144 Test  #52: aka_dsd.test_stream ...................   Passed    0.20 sec
- 53/144 Test  #53: aka_dsd.test_tool .....................   Passed    2.15 sec
- 54/144 Test  #54: aka_dsp.test_dsp ......................   Passed    0.03 sec
- 55/144 Test  #55: aka_dsp.test_engine_eq ................   Passed    0.24 sec
- 56/144 Test  #56: aka_dsp.test_eq .......................   Passed    1.40 sec
- 57/144 Test  #57: aka_dsp.test_player_rg ................   Passed    0.72 sec
- 58/144 Test  #58: aka_dsp.test_rg .......................   Passed    0.00 sec
- 59/144 Test  #59: aka_dsp.test_volume ...................   Passed    0.00 sec
- 60/144 Test  #60: aka_headphones.test_dsd ...............   Passed    0.00 sec
- 61/144 Test  #61: aka_headphones.test_logic .............   Passed    0.01 sec
- 62/144 Test  #62: aka_headphones.test_profiles ..........   Passed    0.01 sec
- 63/144 Test  #63: aka_headphones.test_sound .............   Passed    0.00 sec
- 64/144 Test  #64: aka_input.test_console ................   Passed    0.00 sec
- 65/144 Test  #65: aka_input.test_encoder ................   Passed    0.00 sec
- 66/144 Test  #66: aka_input.test_key_map ................   Passed    0.00 sec
- 67/144 Test  #67: aka_input.test_ladder .................   Passed    0.01 sec
- 68/144 Test  #68: aka_input.test_latency ................   Passed    0.00 sec
- 69/144 Test  #69: aka_input.test_lock ...................   Passed    0.00 sec
- 70/144 Test  #70: aka_input.test_timing .................   Passed    0.00 sec
- 71/144 Test  #71: aka_lcd.test_clip .....................   Passed    0.01 sec
- 72/144 Test  #72: aka_lcd.test_console ..................   Passed    0.00 sec
- 73/144 Test  #73: aka_lcd.test_flush ....................   Passed    0.01 sec
- 74/144 Test  #74: aka_lcd.test_nonblocking ..............   Passed    0.02 sec
- 75/144 Test  #75: aka_lcd.test_primitives ...............   Passed    0.01 sec
- 76/144 Test  #76: aka_lcd.test_spi_error ................   Passed    0.00 sec
- 77/144 Test  #77: aka_lcd.test_text .....................   Passed    0.01 sec
- 78/144 Test  #78: aka_library.test_queries ..............   Passed    0.44 sec
- 79/144 Test  #79: aka_library.test_scan .................   Passed    0.72 sec
- 80/144 Test  #80: aka_library.test_text .................   Passed    0.00 sec
- 81/144 Test  #81: aka_lyrics.test_lrc ...................   Passed    0.01 sec
- 82/144 Test  #82: aka_lyrics.test_service ...............   Passed    0.01 sec
- 83/144 Test  #83: aka_lyrics.test_sources ...............   Passed    0.01 sec
- 84/144 Test  #84: aka_mode.test_mode ....................   Passed    0.00 sec
- 85/144 Test  #85: aka_ota.test_image ....................   Passed    4.42 sec
- 86/144 Test  #86: aka_ota.test_put ......................   Passed    0.35 sec
- 87/144 Test  #87: aka_ota.test_slots ....................   Passed    0.16 sec
- 88/144 Test  #88: aka_player.test_current_path ..........   Passed    2.32 sec
- 89/144 Test  #89: aka_player.test_dsd ...................   Passed    0.68 sec
- 90/144 Test  #90: aka_player.test_gapless ...............   Passed    0.26 sec
- 91/144 Test  #91: aka_player.test_player ................   Passed    0.16 sec
- 92/144 Test  #92: aka_player.test_playlist ..............   Passed    0.00 sec
- 93/144 Test  #93: aka_player.test_queue .................   Passed    0.00 sec
- 94/144 Test  #94: aka_player.test_trim ..................   Passed    0.01 sec
- 95/144 Test  #95: aka_pm.test_battery ...................   Passed    0.00 sec
- 96/144 Test  #96: aka_pm.test_dac .......................   Passed    0.00 sec
- 97/144 Test  #97: aka_pm.test_policy ....................   Passed    0.00 sec
- 98/144 Test  #98: aka_power.test_battery ................   Passed    0.00 sec
- 99/144 Test  #99: aka_power.test_key ....................   Passed    0.00 sec
-100/144 Test #100: aka_sd.test_exfat .....................   Passed    0.01 sec
-101/144 Test #101: aka_sd.test_mount .....................   Passed    0.00 sec
-102/144 Test #102: aka_sd.test_path ......................   Passed    0.00 sec
-103/144 Test #103: aka_sd.test_read_retry ................   Passed    0.00 sec
-104/144 Test #104: aka_sd.test_shutdown_unmount ..........   Passed    0.00 sec
-105/144 Test #105: aka_settings.test_builtin .............   Passed    0.00 sec
-106/144 Test #106: aka_settings.test_state ...............   Passed    0.00 sec
-107/144 Test #107: aka_settings.test_store ...............   Passed    0.00 sec
-108/144 Test #108: aka_settings.test_str .................   Passed    0.00 sec
-109/144 Test #109: aka_spoken.test_chapters ..............   Passed    0.00 sec
-110/144 Test #110: aka_spoken.test_keys ..................   Passed    0.00 sec
-111/144 Test #111: aka_spoken.test_spoken ................   Passed    2.49 sec
-112/144 Test #112: aka_spoken.test_store .................   Passed    0.54 sec
-113/144 Test #113: aka_spoken.test_stretch ...............   Passed    1.12 sec
-114/144 Test #114: aka_tags.test_corrupt .................   Passed    0.29 sec
-115/144 Test #115: aka_tags.test_cover ...................   Passed    0.01 sec
-116/144 Test #116: aka_tags.test_formats .................   Passed    0.00 sec
-117/144 Test #117: aka_tags.test_text ....................   Passed    0.00 sec
-118/144 Test #118: aka_ui.test_console ...................   Passed    0.00 sec
-119/144 Test #119: aka_ui.test_icons .....................   Passed    0.00 sec
-120/144 Test #120: aka_ui.test_list ......................   Passed    0.00 sec
-121/144 Test #121: aka_ui.test_marquee ...................   Passed    0.00 sec
-122/144 Test #122: aka_ui.test_menu ......................   Passed    0.00 sec
-123/144 Test #123: aka_ui.test_overlay ...................   Passed    0.00 sec
-124/144 Test #124: aka_ui.test_screens ...................   Passed    0.00 sec
-125/144 Test #125: aka_wifi.test_console .................   Passed    0.00 sec
-126/144 Test #126: aka_wifi.test_core ....................   Passed    0.00 sec
-127/144 Test #127: aka_wifi.test_portal ..................   Passed    0.00 sec
-128/144 Test #128: aka_wifi.test_store ...................   Passed    0.00 sec
-129/144 Test #129: aka_wifi.test_ui ......................   Passed    0.00 sec
-130/144 Test #130: aka_screen_bluetooth.test_bluetooth ...   Passed    0.00 sec
-131/144 Test #131: aka_screen_extra.test_meter ...........   Passed    0.01 sec
-132/144 Test #132: aka_screen_extra.test_screens .........   Passed    0.01 sec
-133/144 Test #133: aka_screen_library.test_browse ........   Passed    0.19 sec
-134/144 Test #134: aka_screen_library.test_store .........   Passed    0.04 sec
-135/144 Test #135: aka_screen_lyrics.test_screen .........   Passed    0.00 sec
-136/144 Test #136: aka_screen_now_playing.test_format ....   Passed    0.00 sec
-137/144 Test #137: aka_screen_now_playing.test_media .....   Passed    0.00 sec
-138/144 Test #138: aka_screen_now_playing.test_screen ....   Passed    0.00 sec
-139/144 Test #139: aka_screen_settings.test_menu .........   Passed    0.01 sec
-140/144 Test #140: aka_screen_spoken.test_screens ........   Passed    0.00 sec
-141/144 Test #141: fixtures.tools ........................   Passed   38.92 sec
-142/144 Test #142: check_pins.board_pins .................   Passed    0.04 sec
-143/144 Test #143: check_pins.bad_pins ...................   Passed    0.04 sec
-144/144 Test #144: check_pins.alias_pins .................   Passed    0.05 sec
-100% tests passed out of 144
+# ctest, one at a time, commit 27d28cd: exit 0
+  1/145 Test   #1: aka_ams_ancs.test_ams .................   Passed    0.00 sec
+  2/145 Test   #2: aka_ams_ancs.test_ancs ................   Passed    0.00 sec
+  3/145 Test   #3: aka_ams_ancs.test_notices .............   Passed    0.00 sec
+  4/145 Test   #4: aka_ams_ancs.test_screens .............   Passed    0.00 sec
+  5/145 Test   #5: aka_audio.test_dop ....................   Passed    0.01 sec
+  6/145 Test   #6: aka_audio.test_hooks ..................   Passed    0.00 sec
+  7/145 Test   #7: aka_audio.test_invalid ................   Passed    0.00 sec
+  8/145 Test   #8: aka_audio.test_locks_fault ............   Passed    0.01 sec
+  9/145 Test   #9: aka_audio.test_tone ...................   Passed    0.04 sec
+ 10/145 Test  #10: aka_audio.test_underrun ...............   Passed    0.01 sec
+ 11/145 Test  #11: aka_ble.test_bonds ....................   Passed    0.00 sec
+ 12/145 Test  #12: aka_ble.tool ..........................   Passed    0.44 sec
+ 13/145 Test  #13: aka_ble.test_dfu ......................   Passed    0.15 sec
+ 14/145 Test  #14: aka_ble.test_policy ...................   Passed    0.00 sec
+ 15/145 Test  #15: aka_codec.test_aiff ...................   Passed    0.01 sec
+ 16/145 Test  #16: aka_codec.test_codec ..................   Passed    0.00 sec
+ 17/145 Test  #17: aka_codec.test_decode .................   Passed    0.00 sec
+ 18/145 Test  #18: aka_codec.test_src_file ...............   Passed    0.46 sec
+ 19/145 Test  #19: aka_codec.test_wav ....................   Passed    0.01 sec
+ 20/145 Test  #20: aka_codec_aac.test_damaged ............   Passed    3.42 sec
+ 21/145 Test  #21: aka_codec_aac.test_decoder ............   Passed    0.02 sec
+ 22/145 Test  #22: aka_codec_aac.test_mp4 ................   Passed    0.00 sec
+ 23/145 Test  #23: aka_codec_ape.test_ape ................   Passed    0.35 sec
+ 24/145 Test  #24: aka_codec_flac.test_flac ..............   Passed    0.62 sec
+ 25/145 Test  #25: aka_codec_mp3.test_mp3 ................   Passed    0.03 sec
+ 26/145 Test  #26: aka_codec_vorbis.test_damaged .........   Passed    0.34 sec
+ 27/145 Test  #27: aka_codec_vorbis.test_decoder .........   Passed    0.45 sec
+ 28/145 Test  #28: aka_codec_vorbis.test_matroska ........   Passed    0.02 sec
+ 29/145 Test  #29: aka_codec_vorbis.test_timestamps ......   Passed    2.31 sec
+ 30/145 Test  #30: aka_codec_wavpack.test_wavpack ........   Passed    0.17 sec
+ 31/145 Test  #31: aka_codec_wma.test_wma ................   Passed    0.92 sec
+ 32/145 Test  #32: aka_console.test_execute ..............   Passed    0.00 sec
+ 33/145 Test  #33: aka_console.test_files ................   Passed    0.00 sec
+ 34/145 Test  #34: aka_console.test_line .................   Passed    0.00 sec
+ 35/145 Test  #35: aka_console.test_log ..................   Passed    0.00 sec
+ 36/145 Test  #36: aka_console.test_split ................   Passed    0.00 sec
+ 37/145 Test  #37: aka_console.test_task_config ..........   Passed    0.00 sec
+ 38/145 Test  #38: aka_core.test_events ..................   Passed    0.00 sec
+ 39/145 Test  #39: aka_core.test_module_failure ..........   Passed    0.00 sec
+ 40/145 Test  #40: aka_core.test_module_order ............   Passed    0.00 sec
+ 41/145 Test  #41: aka_core.test_shutdown ................   Passed    0.20 sec
+ 42/145 Test  #42: aka_core.test_shutdown_overlap ........   Passed    0.20 sec
+ 43/145 Test  #43: aka_cs43131.test_console ..............   Passed    0.00 sec
+ 44/145 Test  #44: aka_cs43131.test_control ..............   Passed    0.00 sec
+ 45/145 Test  #45: aka_cs43131.test_format ...............   Passed    0.00 sec
+ 46/145 Test  #46: aka_cs43131.test_load .................   Passed    0.00 sec
+ 47/145 Test  #47: aka_cs43131.test_power ................   Passed    0.00 sec
+ 48/145 Test  #48: aka_diag.test_crashfile ...............   Passed    0.02 sec
+ 49/145 Test  #49: aka_diag.test_recover .................   Passed    0.00 sec
+ 50/145 Test  #50: aka_diag.test_selftest ................   Passed    0.00 sec
+ 51/145 Test  #51: aka_diag.test_sysinfo .................   Passed    0.00 sec
+ 52/145 Test  #52: aka_dsd.test_play .....................   Passed    0.10 sec
+ 53/145 Test  #53: aka_dsd.test_stream ...................   Passed    0.04 sec
+ 54/145 Test  #54: aka_dsd.test_tool .....................   Passed    0.60 sec
+ 55/145 Test  #55: aka_dsp.test_dsp ......................   Passed    0.01 sec
+ 56/145 Test  #56: aka_dsp.test_engine_eq ................   Passed    0.03 sec
+ 57/145 Test  #57: aka_dsp.test_eq .......................   Passed    0.83 sec
+ 58/145 Test  #58: aka_dsp.test_player_rg ................   Passed    0.01 sec
+ 59/145 Test  #59: aka_dsp.test_rg .......................   Passed    0.00 sec
+ 60/145 Test  #60: aka_dsp.test_volume ...................   Passed    0.00 sec
+ 61/145 Test  #61: aka_headphones.test_dsd ...............   Passed    0.00 sec
+ 62/145 Test  #62: aka_headphones.test_logic .............   Passed    0.00 sec
+ 63/145 Test  #63: aka_headphones.test_profiles ..........   Passed    0.00 sec
+ 64/145 Test  #64: aka_headphones.test_sound .............   Passed    0.00 sec
+ 65/145 Test  #65: aka_input.test_console ................   Passed    0.00 sec
+ 66/145 Test  #66: aka_input.test_encoder ................   Passed    0.00 sec
+ 67/145 Test  #67: aka_input.test_key_map ................   Passed    0.00 sec
+ 68/145 Test  #68: aka_input.test_ladder .................   Passed    0.00 sec
+ 69/145 Test  #69: aka_input.test_latency ................   Passed    0.00 sec
+ 70/145 Test  #70: aka_input.test_lock ...................   Passed    0.00 sec
+ 71/145 Test  #71: aka_input.test_timing .................   Passed    0.00 sec
+ 72/145 Test  #72: aka_lcd.test_clip .....................   Passed    0.00 sec
+ 73/145 Test  #73: aka_lcd.test_console ..................   Passed    0.00 sec
+ 74/145 Test  #74: aka_lcd.test_flush ....................   Passed    0.00 sec
+ 75/145 Test  #75: aka_lcd.test_nonblocking ..............   Passed    0.01 sec
+ 76/145 Test  #76: aka_lcd.test_primitives ...............   Passed    0.00 sec
+ 77/145 Test  #77: aka_lcd.test_spi_error ................   Passed    0.00 sec
+ 78/145 Test  #78: aka_lcd.test_text .....................   Passed    0.00 sec
+ 79/145 Test  #79: aka_library.test_queries ..............   Passed    0.29 sec
+ 80/145 Test  #80: aka_library.test_scan .................   Passed    0.05 sec
+ 81/145 Test  #81: aka_library.test_text .................   Passed    0.00 sec
+ 82/145 Test  #82: aka_lyrics.test_lrc ...................   Passed    0.00 sec
+ 83/145 Test  #83: aka_lyrics.test_service ...............   Passed    0.00 sec
+ 84/145 Test  #84: aka_lyrics.test_sources ...............   Passed    0.00 sec
+ 85/145 Test  #85: aka_mode.test_mode ....................   Passed    0.00 sec
+ 86/145 Test  #86: aka_ota.test_image ....................   Passed    1.43 sec
+ 87/145 Test  #87: aka_ota.test_put ......................   Passed    0.00 sec
+ 88/145 Test  #88: aka_ota.test_slots ....................   Passed    0.00 sec
+ 89/145 Test  #89: aka_player.test_current_path ..........   Passed    0.05 sec
+ 90/145 Test  #90: aka_player.test_dsd ...................   Passed    0.27 sec
+ 91/145 Test  #91: aka_player.test_gapless ...............   Passed    0.23 sec
+ 92/145 Test  #92: aka_player.test_player ................   Passed    0.15 sec
+ 93/145 Test  #93: aka_player.test_playlist ..............   Passed    0.00 sec
+ 94/145 Test  #94: aka_player.test_queue .................   Passed    0.00 sec
+ 95/145 Test  #95: aka_player.test_trim ..................   Passed    0.01 sec
+ 96/145 Test  #96: aka_pm.test_battery ...................   Passed    0.00 sec
+ 97/145 Test  #97: aka_pm.test_dac .......................   Passed    0.00 sec
+ 98/145 Test  #98: aka_pm.test_policy ....................   Passed    0.00 sec
+ 99/145 Test  #99: aka_power.test_battery ................   Passed    0.00 sec
+100/145 Test #100: aka_power.test_key ....................   Passed    0.00 sec
+101/145 Test #101: aka_sd.test_exfat .....................   Passed    0.02 sec
+102/145 Test #102: aka_sd.test_mount .....................   Passed    0.00 sec
+103/145 Test #103: aka_sd.test_path ......................   Passed    0.00 sec
+104/145 Test #104: aka_sd.test_read_retry ................   Passed    0.00 sec
+105/145 Test #105: aka_sd.test_shutdown_unmount ..........   Passed    0.00 sec
+106/145 Test #106: aka_settings.test_builtin .............   Passed    0.00 sec
+107/145 Test #107: aka_settings.test_state ...............   Passed    0.00 sec
+108/145 Test #108: aka_settings.test_store ...............   Passed    0.00 sec
+109/145 Test #109: aka_settings.test_str .................   Passed    0.00 sec
+110/145 Test #110: aka_spoken.test_chapters ..............   Passed    0.00 sec
+111/145 Test #111: aka_spoken.test_keys ..................   Passed    0.00 sec
+112/145 Test #112: aka_spoken.test_spoken ................   Passed    2.51 sec
+113/145 Test #113: aka_spoken.test_store .................   Passed    0.54 sec
+114/145 Test #114: aka_spoken.test_stretch ...............   Passed    1.11 sec
+115/145 Test #115: aka_tags.test_corrupt .................   Passed    0.29 sec
+116/145 Test #116: aka_tags.test_cover ...................   Passed    0.01 sec
+117/145 Test #117: aka_tags.test_formats .................   Passed    0.01 sec
+118/145 Test #118: aka_tags.test_text ....................   Passed    0.00 sec
+119/145 Test #119: aka_ui.test_console ...................   Passed    0.00 sec
+120/145 Test #120: aka_ui.test_icons .....................   Passed    0.00 sec
+121/145 Test #121: aka_ui.test_list ......................   Passed    0.00 sec
+122/145 Test #122: aka_ui.test_marquee ...................   Passed    0.00 sec
+123/145 Test #123: aka_ui.test_menu ......................   Passed    0.00 sec
+124/145 Test #124: aka_ui.test_overlay ...................   Passed    0.00 sec
+125/145 Test #125: aka_ui.test_screens ...................   Passed    0.00 sec
+126/145 Test #126: aka_wifi.test_console .................   Passed    0.00 sec
+127/145 Test #127: aka_wifi.test_core ....................   Passed    0.00 sec
+128/145 Test #128: aka_wifi.test_portal ..................   Passed    0.00 sec
+129/145 Test #129: aka_wifi.test_store ...................   Passed    0.00 sec
+130/145 Test #130: aka_wifi.test_ui ......................   Passed    0.00 sec
+131/145 Test #131: aka_screen_bluetooth.test_bluetooth ...   Passed    0.00 sec
+132/145 Test #132: aka_screen_extra.test_meter ...........   Passed    0.01 sec
+133/145 Test #133: aka_screen_extra.test_screens .........   Passed    0.01 sec
+134/145 Test #134: aka_screen_library.test_browse ........   Passed    0.20 sec
+135/145 Test #135: aka_screen_library.test_store .........   Passed    0.05 sec
+136/145 Test #136: aka_screen_lyrics.test_screen .........   Passed    0.00 sec
+137/145 Test #137: aka_screen_now_playing.test_format ....   Passed    0.00 sec
+138/145 Test #138: aka_screen_now_playing.test_media .....   Passed    0.00 sec
+139/145 Test #139: aka_screen_now_playing.test_screen ....   Passed    0.00 sec
+140/145 Test #140: aka_screen_settings.test_menu .........   Passed    0.01 sec
+141/145 Test #141: aka_screen_spoken.test_screens ........   Passed    0.00 sec
+142/145 Test #142: fixtures.tools ........................   Passed   37.78 sec
+143/145 Test #143: check_pins.board_pins .................   Passed    0.04 sec
+144/145 Test #144: check_pins.bad_pins ...................   Passed    0.04 sec
+145/145 Test #145: check_pins.alias_pins .................   Passed    0.04 sec
+100% tests passed out of 145
