@@ -74,11 +74,10 @@ aka_otadata_changes_t aka_otadata_confirm(const aka_otadata_t *data, int running
 // Changes, if a newer image was tried and did not stay: it is then recorded as
 // handled, so this is reported once. count 0: no rollback.
 aka_otadata_changes_t aka_otadata_take_rollback(const aka_otadata_t *data, int running);
-// So that the bootloader starts the recovery app. A single entry is written
-// twice, so that a power cut while it is rewritten cannot lose it. With two
-// entries a cut in that moment can lose the newer one: the previous firmware
-// then comes back.
-aka_otadata_changes_t aka_otadata_set_aside(const aka_otadata_t *data);
+// So that the bootloader starts the recovery app. The entry of the image in
+// `running` goes into both sectors, so that a power cut while entering or
+// leaving recovery cannot lose it.
+aka_otadata_changes_t aka_otadata_set_aside(const aka_otadata_t *data, int running);
 // Undoes aka_otadata_set_aside(). count 0: nothing was aside.
 aka_otadata_changes_t aka_otadata_restore(const aka_otadata_t *data);
 // `data` after the changes, for the next decision and for the tests.

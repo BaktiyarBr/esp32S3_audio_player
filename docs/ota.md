@@ -164,9 +164,9 @@ for about 7 s, the power controller then cuts the power) and it starts the
 previous firmware again. `reboot` on the serial console does the same. While a
 new image is still on trial, `ota recovery` is refused.
 
-Switching to recovery and back rewrites `otadata`. A power cut in the few
-milliseconds of that write can bring back the firmware before the last update; it
-does not leave the board without a player.
+Switching to recovery and back rewrites `otadata`. The entry of the running
+firmware is kept in both of its sectors meanwhile, so a power cut during those
+writes does not lose it (one more restart may be needed).
 
 The recovery app never prints `aka_walkman: boot ok`; it says `recovery: this is
 the recovery app, not the player`.

@@ -176,6 +176,6 @@ esp_err_t aka_ota_flash_select_recovery(void)
     if (err != ESP_OK) {
         return err;
     }
-    const aka_otadata_changes_t changes = aka_otadata_set_aside(&data);
+    const aka_otadata_changes_t changes = aka_otadata_set_aside(&data, aka_ota_flash_running_slot());
     return aka_ota_flash_write_otadata(&changes);
 }

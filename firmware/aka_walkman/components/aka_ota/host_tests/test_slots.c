@@ -136,9 +136,9 @@ static void recovery_is_entered_once(void)
     data = apply(data, aka_otadata_begin_trial(&data, 1));
     data = apply(data, aka_otadata_confirm(&data, 1));
 
-    const aka_otadata_changes_t aside = aka_otadata_set_aside(&data);
+    const aka_otadata_changes_t aside = aka_otadata_set_aside(&data, 1);
     TEST_ASSERT_EQUAL_INT(2, aside.count);
-    TEST_ASSERT_EQUAL_INT(0, aside.index[0]); // the older one first
+    TEST_ASSERT_EQUAL_INT(0, aside.index[0]); // not the running image's sector
     // Power lost after the first write: still the image that was running.
     aka_otadata_t half = data;
     half.entry[aside.index[0]] = aside.entry[0];
@@ -209,6 +209,16 @@ static void with_no_way_back_a_failed_trial_ends_in_recovery(void)
     data = apply(data, aka_otadata_begin_trial(&data, 0));
     TEST_ASSERT_EQUAL_INT(RECOVERY, bootloader(&data));
 
+    // otadata selects ota_1: that entry must not bring the new image back.
+    data = blank();
+    data.entry[0] = serial_flashed().entry[0];
+    data.entry[0].seq = 2;
+    data.entry[0].crc = aka_otadata_crc(2);
+    data = apply(data, aka_otadata_activate(&data, 0, AKA_OTA_SLOT_NONE));
+    TEST_ASSERT_EQUAL_INT(0, bootloader(&data));
+    data = apply(data, aka_otadata_begin_trial(&data, 0));
+    TEST_ASSERT_EQUAL_INT(RECOVERY, bootloader(&data));
+
     data = blank();
     data = apply(data, aka_otadata_activate(&data, 0, AKA_OTA_SLOT_NONE));
     TEST_ASSERT_EQUAL_INT(0, bootloader(&data));
@@ -233,36 +243,52 @@ static void the_slot_to_keep(void)
                           aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, none));
 }
 
-// A serial-flashed board has one entry. However the power goes while entering
-// or leaving recovery, the player comes back.
-static void a_single_entry_survives_power_cuts_around_recovery(void)
+// The power goes during any one of the writes into or out of recovery: the
+// sector it hit is blank. After at most one more start the same image runs.
+static void cut_anywhere_around_recovery(const aka_otadata_t *start, int running)
 {
-    const aka_otadata_t start = serial_flashed();
-    const aka_otadata_changes_t aside = aka_otadata_set_aside(&start);
+    const aka_otadata_changes_t aside = aka_otadata_set_aside(start, running);
     TEST_ASSERT_EQUAL_INT(2, aside.count);
-    aka_otadata_t data = apply(start, aside);
+    const aka_otadata_t data = apply(*start, aside);
     TEST_ASSERT_EQUAL_INT(RECOVERY, bootloader(&data));
     const aka_otadata_changes_t back = aka_otadata_restore(&data);
     TEST_ASSERT_EQUAL_INT(2, back.count);
-    // Cut after the erase of either write: that sector is blank.
-    for (int write = 0; write < back.count; write++) {
-        aka_otadata_t cut = data;
-        for (int done = 0; done < write; done++) {
-            cut.entry[back.index[done]] = back.entry[done];
+    const aka_otadata_t done = apply(data, back);
+    TEST_ASSERT_EQUAL_INT(running, bootloader(&done));
+    const struct {
+        const aka_otadata_t *from;
+        const aka_otadata_changes_t *changes;
+    } steps[] = {{start, &aside}, {&data, &back}};
+    for (int step = 0; step < 2; step++) {
+        for (int write = 0; write < steps[step].changes->count; write++) {
+            aka_otadata_t cut = *steps[step].from;
+            for (int i = 0; i < write; i++) {
+                cut.entry[steps[step].changes->index[i]] = steps[step].changes->entry[i];
+            }
+            memset(&cut.entry[steps[step].changes->index[write]], 0xFF, sizeof(cut.entry[0]));
+            cut = apply(cut, aka_otadata_restore(&cut)); // the next start
+            TEST_ASSERT_EQUAL_INT(running, bootloader(&cut));
         }
-        memset(&cut.entry[back.index[write]], 0xFF, sizeof(cut.entry[0]));
-        cut = apply(cut, aka_otadata_restore(&cut)); // the next start
-        TEST_ASSERT_EQUAL_INT(0, bootloader(&cut));
     }
-    for (int write = 0; write < aside.count; write++) {
-        aka_otadata_t cut = start;
-        for (int done = 0; done < write; done++) {
-            cut.entry[aside.index[done]] = aside.entry[done];
-        }
-        memset(&cut.entry[aside.index[write]], 0xFF, sizeof(cut.entry[0]));
-        cut = apply(cut, aka_otadata_restore(&cut));
-        TEST_ASSERT_EQUAL_INT(0, bootloader(&cut));
-    }
+}
+
+// A serial-flashed board has one entry.
+static void a_single_entry_survives_power_cuts_around_recovery(void)
+{
+    const aka_otadata_t start = serial_flashed();
+    cut_anywhere_around_recovery(&start, 0);
+}
+
+// Two entries, the older one for a slot that no longer loads: the running
+// image must not depend on it.
+static void the_running_image_survives_power_cuts_around_recovery(void)
+{
+    aka_otadata_t data = serial_flashed();
+    data = apply(data, aka_otadata_activate(&data, 1, 0));
+    data = apply(data, aka_otadata_begin_trial(&data, 1));
+    data = apply(data, aka_otadata_confirm(&data, 1));
+    cut_anywhere_around_recovery(&data, 1);
+    cut_anywhere_around_recovery(&data, 0); // the bootloader passed over ota_1
 }
 
 // E-10: MX1 held, not held, both slots invalid.
@@ -316,6 +342,7 @@ int main(void)
     RUN_TEST(with_no_way_back_a_failed_trial_ends_in_recovery);
     RUN_TEST(the_slot_to_keep);
     RUN_TEST(a_single_entry_survives_power_cuts_around_recovery);
+    RUN_TEST(the_running_image_survives_power_cuts_around_recovery);
     RUN_TEST(boot_decision);
     RUN_TEST(only_a_clear_mx1_reading_counts);
     return UNITY_END();

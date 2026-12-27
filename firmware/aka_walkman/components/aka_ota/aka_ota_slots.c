@@ -132,9 +132,11 @@ aka_otadata_changes_t aka_otadata_activate(const aka_otadata_t *data, int slot, 
     const int spare = active >= 0 ? 1 - active : 0;
     if (keep == AKA_OTA_SLOT_NONE) {
         add_change(&changes, spare, make_entry(seq_after(newest, slot), AKA_OTA_STATE_NEW));
-        // Another entry for the same slot would start the image off trial.
+        // Neither slot loads, so another entry is no way back. Left alone, the
+        // bootloader would follow it after a failed trial and, finding its slot
+        // unloadable, start the new image again, off trial.
         const aka_otadata_entry_t *other = &data->entry[1 - spare];
-        if (bootable(other) && slot_of(other) == slot) {
+        if (bootable(other)) {
             add_change(&changes, 1 - spare, with_state(*other, AKA_OTA_STATE_INVALID));
         }
         return changes;
@@ -226,27 +228,23 @@ static aka_otadata_entry_t set_aside_entry(aka_otadata_entry_t entry)
     return entry;
 }
 
-aka_otadata_changes_t aka_otadata_set_aside(const aka_otadata_t *data)
+aka_otadata_changes_t aka_otadata_set_aside(const aka_otadata_t *data, int running)
 {
     aka_otadata_changes_t changes = {0};
-    int order[AKA_OTADATA_ENTRIES];
-    by_seq(data, order);
-    // Oldest first: the newer image keeps booting until its own entry is
-    // rewritten.
-    for (int i = 0; i < AKA_OTADATA_ENTRIES; i++) {
-        const aka_otadata_entry_t *entry = &data->entry[order[i]];
-        if (bootable(entry)) {
-            add_change(&changes, order[i], set_aside_entry(*entry));
-        }
+    // What comes back afterwards: the running image. On trial it has no
+    // bootable entry, then it is the one a reset would go to.
+    int source = newest_for(data, running);
+    if (source < 0) {
+        source = aka_otadata_active(data);
     }
-    if (changes.count == 1) {
-        // The only entry: its twin goes into the other sector first.
-        const int only = changes.index[0];
-        const aka_otadata_entry_t aside = changes.entry[0];
-        changes = (aka_otadata_changes_t){0};
-        add_change(&changes, 1 - only, aside);
-        add_change(&changes, only, aside);
+    if (source < 0) {
+        return changes; // nothing selects a slot: recovery starts as it is
     }
+    const aka_otadata_entry_t aside = set_aside_entry(data->entry[source]);
+    // Both sectors get it, the other one first. Whatever write a power cut hits,
+    // here or in the restore, one sector still holds the entry.
+    add_change(&changes, 1 - source, aside);
+    add_change(&changes, source, aside);
     return changes;
 }
 
