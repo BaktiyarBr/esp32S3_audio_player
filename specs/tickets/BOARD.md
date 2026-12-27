@@ -26,7 +26,7 @@
 | 024 | Library browse, queue and favourites screens | done | solo | waits for 015, 018, 022: needs player and session interface, library, UI framework |
 | 025 | Settings menu, persistence and resume | done | solo | waits for 016, 019, 022: needs gapless option, DSP and volume, UI framework |
 | 026 | Extra screens: splash, VU meter, source picker, warnings | done | solo | waits for 015, 022: needs player and session interface, UI framework |
-| 027 | Power saving and low-battery policy | ready | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
+| 027 | Power saving and low-battery policy | done | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
 | 028 | Boot self-test, system info, crash log and fault recovery | done | solo | waits for 026: needs event, progress and error screens |
 | 029 | OTA update, recovery app and SD card update | done | solo | waits for 026: needs event, progress and error screens |
 | 030 | BLE core, pairing manager and BLE DFU | done | solo | waits for 025, 029: needs settings registry, OTA |
