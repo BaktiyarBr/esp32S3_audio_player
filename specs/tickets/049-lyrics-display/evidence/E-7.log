@@ -1,0 +1,6 @@
+E-7: out of order. Run: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure -> exit 0; case lines from: ctest -R lyrics -V (exit 0)
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:195:test_out_of_order_times_are_sorted:PASS
+fixture order.lrc:
+[00:10.00]Second
+[00:05.00]First
+assertions: line 0 = 5000 ms First, line 1 = 10000 ms Second
