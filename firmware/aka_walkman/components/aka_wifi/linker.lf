@@ -1,0 +1,10 @@
+# The buffers of these files go to PSRAM: internal RAM is scarce, and Wi-Fi is
+# off most of the time. Not aka_wifi_task: its locks stay in internal RAM.
+[mapping:aka_wifi]
+archive: libaka_wifi.a
+entries:
+    aka_wifi_core (extram_bss)
+    aka_wifi_driver (extram_bss)
+    aka_wifi_join (extram_bss)
+    aka_wifi_mask (extram_bss)
+    aka_wifi_portal_server (extram_bss)

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aka_walkman Wi-Fi setup</title>
+<style>
+body { font-family: sans-serif; margin: 1.5em; max-width: 26em; }
+label { display: block; margin: .4em 0; }
+input[type=text], input[type=password] { width: 100%; box-sizing: border-box; padding: .4em; }
+button { margin-top: 1em; padding: .6em 1.2em; }
+</style>
+</head>
+<body>
+<h1>Wi-Fi setup</h1>
+<form method="post" action="/save" accept-charset="utf-8">
+<p>Networks nearby:</p>
+<!--networks-->
+<label>Other network <input type="text" name="other" maxlength="32" autocapitalize="off" autocorrect="off"></label>
+<label>Password <input type="password" name="pass" maxlength="63"></label>
+<button type="submit">Save and connect</button>
+</form>
+</body>
+</html>

@@ -1,0 +1,187 @@
+HEAD b78d18a. ctest --test-dir .job/tmp/tester-r2/host-build2 -R aka_wifi -V
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 114
+    Start 114: aka_wifi.test_console
+
+114: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/aka_wifi__test_console
+114: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/run/aka_wifi__test_console
+114: Test timeout computed to be: 30
+114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_console.c:159:test_add_and_list_show_names_only:PASS
+114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_console.c:160:test_a_long_password_is_rejected:PASS
+114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_console.c:161:test_connect_waits_and_status_and_time_tell:PASS
+114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_console.c:162:test_connect_reports_why_not:PASS
+114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_console.c:163:test_forget_and_usage:PASS
+114: 
+114: -----------------------
+114: 5 Tests 0 Failures 0 Ignored 
+114: OK
+1/5 Test #114: aka_wifi.test_console ............   Passed    0.00 sec
+test 115
+    Start 115: aka_wifi.test_core
+
+115: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/aka_wifi__test_core
+115: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/run/aka_wifi__test_core
+115: Test timeout computed to be: 30
+115: I wifi: connecting
+115: I wifi: off
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:308:test_two_holds_start_the_radio_once_and_the_last_release_stops_it:PASS
+115: I wifi: connecting
+115: I wifi: no saved network, again in 30 s
+115: W wifi: release nobody: not held
+115: I wifi: off
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:309:test_the_same_reason_holds_twice_and_a_stranger_releases_nothing:PASS
+115: I wifi: connecting
+115: I wifi: state=up ssid=home ip=192.168.1.42 rssi=-50
+115: I wifi: off
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:310:test_wifi_connect_lasts_until_the_mode_changes:PASS
+115: I wifi: connecting
+115: I wifi: off
+115: I wifi: connecting
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:311:test_wifi_off_ends_holds_until_one_is_taken_again:PASS
+115: I wifi: connecting
+115: I wifi: state=up ssid=second ip=192.168.1.42 rssi=-50
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:312:test_joins_the_most_recently_used_network_that_is_there:PASS
+115: I wifi: connecting
+115: W wifi: auth failed
+115: W wifi: auth failed
+115: I wifi: not connected, again in 30 s
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:313:test_a_refused_password_is_reported_and_the_next_network_tried:PASS
+115: I wifi: connecting
+115: I wifi: state=up ssid=home ip=192.168.1.42 rssi=-50
+115: W wifi: lost ssid=home reason=200
+115: I wifi: connecting
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:314:test_a_lost_network_starts_a_round_at_once:PASS
+115: I wifi: connecting
+115: I wifi: not connected, again in 30 s
+115: I wifi: connecting
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:315:test_with_nothing_in_reach_it_waits_thirty_seconds:PASS
+115: I wifi: connecting
+115: W wifi: join failed reason=0
+115: I wifi: not connected, again in 30 s
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:316:test_a_join_that_does_not_answer_is_given_up:PASS
+115: I wifi: connecting
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:317:test_a_hidden_network_is_tried_when_a_nameless_one_is_seen:PASS
+115: I wifi: connecting
+115: I wifi: state=up ssid=home ip=192.168.1.42 rssi=-50
+115: I wifi: connecting
+115: I wifi: no saved network, again in 30 s
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:318:test_a_forgotten_network_is_left:PASS
+115: I wifi: connecting
+115: I wifi: state=up ssid=home ip=192.168.1.42 rssi=-50
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:319:test_modem_sleep_is_off_while_something_streams:PASS
+115: I wifi: ap ssid=aka_walkman-BEEF
+115: I wifi: ap off
+115: I wifi: off
+115: I wifi: ap ssid=aka_walkman-BEEF
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:320:test_setup_opens_an_access_point_with_a_new_password:PASS
+115: I wifi: ap ssid=aka_walkman-BEEF
+115: I wifi: connecting
+115: I wifi: state=up ssid=home ip=192.168.1.42 rssi=-50
+115: I wifi: ap off
+115: I wifi: off
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:321:test_the_portals_choice_is_saved_once_joined_and_setup_ends:PASS
+115: I wifi: ap ssid=aka_walkman-BEEF
+115: I wifi: connecting
+115: W wifi: auth failed
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:322:test_a_wrong_password_in_the_portal_keeps_it_open_and_saves_nothing:PASS
+115: I wifi: connecting
+115: I wifi: state=up ssid=home ip=192.168.1.42 rssi=-50
+115: I wifi: ap ssid=aka_walkman-BEEF
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:323:test_setup_leaves_the_network_it_was_on:PASS
+115: I wifi: ap ssid=aka_walkman-BEEF
+115: I wifi: ap off
+115: I wifi: off
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:324:test_wifi_off_during_setup_ends_the_setup_mode:PASS
+115: I wifi: connecting
+115: I wifi: no saved network, again in 30 s
+115: I wifi: ap ssid=aka_walkman-BEEF
+115: I wifi: connecting
+115: I wifi: state=up ssid=home ip=192.168.1.42 rssi=-50
+115: I wifi: ap off
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:325:test_a_network_mode_with_nothing_saved_opens_the_portal:PASS
+115: I wifi: connecting
+115: I wifi: no saved network, again in 30 s
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:326:test_connect_with_nothing_saved_says_so:PASS
+115: E wifi: start rc=ESP_ERR_NO_MEM
+115: I wifi: connecting
+115: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_core.c:327:test_a_radio_that_does_not_start_is_tried_again_later:PASS
+115: 
+115: -----------------------
+115: 20 Tests 0 Failures 0 Ignored 
+115: OK
+2/5 Test #115: aka_wifi.test_core ...............   Passed    0.00 sec
+test 116
+    Start 116: aka_wifi.test_portal
+
+116: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/aka_wifi__test_portal
+116: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/run/aka_wifi__test_portal
+116: Test timeout computed to be: 30
+116: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_portal.c:101:test_reads_form_fields:PASS
+116: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_portal.c:102:test_rejects_broken_or_long_fields:PASS
+116: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_portal.c:103:test_a_network_name_cannot_add_markup:PASS
+116: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_portal.c:104:test_every_name_is_the_player:PASS
+116: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_portal.c:105:test_another_kind_of_question_gets_an_empty_answer:PASS
+116: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_portal.c:106:test_damaged_queries_are_not_answered:PASS
+116: 
+116: -----------------------
+116: 6 Tests 0 Failures 0 Ignored 
+116: OK
+3/5 Test #116: aka_wifi.test_portal .............   Passed    0.00 sec
+test 117
+    Start 117: aka_wifi.test_store
+
+117: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/aka_wifi__test_store
+117: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/run/aka_wifi__test_store
+117: Test timeout computed to be: 30
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:194:test_keeps_eight_and_the_ninth_replaces_the_one_unused_longest:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:195:test_adding_a_saved_name_changes_its_password_only:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:196:test_the_newest_one_is_not_written_again:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:197:test_rejects_what_cannot_be_a_network:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:198:test_forgets_by_the_number_in_the_list_and_all:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:199:test_a_line_with_a_password_shows_stars:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:200:test_the_echo_never_holds_the_password:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:201:test_erasing_keeps_the_stars_until_the_password_is_gone:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:202:test_a_forgotten_quote_echoes_no_password:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:203:test_other_lines_are_echoed_as_typed:PASS
+117: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_store.c:204:test_writes_an_address:PASS
+117: 
+117: -----------------------
+117: 11 Tests 0 Failures 0 Ignored 
+117: OK
+4/5 Test #117: aka_wifi.test_store ..............   Passed    0.00 sec
+test 118
+    Start 118: aka_wifi.test_ui
+
+118: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/aka_wifi__test_ui
+118: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/.job/tmp/tester-r2/host-build2/run/aka_wifi__test_ui
+118: Test timeout computed to be: 30
+118: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_ui.c:192:test_shows_the_network_and_password:PASS
+118: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_ui.c:193:test_closing_the_access_point_takes_the_screen_away:PASS
+118: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_ui.c:194:test_back_ends_the_setup_mode:PASS
+118: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_ui.c:195:test_back_closes_a_portal_that_opened_by_itself:PASS
+118: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_ui.c:196:test_a_held_back_key_is_the_lock_and_cancels_nothing:PASS
+118: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_ui.c:197:test_a_screen_left_behind_goes_and_switches_nothing_off:PASS
+118: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb633d1be7f01c9c/firmware/aka_walkman/components/aka_wifi/host_tests/test_ui.c:198:test_forget_asks_for_a_push:PASS
+118: 
+118: -----------------------
+118: 7 Tests 0 Failures 0 Ignored 
+118: OK
+5/5 Test #118: aka_wifi.test_ui .................   Passed    0.00 sec
+
+The following tests passed:
+	aka_wifi.test_console
+	aka_wifi.test_core
+	aka_wifi.test_portal
+	aka_wifi.test_store
+	aka_wifi.test_ui
+
+100% tests passed out of 5
+
+Total Test time (real) =   0.01 sec
