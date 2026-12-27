@@ -1,7 +1,10 @@
 // The mode "usb_storage" on the board: the port of aka_msc_session.c, the
 // registration with the mode manager, the events and the shutdown handler.
+#include <fcntl.h>
 #include <stdatomic.h>
 #include <string.h>
+#include <sys/select.h>
+#include <sys/stat.h>
 
 #include "aka_events.h"
 #include "aka_library.h"
@@ -12,6 +15,7 @@
 #include "aka_msc_screen.h"
 #include "aka_msc_session.h"
 #include "aka_msc_usb.h"
+#include "aka_msc_writers.h"
 #include "aka_player.h"
 #include "aka_sd.h"
 #include "aka_shutdown.h"
@@ -32,6 +36,10 @@
 #define TOAST_NOT_EJECTED "Card not ejected"
 #define RETRY_MS 1000
 #define RETRY_PRIORITY 2
+// Longer than the 200 ms tick of aka_spoken, which saves a position after the
+// player has stopped.
+#define WRITERS_QUIET_MS 500
+#define WRITERS_TIMEOUT_MS 5000
 
 static atomic_bool rescan_wanted;
 
@@ -46,15 +54,39 @@ static void stop_player(void)
     }
 }
 
-static void release_card(void)
+// As aka_sd_unmount() looks for what it has to flush: VFS keeps no list.
+static bool file_open_for_writing(void)
+{
+    for (int fd = 0; fd < FD_SETSIZE; fd++) {
+        struct stat info;
+        const int flags =
+            fstat(fd, &info) == 0 && S_ISREG(info.st_mode) ? fcntl(fd, F_GETFL) : -1;
+        if (flags >= 0 && (flags & O_ACCMODE) != O_RDONLY) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void sleep_ms(uint32_t ms)
+{
+    vTaskDelay(pdMS_TO_TICKS(ms));
+}
+
+static esp_err_t release_card(void)
 {
     // aka_sd_is_mounted() says false from here on (aka_msc_guard.c): a scan of
     // the library ends without writing its index.
     (void)aka_library_scan_wait();
+    if (!aka_msc_writers_wait(file_open_for_writing, sleep_ms, WRITERS_QUIET_MS,
+                              WRITERS_TIMEOUT_MS)) {
+        return ESP_ERR_TIMEOUT;
+    }
     const esp_err_t err = aka_sd_unmount();
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "unmount rc=%s", esp_err_to_name(err)); // unmounted all the same
     }
+    return ESP_OK;
 }
 
 static void ejected(void)
@@ -69,8 +101,20 @@ static esp_err_t start_usb(uint32_t sectors)
     return aka_msc_usb_start(sectors, ejected);
 }
 
+static void rescan(void)
+{
+    const esp_err_t err = aka_library_scan_start();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "rescan rc=%s", esp_err_to_name(err));
+    }
+}
+
 static void return_card(void)
 {
+    if (aka_sd_is_mounted()) { // it never left: no mount event will come
+        rescan();
+        return;
+    }
     atomic_store(&rescan_wanted, true);
     const esp_err_t err = aka_sd_mount();
     if (err != ESP_OK) {
@@ -171,10 +215,7 @@ static void on_mounted(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)data;
     show_not_ejected();
     if (atomic_exchange(&rescan_wanted, false)) {
-        const esp_err_t err = aka_library_scan_start();
-        if (err != ESP_OK) {
-            ESP_LOGE(TAG, "rescan rc=%s", esp_err_to_name(err));
-        }
+        rescan();
     }
 }
 

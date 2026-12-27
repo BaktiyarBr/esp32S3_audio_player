@@ -11,8 +11,9 @@
 
 typedef struct {
     void (*stop_player)(void);
-    // Stops whoever writes to the card and unmounts it.
-    void (*release_card)(void);
+    // Waits for whoever writes to the card and unmounts it. An error: someone
+    // still writes, and the card stays mounted.
+    esp_err_t (*release_card)(void);
     // The card for the computer: powered up, nothing mounted.
     esp_err_t (*open_card)(uint32_t *sectors);
     void (*close_card)(void);
@@ -28,6 +29,7 @@ typedef struct {
 // The start_fn and stop_fn of the mode "usb_storage".
 // ESP_ERR_NOT_SUPPORTED: built without CONFIG_AKA_USB_AVAILABLE.
 // ESP_ERR_NOT_FOUND: no card. ESP_ERR_INVALID_STATE: USB from before is stuck.
+// ESP_ERR_TIMEOUT: a file on the card stayed open for writing.
 esp_err_t aka_msc_session_start(const aka_msc_port_t *port);
 // ESP_ERR_TIMEOUT: USB did not stop; the card stays away from the player.
 esp_err_t aka_msc_session_stop(const aka_msc_port_t *port);

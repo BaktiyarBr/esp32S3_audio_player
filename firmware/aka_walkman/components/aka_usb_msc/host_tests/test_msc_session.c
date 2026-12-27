@@ -11,6 +11,7 @@ static char steps[256];
 static esp_err_t open_result;
 static esp_err_t usb_result;
 static bool usb_stops;
+static esp_err_t release_result;
 
 static void step(const char *name)
 {
@@ -25,10 +26,11 @@ static void stop_player(void)
     step("stop_player");
 }
 
-static void release_card(void)
+static esp_err_t release_card(void)
 {
     TEST_ASSERT_TRUE(aka_msc_session_owns_card());
     step("release");
+    return release_result;
 }
 
 static esp_err_t open_card(uint32_t *sectors)
@@ -85,6 +87,7 @@ void setUp(void)
     steps[0] = '\0';
     open_result = ESP_OK;
     usb_result = ESP_OK;
+    release_result = ESP_OK;
     aka_host_log_reset();
 }
 
@@ -122,6 +125,16 @@ static void test_no_card_gives_it_back(void)
     TEST_ASSERT_NOT_NULL(strstr(aka_host_log_text(), "E usb: no card"));
 }
 
+// A file that stays open for writing: the computer does not get the card.
+static void test_busy_card_is_not_handed_over(void)
+{
+    release_result = ESP_ERR_TIMEOUT;
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_TIMEOUT, aka_msc_session_start(&PORT));
+    TEST_ASSERT_EQUAL_STRING("stop_player release return hide ", steps);
+    TEST_ASSERT_FALSE(aka_msc_session_owns_card());
+    TEST_ASSERT_NOT_NULL(strstr(aka_host_log_text(), "E usb: card busy"));
+}
+
 static void test_usb_failure_closes_and_gives_back(void)
 {
     usb_result = ESP_ERR_NO_MEM;
@@ -151,6 +164,7 @@ int main(void)
     RUN_TEST(test_stop_takes_it_back);
     RUN_TEST(test_stop_when_off_does_nothing);
     RUN_TEST(test_no_card_gives_it_back);
+    RUN_TEST(test_busy_card_is_not_handed_over);
     RUN_TEST(test_usb_failure_closes_and_gives_back);
     RUN_TEST(test_stuck_usb_keeps_the_card);
     return UNITY_END();

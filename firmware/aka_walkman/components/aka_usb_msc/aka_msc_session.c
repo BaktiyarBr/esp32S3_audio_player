@@ -67,10 +67,15 @@ esp_err_t aka_msc_session_start(const aka_msc_port_t *port)
     }
     atomic_store(&owns_card, true);
     port->stop_player();
-    port->release_card();
+    esp_err_t err = port->release_card();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "card busy, not handed over rc=%s", esp_err_to_name(err));
+        give_back(port);
+        return err;
+    }
     port->show(true);
     uint32_t sectors = 0;
-    const esp_err_t err = present(port, &sectors);
+    err = present(port, &sectors);
     if (err != ESP_OK) {
         give_back(port);
         return err;
