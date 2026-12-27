@@ -68,7 +68,7 @@ static bool needs_ranged(const aka_dlna_job_t *job)
         }
     }
     return mime_is(job->mime, TYPES, sizeof(TYPES) / sizeof(TYPES[0]))
-           || strlen(job->uri) >= AKA_STREAM_URL_MAX || strchr(job->uri, '@') != NULL;
+           || strlen(job->uri) >= AKA_STREAM_URL_MAX;
 }
 
 // "mp3", "flac", "wav", ...: for the log.
@@ -89,7 +89,7 @@ static void release(aka_dlna_play_t *play)
 {
     const bool loaded = play->loaded;
     play->loaded = false;
-    play->serial++; // what the old one says now is not news
+    play->serial = 0; // what the old one says now is not news
     if (loaded) {
         const esp_err_t err = aka_player_stop();
         if (err != ESP_OK) {
@@ -165,13 +165,13 @@ static open_t take_source(aka_dlna_play_t *play, aka_src_t **src, int *code)
     aka_stream_info_t info;
     aka_stream_info(play->stream, &info);
     snprintf(play->hint, sizeof(play->hint), "%s", info.hint != NULL ? info.hint : "");
-    play->serial++;
+    play->serial = ++play->issued;
     if (aka_stream_source(play->stream, stream_closed, (void *)(uintptr_t)play->serial, src)
         != ESP_OK) {
         *code = no_memory(play);
         return OPEN_FAILED;
     }
-    play->ranged = false;
+    play->seekable = false;
     return OPEN_DONE;
 }
 
@@ -195,7 +195,7 @@ static open_t open_streamed(aka_dlna_play_t *play, aka_src_t **src, int *code)
 static open_t open_ranged(aka_dlna_play_t *play, aka_src_t **src, int *code)
 {
     aka_dlna_answer_t answer;
-    play->serial++;
+    play->serial = ++play->issued;
     const esp_err_t err = aka_dlna_range_open(
         play->job.uri, ranged_closed, (void *)(uintptr_t)play->serial, src, &answer);
     if (err == ESP_ERR_NO_MEM) {
@@ -208,7 +208,7 @@ static open_t open_ranged(aka_dlna_play_t *play, aka_src_t **src, int *code)
         *code = AKA_DLNA_ERR_NOT_FOUND;
         return OPEN_FAILED;
     }
-    play->ranged = true;
+    play->seekable = (*src)->seekable;
     const char *type = play->job.mime[0] != '\0' ? play->job.mime : answer.type;
     uint32_t rate = 0;
     unsigned channels = 0;
@@ -285,6 +285,10 @@ static void play_address(aka_dlna_play_t *play)
         play->stream = NULL;
         got = open_ranged(play, &src, &code);
     }
+    if (got == OPEN_DONE && play->ports.overtaken(play->ports.ctx, play->job.play_id)) {
+        src->close(src); // stopped, or another one, while this was opening
+        got = OPEN_DROPPED;
+    }
     if (got == OPEN_DONE) {
         code = hand_over(play, src);
     }
@@ -323,31 +327,71 @@ static bool paused_now(aka_dlna_play_t *play)
            && now->state == AKA_SESSION_PAUSED;
 }
 
-// The stream of ticket 041 cannot seek: the same address is opened by parts and
-// given to the player in its place. 0, or the UPnP error.
-static int change_to_ranged(aka_dlna_play_t *play)
+static bool copy_given_up(void *ctx)
+{
+    aka_dlna_play_t *play = ctx;
+    return play->ports.overtaken(play->ports.ctx, play->job.play_id);
+}
+
+// A source of the address that can be seeked in: by parts if the server gives
+// them, else the whole file in memory. The hint stays as it was. 0, or the
+// UPnP error.
+static int open_seekable(aka_dlna_play_t *play, aka_src_t **src, unsigned *serial)
 {
     aka_dlna_answer_t answer;
-    aka_src_t *src = NULL;
-    const unsigned serial = play->serial + 1;
-    const esp_err_t err = aka_dlna_range_open(play->job.uri, ranged_closed,
-                                              (void *)(uintptr_t)serial, &src, &answer);
-    if (err != ESP_OK || !src->seekable) {
-        if (err == ESP_OK) {
-            src->close(src); // its serial was never in force
-        }
-        ESP_LOGW(TAG, "seek not possible with this server");
+    *serial = ++play->issued;
+    esp_err_t err = aka_dlna_range_open(play->job.uri, ranged_closed,
+                                        (void *)(uintptr_t)*serial, src, &answer);
+    if (err == ESP_OK && !(*src)->seekable) {
+        (*src)->close(*src);
+        *serial = ++play->issued; // the one just closed is not to count
+        err = aka_dlna_copy_open(play->job.uri, AKA_DLNA_COPY_MAX, play->ports.now_ms,
+                                 copy_given_up, play, ranged_closed,
+                                 (void *)(uintptr_t)*serial, src);
+    }
+    if (err == ESP_ERR_NO_MEM) {
+        (void)no_memory(play);
+    }
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "seek not possible: %s", esp_err_to_name(err));
         return AKA_DLNA_ERR_SEEK_MODE;
+    }
+    const char *type = play->job.mime[0] != '\0' ? play->job.mime : answer.type;
+    uint32_t rate = 0;
+    unsigned channels = 0;
+    if (aka_dlna_l16_format(type, &rate, &channels)) {
+        *src = aka_dlna_l16_wrap(*src, rate, channels);
+        if (*src == NULL) {
+            (void)no_memory(play);
+            return AKA_DLNA_ERR_SEEK_MODE;
+        }
+    }
+    return 0;
+}
+
+// Puts a seekable source in the player's place of the one there, which plays on
+// while that one is opened. 0, or the UPnP error.
+static int change_to_seekable(aka_dlna_play_t *play)
+{
+    aka_src_t *src = NULL;
+    unsigned serial = 0;
+    int code = open_seekable(play, &src, &serial);
+    if (code != 0) {
+        return code;
+    }
+    if (copy_given_up(play)) {
+        src->close(src);
+        return AKA_DLNA_ERR_TRANSITION;
     }
     const bool paused = paused_now(play);
     play->serial = serial;
-    const int code = hand_over(play, src);
+    code = hand_over(play, src);
     if (code != 0) {
         release(play);
         play->ports.closed(play->ports.ctx, play->job.play_id);
         return code;
     }
-    play->ranged = true;
+    play->seekable = true;
     aka_stream_close(play->stream);
     play->stream = NULL;
     if (paused) {
@@ -360,7 +404,7 @@ static void seek(aka_dlna_play_t *play, const aka_dlna_job_t *job)
 {
     int code = AKA_DLNA_ERR_TRANSITION;
     if (play->loaded && job->play_id == play->job.play_id) {
-        code = play->ranged ? 0 : change_to_ranged(play);
+        code = play->seekable ? 0 : change_to_seekable(play);
         if (code == 0) {
             code = seek_code(aka_player_seek(job->seek_ms));
         }
@@ -409,6 +453,11 @@ void aka_dlna_play_job(aka_dlna_play_t *play, const aka_dlna_job_t *job)
     }
 }
 
+static bool player_free(aka_dlna_play_t *play)
+{
+    return aka_session_info(&play->now) == ESP_OK && play->now.state == AKA_SESSION_STOPPED;
+}
+
 // Music without an end that had to wait too long: it goes on when there is
 // enough again. MP3 and AAC can start anywhere.
 static bool go_on(aka_dlna_play_t *play)
@@ -423,8 +472,9 @@ static bool go_on(aka_dlna_play_t *play)
     }
     int code = 0;
     aka_src_t *src = NULL;
-    return wait_ready(play, &code) == OPEN_DONE && take_source(play, &src, &code) == OPEN_DONE
-           && hand_over(play, src) == 0;
+    // Something else may have been started during the wait: it is left alone.
+    return wait_ready(play, &code) == OPEN_DONE && player_free(play)
+           && take_source(play, &src, &code) == OPEN_DONE && hand_over(play, src) == 0;
 }
 
 void aka_dlna_play_let_go(aka_dlna_play_t *play, unsigned serial, bool ran_out)
@@ -433,7 +483,7 @@ void aka_dlna_play_let_go(aka_dlna_play_t *play, unsigned serial, bool ran_out)
         return;
     }
     play->loaded = false;
-    if (ran_out && !play->ranged && go_on(play)) {
+    if (ran_out && play->stream != NULL && go_on(play)) {
         return;
     }
     release(play);

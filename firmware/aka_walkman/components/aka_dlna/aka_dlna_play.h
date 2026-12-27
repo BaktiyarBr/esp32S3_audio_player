@@ -14,6 +14,8 @@
 #define AKA_DLNA_SOURCE "DLNA" // the session's source name
 #define AKA_DLNA_HINT_MAX 64
 #define AKA_DLNA_OPEN_MS 10000 // to be ready to play, at the most
+// Read into memory to be seeked in, when the server gives no parts of a file.
+#define AKA_DLNA_COPY_MAX (8u * 1024 * 1024)
 
 typedef struct {
     void *ctx;
@@ -33,8 +35,9 @@ typedef struct {
     aka_dlna_play_ports_t ports;
     aka_stream_t *stream; // of ticket 041; NULL with a ranged source
     bool loaded;          // the player has our source
-    bool ranged;          // and it is one of aka_dlna_source.h
-    unsigned serial;      // of the source: what is said of another is ignored
+    bool seekable;        // and it can be seeked in
+    unsigned serial;      // of that source: what is said of another is ignored
+    unsigned issued;      // the last serial that a source was given
     aka_dlna_job_t job;   // the last one that opened
     char hint[AKA_DLNA_HINT_MAX];
     aka_session_info_t info; // what the display gets

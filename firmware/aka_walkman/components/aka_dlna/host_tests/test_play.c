@@ -12,6 +12,7 @@
 #include "unity.h"
 
 #define FILE_BYTES 200000
+#define SKIPPABLE 4096 // that many bytes are there already
 
 static struct {
     // The server behind the ranged source.
@@ -21,6 +22,8 @@ static struct {
     char type[64];
     int gets;
     uint64_t from;
+    int64_t total;
+    bool stalls;
     // The stream of ticket 041.
     esp_err_t open_err;
     esp_err_t wait_err;
@@ -67,7 +70,7 @@ aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, aka_dlna_answe
     (void)url;
     fake.gets++;
     fake.from = from;
-    *answer = (aka_dlna_answer_t){.status = fake.status, .total = FILE_BYTES,
+    *answer = (aka_dlna_answer_t){.status = fake.status, .total = fake.total,
                                   .ranges = fake.ranges};
     snprintf(answer->type, sizeof(answer->type), "%s", fake.type);
     if (fake.refuses || (from > 0 && !fake.ranges)) {
@@ -80,6 +83,9 @@ aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, aka_dlna_answe
 
 int aka_dlna_get_read(aka_dlna_get_t *get, void *buffer, size_t len)
 {
+    if (fake.stalls) {
+        return AKA_DLNA_GET_STALLED;
+    }
     size_t n = len < 1000 ? len : 1000;
     n = get->at + n > FILE_BYTES ? (size_t)(FILE_BYTES - get->at) : n;
     for (size_t i = 0; i < n; i++) {
@@ -87,6 +93,15 @@ int aka_dlna_get_read(aka_dlna_get_t *get, void *buffer, size_t len)
     }
     get->at += n;
     return (int)n;
+}
+
+bool aka_dlna_get_skip(aka_dlna_get_t *get, size_t len)
+{
+    if (len > SKIPPABLE) {
+        return false;
+    }
+    get->at += len;
+    return true;
 }
 
 void aka_dlna_get_close(aka_dlna_get_t *get) { aka_dlna_get_release(get); }
@@ -307,6 +322,7 @@ void setUp(void)
     memset(&fake, 0, sizeof(fake));
     fake.status = 200;
     fake.ranges = true;
+    fake.total = FILE_BYTES;
     fake.hint = "flac";
     fake.state = AKA_STREAM_READY;
     fake.opened_code = -1;
@@ -456,16 +472,53 @@ static void test_seek_changes_to_the_ranged_source(void)
     TEST_ASSERT_EQUAL(2, fake.seeks);
 }
 
+// Python's http.server, as eval.md uses it, gives no parts.
 static void test_seek_with_a_server_that_gives_no_parts(void)
 {
     open(URL, "");
     fake.ranges = false;
     job(AKA_DLNA_DO_SEEK, 1, URL, "");
+    TEST_ASSERT_EQUAL(0, fake.sought_code);
+    TEST_ASSERT_TRUE(fake.src->seekable);
+    TEST_ASSERT_EQUAL(FILE_BYTES, fake.src->size(fake.src));
+    uint8_t byte = 0;
+    TEST_ASSERT_EQUAL(ESP_OK, fake.src->seek(fake.src, 1000));
+    TEST_ASSERT_EQUAL(1, fake.src->read(fake.src, &byte, 1));
+    TEST_ASSERT_EQUAL((uint8_t)1000, byte);
+    TEST_ASSERT_EQUAL(0, fake.closes);
+}
+
+static void test_a_file_too_large_to_copy_cannot_be_seeked(void)
+{
+    open(URL, "");
+    fake.ranges = false;
+    fake.total = (int64_t)AKA_DLNA_COPY_MAX + 1;
+    job(AKA_DLNA_DO_SEEK, 1, URL, "");
     TEST_ASSERT_EQUAL(AKA_DLNA_ERR_SEEK_MODE, fake.sought_code);
     TEST_ASSERT_EQUAL(0, fake.closes); // it plays on
     TEST_ASSERT_NOT_NULL(fake.src);
+    player_lets_go(); // and its end is still heard of
+    take_notices();
+    TEST_ASSERT_EQUAL(1, fake.closes);
     job(AKA_DLNA_DO_SEEK, 9, URL, "");
     TEST_ASSERT_EQUAL(AKA_DLNA_ERR_TRANSITION, fake.sought_code);
+}
+
+static void test_a_server_that_stalls_is_not_waited_for_twice(void)
+{
+    open("http://192.168.1.9/a.wav", "");
+    fake.stalls = true;
+    uint8_t buffer[16];
+    TEST_ASSERT_EQUAL(-1, fake.src->read(fake.src, buffer, sizeof(buffer)));
+    TEST_ASSERT_EQUAL(1, fake.gets);
+}
+
+static void test_a_stop_during_the_opening_keeps_the_player_quiet(void)
+{
+    fake.overtaken = true;
+    open("http://192.168.1.9/a.wav", "");
+    TEST_ASSERT_NULL(fake.src);
+    TEST_ASSERT_EQUAL(0, fake.opens);
 }
 
 static void test_the_end_of_the_music_is_told_once(void)
@@ -483,11 +536,26 @@ static void test_a_radio_that_ran_dry_goes_on(void)
     open("http://192.168.1.9/radio", "audio/mpeg");
     aka_src_t *first = fake.src;
     fake.src = NULL;
+    fake.info.state = AKA_SESSION_STOPPED;
     fake.closed(fake.closed_ctx, true); // it ran out while the stream lives
     free(first);
     take_notices();
     TEST_ASSERT_NOT_NULL(fake.src);
     TEST_ASSERT_EQUAL(0, fake.closes);
+}
+
+static void test_a_radio_that_ran_dry_leaves_other_music_alone(void)
+{
+    fake.hint = "mp3";
+    open("http://192.168.1.9/radio", "audio/mpeg");
+    aka_src_t *first = fake.src;
+    fake.src = NULL;
+    fake.info.state = AKA_SESSION_PLAYING; // something else was started
+    fake.closed(fake.closed_ctx, true);
+    free(first);
+    take_notices();
+    TEST_ASSERT_NULL(fake.src);
+    TEST_ASSERT_EQUAL(1, fake.closes);
 }
 
 // ---------------- the sources ----------------
@@ -501,7 +569,7 @@ static void test_the_ranged_source_reads_and_seeks(void)
     uint8_t buffer[16];
     TEST_ASSERT_EQUAL(16, src->read(src, buffer, sizeof(buffer)));
     TEST_ASSERT_EQUAL(15, buffer[15]);
-    TEST_ASSERT_EQUAL(ESP_OK, src->seek(src, 1016)); // read through
+    TEST_ASSERT_EQUAL(ESP_OK, src->seek(src, 1016)); // over what is there
     TEST_ASSERT_EQUAL(16, src->read(src, buffer, sizeof(buffer)));
     TEST_ASSERT_EQUAL((uint8_t)1016, buffer[0]);
     TEST_ASSERT_EQUAL(1, fake.gets);
@@ -563,8 +631,12 @@ int main(void)
     RUN_TEST(test_pause_resume_and_stop);
     RUN_TEST(test_seek_changes_to_the_ranged_source);
     RUN_TEST(test_seek_with_a_server_that_gives_no_parts);
+    RUN_TEST(test_a_file_too_large_to_copy_cannot_be_seeked);
+    RUN_TEST(test_a_server_that_stalls_is_not_waited_for_twice);
+    RUN_TEST(test_a_stop_during_the_opening_keeps_the_player_quiet);
     RUN_TEST(test_the_end_of_the_music_is_told_once);
     RUN_TEST(test_a_radio_that_ran_dry_goes_on);
+    RUN_TEST(test_a_radio_that_ran_dry_leaves_other_music_alone);
     RUN_TEST(test_the_ranged_source_reads_and_seeks);
     RUN_TEST(test_l16_becomes_wav);
     return UNITY_END();

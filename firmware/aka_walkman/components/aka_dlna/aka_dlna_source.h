@@ -12,6 +12,8 @@
 
 // ---------------- what the board (or a test) provides ----------------
 
+#define AKA_DLNA_GET_STALLED (-2)
+
 typedef struct aka_dlna_get aka_dlna_get_t; // one GET under way
 
 typedef struct {
@@ -24,8 +26,12 @@ typedef struct {
 // Asks for `url` from byte `from`, following redirects. NULL if there is no
 // usable reply (a status other than 200, or 206 for the part asked for).
 aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, aka_dlna_answer_t *answer);
-// Waits a few seconds at most. The bytes read, 0 at the end, -1 on an error.
+// Waits a few seconds at most. The bytes read, which may be fewer than asked
+// for; 0 at the end; -1 on an error; AKA_DLNA_GET_STALLED if nothing came.
 int aka_dlna_get_read(aka_dlna_get_t *get, void *buffer, size_t len);
+// Steps over `len` bytes that are there already, without waiting. false: not
+// that many are.
+bool aka_dlna_get_skip(aka_dlna_get_t *get, size_t len);
 void aka_dlna_get_close(aka_dlna_get_t *get); // NULL is allowed
 void *aka_dlna_get_alloc(size_t bytes);
 void aka_dlna_get_release(void *memory);
@@ -39,6 +45,14 @@ typedef void (*aka_dlna_source_closed_fn)(void *ctx);
 // long it is. ESP_ERR_NO_MEM, ESP_FAIL (`answer` says more).
 esp_err_t aka_dlna_range_open(const char *url, aka_dlna_source_closed_fn closed, void *ctx,
                               aka_src_t **out, aka_dlna_answer_t *answer);
+
+// The same file, read whole into memory first, for a server that gives no parts
+// and so cannot be seeked in. `give_up` is asked between the reads.
+// ESP_ERR_NO_MEM, ESP_ERR_INVALID_SIZE (no length, or more than `max`),
+// ESP_ERR_TIMEOUT (given up, or too slow), ESP_FAIL.
+esp_err_t aka_dlna_copy_open(const char *url, size_t max, uint32_t (*now_ms)(void),
+                             bool (*give_up)(void *ctx), void *give_up_ctx,
+                             aka_dlna_source_closed_fn closed, void *ctx, aka_src_t **out);
 
 // "audio/L16;rate=48000;channels=2": false if `mime` is not L16, or one that
 // cannot be played. Rate and channels default to 44100 and 2.

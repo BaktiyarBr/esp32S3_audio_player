@@ -91,12 +91,12 @@ static QueueHandle_t notices; // player task -> play task
 static QueueHandle_t news;    // play task and events -> net task
 static aka_dlna_play_t *play; // the play task's
 static aka_dlna_job_t *taken; // the play task's: the job in hand
-static aka_dlna_job_t *next;  // the play task's: one that waits, looked at
 
 static SemaphoreHandle_t lock; // over holds, and starting and stopping
 static StaticSemaphore_t lock_memory;
 static unsigned holds;
 static atomic_bool quitting;
+static atomic_uint newest; // the play_id of the last job: older ones are stale
 static atomic_int tasks; // of the two, how many run
 static char name[AKA_DLNA_NAME_MAX] = AKA_DLNA_NAME_DEFAULT;
 static char udn[UDN_BYTES];
@@ -157,6 +157,12 @@ static void tell_net(news_kind_t kind, unsigned play_id, int code, uint32_t dura
 static bool port_job(void *ctx, const aka_dlna_job_t *job)
 {
     (void)ctx;
+    atomic_store(&newest, job->play_id);
+    // What waits has been overtaken by a new thing to play or a stop, and they
+    // must not be lost because the queue is full of it.
+    if (job->act == AKA_DLNA_DO_OPEN || job->act == AKA_DLNA_DO_STOP) {
+        (void)xQueueReset(jobs);
+    }
     return xQueueSend(jobs, job, 0) == pdTRUE;
 }
 
@@ -207,8 +213,7 @@ static void on_closed(void *ctx, unsigned play_id)
 static bool overtaken(void *ctx, unsigned play_id)
 {
     (void)ctx;
-    return atomic_load(&quitting)
-           || (xQueuePeek(jobs, next, 0) == pdTRUE && next->play_id != play_id);
+    return atomic_load(&quitting) || atomic_load(&newest) != play_id;
 }
 
 static void toast(void *ctx, const char *text)
@@ -327,6 +332,7 @@ static server_state_t follow_network(server_state_t state)
     if (state.dlna != NULL) {
         if (!aka_dlna_network(state.dlna, address, netmask)) {
             ESP_LOGW(TAG, "server not opened");
+            state.address = 0; // none open: tried again, after a sleep
             return state;
         }
     } else {
@@ -385,9 +391,8 @@ static bool make_queues(void)
     notices = xQueueCreateWithCaps(NOTICES, sizeof(notice_t), SPIRAM);
     news = xQueueCreateWithCaps(NEWS, sizeof(news_t), SPIRAM);
     taken = take(sizeof(*taken));
-    next = take(sizeof(*next));
     aka_dlna_play_t *made = take(sizeof(*made));
-    if (jobs == NULL || notices == NULL || news == NULL || taken == NULL || next == NULL
+    if (jobs == NULL || notices == NULL || news == NULL || taken == NULL
         || made == NULL) {
         give(made); // what is there is kept for another try
         return false;

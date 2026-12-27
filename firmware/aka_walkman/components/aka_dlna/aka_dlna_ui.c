@@ -19,10 +19,14 @@
 
 static aka_marquee_t marquee; // the UI task's
 
+static bool with_airplay(void)
+{
+    return strcmp(aka_mode_current(), "airplay") == 0;
+}
+
 static bool on(void)
 {
-    const char *mode = aka_mode_current();
-    return strcmp(mode, AKA_DLNA_MODE) == 0 || strcmp(mode, "airplay") == 0;
+    return with_airplay() || strcmp(aka_mode_current(), AKA_DLNA_MODE) == 0;
 }
 
 static void enter(void)
@@ -38,12 +42,15 @@ static void draw(void)
     if (on()) {
         aka_marquee_draw(marquee, 0, NAME_Y, AKA_LCD_WIDTH, AKA_LCD_FONT_6X8, aka_dlna_name());
     }
-    aka_lcd_text(0, HINT_Y, AKA_LCD_FONT_6X8, on() ? "Push: off" : "Push: on");
+    aka_lcd_text(0, HINT_Y, AKA_LCD_FONT_6X8, with_airplay() ? "With AirPlay"
+                                               : on()         ? "Push: off"
+                                                              : "Push: on");
 }
 
 static bool event(const aka_event_key_t *key)
 {
-    if (key->key != AKA_KEY_ENC || key->action != AKA_KEY_PUSH) {
+    // Beside AirPlay the renderer goes off with it, not from here.
+    if (key->key != AKA_KEY_ENC || key->action != AKA_KEY_PUSH || with_airplay()) {
         return false;
     }
     const esp_err_t err = aka_mode_request(on() ? AKA_MODE_LOCAL : AKA_DLNA_MODE);

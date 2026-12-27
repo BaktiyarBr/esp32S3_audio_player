@@ -12,6 +12,7 @@
 #include "aka_dlna_desc.h"
 #include "aka_dlna_server.h"
 #include "aka_dlna_ssdp.h"
+#include "esp_log.h"
 
 #ifndef MSG_NOSIGNAL
 #define MSG_NOSIGNAL 0
@@ -22,6 +23,7 @@
 #define LOCATION_MAX 64
 #define MULTICAST_TTL 2
 #define SECOND_NOTICE_MS 300u
+#define SSDP_RETRY_MS 10000u
 
 typedef enum {
     CLIENT_FREE,
@@ -72,6 +74,7 @@ struct aka_dlna_server {
     search_t searches[AKA_DLNA_SEARCHES];
     uint32_t announced_ms;
     unsigned announcements;
+    uint32_t ssdp_tried_ms;
 };
 
 static bool unblock(int fd)
@@ -463,6 +466,11 @@ static void expire(aka_dlna_server_t *server, uint32_t now)
 // now and then.
 static void keep_known(aka_dlna_server_t *server, uint32_t now)
 {
+    if (server->ssdp < 0 && now - server->ssdp_tried_ms >= SSDP_RETRY_MS) {
+        server->ssdp_tried_ms = now;
+        server->ssdp = open_ssdp(&server->config);
+        server->announcements = 0;
+    }
     const uint32_t every = server->announcements < 2 ? SECOND_NOTICE_MS : AKA_DLNA_ANNOUNCE_MS;
     if (server->announcements == 0 || now - server->announced_ms >= every) {
         announce(server, true);
@@ -601,6 +609,10 @@ aka_dlna_server_t *aka_dlna_server_open(const aka_dlna_server_config_t *config,
     snprintf(server->location, sizeof(server->location), "http://%u.%u.%u.%u:%u%s", ip[0], ip[1],
              ip[2], ip[3], (unsigned)server->port, AKA_DLNA_DESC_PATH);
     server->ssdp = open_ssdp(config);
+    server->ssdp_tried_ms = config->now_ms();
+    if (server->ssdp < 0) {
+        ESP_LOGW("dlna", "cannot be discovered yet: no multicast");
+    }
     return server;
 }
 

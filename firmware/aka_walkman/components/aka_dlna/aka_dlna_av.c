@@ -187,7 +187,8 @@ static void forget_media(aka_dlna_av_t *av)
     set_state(av, AKA_DLNA_NO_MEDIA);
 }
 
-// http or https, without anything that a request line could not carry.
+// http or https, without a user name, and without anything that a request line
+// could not carry.
 static bool address(const char *uri)
 {
     if (strncasecmp(uri, URL_SHORT, 7) != 0 && strncasecmp(uri, "https://", 8) != 0) {
@@ -198,7 +199,8 @@ static bool address(const char *uri)
             return false;
         }
     }
-    return true;
+    const char *authority = strstr(uri, "://") + 3;
+    return memchr(authority, '@', strcspn(authority, "/?#")) == NULL;
 }
 
 static int set_uri(call_t *call)

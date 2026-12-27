@@ -118,7 +118,8 @@ static void test_unsupported_and_unreachable_addresses(void)
     HAS("<errorCode>714</errorCode>");
     TEST_ASSERT_EQUAL(AKA_DLNA_NO_MEDIA, av.state);
     static const char *const BAD[] = {"file:///sdcard/a.flac", "ftp://x/a", "http://x/a b",
-                                      "http://x/a&#13;&#10;Host: y"};
+                                      "http://x/a&#13;&#10;Host: y",
+                                      "http://user:pw@x/a"};
     for (size_t i = 0; i < sizeof(BAD) / sizeof(BAD[0]); i++) {
         char args[128];
         snprintf(args, sizeof(args), "<CurrentURI>%s</CurrentURI>", BAD[i]);
