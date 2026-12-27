@@ -1,0 +1,315 @@
+// See aka_dlna_source.h. Plain C, tested on the host.
+#include <string.h>
+#include <strings.h>
+
+#include "aka_dlna_source.h"
+
+#define SKIP_MAX (64 * 1024) // a shorter step forward is read through
+#define SCRAP_BYTES 256
+#define WAV_HEADER 44
+#define L16_RATE_MIN 8000
+#define L16_RATE_MAX 192000
+
+// ---------------- the ranged file ----------------
+
+typedef struct {
+    aka_src_t base;
+    aka_dlna_get_t *get; // NULL: not connected
+    uint64_t at;         // where `get` is
+    uint64_t offset;     // where the reader is
+    int64_t total;
+    aka_dlna_source_closed_fn closed;
+    void *ctx;
+    char url[];
+} range_t;
+
+static void disconnect(range_t *range)
+{
+    aka_dlna_get_close(range->get);
+    range->get = NULL;
+}
+
+// Puts the connection at the reader's place.
+static bool reach(range_t *range)
+{
+    if (range->get != NULL && range->offset > range->at
+        && range->offset - range->at <= SKIP_MAX) {
+        char scrap[SCRAP_BYTES];
+        while (range->at < range->offset) {
+            const uint64_t left = range->offset - range->at;
+            const int got = aka_dlna_get_read(
+                range->get, scrap, left < sizeof(scrap) ? (size_t)left : sizeof(scrap));
+            if (got <= 0) {
+                break;
+            }
+            range->at += (uint64_t)got;
+        }
+    }
+    if (range->get != NULL && range->at == range->offset) {
+        return true;
+    }
+    disconnect(range);
+    aka_dlna_answer_t answer;
+    range->get = aka_dlna_get_open(range->url, range->offset, &answer);
+    range->at = range->offset;
+    return range->get != NULL;
+}
+
+static int range_read(aka_src_t *src, void *buffer, size_t len)
+{
+    range_t *range = (range_t *)src;
+    if (range->total >= 0 && range->offset >= (uint64_t)range->total) {
+        return 0;
+    }
+    // Twice: a connection that the server has let go of is made again.
+    for (int attempt = 0; attempt < 2; attempt++) {
+        if (!reach(range)) {
+            break;
+        }
+        const int got = aka_dlna_get_read(range->get, buffer, len);
+        if (got > 0) {
+            range->at += (uint64_t)got;
+            range->offset += (uint64_t)got;
+            return got;
+        }
+        disconnect(range);
+        if (!range->base.seekable || range->total < 0) {
+            break; // it cannot go on where it was, or that was the end
+        }
+    }
+    return range->total < 0 ? 0 : -1;
+}
+
+static esp_err_t range_seek(aka_src_t *src, uint64_t offset)
+{
+    range_t *range = (range_t *)src;
+    if (!src->seekable) {
+        return ESP_ERR_NOT_SUPPORTED;
+    }
+    if (offset > (uint64_t)range->total) {
+        return ESP_ERR_INVALID_SIZE;
+    }
+    range->offset = offset; // the next read goes there
+    return ESP_OK;
+}
+
+static uint64_t range_tell(aka_src_t *src)
+{
+    return ((range_t *)src)->offset;
+}
+
+static int64_t range_size(aka_src_t *src)
+{
+    const range_t *range = (const range_t *)src;
+    return range->total >= 0 ? range->total : AKA_SRC_SIZE_UNKNOWN;
+}
+
+static void range_close(aka_src_t *src)
+{
+    range_t *range = (range_t *)src;
+    disconnect(range);
+    if (range->closed != NULL) {
+        range->closed(range->ctx);
+    }
+    aka_dlna_get_release(range);
+}
+
+esp_err_t aka_dlna_range_open(const char *url, aka_dlna_source_closed_fn closed, void *ctx,
+                              aka_src_t **out, aka_dlna_answer_t *answer)
+{
+    *answer = (aka_dlna_answer_t){.total = -1};
+    const size_t len = strlen(url);
+    range_t *range = aka_dlna_get_alloc(sizeof(*range) + len + 1);
+    if (range == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    memset(range, 0, sizeof(*range));
+    memcpy(range->url, url, len + 1);
+    range->get = aka_dlna_get_open(url, 0, answer);
+    if (range->get == NULL) {
+        aka_dlna_get_release(range);
+        return ESP_FAIL;
+    }
+    range->total = answer->total;
+    range->base = (aka_src_t){.read = range_read, .seek = range_seek, .tell = range_tell,
+                              .size = range_size, .close = range_close,
+                              .seekable = answer->ranges && answer->total >= 0};
+    range->closed = closed;
+    range->ctx = ctx;
+    *out = &range->base;
+    return ESP_OK;
+}
+
+// ---------------- L16 ----------------
+
+// The value of ";name=<number>" in a MIME type, or `fallback`.
+static uint32_t parameter(const char *mime, const char *name, uint32_t fallback)
+{
+    const size_t n = strlen(name);
+    for (const char *at = strchr(mime, ';'); at != NULL; at = strchr(at + 1, ';')) {
+        const char *from = at + 1 + strspn(at + 1, " ");
+        if (strncasecmp(from, name, n) == 0 && from[n] == '=') {
+            uint32_t value = 0;
+            for (from += n + 1; *from >= '0' && *from <= '9' && value <= L16_RATE_MAX; from++) {
+                value = value * 10 + (uint32_t)(*from - '0');
+            }
+            return value;
+        }
+    }
+    return fallback;
+}
+
+bool aka_dlna_l16_format(const char *mime, uint32_t *rate, unsigned *channels)
+{
+    if (strncasecmp(mime, "audio/l16", 9) != 0 || (mime[9] != '\0' && mime[9] != ';')) {
+        return false;
+    }
+    *rate = parameter(mime, "rate", 44100);
+    *channels = (unsigned)parameter(mime, "channels", 2);
+    return *rate >= L16_RATE_MIN && *rate <= L16_RATE_MAX && *channels >= 1 && *channels <= 2;
+}
+
+typedef struct {
+    aka_src_t base;
+    aka_src_t *inner;
+    uint64_t offset; // in the WAV file
+    uint8_t header[WAV_HEADER];
+    uint8_t pair[2]; // the sample that the reader is in the middle of, swapped
+} l16_t;
+
+static void le(uint8_t *out, uint32_t value, int bytes)
+{
+    for (int i = 0; i < bytes; i++) {
+        out[i] = (uint8_t)(value >> (8 * i));
+    }
+}
+
+static void wav_header(uint8_t out[WAV_HEADER], uint32_t rate, unsigned channels, int64_t size)
+{
+    // UINT32_MAX is a stream's length for the WAV decoder.
+    const bool known = size >= 0 && size < (int64_t)UINT32_MAX - WAV_HEADER;
+    const uint32_t data = known ? (uint32_t)size : UINT32_MAX;
+    memcpy(out, "RIFF", 4);
+    le(out + 4, known ? data + WAV_HEADER - 8 : UINT32_MAX, 4);
+    memcpy(out + 8, "WAVEfmt ", 8);
+    le(out + 16, 16, 4);
+    le(out + 20, 1, 2); // PCM
+    le(out + 22, channels, 2);
+    le(out + 24, rate, 4);
+    le(out + 28, rate * channels * 2, 4);
+    le(out + 32, channels * 2, 2);
+    le(out + 34, 16, 2);
+    memcpy(out + 36, "data", 4);
+    le(out + 40, data, 4);
+}
+
+// Up to `len` (even) bytes of whole samples of `inner`, not yet swapped. Half a
+// sample at the very end is left out.
+static int read_whole(l16_t *l16, uint8_t *out, size_t len)
+{
+    size_t have = 0;
+    do {
+        const int got = l16->inner->read(l16->inner, out + have, len - have);
+        if (got <= 0) {
+            return have > 1 ? (int)(have & ~(size_t)1) : got;
+        }
+        have += (size_t)got;
+    } while ((have & 1) != 0);
+    return (int)have;
+}
+
+static void swap(uint8_t *samples, size_t len)
+{
+    for (size_t i = 0; i + 1 < len; i += 2) {
+        const uint8_t first = samples[i];
+        samples[i] = samples[i + 1];
+        samples[i + 1] = first;
+    }
+}
+
+static int fill_pair(l16_t *l16)
+{
+    const int got = read_whole(l16, l16->pair, sizeof(l16->pair));
+    swap(l16->pair, got > 0 ? (size_t)got : 0);
+    return got;
+}
+
+static int l16_read(aka_src_t *src, void *buffer, size_t len)
+{
+    l16_t *l16 = (l16_t *)src;
+    uint8_t *out = buffer;
+    int got = 0;
+    if (len == 0) {
+        return 0;
+    }
+    if (l16->offset < WAV_HEADER) {
+        const size_t left = WAV_HEADER - (size_t)l16->offset;
+        got = (int)(len < left ? len : left);
+        memcpy(out, l16->header + l16->offset, (size_t)got);
+    } else if (((l16->offset - WAV_HEADER) & 1) != 0) {
+        out[0] = l16->pair[1];
+        got = 1;
+    } else if (len == 1) {
+        got = fill_pair(l16);
+        if (got > 0) {
+            out[0] = l16->pair[0];
+            got = 1;
+        }
+    } else {
+        got = read_whole(l16, out, len & ~(size_t)1);
+        swap(out, got > 0 ? (size_t)got : 0);
+    }
+    l16->offset += got > 0 ? (uint64_t)got : 0;
+    return got;
+}
+
+static esp_err_t l16_seek(aka_src_t *src, uint64_t offset)
+{
+    l16_t *l16 = (l16_t *)src;
+    const uint64_t data = offset > WAV_HEADER ? offset - WAV_HEADER : 0;
+    const esp_err_t err = l16->inner->seek(l16->inner, data & ~(uint64_t)1);
+    if (err != ESP_OK) {
+        return err;
+    }
+    if ((data & 1) != 0 && fill_pair(l16) <= 0) {
+        return ESP_FAIL;
+    }
+    l16->offset = offset;
+    return ESP_OK;
+}
+
+static uint64_t l16_tell(aka_src_t *src)
+{
+    return ((l16_t *)src)->offset;
+}
+
+static int64_t l16_size(aka_src_t *src)
+{
+    aka_src_t *inner = ((l16_t *)src)->inner;
+    const int64_t size = inner->size(inner);
+    return size >= 0 ? (size & ~(int64_t)1) + WAV_HEADER : AKA_SRC_SIZE_UNKNOWN;
+}
+
+static void l16_close(aka_src_t *src)
+{
+    l16_t *l16 = (l16_t *)src;
+    l16->inner->close(l16->inner);
+    aka_dlna_get_release(l16);
+}
+
+aka_src_t *aka_dlna_l16_wrap(aka_src_t *inner, uint32_t rate, unsigned channels)
+{
+    l16_t *l16 = aka_dlna_get_alloc(sizeof(*l16));
+    if (l16 == NULL) {
+        inner->close(inner);
+        return NULL;
+    }
+    memset(l16, 0, sizeof(*l16));
+    l16->base = (aka_src_t){.read = l16_read, .seek = l16_seek, .tell = l16_tell,
+                            .size = l16_size, .close = l16_close,
+                            .seekable = inner->seekable};
+    l16->inner = inner;
+    const int64_t size = inner->size(inner);
+    wav_header(l16->header, rate, channels, size >= 0 ? size & ~(int64_t)1 : -1);
+    return &l16->base;
+}

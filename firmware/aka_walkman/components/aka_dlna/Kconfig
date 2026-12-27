@@ -1,0 +1,12 @@
+menu "aka_dlna"
+
+    config AKA_DLNA
+        bool "DLNA/UPnP media renderer (mode \"dlna\")"
+        depends on AKA_WIFI && AKA_STREAM
+        default y
+        help
+            The player shows up in DLNA apps (BubbleUPnP, foobar2000, VLC and
+            the like) as a place to play to. Runs in its own mode "dlna", and
+            beside AirPlay in the mode "airplay".
+
+endmenu
