@@ -14,8 +14,9 @@ idf_component_register(SRCS
         spk_store.c
         spk_stretch.c
     INCLUDE_DIRS include
+    REQUIRES aka_player
     PRIV_INCLUDE_DIRS .
-    PRIV_REQUIRES aka_audio aka_codec aka_console aka_core aka_dsp aka_player aka_sd aka_tags
+    PRIV_REQUIRES aka_audio aka_codec aka_console aka_core aka_dsp aka_sd aka_tags
         esp_event esp_timer)
 
 # Sample loops; the default debug build is too slow for them.

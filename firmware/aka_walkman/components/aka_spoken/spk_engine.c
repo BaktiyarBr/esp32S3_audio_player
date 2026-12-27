@@ -18,6 +18,8 @@
 #include "spk_port.h"
 #include "spk_store.h"
 
+_Static_assert(SPK_PATH_BYTES >= AKA_QUEUE_PATH_MAX, "a queued path does not fit");
+
 #define TAG "spoken"
 #define SETTLE_MS 30       // until the player has published a new track
 #define STARTED_MS 2000    // further in than this, someone else has sought
@@ -49,7 +51,10 @@ static struct {
     uint32_t saved_ms;
     uint32_t saved_at;
     uint32_t now_ms;
-    bool placed;     // the next track has been put where it is wanted
+    bool held;            // the boot is not over: aka_settings may still resume
+    uint32_t boot_serial; // of the track it loaded, 0 if none
+    bool going;           // a chapter outside the CUE entry: the file was started
+    uint32_t go_ms;       // and is at this chapter, but is not followed yet
 } engine;
 
 // Behind SPK_LOCK_VIEW.
@@ -95,20 +100,38 @@ void spk_engine_told(const char *path)
     spk_port_unlock(SPK_LOCK_TOLD);
 }
 
-static told_t told_now(void)
+// A told_t holds a whole path: copied into static memory, not onto a stack.
+static void told_copy(told_t *out)
 {
     spk_port_lock(SPK_LOCK_TOLD);
-    const told_t copy = told;
+    *out = told;
     spk_port_unlock(SPK_LOCK_TOLD);
-    return copy;
+}
+
+static uint32_t told_serial(void)
+{
+    spk_port_lock(SPK_LOCK_TOLD);
+    const uint32_t serial = told.serial;
+    spk_port_unlock(SPK_LOCK_TOLD);
+    return serial;
+}
+
+// Whether the file that was started for a chapter is the one heard. State lock
+// held.
+static bool still_going(void)
+{
+    spk_port_lock(SPK_LOCK_TOLD);
+    const bool there = engine.going && strcmp(told.path, engine.track.path) == 0;
+    spk_port_unlock(SPK_LOCK_TOLD);
+    return there;
 }
 
 // Where the entry that plays lies in its file: the part of a CUE sheet that the
 // queue holds, else all of it.
 static void find_entry(told_t *track)
 {
+    static aka_queue_entry_t entry; // behind SPK_LOCK_STATE
     const int at = aka_queue_current();
-    aka_queue_entry_t entry;
     if (at >= 0 && aka_queue_get((size_t)at, &entry) == ESP_OK
         && strcmp(entry.path, track->path) == 0) {
         track->start_ms = entry.start_ms;
@@ -180,7 +203,7 @@ static void save(void)
 static bool sample(aka_session_state_t *state)
 {
     aka_session_info_t info;
-    if (!local(&info) || told_now().serial != engine.track.serial) {
+    if (!local(&info) || told_serial() != engine.track.serial) {
         return false;
     }
     engine.position_ms = engine.track.start_ms + info.position_ms;
@@ -238,29 +261,46 @@ static bool set_stage(bool spoken)
     return want;
 }
 
-// Where the loaded file was left, in the file; 0: at the start.
-static uint32_t left_at(const char *path)
+// Where the loaded file was left, in the file (0: at the start). false: nothing
+// is remembered for it.
+static bool left_at(const char *path, uint32_t *resume_ms)
 {
     spk_pos_t stored;
-    return spk_store_get(engine.root, path, engine.size, &stored) == ESP_OK
-               ? spk_pos_resume_ms(&stored)
-               : 0;
+    const bool found = spk_store_get(engine.root, path, engine.size, &stored) == ESP_OK;
+    *resume_ms = found ? spk_pos_resume_ms(&stored) : 0;
+    return found;
 }
 
-// Resumes a spoken file and puts its transform in.
-static void place(const told_t *next, bool spoken, uint32_t resume_ms)
+// Whether to seek to `resume_ms` of the file, `position_ms` into the entry that
+// was just opened.
+static bool wanted(const told_t *next, uint32_t resume_ms, uint32_t position_ms)
 {
+    // Not if the track is further in than it can have come by itself, twice as
+    // fast as the clock: then somebody else has put it there.
+    const uint32_t since = (uint32_t)(spk_port_now_us() / 1000) - next->at_ms;
+    return position_ms < STARTED_MS + 2 * since && resumable(next, resume_ms)
+           && resume_ms - next->start_ms > position_ms;
+}
+
+// Resumes a spoken file and puts its transform in. `there`: it has been put
+// where it is wanted already.
+static void place(const told_t *next, bool spoken, bool there)
+{
+    uint32_t resume_ms = 0;
+    const bool found = spoken && left_at(next->path, &resume_ms);
     const bool restage = set_stage(spoken);
     aka_session_info_t info;
     if (!local(&info)) {
         return;
     }
-    // Not if the track is further in than it can have come by itself, twice as
-    // fast as the clock: then somebody else has put it there.
-    const uint32_t since = (uint32_t)(spk_port_now_us() / 1000) - next->at_ms;
-    const bool fresh = info.position_ms < STARTED_MS + 2 * since;
-    const bool resume = !engine.placed && fresh && resumable(next, resume_ms)
-                        && resume_ms - next->start_ms > info.position_ms;
+    bool resume = false;
+    if (next->serial == engine.boot_serial && info.state == AKA_SESSION_PAUSED) {
+        // aka_settings has loaded it at its own position. For a file that is
+        // remembered here, this position replaces that one, forward or back.
+        resume = found && (resume_ms == next->start_ms || resumable(next, resume_ms));
+    } else if (!there) {
+        resume = found && wanted(next, resume_ms, info.position_ms);
+    }
     if (resume && seek_to(resume_ms - next->start_ms) == ESP_OK) {
         ESP_LOGI("play", "start resume file=%s pos_ms=%" PRIu32, next->path, resume_ms);
     } else if (restage) {
@@ -268,9 +308,11 @@ static void place(const told_t *next, bool spoken, uint32_t resume_ms)
     }
 }
 
-// A new track is heard.
+// A new track is heard. Reads the card: only for the component's own task.
 static void open_track(const told_t *next)
 {
+    const bool there = engine.going && strcmp(next->path, engine.track.path) == 0;
+    engine.going = false;
     close_track();
     engine.track = *next;
     find_entry(&engine.track);
@@ -278,12 +320,10 @@ static void open_track(const told_t *next)
     const bool spoken = spk_path_spoken(engine.root, next->path);
     aka_session_info_t info;
     if (!local(&info)) {
-        engine.placed = false;
         return;
     }
     engine.size = spoken ? size_of(next->path) : 0;
-    place(&engine.track, spoken, spoken ? left_at(next->path) : 0);
-    engine.placed = false;
+    place(&engine.track, spoken, there);
     engine.open = spoken && local(&info);
     aka_session_state_t state;
     if (engine.open && sample(&state)) {
@@ -303,7 +343,7 @@ static void follow(void)
         return;
     }
     if (!sample(&state)) {
-        if (told_now().serial == engine.track.serial) {
+        if (told_serial() == engine.track.serial) {
             close_track(); // stopped
         }
         return;
@@ -316,16 +356,34 @@ static void follow(void)
 
 void spk_engine_tick(uint32_t now_ms)
 {
+    static told_t next; // behind SPK_LOCK_STATE
     spk_port_lock(SPK_LOCK_STATE);
     engine.now_ms = now_ms;
-    const told_t next = told_now();
-    if (next.serial != engine.track.serial) {
+    told_copy(&next);
+    if (engine.held) {
+        // nothing is touched until the boot resume is over
+    } else if (next.serial != engine.track.serial) {
         if (now_ms - next.at_ms >= SETTLE_MS) {
             open_track(&next);
         }
     } else {
         follow();
     }
+    spk_port_unlock(SPK_LOCK_STATE);
+}
+
+void spk_engine_hold(void)
+{
+    spk_port_lock(SPK_LOCK_STATE);
+    engine.held = true;
+    spk_port_unlock(SPK_LOCK_STATE);
+}
+
+void spk_engine_release(void)
+{
+    spk_port_lock(SPK_LOCK_STATE);
+    engine.boot_serial = told_serial();
+    engine.held = false;
     spk_port_unlock(SPK_LOCK_STATE);
 }
 
@@ -388,7 +446,7 @@ esp_err_t aka_spoken_set_speed(float speed)
         spk_chain_set_speed(SPEEDS[i]);
         aka_session_info_t info;
         const bool spoken = local(&info) && engine.open
-                            && told_now().serial == engine.track.serial;
+                            && told_serial() == engine.track.serial;
         if (spoken) {
             // Again from here: what is buffered is at the old speed, and the
             // position is only right for one speed.
@@ -472,21 +530,22 @@ int aka_spoken_chapter_now(void)
 }
 
 // To `start_ms` of the file. A CUE entry that does not reach there gives way to
-// the whole file.
+// the whole file, which the task follows at its next tick. Runs in the caller's
+// task, which may have little stack: nothing here reads the card.
 static esp_err_t go_locked(uint32_t start_ms)
 {
     const told_t *entry = &engine.track;
-    if (start_ms >= entry->start_ms && (entry->end_ms == 0 || start_ms < entry->end_ms)) {
-        return seek_to(start_ms - entry->start_ms);
+    if (!still_going()) {
+        if (start_ms >= entry->start_ms && (entry->end_ms == 0 || start_ms < entry->end_ms)) {
+            return seek_to(start_ms - entry->start_ms);
+        }
+        const esp_err_t err = aka_player_play(entry->path);
+        if (err != ESP_OK) {
+            return err;
+        }
+        engine.going = true;
     }
-    const esp_err_t err = aka_player_play(entry->path);
-    if (err != ESP_OK) {
-        return err;
-    }
-    // Followed at once, so that the next step counts from the whole file.
-    engine.placed = true; // not to where it was left
-    const told_t whole = told_now();
-    open_track(&whole);
+    engine.go_ms = start_ms;
     return seek_to(start_ms);
 }
 
@@ -498,7 +557,8 @@ esp_err_t aka_spoken_chapter_go(size_t index)
     esp_err_t err = ESP_ERR_NOT_FOUND;
     if (!local(&info)) {
         err = ESP_ERR_INVALID_STATE;
-    } else if (told_now().serial == engine.track.serial && aka_spoken_chapter_get(index, &chapter)) {
+    } else if ((told_serial() == engine.track.serial || still_going())
+               && aka_spoken_chapter_get(index, &chapter)) {
         err = go_locked(chapter.start_ms);
     }
     spk_port_unlock(SPK_LOCK_STATE);
@@ -511,11 +571,13 @@ esp_err_t aka_spoken_chapter_step(int step)
     aka_session_info_t info;
     esp_err_t err = ESP_ERR_INVALID_STATE;
     if (local(&info)) {
+        const bool going = still_going();
+        const bool followed = told_serial() == engine.track.serial;
+        const uint32_t from = going ? engine.go_ms : engine.track.start_ms + info.position_ms;
         spk_port_lock(SPK_LOCK_VIEW);
-        const bool chapters = view.count > 0 && told_now().serial == engine.track.serial;
-        const int to = chapters ? spk_chapter_step(view.chapters, view.count,
-                                                   engine.track.start_ms + info.position_ms, step)
-                                : -1;
+        const bool chapters = view.count > 0 && (followed || going);
+        const int to =
+            chapters ? spk_chapter_step(view.chapters, view.count, from, step) : -1;
         const uint32_t start_ms = to >= 0 ? view.chapters[to].start_ms : 0;
         spk_port_unlock(SPK_LOCK_VIEW);
         if (!chapters) {

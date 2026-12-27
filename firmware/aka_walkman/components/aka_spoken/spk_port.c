@@ -29,6 +29,8 @@
 #define TICK_MS 200
 #define QUEUE_LENGTH 8
 #define MODULE_PRIORITY 310
+// After aka_settings has resumed (850), before the console takes commands (900).
+#define BOOTED_PRIORITY 860
 #define SHUTDOWN_PRIORITY 40 // saves before the player fades out
 
 #define SAVE_TIMEOUT_MS 2000
@@ -110,10 +112,17 @@ void aka_spoken_scan(void)
     post(MSG_SCAN, SPK_DO_NOTHING);
 }
 
+// An item holds a whole path: too much for the UI task's stack.
 esp_err_t aka_spoken_play(size_t index)
 {
-    aka_spoken_item_t item;
-    return aka_spoken_item(index, &item) ? aka_player_play(item.path) : ESP_ERR_NOT_FOUND;
+    aka_spoken_item_t *item = spk_port_alloc(sizeof(*item));
+    if (item == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    const esp_err_t err =
+        aka_spoken_item(index, item) ? aka_player_play(item->path) : ESP_ERR_NOT_FOUND;
+    spk_port_free(item);
+    return err;
 }
 
 // ---------------- events ----------------
@@ -181,6 +190,7 @@ static esp_err_t spoken_shutdown(void)
 static esp_err_t spoken_init(void)
 {
     spk_engine_init(AKA_SD_MOUNT_POINT);
+    spk_engine_hold();
     saved = xSemaphoreCreateBinaryStatic(&saved_memory);
     queue = xQueueCreate(QUEUE_LENGTH, sizeof(msg_t));
     if (queue == NULL) {
@@ -196,5 +206,12 @@ static esp_err_t spoken_init(void)
     return esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
 }
 
+static esp_err_t booted_init(void)
+{
+    spk_engine_release();
+    return ESP_OK;
+}
+
 AKA_MODULE(aka_spoken, spoken_init, MODULE_PRIORITY);
+AKA_MODULE(aka_spoken_booted, booted_init, BOOTED_PRIORITY);
 AKA_SHUTDOWN(aka_spoken, spoken_shutdown, SHUTDOWN_PRIORITY);

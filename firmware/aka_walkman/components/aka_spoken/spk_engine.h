@@ -17,6 +17,10 @@ void spk_engine_told(const char *path);
 // Acts on what is new; call it a few times a second.
 void spk_engine_tick(uint32_t now_ms);
 // Saves the position now, for power-off.
+// From hold to release no track is touched: aka_settings resumes at boot, and
+// only then does this component decide where a spoken file is.
+void spk_engine_hold(void);
+void spk_engine_release(void);
 void spk_engine_save(void);
 // Forgets everything (host tests).
 void spk_engine_reset(void);

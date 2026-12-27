@@ -114,7 +114,7 @@ static void files_draw(void)
         return;
     }
     for (int i = 0; i < ROWS && files.first + i < files.count; i++) {
-        aka_spoken_item_t item;
+        static aka_spoken_item_t item; // a whole path: not on the stack
         if (!aka_spoken_item((size_t)(files.first + i), &item)) {
             break;
         }

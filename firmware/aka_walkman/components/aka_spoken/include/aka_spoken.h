@@ -11,12 +11,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "aka_queue.h"
 #include "esp_err.h"
 
 #define AKA_SPOKEN_SKIP_BACK_S 15
 #define AKA_SPOKEN_SKIP_FORWARD_S 30
 #define AKA_SPOKEN_NAME_BYTES 48
-#define AKA_SPOKEN_PATH_BYTES 256 // as the player's queue has it
+#define AKA_SPOKEN_PATH_BYTES AKA_QUEUE_PATH_MAX
 #define AKA_SPOKEN_ITEMS_MAX 200
 #define AKA_SPOKEN_CELLS 6 // of a progress bar
 

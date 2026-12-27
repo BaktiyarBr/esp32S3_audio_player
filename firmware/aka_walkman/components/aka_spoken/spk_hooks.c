@@ -13,7 +13,7 @@
 #define TAG "spoken"
 #define LOCAL_SOURCE "local"
 
-static spk_keys_t keys; // behind SPK_LOCK_TOLD
+static spk_keys_t keys; // behind SPK_LOCK_KEYS
 
 static uint32_t now_ms(void)
 {
@@ -53,9 +53,9 @@ esp_err_t __wrap_aka_session_cmd(aka_session_cmd_t cmd, int32_t value)
         return __real_aka_session_cmd(cmd, value);
     }
     spk_do_t act;
-    spk_port_lock(SPK_LOCK_TOLD);
+    spk_port_lock(SPK_LOCK_KEYS);
     keys = spk_keys_command(keys, cmd == AKA_SESSION_CMD_NEXT, now_ms(), &act);
-    spk_port_unlock(SPK_LOCK_TOLD);
+    spk_port_unlock(SPK_LOCK_KEYS);
     if (act != SPK_DO_NOTHING) {
         spk_port_do(act);
     }
@@ -65,9 +65,9 @@ esp_err_t __wrap_aka_session_cmd(aka_session_cmd_t cmd, int32_t value)
 void spk_hooks_key(const aka_event_key_t *event)
 {
     spk_do_t act;
-    spk_port_lock(SPK_LOCK_TOLD);
+    spk_port_lock(SPK_LOCK_KEYS);
     keys = spk_keys_event(keys, event, now_ms(), &act);
-    spk_port_unlock(SPK_LOCK_TOLD);
+    spk_port_unlock(SPK_LOCK_KEYS);
     if (act != SPK_DO_NOTHING) {
         spk_port_do(act);
     }

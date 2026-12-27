@@ -591,9 +591,64 @@ static void test_the_list_shows_progress_and_what_is_new(void)
     TEST_ASSERT_EQUAL_STRING("marked", item.name);
 }
 
+// ---------------- the boot, beside aka_settings ----------------
+
+// As aka_settings resumes at boot: loaded, paused, at the position it saved.
+static void boot_resume(const char *path, uint32_t ms)
+{
+    spk_engine_hold();
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play(path));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_pause());
+    run(400);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_seek(ms));
+    run(400);
+    TEST_ASSERT_UINT32_WITHIN(400, ms, position()); // left alone while held
+    spk_engine_release();
+    run(600);
+}
+
+static void check_paused(void)
+{
+    aka_session_info_t info;
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_session_info(&info));
+    TEST_ASSERT_EQUAL_INT(AKA_SESSION_PAUSED, info.state);
+}
+
+static void test_at_boot_the_position_kept_here_decides(void)
+{
+    const char *book = wav("Podcasts/book.wav", RATE, 90, true);
+    remember(book, 20000, 90000);
+    boot_resume(book, 26000);
+    TEST_ASSERT_UINT32_WITHIN(100, 15000, position());
+    check_paused();
+    // Loaded again, it does not creep back by another 5 s.
+    play(book);
+    TEST_ASSERT_UINT32_WITHIN(400, 15200, position());
+}
+
+static void test_at_boot_a_finished_file_is_at_its_start(void)
+{
+    const char *book = wav("Podcasts/book.wav", RATE, 60, true);
+    remember(book, 50000, 60000);
+    boot_resume(book, 50000);
+    TEST_ASSERT_UINT32_WITHIN(100, 0, position());
+    check_paused();
+}
+
+static void test_at_boot_a_file_not_kept_here_stays(void)
+{
+    const char *book = wav("Podcasts/book.wav", RATE, 60, true);
+    boot_resume(book, 26000);
+    TEST_ASSERT_UINT32_WITHIN(100, 26000, position());
+    check_paused();
+}
+
 int main(void)
 {
     UNITY_BEGIN();
+    RUN_TEST(test_at_boot_the_position_kept_here_decides);
+    RUN_TEST(test_at_boot_a_finished_file_is_at_its_start);
+    RUN_TEST(test_at_boot_a_file_not_kept_here_stays);
     RUN_TEST(test_a_spoken_file_resumes_5_s_before_where_it_was);
     RUN_TEST(test_a_file_of_another_size_starts_at_the_start);
     RUN_TEST(test_music_does_not_resume_and_is_not_remembered);
