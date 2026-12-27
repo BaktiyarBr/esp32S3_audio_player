@@ -93,8 +93,16 @@ esp_err_t aka_phone_show(void)
     return aka_session_activate(session);
 }
 
+// Only from the phone: another source that is active stays.
 static void back_to_the_player(void)
 {
+    aka_session_info_t *info = malloc(sizeof(*info)); // too large for a stack
+    const bool phones = info == NULL || aka_session_info(info) != ESP_OK ||
+                        strcmp(info->source, AKA_AMS_SOURCE) == 0;
+    free(info);
+    if (!phones) {
+        return;
+    }
     const esp_err_t err = aka_session_activate(NULL);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "local session rc=%s", esp_err_to_name(err));
@@ -138,6 +146,9 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     } else if (id == AKA_EVENT_SETTING_CHANGED) {
         const aka_event_setting_t *changed = data;
         if (strcmp(changed->key, AKA_PHONE_SETTING) == 0) {
+            if (!aka_phone_enabled()) {
+                back_to_the_player();
+            }
             aka_phone_link_apply(false); // changed with `set` on the console
         }
     }

@@ -19,6 +19,7 @@ static int shown;
 static char app[64], heading[AKA_PHONE_ALERT_HEADING_BYTES], body[AKA_PHONE_ALERT_BODY_BYTES];
 static int32_t calls_on, messages_on;
 static bool waiting;
+static bool urgent;
 
 bool aka_phone_gatt_write(uint16_t handle, aka_phone_write_tag_t tag, const void *data,
                           size_t length)
@@ -33,8 +34,9 @@ bool aka_phone_gatt_write(uint16_t handle, aka_phone_write_tag_t tag, const void
 
 void aka_phone_link_deadline(bool running) { waiting = running; }
 
-void aka_phone_alert_show(const char *a, const char *h, const char *b)
+void aka_phone_alert_show(const char *a, const char *h, const char *b, bool u)
 {
+    urgent = u;
     snprintf(app, sizeof(app), "%s", a);
     snprintf(heading, sizeof(heading), "%s", h);
     snprintf(body, sizeof(body), "%s", b);
@@ -109,6 +111,7 @@ static void test_an_incoming_call_is_shown_with_app_and_caller(void)
     TEST_ASSERT_EQUAL(1, shown);
     TEST_ASSERT_EQUAL_STRING("Phone", app);
     TEST_ASSERT_EQUAL_STRING("call from Ann", heading);
+    TEST_ASSERT_TRUE(urgent);
     TEST_ASSERT_EQUAL_STRING("", body);
     TEST_ASSERT_FALSE(waiting);
 }
@@ -124,6 +127,7 @@ static void test_a_message_and_a_remembered_app(void)
     TEST_ASSERT_EQUAL(3, requests); // the name was not asked again
     TEST_ASSERT_EQUAL_STRING("Cleo", heading);
     TEST_ASSERT_EQUAL_STRING("Secret words", body);
+    TEST_ASSERT_FALSE(urgent);
 }
 
 static void test_no_text_reaches_the_log(void)

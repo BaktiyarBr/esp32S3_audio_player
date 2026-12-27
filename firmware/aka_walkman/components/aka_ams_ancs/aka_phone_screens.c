@@ -2,7 +2,6 @@
 // which hands the now-playing screen and the keys to the phone. Plain C, tested
 // on the host.
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 
 #include "aka_phone_alert.h"
@@ -28,9 +27,12 @@ typedef struct {
 
 // Behind the port's lock.
 static texts_t pending;
+static texts_t deferred; // follows the urgent one that is up
 static uint32_t version; // of `pending`
-static bool visible;     // the screen is the one on top
-static bool requested;   // asked for and not there yet
+static bool urgent_now;  // of `pending`
+static bool has_deferred;
+static bool visible;   // the screen is the one on top
+static bool requested; // asked for and not there yet
 static bool expired;
 
 // The UI task's; too large for its stack.
@@ -38,18 +40,17 @@ static texts_t shown;
 static uint32_t shown_version;
 static aka_marquee_t heading_marquee, body_marquee;
 
-void aka_phone_alert_show(const char *app, const char *heading, const char *body)
+// No formatted printing here: the lock keeps interrupts off.
+static void copy(texts_t *out, const char *app, const char *heading, const char *body)
 {
-    aka_phone_alert_port_lock();
-    snprintf(pending.app, sizeof(pending.app), "%s", app);
-    snprintf(pending.heading, sizeof(pending.heading), "%s", heading);
-    snprintf(pending.body, sizeof(pending.body), "%s", body);
-    version++;
-    expired = false;
-    const bool there = visible || requested;
-    requested = true;
-    aka_phone_alert_port_unlock();
+    strlcpy(out->app, app, sizeof(out->app));
+    strlcpy(out->heading, heading, sizeof(out->heading));
+    strlcpy(out->body, body, sizeof(out->body));
+}
 
+// Starts the time and brings the screen up, or draws it again.
+static void bring_up(bool there)
+{
     aka_phone_alert_port_start(AKA_PHONE_ALERT_MS);
     if (there) {
         aka_ui_redraw();
@@ -61,14 +62,45 @@ void aka_phone_alert_show(const char *app, const char *heading, const char *body
     }
 }
 
+void aka_phone_alert_show(const char *app, const char *heading, const char *body,
+                          bool urgent)
+{
+    aka_phone_alert_port_lock();
+    const bool there = visible || requested;
+    if (!urgent && urgent_now && there && !expired) {
+        copy(&deferred, app, heading, body);
+        has_deferred = true;
+        aka_phone_alert_port_unlock();
+        return;
+    }
+    copy(&pending, app, heading, body);
+    urgent_now = urgent;
+    has_deferred = has_deferred && urgent; // a newer message replaces it
+    version++;
+    expired = false;
+    requested = true;
+    aka_phone_alert_port_unlock();
+    bring_up(there);
+}
+
 void aka_phone_alert_expired(void)
 {
     aka_phone_alert_port_lock();
-    expired = true;
-    requested = false;
-    const bool there = visible;
+    const bool follows = has_deferred;
+    const bool there = visible || requested;
+    if (follows) {
+        pending = deferred;
+        has_deferred = false;
+        version++;
+    }
+    urgent_now = false;
+    expired = !follows;
+    requested = follows;
+    const bool on_top = visible;
     aka_phone_alert_port_unlock();
-    if (there) {
+    if (follows) {
+        bring_up(there);
+    } else if (on_top) {
         (void)aka_ui_pop(); // a lost one is logged by the UI
     }
 }

@@ -52,7 +52,8 @@ static void show(const aka_phone_notify_t *notify, const char *app)
     ESP_LOGI(TAG, "notice category=%u", (unsigned)category);
 #endif
     // A call's message only says that there is a call.
-    aka_phone_alert_show(app, heading, call ? "" : notify->notification.message);
+    aka_phone_alert_show(app, heading, call ? "" : notify->notification.message,
+                         category == AKA_ANCS_INCOMING_CALL);
 }
 
 static void ask(aka_phone_t *phone, aka_phone_ask_t what, const uint8_t *request, size_t length)

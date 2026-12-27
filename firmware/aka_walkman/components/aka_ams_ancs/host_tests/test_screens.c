@@ -41,7 +41,13 @@ static const char *top(void)
 
 static void notice(const char *heading)
 {
-    aka_phone_alert_show("Phone", heading, "");
+    aka_phone_alert_show("Phone", heading, "", false);
+    fake_ui_pump();
+}
+
+static void call(void)
+{
+    aka_phone_alert_show("Phone", "call from Ann", "", true);
     fake_ui_pump();
 }
 
@@ -63,6 +69,7 @@ void setUp(void)
 void tearDown(void)
 {
     time_up(); // the screen's own state starts clean for the next test
+    time_up(); // and what followed it
 }
 
 static void test_a_notice_shows_for_five_seconds(void)
@@ -86,17 +93,42 @@ static void test_a_newer_notice_takes_its_place(void)
 
 static void test_two_at_once_make_one_screen(void)
 {
-    aka_phone_alert_show("A", "one", "");
-    aka_phone_alert_show("A", "two", "");
+    aka_phone_alert_show("A", "one", "", false);
+    aka_phone_alert_show("A", "two", "", false);
     fake_ui_pump();
     TEST_ASSERT_EQUAL(2, fake_ui.ui.depth);
+}
+
+static void test_a_call_keeps_its_time_and_a_message_follows(void)
+{
+    static char ringing[FAKE_DUMP_BYTES], after[FAKE_DUMP_BYTES];
+    call();
+    fake_ui_dump(ringing);
+    notice("Bob");
+    TEST_ASSERT_EQUAL(1, timers); // not started again
+    fake_ui_dump(after);
+    TEST_ASSERT_EQUAL_STRING(ringing, after);
+    time_up();
+    TEST_ASSERT_EQUAL_STRING("phone_alert", top());
+    TEST_ASSERT_EQUAL(2, timers);
+    fake_ui_dump(after);
+    TEST_ASSERT_TRUE(strcmp(ringing, after) != 0);
+    time_up();
+    TEST_ASSERT_EQUAL_STRING("now", top());
+}
+
+static void test_a_call_takes_the_place_of_a_message(void)
+{
+    notice("Bob");
+    call();
+    TEST_ASSERT_EQUAL(2, timers);
 }
 
 static void test_long_text_scrolls(void)
 {
     static char body[AKA_PHONE_ALERT_BODY_BYTES * 2];
     memset(body, 'w', sizeof(body) - 1);
-    aka_phone_alert_show("A very long application name", "title", body);
+    aka_phone_alert_show("A very long application name", "title", body, false);
     fake_ui_pump();
     static char first[FAKE_DUMP_BYTES], later[FAKE_DUMP_BYTES];
     fake_ui_dump(first);
@@ -156,6 +188,8 @@ int main(void)
     RUN_TEST(test_a_notice_shows_for_five_seconds);
     RUN_TEST(test_a_newer_notice_takes_its_place);
     RUN_TEST(test_two_at_once_make_one_screen);
+    RUN_TEST(test_a_call_keeps_its_time_and_a_message_follows);
+    RUN_TEST(test_a_call_takes_the_place_of_a_message);
     RUN_TEST(test_long_text_scrolls);
     RUN_TEST(test_a_key_closes_it);
     RUN_TEST(test_covered_until_its_time_was_up_it_goes_at_once);
