@@ -11,10 +11,12 @@ static struct {
     int lengthened; // times the watchdog was made to wait longer
     bool long_now;
     bool read_while_long;
+    int reads;
 } card;
 
 esp_err_t aka_diag_port_free_bytes(uint64_t *out)
 {
+    card.reads++;
     card.read_while_long = card.long_now;
     *out = card.free_bytes;
     return card.result;
@@ -268,13 +270,30 @@ static void test_only_a_cards_first_reading_lengthens_the_watchdog(void)
     TEST_ASSERT_EQUAL_INT(2, card.lengthened);
 }
 
-static void test_a_card_that_cannot_be_measured_is_not_waited_for_again(void)
+// Every try on such a card can be a long one, so there are only a few.
+static void test_a_card_that_cannot_be_measured_is_left_alone(void)
+{
+    card.result = ESP_FAIL;
+    for (int i = 0; i < 10; i++) {
+        TEST_ASSERT_EQUAL_INT32(AKA_DIAG_UNKNOWN, aka_diag_free_space_mb());
+    }
+    TEST_ASSERT_EQUAL_INT(3, card.reads);
+    TEST_ASSERT_EQUAL_INT(3, card.lengthened);
+    TEST_ASSERT_FALSE(card.long_now);
+    aka_diag_free_space_new_card();
+    card.result = ESP_OK;
+    TEST_ASSERT_EQUAL_INT32(5120, aka_diag_free_space_mb());
+}
+
+static void test_a_reading_that_failed_once_is_tried_again(void)
 {
     card.result = ESP_FAIL;
     TEST_ASSERT_EQUAL_INT32(AKA_DIAG_UNKNOWN, aka_diag_free_space_mb());
-    TEST_ASSERT_EQUAL_INT32(AKA_DIAG_UNKNOWN, aka_diag_free_space_mb());
-    TEST_ASSERT_EQUAL_INT(1, card.lengthened);
-    TEST_ASSERT_FALSE(card.long_now);
+    card.result = ESP_OK;
+    TEST_ASSERT_EQUAL_INT32(5120, aka_diag_free_space_mb());
+    TEST_ASSERT_TRUE(card.read_while_long);
+    TEST_ASSERT_EQUAL_INT32(5120, aka_diag_free_space_mb());
+    TEST_ASSERT_FALSE(card.read_while_long);
 }
 
 int main(void)
@@ -293,6 +312,7 @@ int main(void)
     RUN_TEST(test_a_task_that_crashed_itself_keeps_the_dumps_backtrace);
     RUN_TEST(test_no_stall_changes_nothing_and_noise_is_bounded);
     RUN_TEST(test_only_a_cards_first_reading_lengthens_the_watchdog);
-    RUN_TEST(test_a_card_that_cannot_be_measured_is_not_waited_for_again);
+    RUN_TEST(test_a_card_that_cannot_be_measured_is_left_alone);
+    RUN_TEST(test_a_reading_that_failed_once_is_tried_again);
     return UNITY_END();
 }

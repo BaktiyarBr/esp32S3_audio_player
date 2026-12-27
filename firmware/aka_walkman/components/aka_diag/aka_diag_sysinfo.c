@@ -8,28 +8,41 @@
 
 #define ROW_CHARS 20 // 4x6 characters left of the scrollbar
 #define BYTES_PER_MB (1024 * 1024)
+#define SPACE_TRIES 3
 
 static atomic_bool card_measured; // FatFs keeps the count from then on
+static atomic_int card_failures;  // readings of it that have failed
 
 void aka_diag_free_space_new_card(void)
 {
     atomic_store(&card_measured, false);
+    atomic_store(&card_failures, 0);
 }
 
 // The first reading of a FAT32 card without a stored count walks the whole
-// table with the volume locked: the player waits for it, and is not stuck.
+// table with the volume locked. A task that waits for the volume is not stuck,
+// so the watchdog waits longer meanwhile. (FatFs itself gives up such a wait
+// after CONFIG_FATFS_TIMEOUT_MS.)
 int32_t aka_diag_free_space_mb(void)
 {
-    const bool first = !atomic_exchange(&card_measured, true);
+    const bool measured = atomic_load(&card_measured);
+    if (!measured && atomic_load(&card_failures) >= SPACE_TRIES) {
+        return AKA_DIAG_UNKNOWN; // each try walks the table again
+    }
     uint64_t free_bytes = 0;
-    if (first) {
+    if (!measured) {
         aka_diag_wdt_allow_long(true);
     }
     const esp_err_t err = aka_diag_port_free_bytes(&free_bytes);
-    if (first) {
+    if (!measured) {
         aka_diag_wdt_allow_long(false);
     }
-    return err == ESP_OK ? (int32_t)(free_bytes / BYTES_PER_MB) : AKA_DIAG_UNKNOWN;
+    if (err != ESP_OK) {
+        atomic_fetch_add(&card_failures, 1);
+        return AKA_DIAG_UNKNOWN;
+    }
+    atomic_store(&card_measured, true);
+    return (int32_t)(free_bytes / BYTES_PER_MB);
 }
 
 static void number(char *out, size_t size, const char *key, int32_t value)
