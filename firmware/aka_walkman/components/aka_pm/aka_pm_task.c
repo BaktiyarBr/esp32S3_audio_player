@@ -20,6 +20,7 @@
 #include "aka_settings.h"
 #include "aka_ui.h"
 #include "esp_event.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_private/esp_clk.h"
 #include "freertos/FreeRTOS.h"
@@ -85,6 +86,8 @@ static struct {
 } shown = {.next_at_ms = AKA_PM_NEVER, .autooff_at_ms = AKA_PM_NEVER, .awake = "not idle"};
 
 static TaskHandle_t task;
+// Too large for the stack, and internal RAM is scarce: in PSRAM. The task's own.
+static aka_session_info_t *session;
 
 // Used by the task only.
 static struct {
@@ -285,11 +288,14 @@ static void follow_frequency(uint32_t now)
 
 // ---------------- what the player does ----------------
 
+static bool session_is_playing(void)
+{
+    return aka_session_info(session) == ESP_OK && session->state == AKA_SESSION_PLAYING;
+}
+
 static void look_around(uint32_t now)
 {
-    static aka_session_info_t session; // large; the task's own
-    const bool session_playing =
-        aka_session_info(&session) == ESP_OK && session.state == AKA_SESSION_PLAYING;
+    const bool session_playing = session_is_playing();
     aka_library_stats_t library = {0};
     run.scanning = aka_library_get_stats(&library) == ESP_OK && library.scanning;
     run.playing = aka_pm_dac_output_on() || session_playing;
@@ -308,8 +314,7 @@ static int32_t setting(const char *key, int32_t fallback)
 
 static void pause_playback(void)
 {
-    static aka_session_info_t session;
-    if (aka_session_info(&session) == ESP_OK && session.state == AKA_SESSION_PLAYING) {
+    if (session_is_playing()) {
         const esp_err_t err = aka_session_cmd(AKA_SESSION_CMD_PLAY_PAUSE, 0);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "pause rc=%s", esp_err_to_name(err));
@@ -648,6 +653,10 @@ static esp_err_t pm_init(void)
     run.light_percent = -1;
     run.display_on = true;
     aka_pm_dac_touch(now);
+    session = heap_caps_calloc(1, sizeof(*session), MALLOC_CAP_SPIRAM);
+    if (session == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
     if (xTaskCreatePinnedToCore(pm_task, "pm", TASK_STACK_BYTES, NULL, TASK_PRIORITY, &task,
                                 TASK_CORE) != pdPASS) {
         return ESP_ERR_NO_MEM;
