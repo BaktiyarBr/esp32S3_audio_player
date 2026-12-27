@@ -39,6 +39,13 @@ static void queue_all(void)
     }
 }
 
+// The track is there at two ticks, as it is after a second of playing.
+static void settle(void)
+{
+    aka_settings_state_tick(0);
+    aka_settings_state_tick(500);
+}
+
 // A power cycle: RAM is lost, NVS and the card are not.
 static void restart(void)
 {
@@ -79,6 +86,7 @@ static void test_a_stopped_player_keeps_what_was_saved(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));
     fake_play.session.position_ms = 8000;
+    settle();
     aka_settings_state_save();
     aka_player_stop();
     fake_play.session.position_ms = 0;
@@ -94,6 +102,7 @@ static void test_another_source_and_a_stream_are_not_saved(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));
     fake_play.session.position_ms = 8000;
+    settle();
     aka_settings_state_save();
     strcpy(fake_play.session.source, "airplay");
     fake_play.session.position_ms = 99000;
@@ -110,6 +119,7 @@ static void test_resume_of_a_file_is_paused_silent_and_at_the_position(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[1]));
     fake_play.session.position_ms = 6000;
+    settle();
     aka_settings_state_save();
     restart();
 
@@ -132,6 +142,7 @@ static void test_resume_restores_the_queue_and_the_entry(void)
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_next());
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_next());
     fake_play.session.position_ms = 3000;
+    settle();
     aka_settings_state_save();
     TEST_ASSERT_EQUAL(2, stored("track"));
     restart();
@@ -151,6 +162,7 @@ static void test_resume_with_shuffle_keeps_the_current_entry(void)
     queue_all();
     aka_player_play_queue();
     aka_player_next();
+    settle();
     aka_settings_state_save();
     restart();
     aka_queue_set_shuffle(true, 7); // as the saved setting is applied at boot
@@ -164,6 +176,7 @@ static void test_resume_with_shuffle_keeps_the_current_entry(void)
 static void test_a_missing_file_skips_resume(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));
+    settle();
     aka_settings_state_save();
     restart();
     TEST_ASSERT_EQUAL(0, remove(files[0]));
@@ -177,6 +190,7 @@ static void test_a_missing_file_skips_resume(void)
 static void test_a_file_that_does_not_play_is_left_stopped(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));
+    settle();
     aka_settings_state_save();
     restart();
     fake_play.play_error = ESP_FAIL;
@@ -191,6 +205,7 @@ static void test_a_file_that_does_not_play_is_left_stopped(void)
 static void test_resume_off_does_nothing(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));
+    settle();
     aka_settings_state_save();
     TEST_ASSERT_EQUAL(ESP_OK, aka_settings_record_int("resume", 0));
     restart();
@@ -294,6 +309,7 @@ static void test_the_longest_path_the_queue_takes_is_saved_whole(void)
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_play_queue());
     fake_play.session.position_ms = 7000;
 
+    settle();
     aka_settings_state_save();
 
     assert_saved(entry.path, 7000);
@@ -303,6 +319,7 @@ static void test_a_path_too_long_leaves_the_last_save_whole(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));
     fake_play.session.position_ms = 8000;
+    settle();
     aka_settings_state_save();
 
     static char too_long[AKA_QUEUE_PATH_MAX + 1];
@@ -315,6 +332,33 @@ static void test_a_path_too_long_leaves_the_last_save_whole(void)
 }
 
 // Whichever write fails, what is left is the old pair or no path at all.
+static void test_a_track_the_player_has_not_opened_yet_is_not_saved(void)
+{
+    queue_all();
+    TEST_ASSERT_EQUAL(ESP_OK, aka_player_play_queue());
+    settle();
+    fake_play.session.position_ms = 8000;
+    aka_settings_state_save();
+
+    TEST_ASSERT_EQUAL(ESP_OK, aka_player_next());
+    fake_play.session.position_ms = 8000; // still the first track's
+    aka_settings_state_save();
+    assert_saved(files[0], 8000);
+}
+
+static void test_a_save_that_left_no_track_still_brings_the_queue_back(void)
+{
+    queue_all();
+    aka_settings_state_save();
+    TEST_ASSERT_EQUAL(ESP_OK, aka_settings_record_str("path", ""));
+    restart();
+
+    aka_settings_resume();
+
+    TEST_ASSERT_EQUAL(3, aka_queue_length());
+    TEST_ASSERT_EQUAL(AKA_SESSION_STOPPED, fake_play.session.state);
+}
+
 static void test_a_failed_save_never_pairs_an_old_path_with_a_new_position(void)
 {
     static const struct {
@@ -325,12 +369,14 @@ static void test_a_failed_save_never_pairs_an_old_path_with_a_new_position(void)
     for (size_t i = 0; i < sizeof(faults) / sizeof(faults[0]); i++) {
         TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));
         fake_play.session.position_ms = 8000;
+        settle();
         aka_settings_state_save();
 
         TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[1]));
         fake_play.session.position_ms = 1000;
         fake_store.fail_key = faults[i].key;
         fake_store.fail_after = faults[i].after;
+        settle();
         aka_settings_state_save();
         fake_store.fail_key = NULL;
 
@@ -367,6 +413,8 @@ int main(void)
     RUN_TEST(test_an_empty_queue_at_boot_does_not_replace_the_saved_one);
     RUN_TEST(test_the_longest_path_the_queue_takes_is_saved_whole);
     RUN_TEST(test_a_path_too_long_leaves_the_last_save_whole);
+    RUN_TEST(test_a_track_the_player_has_not_opened_yet_is_not_saved);
+    RUN_TEST(test_a_save_that_left_no_track_still_brings_the_queue_back);
     RUN_TEST(test_a_failed_save_never_pairs_an_old_path_with_a_new_position);
     return UNITY_END();
 }

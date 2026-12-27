@@ -35,8 +35,10 @@ static char file_path[AKA_QUEUE_PATH_MAX];
 // Behind the STATE lock.
 static struct {
     identity_t saved; // the track that was saved last,
-    identity_t seen;  // and the one at the last tick
-    bool complete;    // NVS holds all of `saved`
+    identity_t seen;  // the one at the last tick,
+    identity_t stable; // and the last one that was there at two ticks
+    int saved_index;   // of `saved` in queue.txt
+    bool complete;     // NVS holds all of `saved`
     aka_session_state_t last_state;
     bool queue_seen;    // the queue had entries since boot
     bool queue_written; // and `queue_hash` is what the file holds
@@ -151,8 +153,15 @@ static void save_position(void)
     const int index = saved_in_queue ? current - (int)state.queue_first : -1;
     const uint32_t position =
         session.position_ms < INT32_MAX ? session.position_ms : (uint32_t)INT32_MAX;
-    const bool another = !state.complete || !same(&state.saved, &playing);
+    const bool another =
+        !state.complete || index != state.saved_index || !same(&state.saved, &playing);
+    // The queue moves on before the player has opened the file: until a track
+    // was there at two ticks, the position may still be the one before.
+    if (!same(&state.saved, &playing) && !same(&state.stable, &playing)) {
+        return;
+    }
     keep_identity(&state.saved, &playing);
+    state.saved_index = index;
     state.complete = record_position(another, index, position) == ESP_OK;
 }
 
@@ -181,6 +190,9 @@ static bool new_track(void)
     }
     const bool stable = same(&state.seen, &playing);
     keep_identity(&state.seen, &playing);
+    if (stable) {
+        keep_identity(&state.stable, &playing);
+    }
     return stable && !same(&state.saved, &playing);
 }
 

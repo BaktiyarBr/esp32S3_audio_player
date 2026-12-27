@@ -162,6 +162,8 @@ static void test_a_reset_that_cannot_erase_says_so_and_saving_goes_on(void)
 
     fake_store.write_error = ESP_OK;
     TEST_ASSERT_EQUAL(ESP_OK, aka_player_play("/sdcard/a.flac"));
+    aka_settings_state_tick(0);
+    aka_settings_state_tick(500); // the track has settled
     fake_play.session.position_ms = 5000;
     aka_settings_state_save();
     TEST_ASSERT_EQUAL(5000, aka_settings_int("pos_ms", -1));

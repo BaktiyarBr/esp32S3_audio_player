@@ -102,25 +102,43 @@ static void restore_queue(void)
     }
 }
 
+// The saved queue and, with `track`, the saved track in it, loaded and paused.
+static esp_err_t restore(bool track)
+{
+    const bool shuffle = aka_queue_shuffle();
+    aka_queue_set_shuffle(false, 0); // the queue in its own order, to find the entry
+    restore_queue();
+    esp_err_t err = ESP_OK;
+    if (track) {
+        const int index = (int)aka_settings_int("track", -1);
+        const bool from_queue = is_saved_entry(index);
+        err = load(from_queue, index, (uint32_t)aka_settings_int("pos_ms", 0));
+    }
+    if (shuffle) {
+        aka_queue_set_shuffle(true, aka_settings_port_random()); // the current one first
+    }
+    return err;
+}
+
 void aka_settings_resume(void)
 {
     if (!aka_settings_int("resume", 1)
-        || aka_settings_get_str("path", path, sizeof(path)) != ESP_OK || path[0] == '\0') {
-        return; // nothing was saved
+        || aka_settings_get_str("path", path, sizeof(path)) != ESP_OK) {
+        return;
+    }
+    // No path: nothing was saved, or a save stopped half way. A saved queue
+    // still comes back.
+    if (path[0] == '\0') {
+        if (aka_settings_port_card_ready()) {
+            (void)restore(false);
+        }
+        return;
     }
     if (!aka_settings_port_card_ready() || !is_file(path)) {
         skipped(ESP_ERR_NOT_FOUND);
         return;
     }
-    const bool shuffle = aka_queue_shuffle();
-    aka_queue_set_shuffle(false, 0); // the queue in its own order, to find the entry
-    restore_queue();
-    const int index = (int)aka_settings_int("track", -1);
-    const bool from_queue = is_saved_entry(index);
-    const esp_err_t err = load(from_queue, index, (uint32_t)aka_settings_int("pos_ms", 0));
-    if (shuffle) {
-        aka_queue_set_shuffle(true, aka_settings_port_random()); // the current one first
-    }
+    const esp_err_t err = restore(true);
     if (err != ESP_OK || aka_session_info(&session) != ESP_OK) {
         skipped(err);
         return;
