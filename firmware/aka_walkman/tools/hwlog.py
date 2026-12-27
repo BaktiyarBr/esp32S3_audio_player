@@ -19,22 +19,33 @@ RESET_PULSE_S = 0.1
 SILENCE_BEFORE_FALLBACK_S = 2.0
 READ_TIMEOUT_S = 0.05
 WAIT_PREFIX = "@wait "
+# A paused player goes into light sleep, after 60 s without input, and loses the
+# first bytes it is sent. So a line that follows this much quiet is led by two
+# empty lines, which the console answers with its prompt only. They go out before
+# the line is due, which leaves its time unchanged.
+SLEEPY_AFTER_S = 30.0
+WAKE_LEADS_S = (0.4, 0.2)
 
 
 class Send(NamedTuple):
     after_s: float  # seconds after the console becomes ready
     line: str
+    wake: bool = False  # an empty line that hwlog adds, not one that was asked for
 
 
 def plan_sends(lines: list[str]) -> tuple[Send, ...]:
     """Lines go out 1 s apart; "@wait N" only adds a pause of N seconds."""
     sends: tuple[Send, ...] = ()
     offset = 0.0
+    last = 0.0  # when the line before this one goes out
     for line in lines:
         if line.startswith(WAIT_PREFIX):
             offset += float(line[len(WAIT_PREFIX):])
         else:
+            if offset - last >= SLEEPY_AFTER_S:
+                sends += tuple(Send(offset - lead, "", wake=True) for lead in WAKE_LEADS_S)
             sends += (Send(offset, line),)
+            last = offset
             offset += SEND_GAP_S
     return sends
 
@@ -110,8 +121,9 @@ def capture(port: str, seconds: float, sends: tuple[Send, ...]) -> None:
             if now >= deadline:
                 break
             data = link.read(link.in_waiting or 1)
-    if sent < len(sends):
-        print(f"hwlog: time ran out, {len(sends) - sent} console line(s) not sent", file=sys.stderr)
+    unsent = sum(not send.wake for send in sends[sent:])
+    if unsent:
+        print(f"hwlog: time ran out, {unsent} console line(s) not sent", file=sys.stderr)
 
 
 def main(argv: list[str]) -> int:
