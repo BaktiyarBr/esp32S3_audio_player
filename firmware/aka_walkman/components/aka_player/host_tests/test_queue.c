@@ -223,6 +223,31 @@ static void test_clear_and_label(void)
     TEST_ASSERT_EQUAL_STRING("/sdcard/a.flac#2", name);
 }
 
+// A path as long as the library indexes (AKA_LIBRARY_PATH_BYTES - 1).
+static void test_a_path_of_511_bytes_is_queued(void)
+{
+    aka_queue_entry_t entry = {0};
+    aka_queue_entry_t got;
+    TEST_ASSERT_TRUE(sizeof(entry.path) >= 512);
+    memset(entry.path, 'p', 511);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_queue_append(&entry));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_queue_insert_next(&entry));
+    for (size_t i = 0; i < 2; i++) {
+        TEST_ASSERT_EQUAL_INT(ESP_OK, aka_queue_get(i, &got));
+        TEST_ASSERT_EQUAL_STRING(entry.path, got.path);
+    }
+}
+
+static void test_a_path_of_512_bytes_is_refused(void)
+{
+    aka_queue_entry_t entry = {0};
+    memset(entry.path, 'p', sizeof(entry.path)); // 512 bytes, no room for the end
+    TEST_ASSERT_EQUAL_UINT32(512, sizeof(entry.path));
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_NO_MEM, aka_queue_append(&entry));
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_NO_MEM, aka_queue_insert_next(&entry));
+    TEST_ASSERT_EQUAL_UINT32(0, aka_queue_length());
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -237,5 +262,7 @@ int main(void)
     RUN_TEST(test_insert_next_under_shuffle_plays_next);
     RUN_TEST(test_the_queue_is_bounded);
     RUN_TEST(test_clear_and_label);
+    RUN_TEST(test_a_path_of_511_bytes_is_queued);
+    RUN_TEST(test_a_path_of_512_bytes_is_refused);
     return UNITY_END();
 }

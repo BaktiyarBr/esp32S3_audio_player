@@ -39,6 +39,15 @@ static const char *write_text(const char *name, const char *text)
     return path;
 }
 
+// For names longer than write_text() keeps.
+static void write_text_at(const char *path, const char *text)
+{
+    FILE *file = fopen(path, "wb");
+    TEST_ASSERT_NOT_NULL(file);
+    fputs(text, file);
+    fclose(file);
+}
+
 static void assert_entry(size_t i, const char *path, uint32_t start_ms, uint32_t end_ms,
                          unsigned track)
 {
@@ -128,6 +137,51 @@ static void test_relative_paths_with_folders_and_backslashes(void)
     assert_entry(1, "music/a.wav", 0, 0, 0);
 }
 
+// "<250 x d>/<250 x e>/<name>": `length` bytes in all.
+static void long_file(char *path, size_t length)
+{
+    char folder[251];
+    memset(folder, 'd', 250);
+    folder[250] = '\0';
+    mkdir(folder, 0700);
+    memset(path, 0, length + 1);
+    memcpy(path, folder, 250);
+    path[250] = '/';
+    memset(path + 251, 'e', 250);
+    mkdir(path, 0700);
+    path[501] = '/';
+    memset(path + 502, 'f', length - 502);
+    write_text_at(path, "");
+}
+
+static void test_a_line_with_a_path_of_511_bytes(void)
+{
+    char file[512];
+    char line[520];
+    long_file(file, 511);
+    snprintf(line, sizeof(line), "%s\r\n", file);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, load(write_text("long.m3u8", "\xEF\xBB\xBF")));
+    FILE *list = fopen("long.m3u8", "ab");
+    TEST_ASSERT_NOT_NULL(list);
+    fputs(line, list);
+    fclose(list);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, load("long.m3u8"));
+    TEST_ASSERT_EQUAL_UINT32(1, result.added);
+    TEST_ASSERT_EQUAL_UINT32(0, result.missing);
+    assert_entry(0, file, 0, 0, 0);
+}
+
+static void test_a_path_of_512_bytes_is_refused(void)
+{
+    char file[513];
+    char line[520];
+    long_file(file, 512);
+    snprintf(line, sizeof(line), "%s\n", file);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, load(write_text("over.m3u8", line)));
+    TEST_ASSERT_EQUAL_UINT32(0, result.added);
+    TEST_ASSERT_EQUAL_UINT32(1, result.missing);
+}
+
 static void test_bad_playlists(void)
 {
     TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_FOUND, load("no_such.m3u"));
@@ -143,6 +197,8 @@ int main(void)
     RUN_TEST(test_cue_with_two_files_and_frames);
     RUN_TEST(test_missing_entries_are_logged_and_skipped);
     RUN_TEST(test_relative_paths_with_folders_and_backslashes);
+    RUN_TEST(test_a_line_with_a_path_of_511_bytes);
+    RUN_TEST(test_a_path_of_512_bytes_is_refused);
     RUN_TEST(test_bad_playlists);
     return UNITY_END();
 }
