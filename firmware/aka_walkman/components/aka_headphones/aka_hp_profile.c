@@ -1,6 +1,7 @@
 // The profiles file, the list in memory and which profile a load gets.
 #include <math.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -385,7 +386,7 @@ esp_err_t aka_hp_profiles_print(const aka_hp_list_t *list, char *out, size_t siz
         put(&writer, "%s\n", i + 1 < list->count ? "," : "");
     }
     put(&writer, "]}\n");
-    return writer.full ? ESP_ERR_INVALID_SIZE : ESP_OK;
+    return writer.full ? ESP_ERR_NO_MEM : ESP_OK;
 }
 
 esp_err_t aka_hp_name_of_path(const char *path, char *out, size_t size)

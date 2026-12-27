@@ -62,7 +62,7 @@ void aka_hp_prefer(const char *preferred, const char *name, char *out, size_t si
 // ESP_ERR_INVALID_ARG: not a profiles file. A profile with nonsense values is
 // left out with a warning; more than 10 bands are cut to the first 10.
 esp_err_t aka_hp_profiles_parse(const char *text, aka_hp_list_t *out);
-// The file's text. ESP_ERR_INVALID_SIZE: it does not fit.
+// The file's text. ESP_ERR_NO_MEM: it does not fit.
 esp_err_t aka_hp_profiles_print(const aka_hp_list_t *list, char *out, size_t size);
 // AutoEq ParametricEQ.txt. Sets name, preamp and bands. ESP_ERR_INVALID_ARG: a
 // broken line, nonsense values, or nothing to use.

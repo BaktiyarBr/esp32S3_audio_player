@@ -78,12 +78,19 @@ bool aka_hp_port_profile_find(float ohm, aka_cs43131_gain_t *gain)
 
 void aka_hp_port_profile_apply(void)
 {
+    if (pending == NOTHING) {
+        return;
+    }
+    const bool paused = aka_hp_port_pause(); // the change is made in silence
     if (pending == USE) {
         aka_hp_sound_use(&found);
     } else if (pending == OFF) {
         aka_hp_sound_off();
     }
     pending = NOTHING;
+    if (paused) {
+        aka_hp_port_resume();
+    }
 }
 
 static esp_err_t fail(char *why, size_t size, const char *reason)

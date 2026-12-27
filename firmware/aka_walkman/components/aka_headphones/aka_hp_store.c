@@ -26,7 +26,7 @@ static esp_err_t read_text(const char *path, size_t max, char **out)
     if (fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) < 0 || fseek(file, 0, SEEK_SET) != 0) {
         err = ESP_FAIL;
     } else if ((size_t)size > max) {
-        err = ESP_ERR_INVALID_SIZE;
+        err = ESP_ERR_NO_MEM;
     }
     char *text = err == ESP_OK ? malloc((size_t)size + 1) : NULL;
     if (err == ESP_OK && text == NULL) {

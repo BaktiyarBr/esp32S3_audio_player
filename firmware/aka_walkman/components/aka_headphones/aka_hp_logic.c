@@ -131,38 +131,38 @@ static void settle(aka_hp_logic_t *hp, uint32_t now_ms)
     hp->state = AKA_HP_SETTLING;
     hp->since_ms = now_ms;
     hp->unknown = false;
+    pause_if_playing(hp); // first, so that it fades out
     set_gain(AKA_CS43131_GAIN_LOW);
     if (!hp->recheck) {
         (void)volume_down();
     }
-    pause_if_playing(hp);
 }
 
 static void accept(aka_hp_logic_t *hp, float ohm)
 {
     float unused = 0.0f;
     // The same headphones measured again keep the volume they were set to.
-    const bool same = hp->recheck && hp->measured && aka_hp_readings_agree(hp->ohm, ohm, &unused);
+    bool same = hp->recheck && hp->measured && aka_hp_readings_agree(hp->ohm, ohm, &unused);
+    const aka_cs43131_gain_t before = same ? chosen_gain(hp) : AKA_CS43131_GAIN_LOW;
     hp->state = AKA_HP_IN;
     hp->measured = true;
     hp->ohm = ohm;
     hp->recheck = false;
     const bool readable = pick(hp);
-    const aka_cs43131_gain_t gain = chosen_gain(hp);
-    if (same && readable) {
+    const aka_cs43131_gain_t gain = readable ? chosen_gain(hp) : AKA_CS43131_GAIN_LOW;
+    same = same && readable && gain <= before; // a higher gain is new again
+    if (same) {
         set_gain(gain);
     } else {
-        apply_new(readable ? gain : AKA_CS43131_GAIN_LOW);
+        apply_new(gain);
     }
-    ESP_LOGI(TAG, "plugged ohm=%.1f gain=%s", (double)ohm,
-             aka_hp_gain_name(readable ? gain : AKA_CS43131_GAIN_LOW));
-    if (same && readable) {
+    ESP_LOGI(TAG, "plugged ohm=%.1f gain=%s", (double)ohm, aka_hp_gain_name(gain));
+    if (same) {
         return;
     }
     static const char *const SHOWN[] = {"LOW", "MID", "HIGH"};
     char text[TOAST_BYTES];
-    snprintf(text, sizeof(text), "%.0f ohm %s", (double)ohm,
-             SHOWN[readable ? gain : AKA_CS43131_GAIN_LOW]);
+    snprintf(text, sizeof(text), "%.0f ohm %s", (double)ohm, SHOWN[gain]);
     aka_hp_port_toast(text);
     if (aka_hp_port_auto() && readable) {
         aka_hp_port_profile_apply();
