@@ -22,7 +22,7 @@
 | 020 | Nokia 5110 LCD driver | done | solo | waits for 004: needs console |
 | 021 | Input: encoder, keys and buttons | done | solo | waits for 007: needs power key and fuel gauge |
 | 022 | UI framework and widgets | done | solo | waits for 006, 020, 021: needs audio engine and its hooks, LCD, input |
-| 023 | Now playing screen | ready | solo | waits for 019, 022: needs DSP and volume, UI framework |
+| 023 | Now playing screen | done | solo | waits for 019, 022: needs DSP and volume, UI framework |
 | 024 | Library browse, queue and favourites screens | done | solo | waits for 015, 018, 022: needs player and session interface, library, UI framework |
 | 025 | Settings menu, persistence and resume | ready | solo | waits for 016, 019, 022: needs gapless option, DSP and volume, UI framework |
 | 026 | Extra screens: splash, VU meter, source picker, warnings | done | solo | waits for 015, 022: needs player and session interface, UI framework |
