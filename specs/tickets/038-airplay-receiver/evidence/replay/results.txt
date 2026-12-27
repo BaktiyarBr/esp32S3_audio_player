@@ -36,10 +36,24 @@ playing, and the buffer filling and being emptied every 4.4 s (the whole ring is
 behind the play position). The short runs' figures are those of a sender on
 time: the ring full (558) before the player's clock locks, about 68 rejected.
 
-WHAT IS NOT PROVEN: D was not logged on the board. From its log, the failed
-run had 2.26 s between SETUP and the first packet (short runs: 0.08 and 0.40 s),
-of which decoding the file took about 0.3 s. So D <= about 1.9 s there, and it
-must have exceeded about 1.2 s. The board run that is planned prints D.
+ON THE BOARD (2026-12-28, image ca930a2; logs ../proof-*.log). D is printed by
+the sender.
+  log                      D        stall added  timing      stats reports
+  proof-late.log           3.05 s   2 s          pyatv's     peak=0, never playing
+                                                             (rejected 0, accepted 627)
+  proof-fixed.log          3.05 s   2 s          read again  peak=727 = the file's
+  proof-stream.log         0.03 s   none         read again  peak=727 in 23 reports
+  proof-stream-1036.log    1.64 s   none         read again  peak=1037 in 23 reports
+underruns=0 in all of them. So the board's own D ran from 0.03 to about 1.6 s
+between streams with the same command: the last one would have been silent with
+pyatv's timing. proof-late.log repeats the failed run's figures. (D of the failed
+10-minute run itself was not logged.) Why the replies are sometimes slow was not
+looked into.
+The first tone's largest sample is 727, not the 1036 meant (ffmpeg takes 3 dB off
+when it makes two channels from a mono sine). board-verdicts.txt therefore has
+FAIL for P-fixed and P-stream against a threshold of 900, which assumed 1036; the
+reports equal the file's peak. P-stream's last report, peak=0, is after the
+script had stopped the sender. The long stream was repeated with a tone of 1036.
 
 FIX (the stand-in sender only, stand_in.py): read the clock again when the first
 packet is about to go. RTP times stay as FLUSH announced them. No playout code

@@ -110,7 +110,8 @@ leaving `task stack free=<bytes>`.
   it sends raw PCM, reported as an unsupported codec, and it times by NTP, which
   upstream's AirPlay 2 setup does not read (only PTP, as Apple devices use). Over
   AirPlay 1 it sends L16, which upstream's setup takes for ALAC. No Apple sender
-  has been tried yet.
+  has been tried yet. A pyatv changed to send ALAC and to read its clock again
+  does play: almost 4 minutes on the board without an underrun.
 - **Late senders.** A sender's sync packets say at which time each part of the
   audio plays. If they say times already past when the audio arrives (more than
   about 1.2 s behind), there is nothing to play: the stream stays silent, shown

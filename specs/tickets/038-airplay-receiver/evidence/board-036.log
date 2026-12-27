@@ -116,43 +116,43 @@ I (2068) core: module screens init rc=ESP_OK
 I (2073) core: module aka_player init rc=ESP_OK
 I (2077) dsp: vol=30 db=-30.0
 I (2080) core: module aka_dsp init rc=ESP_OK
-I (2098) settings: restored volume=30
-I (2098) core: module aka_settings init rc=ESP_OK
+I (2099) settings: restored volume=30
+I (2099) core: module aka_settings init rc=ESP_OK
 I (2099) hp: dac volume pcm=60 dsd=60 (half dB down)
-I (2099) core: module aka_headphones_safe init rc=ESP_OK
+I (2100) core: module aka_headphones_safe init rc=ESP_OK
 I (2105) core: module aka_screen_bluetooth init rc=ESP_OK
 I (2110) core: module aka_screen_settings init rc=ESP_OK
-I (2115) ui: screen=now
-I (2118) core: module aka_screen_now_playing init rc=ESP_OK
-I (2120) ui: screen=splash
-I (2126) core: module aka_spoken init rc=ESP_OK
-I (2129) core: module aka_ams_ancs init rc=ESP_OK
+I (2116) ui: screen=now
+I (2119) core: module aka_screen_now_playing init rc=ESP_OK
+I (2121) ui: screen=splash
+I (2127) core: module aka_spoken init rc=ESP_OK
+I (2130) core: module aka_ams_ancs init rc=ESP_OK
 I (2134) core: module aka_lyrics init rc=ESP_OK
 I (2138) core: module aka_screen_library init rc=ESP_OK
-I (2142) core: module aka_ble init rc=ESP_OK
+I (2143) core: module aka_ble init rc=ESP_OK
 I (2147) core: module pm init rc=ESP_OK
-I (2151) core: module aka_ota init rc=ESP_OK
+I (2152) core: module aka_ota init rc=ESP_OK
 I (2155) core: module aka_wifi init rc=ESP_OK
-I (2160) settings: task stack free=3976
+I (2161) settings: task stack free=3976
 I (2162) core: module aka_settings_resume init rc=ESP_OK
-I (2167) core: module aka_headphones init rc=ESP_OK
-I (2171) core: module aka_mode init rc=ESP_OK
-I (2175) core: module aka_spoken_booted init rc=ESP_OK
-I (2180) core: module power_monitor init rc=ESP_OK
-I (2181) pm: state=active cpu_mhz=80
-I (2192) core: module console init rc=ESP_OK
-I (2193) core: module aka_diag init rc=ESP_OK
+I (2168) core: module aka_headphones init rc=ESP_OK
+I (2172) core: module aka_mode init rc=ESP_OK
+I (2176) core: module aka_spoken_booted init rc=ESP_OK
+I (2181) core: module power_monitor init rc=ESP_OK
+I (2182) pm: state=active cpu_mhz=80
+I (2193) core: module console init rc=ESP_OK
+I (2194) core: module aka_diag init rc=ESP_OK
 I (2194) core: module aka_ota_confirm init rc=ESP_OK
 I (2194) aka_walkman: fw=45d55b7-dirty idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
-I (2194) aka_walkman: boot ok
-I (2194) main_task: Returned from app_main()
+I (2195) aka_walkman: boot ok
+I (2195) main_task: Returned from app_main()
 aka> status
 status: uptime_s=0 heap_int_free=121099 heap_psram_free=9904496 tasks=25 heap_int_largest=47104
 OK
 aka> 
-I (2799) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+I (2800) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
 aka> 
-I (3229) ui: screen=now
+I (3230) ui: screen=now
 aka> settings list
 settings: ams=1
 settings: autooff=0
@@ -214,5 +214,5 @@ aka> wifi status
 wifi: state=off ssid=<ssid> rssi=0
 OK
 aka> 
-I (12182) pm: state=dim cpu_mhz=80
+I (12183) pm: state=dim cpu_mhz=80
 aka> 

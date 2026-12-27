@@ -17,3 +17,15 @@ X-local | PASS | board-local.log: stream=True, local file played=True
 X-bt | PASS | board-bt.log: underruns=[0]; 10 samples, internal free 12035..12275, largest block 8704, stalls after start-up 0
 restore | PASS | board-after.log: settings different: []; saved networks kept: True
 final | PASS | board-036.log: app ['45d55b7-dirty'], settings different: [], keys this image lacks: ['airplay_48k', 'device_name'], saved networks: 1, queue entries: 0
+R-boot | PASS | R-boot.log: boot ok, no panic
+P-bt | PASS | proof-bt.log: AirPlay refused with Bluetooth on
+P-bt-later | PASS | proof-bt-later.log: Bluetooth on during AirPlay: mode left=True, Bluetooth refused it=False
+P-late | PASS | proof-late.log: peaks=[0, 0]; underruns=[0]; 6 samples, internal free 37463..37463, largest block 31744, stalls after start-up 4; stand-in: first packet 3.05 s after pyatv read its clock, kept
+P-fixed | FAIL | proof-fixed.log: peaks=[727, 727, 727]; underruns=[0]; 7 samples, internal free 37479..37479, largest block 31744, stalls after start-up 0; stand-in: first packet 3.05 s after pyatv read its clock, read again
+P-stream | FAIL | proof-stream.log: peaks=[727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 0]; underruns=[0]; 17 samples, internal free 37379..69211, largest block 31744, stalls after start-up 0; stand-in: first packet 0.03 s after pyatv read its clock, read again
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+final | PASS | board-036.log: app ['45d55b7-dirty'], settings different: [], keys this image lacks: ['airplay_48k', 'device_name'], saved networks: 1, queue entries: 0
+P-stream-1036 | PASS | proof-stream-1036.log: peaks=[1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037]; underruns=[0]; 16 samples, internal free 37451..37451, largest block 31744, stalls after start-up 0; stand-in: first packet 1.64 s after pyatv read its clock, read again
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+final | PASS | board-036.log: app ['45d55b7-dirty'], settings different: [], keys this image lacks: ['airplay_48k', 'device_name'], saved networks: 1, queue entries: 0
+note: P-fixed and P-stream above: the threshold of 900 assumed a tone peak of 1036, but that file peaks at 727, which every report equals; see replay/results.txt. P-stream-1036 is the repeat.
