@@ -163,8 +163,16 @@ void aka_diag_crash_apply_stall(aka_diag_crash_t *crash, const aka_diag_stall_t 
 // Line `index` of `sysinfo`, "sysinfo: key=value". False past the last one.
 bool aka_diag_sysinfo_line(const aka_diag_sysinfo_t *info, int index, char *out, size_t size);
 
+// The free space of the mounted card in MB, or AKA_DIAG_UNKNOWN. Only the first
+// reading of a card can be slow, and only that one makes the watchdog wait
+// longer: each such change starts its time anew. One caller at a time.
+int32_t aka_diag_free_space_mb(void);
+// Another card: its first reading is still to come.
+void aka_diag_free_space_new_card(void);
+
 // Hardware (aka_diag_port.c)
 void aka_diag_port_sysinfo(aka_diag_sysinfo_t *out);
+esp_err_t aka_diag_port_free_bytes(uint64_t *out);
 
 // ---------------- watchdog (aka_diag_culprit.c, aka_diag_wdt.c) ----------------
 

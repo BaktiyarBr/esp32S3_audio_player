@@ -188,21 +188,21 @@ void aka_diag_port_show_error(const char *code)
 
 // ---------------- system information ----------------
 
-static int32_t sd_free_mb(void)
+esp_err_t aka_diag_port_free_bytes(uint64_t *out)
 {
     uint64_t total = 0;
-    uint64_t free_bytes = 0;
+    return esp_vfs_fat_info(AKA_SD_MOUNT_POINT, &total, out);
+}
+
+static int32_t sd_free_mb(void)
+{
     if (!aka_sd_is_mounted()) {
         return AKA_DIAG_UNKNOWN;
     }
-    // The first reading of a FAT32 card without a stored count walks the whole
-    // table with the volume locked: the player waits for it, and is not stuck.
     xSemaphoreTake(space_lock, portMAX_DELAY);
-    aka_diag_wdt_allow_long(true);
-    const esp_err_t err = esp_vfs_fat_info(AKA_SD_MOUNT_POINT, &total, &free_bytes);
-    aka_diag_wdt_allow_long(false);
+    const int32_t free_mb = aka_diag_free_space_mb();
     xSemaphoreGive(space_lock);
-    return err == ESP_OK ? (int32_t)(free_bytes / BYTES_PER_MB) : AKA_DIAG_UNKNOWN;
+    return free_mb;
 }
 
 static void fill_codec(aka_diag_sysinfo_t *out)
@@ -355,6 +355,15 @@ static void diag_task(void *arg)
     }
 }
 
+static void on_card_mounted(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    (void)id;
+    (void)data;
+    aka_diag_free_space_new_card();
+}
+
 // Runs in the event task: the restart takes too long for it.
 static void on_fault(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
@@ -380,8 +389,11 @@ static esp_err_t diag_init(void)
     if (queue == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    const esp_err_t err =
+    esp_err_t err =
         esp_event_handler_register(AKA_EVENT, AKA_EVENT_AUDIO_FAULT, on_fault, NULL);
+    if (err == ESP_OK) {
+        err = esp_event_handler_register(AKA_EVENT, AKA_EVENT_SD_MOUNTED, on_card_mounted, NULL);
+    }
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "event handler rc=%s", esp_err_to_name(err));
     }

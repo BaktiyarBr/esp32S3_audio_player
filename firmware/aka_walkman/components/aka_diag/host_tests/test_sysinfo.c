@@ -5,8 +5,33 @@
 #include "aka_diag_priv.h"
 #include "unity.h"
 
+static struct {
+    esp_err_t result;
+    uint64_t free_bytes;
+    int lengthened; // times the watchdog was made to wait longer
+    bool long_now;
+    bool read_while_long;
+} card;
+
+esp_err_t aka_diag_port_free_bytes(uint64_t *out)
+{
+    card.read_while_long = card.long_now;
+    *out = card.free_bytes;
+    return card.result;
+}
+
+void aka_diag_wdt_allow_long(bool on)
+{
+    card.lengthened += on ? 1 : 0;
+    card.long_now = on;
+}
+
 void setUp(void)
 {
+    memset(&card, 0, sizeof(card));
+    card.result = ESP_OK;
+    card.free_bytes = 5ull * 1024 * 1024 * 1024;
+    aka_diag_free_space_new_card();
 }
 
 void tearDown(void)
@@ -227,6 +252,31 @@ static void test_no_stall_changes_nothing_and_noise_is_bounded(void)
     TEST_ASSERT_EQUAL_UINT32(AKA_DIAG_BT_MAX, crash.depth);
 }
 
+// The screen reads every second: that must not keep the watchdog from firing.
+static void test_only_a_cards_first_reading_lengthens_the_watchdog(void)
+{
+    TEST_ASSERT_EQUAL_INT32(5120, aka_diag_free_space_mb());
+    TEST_ASSERT_TRUE(card.read_while_long);
+    TEST_ASSERT_FALSE(card.long_now);
+    for (int i = 0; i < 5; i++) {
+        TEST_ASSERT_EQUAL_INT32(5120, aka_diag_free_space_mb());
+        TEST_ASSERT_FALSE(card.read_while_long);
+    }
+    TEST_ASSERT_EQUAL_INT(1, card.lengthened);
+    aka_diag_free_space_new_card();
+    (void)aka_diag_free_space_mb();
+    TEST_ASSERT_EQUAL_INT(2, card.lengthened);
+}
+
+static void test_a_card_that_cannot_be_measured_is_not_waited_for_again(void)
+{
+    card.result = ESP_FAIL;
+    TEST_ASSERT_EQUAL_INT32(AKA_DIAG_UNKNOWN, aka_diag_free_space_mb());
+    TEST_ASSERT_EQUAL_INT32(AKA_DIAG_UNKNOWN, aka_diag_free_space_mb());
+    TEST_ASSERT_EQUAL_INT(1, card.lengthened);
+    TEST_ASSERT_FALSE(card.long_now);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -242,5 +292,7 @@ int main(void)
     RUN_TEST(test_a_stalled_task_replaces_the_interrupted_one);
     RUN_TEST(test_a_task_that_crashed_itself_keeps_the_dumps_backtrace);
     RUN_TEST(test_no_stall_changes_nothing_and_noise_is_bounded);
+    RUN_TEST(test_only_a_cards_first_reading_lengthens_the_watchdog);
+    RUN_TEST(test_a_card_that_cannot_be_measured_is_not_waited_for_again);
     return UNITY_END();
 }
