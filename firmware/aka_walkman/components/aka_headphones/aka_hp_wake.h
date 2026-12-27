@@ -15,3 +15,5 @@ void aka_hp_task_wake_end(void);
 bool aka_hp_task_waking(void);
 // The caller stopped waiting while the task was at it: it must not raise.
 bool aka_hp_task_wake_abandoned(void);
+// Somebody went on without a decision; true once.
+bool aka_hp_task_take_missed(void);

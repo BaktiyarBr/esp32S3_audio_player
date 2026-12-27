@@ -310,18 +310,19 @@ static void dac_is_back(aka_hp_logic_t *hp, uint32_t now_ms)
 static aka_hp_read_t wait_for_plug(void)
 {
     aka_hp_read_t read = aka_hp_port_read();
-    uint32_t waited = 0;
     uint32_t stayed = 0;
-    while (read != AKA_HP_READ_ABSENT && waited < AKA_HP_DETECT_MS + AKA_HP_STABLE_MS) {
-        if (read == AKA_HP_READ_PRESENT ? stayed >= AKA_HP_STABLE_MS : waited >= AKA_HP_DETECT_MS) {
+    for (uint32_t waited = 0; read != AKA_HP_READ_ABSENT; waited += AKA_HP_WAKE_STEP_MS) {
+        if (read == AKA_HP_READ_PRESENT && stayed >= AKA_HP_STABLE_MS) {
             return read;
         }
-        aka_hp_port_wait_ms(AKA_HP_DETECT_STEP_MS);
-        waited += AKA_HP_DETECT_STEP_MS;
+        if (waited >= AKA_HP_PLUG_MS) {
+            return AKA_HP_READ_UNKNOWN; // never says, or never stays
+        }
+        aka_hp_port_wait_ms(AKA_HP_WAKE_STEP_MS);
         read = aka_hp_port_read();
-        stayed = read == AKA_HP_READ_PRESENT ? stayed + AKA_HP_DETECT_STEP_MS : 0;
+        stayed = read == AKA_HP_READ_PRESENT ? stayed + AKA_HP_WAKE_STEP_MS : 0;
     }
-    return read == AKA_HP_READ_ABSENT ? read : AKA_HP_READ_UNKNOWN;
+    return read;
 }
 
 // The plug never left: what it was given goes back on, nothing is measured.
@@ -399,6 +400,11 @@ void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms)
     // A wake is being sorted out; aka_hp_logic_wake() has the say. Asked after
     // the read, so that a DAC that has just come up is never taken for one here.
     if (aka_hp_port_waking()) {
+        return;
+    }
+    // Before anything that pauses: sound may be running since that wake.
+    if (aka_hp_port_wake_missed()) {
+        aka_hp_logic_wake_missed(hp, now_ms);
         return;
     }
     if (read == AKA_HP_READ_OFF) {

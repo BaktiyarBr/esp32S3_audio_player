@@ -111,6 +111,11 @@ bool aka_hp_task_wake_abandoned(void)
     return atomic_load(&wake_step) == WAKE_ABANDONED;
 }
 
+bool aka_hp_task_take_missed(void)
+{
+    return atomic_exchange(&wake_missed, false);
+}
+
 bool aka_hp_task_wake_begin(void)
 {
     // The task never waits for itself.
@@ -178,9 +183,6 @@ static void serve_wake(aka_hp_logic_t *hp)
         if (atomic_exchange(&wake_step, WAKE_NONE) == WAKE_AT_WORK) {
             xSemaphoreGive(woken);
         }
-    }
-    if (atomic_exchange(&wake_missed, false)) {
-        aka_hp_logic_wake_missed(hp, now_ms());
     }
 }
 

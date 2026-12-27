@@ -11,8 +11,8 @@
 #define AKA_HP_POLL_MS 250
 #define AKA_HP_STABLE_MS 1000   // present without a break before a measurement
 #define AKA_HP_UNKNOWN_MS 750   // neither plugged nor unplugged for this long: out
-#define AKA_HP_DETECT_MS 1500   // after a power-up, to say which of the two
-#define AKA_HP_DETECT_STEP_MS 20
+#define AKA_HP_PLUG_MS 4000     // at a wake: to say which of the two, and to stay
+#define AKA_HP_WAKE_STEP_MS 20
 
 typedef enum {
     AKA_HP_OUT,      // nothing plugged in
