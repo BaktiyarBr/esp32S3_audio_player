@@ -31,6 +31,12 @@
 
 static aka_web_guard_t guard;
 
+// Of the request being answered; the server has one task.
+static struct {
+    size_t taken;         // of the body
+    bool awaits_continue; // the sender holds the body back until told
+} current;
+
 bool aka_web_header(httpd_req_t *req, const char *name, char *out, size_t size)
 {
     const esp_err_t err = httpd_req_get_hdr_value_str(req, name, out, size);
@@ -43,6 +49,20 @@ bool aka_web_header(httpd_req_t *req, const char *name, char *out, size_t size)
     }
     snprintf(out, size, "?");
     return true;
+}
+
+// Read at the start: the headers are gone once the answer is sent.
+void aka_web_begin(httpd_req_t *req)
+{
+    char expect[SITE_BYTES];
+    current.taken = 0;
+    current.awaits_continue = aka_web_header(req, "Expect", expect, sizeof(expect))
+                              && strcasecmp(expect, "100-continue") == 0;
+}
+
+static size_t body_left(const httpd_req_t *req)
+{
+    return req->content_len > current.taken ? req->content_len - current.taken : 0;
 }
 
 void aka_web_headers(httpd_req_t *req)
@@ -79,23 +99,21 @@ esp_err_t aka_web_reply(httpd_req_t *req, const char *status, const char *type, 
 static bool read_away(httpd_req_t *req)
 {
     char waste[128];
-    size_t left = req->content_len;
-    if (left > DRAIN_MAX_BYTES) {
+    if (body_left(req) > DRAIN_MAX_BYTES) {
         return false;
     }
-    while (left > 0) {
-        const int got = aka_web_recv(req, waste, left < sizeof(waste) ? left : sizeof(waste));
-        if (got <= 0) {
+    while (body_left(req) > 0) {
+        const size_t left = body_left(req);
+        if (aka_web_recv(req, waste, left < sizeof(waste) ? left : sizeof(waste)) <= 0) {
             return false;
         }
-        left -= (size_t)got;
     }
     return true;
 }
 
 bool aka_web_discard(httpd_req_t *req)
 {
-    if (req->content_len > 0 && req->content_len <= DRAIN_MAX_BYTES) {
+    if (body_left(req) > 0 && body_left(req) <= DRAIN_MAX_BYTES) {
         aka_web_continue(req);
     }
     return read_away(req);
@@ -103,25 +121,24 @@ bool aka_web_discard(httpd_req_t *req)
 
 bool aka_web_drain(httpd_req_t *req)
 {
-    char expect[SITE_BYTES];
     // A sender that waits for "100 Continue" has sent nothing to read away.
-    if (req->content_len == 0) {
-        return true;
-    }
-    return !aka_web_header(req, "Expect", expect, sizeof(expect)) && read_away(req);
+    return body_left(req) == 0 || (!current.awaits_continue && read_away(req));
 }
 
 // Closing with unread bytes resets the connection, which can lose an answer
 // that the sender has not read yet. So what still comes is taken for a moment.
 static void linger(httpd_req_t *req)
 {
-    char expect[SITE_BYTES];
-    if (aka_web_header(req, "Expect", expect, sizeof(expect))) {
-        return; // waits for "100 Continue": nothing is on its way
+    if (current.awaits_continue) {
+        return; // nothing is on its way
     }
     char waste[512];
     const int64_t end = esp_timer_get_time() + LINGER_US;
-    while (esp_timer_get_time() < end && aka_web_recv(req, waste, sizeof(waste)) > 0) {
+    while (esp_timer_get_time() < end && !aka_web_server_stopping()) {
+        const int got = httpd_req_recv(req, waste, sizeof(waste));
+        if (got <= 0 && got != HTTPD_SOCK_ERR_TIMEOUT) {
+            break;
+        }
     }
 }
 
@@ -230,11 +247,12 @@ bool aka_web_admit(httpd_req_t *req, bool write, esp_err_t *result)
 
 void aka_web_continue(httpd_req_t *req)
 {
-    char expect[SITE_BYTES];
     static const char GO_ON[] = "HTTP/1.1 100 Continue\r\n\r\n";
-    if (aka_web_header(req, "Expect", expect, sizeof(expect))
-        && strcasecmp(expect, "100-continue") == 0
-        && !aka_web_send_raw(req, GO_ON, strlen(GO_ON))) {
+    if (!current.awaits_continue) {
+        return;
+    }
+    current.awaits_continue = false;
+    if (!aka_web_send_raw(req, GO_ON, strlen(GO_ON))) {
         ESP_LOGW(TAG, "continue not sent");
     }
 }
@@ -244,6 +262,7 @@ int aka_web_recv(httpd_req_t *req, char *buffer, size_t len)
     for (int silences = 0; silences < SILENCES_MAX && !aka_web_server_stopping();) {
         const int got = httpd_req_recv(req, buffer, len);
         if (got != HTTPD_SOCK_ERR_TIMEOUT) {
+            current.taken += got > 0 ? (size_t)got : 0;
             return got > 0 ? got : -1;
         }
         silences++;

@@ -18,6 +18,9 @@
 
 #define AKA_WEB_JSON_TYPE "application/json"
 
+// Before anything else is done with a request.
+void aka_web_begin(httpd_req_t *req);
+
 // Whether the request may go on. If not, the answer has been sent and the
 // handler returns `*result`. `write`: the request changes something.
 bool aka_web_admit(httpd_req_t *req, bool write, esp_err_t *result);

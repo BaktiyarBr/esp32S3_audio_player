@@ -193,7 +193,13 @@ static esp_err_t route(httpd_req_t *req)
 {
     limit_fd = httpd_req_to_sockfd(req);
     limit_us = esp_timer_get_time() + REQUEST_LIMIT_US;
-    const esp_err_t result = answer(req);
+    aka_web_begin(req);
+    esp_err_t result = answer(req);
+    // A body left unread would be read by the server itself, under a time limit
+    // that would then stay on for the connection's next request.
+    if (result == ESP_OK && !aka_web_drain(req)) {
+        result = ESP_FAIL;
+    }
     limit_us = 0; // for what the server itself still reads
     return result;
 }

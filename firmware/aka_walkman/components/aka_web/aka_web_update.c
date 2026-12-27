@@ -86,7 +86,8 @@ static void install_task(void *arg)
 {
     (void)arg;
     // aka_pm does not know of this install. A held Wi-Fi keeps it from putting
-    // the player to sleep or off, even if the network goes.
+    // the player to sleep. Auto-off heeds no hold: should the network go and
+    // auto-off fall due before the install ends, the old version stays.
     const esp_err_t held = aka_wifi_acquire(WIFI_REASON);
     if (held != ESP_OK) {
         ESP_LOGW(TAG, "wifi hold rc=%s", esp_err_to_name(held));
