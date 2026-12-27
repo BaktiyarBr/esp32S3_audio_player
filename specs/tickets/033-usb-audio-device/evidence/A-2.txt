@@ -1,20 +1,12 @@
+commit 95cde20 (main 69e85d8 merged)
 cmd: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
-TMPDIR=/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/.job/tmp
-round 4, commit 4b83442, 12 cores
-
-run 1: exit=8, load average at start 13.27 17.94 18.01, at end 23.40 19.53 18.53
-100/130 Test #100: aka_spoken.test_spoken ................***Timeout  31.49 sec
-101/130 Test #101: aka_spoken.test_store .................   Passed   19.34 sec
-114/130 Test #114: aka_usb_audio.test_uac_desc ...........   Passed    0.00 sec
-115/130 Test #115: aka_usb_audio.test_uac_stream .........   Passed    0.01 sec
-99% tests passed, 1 tests failed out of 130
-Total Test time (real) = 168.76 sec
-	100 - aka_spoken.test_spoken (Timeout)
-
-run 2 (whole command again, because run 1 failed only by the 30 s timeout): exit=0, load average at start 15.25 18.17 18.16, at end 24.76 19.44 18.52
-100/130 Test #100: aka_spoken.test_spoken ................   Passed    3.06 sec
-101/130 Test #101: aka_spoken.test_store .................   Passed    0.78 sec
-114/130 Test #114: aka_usb_audio.test_uac_desc ...........   Passed    0.00 sec
-115/130 Test #115: aka_usb_audio.test_uac_stream .........   Passed    0.01 sec
-100% tests passed out of 130
-Total Test time (real) = 121.43 sec
+run 1: exit 8, 136/137: aka_codec_ape.test_ape hit the 30 s timeout (machine load average 15 to 19; that component is not touched by this ticket)
+run 2 (whole ctest again): exit 0
+        Start  18: aka_codec_ape.test_ape
+ 18/137 Test  #18: aka_codec_ape.test_ape ................   Passed    9.10 sec
+        Start 121: aka_usb_audio.test_uac_desc
+121/137 Test #121: aka_usb_audio.test_uac_desc ...........   Passed    0.00 sec
+        Start 122: aka_usb_audio.test_uac_stream
+122/137 Test #122: aka_usb_audio.test_uac_stream .........   Passed    0.01 sec
+100% tests passed out of 137
+Total Test time (real) = 131.88 sec

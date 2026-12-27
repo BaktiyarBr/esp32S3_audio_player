@@ -1,21 +1,16 @@
-cmd: ctest --test-dir $TMPDIR/host-build -R aka_usb_audio.test_uac_desc -V (after the A-2 builds)
-round 3, commit 4b83442, exit=0
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:213:test_lengths_add_up:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:214:test_class_specific_control_length:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:215:test_formats_are_16_and_24_bit:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:216:test_packets_fit_full_speed:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:217:test_24_bit_ends_at_96_khz:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:218:test_narrow_formats_fit_the_two_packet_fifo:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:219:test_get_rate_and_ranges:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:220:test_unknown_requests_are_refused:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:221:test_set_rate:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:222:test_set_mute_and_volume:PASS
-114: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c:223:test_alternate_settings:PASS
-114: 11 Tests 0 Failures 0 Ignored 
-114: OK
-The following tests passed:
-100% tests passed out of 1
-source: firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_desc.c
-24-bit only up to 96 kHz: test_24_bit_ends_at_96_khz, test_set_rate (192000 refused while the 24-bit setting is selected)
-no 32-bit format: test_formats_are_16_and_24_bit (2 streaming settings, 16 and 24 bit)
-no packet above 1023 bytes: test_packets_fit_full_speed (largest <= 1023; 772 for 16 bit, 582 for 24 bit)
+commit 95cde20
+components/aka_usb_audio/host_tests/test_uac_desc.c:213:test_lengths_add_up:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:214:test_class_specific_control_length:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:215:test_formats_are_16_and_24_bit:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:216:test_packets_fit_full_speed:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:217:test_24_bit_ends_at_96_khz:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:218:test_narrow_formats_fit_the_two_packet_fifo:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:219:test_get_rate_and_ranges:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:220:test_unknown_requests_are_refused:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:221:test_set_rate:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:222:test_set_mute_and_volume:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:223:test_alternate_settings:PASS
+
+-----------------------
+11 Tests 0 Failures 0 Ignored 
+OK
