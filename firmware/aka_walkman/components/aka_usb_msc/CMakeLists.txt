@@ -41,11 +41,9 @@ if(CONFIG_AKA_USB_MSC)
     endif()
     # The CPU stays at full speed while the computer has the card
     # (aka_msc_pm.c).
-    if(EXISTS "${COMPONENT_DIR}/../aka_pm")
-        target_include_directories(${COMPONENT_LIB} PRIVATE "${COMPONENT_DIR}/../aka_pm")
-        target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=aka_pm_max_mhz"
-                              "-u __wrap_aka_pm_max_mhz")
-    endif()
+    target_include_directories(${COMPONENT_LIB} PRIVATE "${COMPONENT_DIR}/../aka_pm")
+    target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=aka_pm_max_mhz"
+                          "-u __wrap_aka_pm_max_mhz")
     # The descriptor callbacks are wrapped so that another USB role can define
     # them too (aka_msc_usb.c).
     foreach(symbol aka_sd_mount aka_sd_is_mounted aka_sd_port_fs_mount
