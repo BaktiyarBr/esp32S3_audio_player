@@ -17,6 +17,8 @@ typedef enum {
 aka_ota_result_t aka_ota_app_install(void);
 // The same without waiting. For the menu.
 void aka_ota_app_start_from_menu(void);
+// Whether the update task is at work.
+bool aka_ota_app_busy(void);
 // The result of the last run for the screen, AKA_OTA_NO_FILE before any.
 aka_ota_result_t aka_ota_app_last_result(void);
 // Switches to the recovery app and restarts shortly. ESP_ERR_INVALID_STATE

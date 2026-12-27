@@ -38,6 +38,7 @@ typedef enum {
     AKA_OTA_FLASH_ERROR,
     AKA_OTA_UNCONFIRMED,   // the running image is still on trial
     AKA_OTA_BUSY,          // another update is running
+    AKA_OTA_NO_MEMORY,
 } aka_ota_result_t;
 
 // What follows "ota: " in the log, e.g. "signature invalid".

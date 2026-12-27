@@ -1,5 +1,7 @@
 // The player's update task: the check at boot, installs asked for from the menu
 // or the console, the restart afterwards and the confirmation of a new image.
+// Internal memory is scarce, so the task and its stack exist only while there
+// is a request to serve.
 #include <stdatomic.h>
 #include <stdlib.h>
 
@@ -34,6 +36,7 @@
 #define TRIAL_PRIORITY 100000
 #define BOOT_CHECK_DELAY_MS 1500
 #define CONFIRM_AFTER_US (30 * 1000 * 1000)
+#define CONFIRM_RETRY_US (5 * 1000 * 1000)
 #define RESTART_DELAY_MS 1000
 #define RESTART_SHUTDOWN_MS 3000
 #define UI_ERROR_CODE "E03"
@@ -49,16 +52,35 @@ typedef enum {
 } request_t;
 
 static QueueHandle_t queue;
+static SemaphoreHandle_t task_lock; // guards `task_running` and the last look
+static bool task_running;           // at the queue before the task ends
+static esp_timer_handle_t confirm_timer;
 static SemaphoreHandle_t console_done;
 static atomic_int last_result = AKA_OTA_NO_FILE;
 static atomic_int recovery_result = ESP_FAIL;
 
+static void update_task(void *arg);
+
+// Queues a request and starts the task if there is none.
 static esp_err_t post(request_t request)
 {
     if (queue == NULL) {
         return ESP_ERR_INVALID_STATE;
     }
-    return xQueueSend(queue, &request, 0) == pdTRUE ? ESP_OK : ESP_ERR_TIMEOUT;
+    (void)xSemaphoreTake(task_lock, portMAX_DELAY);
+    if (!task_running) {
+        task_running = xTaskCreatePinnedToCore(update_task, "ota", TASK_STACK_BYTES, NULL,
+                                               TASK_PRIORITY, NULL, TASK_CORE) == pdPASS;
+    }
+    esp_err_t err = task_running ? ESP_OK : ESP_ERR_NO_MEM;
+    if (err == ESP_OK && xQueueSend(queue, &request, 0) != pdTRUE) {
+        err = ESP_ERR_TIMEOUT;
+    }
+    (void)xSemaphoreGive(task_lock);
+    if (err == ESP_ERR_NO_MEM) {
+        ESP_LOGE(TAG, "no memory for the update task");
+    }
+    return err;
 }
 
 static void restart(void)
@@ -171,42 +193,73 @@ static void handle(request_t request)
     }
 }
 
+// Ends the task if nothing is waiting. Does not return then.
+static void end_if_idle(void)
+{
+    (void)xSemaphoreTake(task_lock, portMAX_DELAY);
+    if (uxQueueMessagesWaiting(queue) == 0) {
+        task_running = false;
+        ESP_LOGI(TAG, "update task done stack_free=%u",
+                 (unsigned)uxTaskGetStackHighWaterMark(NULL));
+        (void)xSemaphoreGive(task_lock);
+        vTaskDelete(NULL);
+    }
+    (void)xSemaphoreGive(task_lock);
+}
+
 static void update_task(void *arg)
 {
     (void)arg;
     for (;;) {
         request_t request;
-        if (xQueueReceive(queue, &request, portMAX_DELAY) == pdTRUE) {
+        while (xQueueReceive(queue, &request, 0) == pdTRUE) {
             handle(request);
         }
+        end_if_idle();
     }
 }
 
 // Hands a request to the update task and waits for it. For the console task
-// only: there is one semaphore. False if the task cannot take it.
-static bool run_for_console(request_t request)
+// only: there is one semaphore. An error means that the task cannot take it.
+static esp_err_t run_for_console(request_t request)
 {
     if (console_done == NULL) {
-        return false;
+        return ESP_ERR_INVALID_STATE;
     }
     (void)xSemaphoreTake(console_done, 0);
-    if (post(request) != ESP_OK) {
-        return false;
+    const esp_err_t err = post(request);
+    if (err == ESP_OK) {
+        (void)xSemaphoreTake(console_done, portMAX_DELAY);
     }
-    (void)xSemaphoreTake(console_done, portMAX_DELAY);
-    return true;
+    return err;
 }
 
 aka_ota_result_t aka_ota_app_install(void)
 {
-    return run_for_console(REQUEST_CONSOLE) ? (aka_ota_result_t)atomic_load(&last_result)
-                                            : AKA_OTA_BUSY;
+    const esp_err_t err = run_for_console(REQUEST_CONSOLE);
+    if (err != ESP_OK) {
+        return err == ESP_ERR_NO_MEM ? AKA_OTA_NO_MEMORY : AKA_OTA_BUSY;
+    }
+    return (aka_ota_result_t)atomic_load(&last_result);
+}
+
+bool aka_ota_app_busy(void)
+{
+    if (task_lock == NULL) {
+        return false;
+    }
+    (void)xSemaphoreTake(task_lock, portMAX_DELAY);
+    const bool busy = task_running;
+    (void)xSemaphoreGive(task_lock);
+    return busy;
 }
 
 void aka_ota_app_start_from_menu(void)
 {
-    if (post(REQUEST_MENU) != ESP_OK) {
-        ESP_LOGE(TAG, "update task busy");
+    const esp_err_t err = post(REQUEST_MENU);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "update not started rc=%s", esp_err_to_name(err));
+        (void)aka_ui_error(UI_ERROR_CODE);
     }
 }
 
@@ -217,26 +270,31 @@ aka_ota_result_t aka_ota_app_last_result(void)
 
 esp_err_t aka_ota_app_recovery(void)
 {
-    return run_for_console(REQUEST_RECOVERY) ? (esp_err_t)atomic_load(&recovery_result)
-                                             : ESP_ERR_TIMEOUT;
+    const esp_err_t err = run_for_console(REQUEST_RECOVERY);
+    return err != ESP_OK ? err : (esp_err_t)atomic_load(&recovery_result);
 }
 
 static esp_err_t app_init(void)
 {
     queue = xQueueCreate(QUEUE_LENGTH, sizeof(request_t));
+    task_lock = xSemaphoreCreateMutex();
     console_done = xSemaphoreCreateBinary();
-    if (queue == NULL || console_done == NULL ||
-        xTaskCreatePinnedToCore(update_task, "ota", TASK_STACK_BYTES, NULL, TASK_PRIORITY, NULL,
-                                TASK_CORE) != pdPASS) {
+    if (queue == NULL || task_lock == NULL || console_done == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    return post(REQUEST_BOOT);
+    return aka_ota_files_present(AKA_OTA_UPDATE_DIR) ? post(REQUEST_BOOT) : ESP_OK;
 }
 
+// A confirmation that gets lost would mean a rollback at the next reset.
 static void confirm_due(void *arg)
 {
     (void)arg;
-    (void)post(REQUEST_CONFIRM);
+    if (post(REQUEST_CONFIRM) != ESP_OK) {
+        const esp_err_t err = esp_timer_start_once(confirm_timer, CONFIRM_RETRY_US);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "confirm timer rc=%s", esp_err_to_name(err));
+        }
+    }
 }
 
 // A new image is confirmed 30 s after it got through every module.
@@ -247,9 +305,8 @@ static esp_err_t trial_init(void)
     }
     ESP_LOGI(TAG, "new image on trial for %d s", CONFIRM_AFTER_US / 1000000);
     const esp_timer_create_args_t args = {.callback = confirm_due, .name = "ota_confirm"};
-    esp_timer_handle_t timer = NULL;
-    const esp_err_t err = esp_timer_create(&args, &timer);
-    return err != ESP_OK ? err : esp_timer_start_once(timer, CONFIRM_AFTER_US);
+    const esp_err_t err = esp_timer_create(&args, &confirm_timer);
+    return err != ESP_OK ? err : esp_timer_start_once(confirm_timer, CONFIRM_AFTER_US);
 }
 
 #if CONFIG_AKA_OTA_TEST_CRASH

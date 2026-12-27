@@ -4,6 +4,16 @@ menu "aka_ota"
         bool "Firmware update from the SD card, rollback and recovery"
         default y
 
+    config AKA_OTA_SERIAL_PUT
+        bool "Test build: put update files on the card over the serial console"
+        depends on AKA_OTA
+        default n
+        help
+            Adds `ota put` for a board whose card cannot be taken to a computer.
+            It writes and removes only /update/aka_walkman.bin and .sig (and
+            removes their .done names). Used with tools/put_update.py. Leave it
+            off in firmware you use.
+
     config AKA_OTA_TEST_CRASH
         bool "Test build: crash right after boot"
         depends on AKA_OTA

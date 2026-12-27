@@ -5,7 +5,9 @@
 #include "aka_console.h"
 #include "aka_ota_app.h"
 #include "aka_ota_flash.h"
+#include "aka_ota_put.h"
 #include "esp_app_desc.h"
+#include "sdkconfig.h"
 
 #define USAGE "usage: ota sd|status|recovery"
 
@@ -38,6 +40,12 @@ static esp_err_t run_recovery(void)
 
 static esp_err_t cmd_ota(int argc, char **argv)
 {
+#if CONFIG_AKA_OTA_SERIAL_PUT
+    // Test builds only (aka_ota_put.h).
+    if (argc >= 3 && strcmp(argv[1], "put") == 0) {
+        return aka_ota_put_command(argc - 2, argv + 2);
+    }
+#endif
     if (argc == 2) {
         if (strcmp(argv[1], "sd") == 0) {
             return run_sd();

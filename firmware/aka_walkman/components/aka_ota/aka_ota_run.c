@@ -74,8 +74,7 @@ static aka_ota_result_t install(bool check_version, void (*progress)(void *ctx, 
         buffer = heap_caps_malloc(bytes, BUFFER_CAPS);
     }
     if (buffer == NULL) {
-        ESP_LOGE(TAG, "no memory");
-        return AKA_OTA_FLASH_ERROR;
+        return AKA_OTA_NO_MEMORY;
     }
     const aka_ota_install_t job = {
         .target = &target,

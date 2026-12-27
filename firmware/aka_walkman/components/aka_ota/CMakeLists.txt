@@ -13,8 +13,11 @@ if(NOT recovery)
     if(CONFIG_AKA_OTA)
         list(APPEND srcs aka_ota_app.c aka_ota_boot.c aka_ota_console.c aka_ota_screen.c)
     endif()
+    if(CONFIG_AKA_OTA_SERIAL_PUT)
+        list(APPEND srcs aka_ota_put.c aka_ota_put_console.c)
+    endif()
     list(APPEND priv_requires aka_console aka_core aka_player aka_screen_extra aka_ui
-         esp_adc esp_timer)
+         esp_adc esp_driver_uart esp_timer)
 endif()
 
 idf_component_register(SRCS ${srcs}
@@ -44,6 +47,13 @@ if(CONFIG_AKA_OTA)
     add_custom_target(aka_ota_pubkey DEPENDS "${header}")
     add_dependencies(${COMPONENT_LIB} aka_ota_pubkey)
     target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
+    if(CONFIG_AKA_OTA_SERIAL_PUT)
+        add_custom_target(aka_ota_serial_put_warning ALL
+            COMMAND ${CMAKE_COMMAND} -E echo
+                "WARNING: test build with ota put: files can be written to the card over the serial console."
+            VERBATIM)
+    endif()
 
     # A test key is not secret: say so on every build.
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${public_key}")

@@ -33,6 +33,7 @@ const char *aka_ota_result_text(aka_ota_result_t result)
     case AKA_OTA_FLASH_ERROR: return "flash error";
     case AKA_OTA_UNCONFIRMED: return "running image not confirmed yet";
     case AKA_OTA_BUSY: return "update already running";
+    case AKA_OTA_NO_MEMORY: return "out of memory";
     }
     return "unknown error";
 }

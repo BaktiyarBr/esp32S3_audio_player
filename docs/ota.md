@@ -132,19 +132,25 @@ After a rollback the player does not look at the card by itself for that one
 start, so an image whose files could not be renamed is not installed again at
 once.
 
-The board keeps ESP-IDF's stock bootloader settings. The trial is kept by the
-new image itself: before anything else runs it marks its own `otadata` entry so
-that the bootloader skips it (see `components/aka_ota/include/aka_ota_slots.h`).
-Two limits follow:
+### What rollback does not cover
 
-- An image that dies before that first step (in ESP-IDF's own early start-up,
-  before the flash driver is ready) is **not rolled back**: it restarts over and
-  over, and the MX1 check is never reached. Flash over serial to get back.
-- An image built without the `aka_ota` component is not on trial.
+The board keeps ESP-IDF's stock bootloader, which knows nothing about trials. The
+new image keeps the trial itself: as one of its first steps it marks its own
+`otadata` entry so that the bootloader skips it (see
+`components/aka_ota/include/aka_ota_slots.h`). Two limits follow:
 
-Enabling `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` would close the first gap. It
-changes the bootloader, so it has to be flashed over serial; the code here works
-with it too, but that has not been tried on the board.
+- **An image that dies before that step is not rolled back.** The step runs early
+  in ESP-IDF's start-up, as soon as the flash driver is ready. A fault before it
+  (in the C runtime, memory or flash setup) makes the player restart over and
+  over. Holding MX1 does not help, because that check comes later still. The way
+  back is a serial flash.
+- An image built without the `aka_ota` component is not on trial at all.
+
+Closing the first limit takes the bootloader's own rollback: set
+`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y` in `sdkconfig.defaults` and flash the
+player over serial once, which writes a new bootloader. The code here is meant to
+work with it, but that has not been built or tried on the board. It has not been
+done because it changes the bootloader.
 
 ## Recovery app
 
@@ -179,6 +185,26 @@ to a fresh `ota_0`.
 
 `idf.py app-flash` writes `ota_0` without selecting it. After an update the board
 may be running `ota_1`, so use `flash`.
+
+## Test option: update files over serial
+
+For a board whose card cannot be taken to a computer. It is **off by default**;
+leave it off in firmware you use.
+
+```sh
+cd firmware/aka_walkman
+idf.py menuconfig                      # enable AKA_OTA_SERIAL_PUT
+idf.py build flash
+python3 tools/put_update.py put out/aka_walkman.bin    # sends the .sig too
+python3 tools/put_update.py stat                       # what is in /update
+python3 tools/put_update.py rm                         # removes what it put there
+```
+
+The player then has the console command `ota put`, which writes only
+`/update/aka_walkman.bin` and `.sig` and checks a CRC-32 of the whole file. The
+script remembers what it sent (`--state`, by default under `.job/`) and refuses
+to touch any other file of those names or their `.done` names. A 1.3 MB image
+takes about two minutes.
 
 ## Secure boot and flash encryption
 
