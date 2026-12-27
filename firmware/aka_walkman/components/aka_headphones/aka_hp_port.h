@@ -16,6 +16,9 @@ typedef enum {
 } aka_hp_read_t;
 
 aka_hp_read_t aka_hp_port_read(void);
+// The DAC is waking and whoever wants sound is waiting for aka_hp_logic_wake().
+bool aka_hp_port_waking(void);
+void aka_hp_port_wait_ms(uint32_t ms);
 // aka_cs43131_measure_load.
 esp_err_t aka_hp_port_measure_load(float *ohm);
 

@@ -9,7 +9,9 @@
 #include "aka_hp_port.h"
 #include "aka_hp_port_idf.h"
 #include "aka_hp_sound.h"
+#include "aka_hp_standby.h"
 #include "aka_hp_task.h"
+#include "aka_hp_wake.h"
 #include "aka_module.h"
 #include "aka_settings.h"
 #include "aka_ui.h"
@@ -33,6 +35,8 @@
 #define TASK_PRIORITY 3
 #define TASK_CORE 0
 #define US_PER_MS 1000
+// A wake that takes longer goes on at low gain. A measurement takes about 2.5 s.
+#define WAKE_WAIT_MS 8000
 
 static const char *TAG = "hp";
 
@@ -40,6 +44,8 @@ static TaskHandle_t task;
 static SemaphoreHandle_t wake;
 static SemaphoreHandle_t done;
 static SemaphoreHandle_t callers; // one command at a time
+static SemaphoreHandle_t wakers;  // one wake at a time
+static SemaphoreHandle_t woken;
 static portMUX_TYPE shared = portMUX_INITIALIZER_UNLOCKED;
 
 static struct {
@@ -54,6 +60,13 @@ static aka_hp_import_state_t import_state; // guarded by `shared`
 static atomic_bool gain_changed;
 static atomic_bool auto_changed;
 static atomic_int own_gain_events; // of show_gain(), not the user's
+
+// Where the wake that a caller waits for stands.
+enum { WAKE_NONE, WAKE_ASKED, WAKE_AT_WORK, WAKE_ABANDONED };
+static atomic_int wake_step;
+static atomic_bool wake_held;   // a caller is between _begin() and _end()
+static atomic_bool wake_missed; // somebody went on without a decision
+static atomic_bool wake_same_plug;
 
 static uint32_t now_ms(void)
 {
@@ -80,6 +93,95 @@ esp_err_t aka_hp_task_call(aka_hp_cmd_t cmd, const char *arg, char *why, size_t 
     snprintf(why, why_size, "%s", request.why);
     xSemaphoreGive(callers);
     return result;
+}
+
+bool aka_hp_task_wake_busy(void)
+{
+    return atomic_load(&wake_held);
+}
+
+bool aka_hp_task_waking(void)
+{
+    const int step = atomic_load(&wake_step);
+    return atomic_load(&wake_held) || step == WAKE_AT_WORK || step == WAKE_ABANDONED;
+}
+
+bool aka_hp_task_wake_abandoned(void)
+{
+    return atomic_load(&wake_step) == WAKE_ABANDONED;
+}
+
+bool aka_hp_task_wake_begin(void)
+{
+    // The task never waits for itself.
+    if (task == NULL || xTaskGetCurrentTaskHandle() == task) {
+        return false;
+    }
+    xSemaphoreTake(wakers, portMAX_DELAY);
+    atomic_store(&wake_held, true);
+    return true;
+}
+
+void aka_hp_task_wake_end(void)
+{
+    atomic_store(&wake_held, false);
+    xSemaphoreGive(wakers);
+}
+
+// Nobody decided: the quietest that is sure.
+static void wake_unaided(bool same_plug)
+{
+    ESP_LOGW(TAG, "wake: not checked, gain low");
+    (void)aka_hp_port_set_gain(AKA_CS43131_GAIN_LOW); // logged by the driver
+    const int safe = aka_hp_port_start_volume();
+    if (!same_plug && aka_hp_port_volume() > safe) {
+        const esp_err_t err = aka_hp_port_set_volume(safe);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "volume not lowered rc=%s", esp_err_to_name(err));
+        }
+    }
+    atomic_store(&wake_missed, true);
+}
+
+void aka_hp_task_wake(bool same_plug)
+{
+    if (task == NULL || xTaskGetCurrentTaskHandle() == task) {
+        wake_unaided(same_plug);
+        return;
+    }
+    (void)xSemaphoreTake(woken, 0); // of a wake that was given up on
+    atomic_store(&wake_same_plug, same_plug);
+    atomic_store(&wake_step, WAKE_ASKED);
+    xSemaphoreGive(wake);
+    if (xSemaphoreTake(woken, pdMS_TO_TICKS(WAKE_WAIT_MS)) == pdTRUE) {
+        return;
+    }
+    int step = WAKE_ASKED;
+    if (!atomic_compare_exchange_strong(&wake_step, &step, WAKE_NONE)) {
+        step = WAKE_AT_WORK;
+        if (!atomic_compare_exchange_strong(&wake_step, &step, WAKE_ABANDONED)) {
+            return; // done just now
+        }
+    }
+    wake_unaided(same_plug);
+}
+
+static void serve_wake(aka_hp_logic_t *hp)
+{
+    int step = WAKE_ASKED;
+    if (atomic_compare_exchange_strong(&wake_step, &step, WAKE_AT_WORK)) {
+        const uint32_t from = now_ms();
+        aka_hp_logic_wake(hp, atomic_load(&wake_same_plug), from);
+        ESP_LOGI(TAG, "wake: ready after %u ms, volume=%d", (unsigned)(now_ms() - from),
+                 aka_hp_port_volume());
+        aka_hp_dsd_report_unmute();
+        if (atomic_exchange(&wake_step, WAKE_NONE) == WAKE_AT_WORK) {
+            xSemaphoreGive(woken);
+        }
+    }
+    if (atomic_exchange(&wake_missed, false)) {
+        aka_hp_logic_wake_missed(hp);
+    }
 }
 
 static void set_import_state(const aka_hp_import_state_t *next)
@@ -192,12 +294,14 @@ static void headphones_task(void *arg)
     for (;;) {
         const int32_t wait = (int32_t)(next_poll - now_ms());
         (void)xSemaphoreTake(wake, wait > 0 ? pdMS_TO_TICKS(wait) : 0);
+        serve_wake(&hp);
         follow_settings(&hp, &was_auto);
         serve(&hp);
         if ((int32_t)(now_ms() - next_poll) >= 0) {
             aka_hp_logic_poll(&hp, now_ms());
             next_poll = now_ms() + AKA_HP_POLL_MS;
         }
+        aka_hp_standby_plugged(hp.state == AKA_HP_IN && !hp.recheck);
         show_gain(&hp);
         if (!stack_logged && hp.state == AKA_HP_IN) {
             stack_logged = true;
@@ -249,7 +353,9 @@ static esp_err_t task_init(void)
     wake = xSemaphoreCreateBinary();
     done = xSemaphoreCreateBinary();
     callers = xSemaphoreCreateMutex();
-    if (wake == NULL || done == NULL || callers == NULL) {
+    wakers = xSemaphoreCreateMutex();
+    woken = xSemaphoreCreateBinary();
+    if (wake == NULL || done == NULL || callers == NULL || wakers == NULL || woken == NULL) {
         return ESP_ERR_NO_MEM;
     }
     esp_err_t err = aka_hp_commands_init();

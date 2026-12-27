@@ -28,6 +28,21 @@ picks the gain from it.
   takes preamp attenuation away, the volume is lowered to the safe start level
   first.
 
+## Waking from power saving
+
+After 30 s paused the DAC is powered down. With headphones in it stays in a
+standby in which it only watches the jack (about 0.6 mW by the datasheet);
+without them its supply is switched off.
+
+- Headphones left in: sound starts as fast as ever, at the same gain and volume.
+- Headphones pulled out meanwhile, changed, or put in while the DAC was off:
+  they are measured before the first sound, which takes about 2.5 s, and start
+  at the safe level.
+- A jack left empty: playback starts, gain `low`.
+
+Nothing that has started is interrupted by a wake. `gain` is `low` if the check
+fails.
+
 ## Profiles file
 
 `/sdcard/.aka/profiles.json`:

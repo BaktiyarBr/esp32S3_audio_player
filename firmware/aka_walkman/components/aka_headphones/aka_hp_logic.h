@@ -11,6 +11,8 @@
 #define AKA_HP_POLL_MS 250
 #define AKA_HP_STABLE_MS 1000   // present without a break before a measurement
 #define AKA_HP_UNKNOWN_MS 750   // neither plugged nor unplugged for this long: out
+#define AKA_HP_DETECT_MS 1500   // after a power-up, to say which of the two
+#define AKA_HP_DETECT_STEP_MS 20
 
 typedef enum {
     AKA_HP_OUT,      // nothing plugged in
@@ -37,6 +39,12 @@ typedef struct {
 aka_hp_logic_t aka_hp_logic_start(void);
 // Every AKA_HP_POLL_MS, and once after each DAC power-up.
 void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms);
+// The DAC was powered down while idle and is coming back, before anything is
+// heard. `same_plug`: the DAC has watched the jack all along and saw nothing
+// come out. Never pauses or resumes.
+void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms);
+// A wake went on without aka_hp_logic_wake(): nothing is measured over sound.
+void aka_hp_logic_wake_missed(aka_hp_logic_t *hp);
 // `hp measure`: measures again now. false: nothing plugged in, or not settled.
 bool aka_hp_logic_measure(aka_hp_logic_t *hp, uint32_t now_ms);
 // The `gain` or `gain_auto` setting has changed.
