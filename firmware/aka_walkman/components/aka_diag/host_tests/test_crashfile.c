@@ -23,7 +23,13 @@ static const aka_diag_crash_t CRASH = {
 
 static void remove_all(void)
 {
-    (void)aka_diag_crash_clear(DIR_NAME);
+    uint32_t numbers[16];
+    const size_t count = aka_diag_crash_numbers(DIR_NAME, numbers, 16);
+    for (size_t i = 0; i < count; i++) {
+        char path[64];
+        aka_diag_crash_path(DIR_NAME, numbers[i], path, sizeof(path));
+        (void)remove(path);
+    }
     (void)rmdir(DIR_NAME);
 }
 

@@ -65,13 +65,16 @@ typedef struct {
 static QueueHandle_t queue;
 static StaticSemaphore_t selftest_storage;
 static SemaphoreHandle_t selftest_lock; // one self-test at a time
+static StaticSemaphore_t space_storage;
+static SemaphoreHandle_t space_lock; // one reading of the free space at a time
 static portMUX_TYPE shared = portMUX_INITIALIZER_UNLOCKED;
 static void (*watcher)(void);     // guarded by `shared`
 static aka_diag_sysinfo_t latest; // and these two
 static bool have_latest;
 
-__attribute__((constructor)) static void create_lock(void)
+__attribute__((constructor)) static void create_locks(void)
 {
+    space_lock = xSemaphoreCreateMutexStatic(&space_storage);
     selftest_lock = xSemaphoreCreateMutexStatic(&selftest_storage);
 }
 
@@ -189,11 +192,17 @@ static int32_t sd_free_mb(void)
 {
     uint64_t total = 0;
     uint64_t free_bytes = 0;
-    if (!aka_sd_is_mounted() ||
-        esp_vfs_fat_info(AKA_SD_MOUNT_POINT, &total, &free_bytes) != ESP_OK) {
+    if (!aka_sd_is_mounted()) {
         return AKA_DIAG_UNKNOWN;
     }
-    return (int32_t)(free_bytes / BYTES_PER_MB);
+    // The first reading of a FAT32 card without a stored count walks the whole
+    // table with the volume locked: the player waits for it, and is not stuck.
+    xSemaphoreTake(space_lock, portMAX_DELAY);
+    aka_diag_wdt_allow_long(true);
+    const esp_err_t err = esp_vfs_fat_info(AKA_SD_MOUNT_POINT, &total, &free_bytes);
+    aka_diag_wdt_allow_long(false);
+    xSemaphoreGive(space_lock);
+    return err == ESP_OK ? (int32_t)(free_bytes / BYTES_PER_MB) : AKA_DIAG_UNKNOWN;
 }
 
 static void fill_codec(aka_diag_sysinfo_t *out)

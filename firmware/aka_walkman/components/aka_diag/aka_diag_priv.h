@@ -118,19 +118,28 @@ uint32_t aka_diag_crash_save(const char *dir, const aka_diag_crash_t *crash);
 size_t aka_diag_crash_numbers(const char *dir, uint32_t *out, size_t max);
 // The reason line of a crash file; "?" if it cannot be read.
 void aka_diag_crash_reason(const char *dir, uint32_t number, char *out, size_t size);
-// Deletes all crash files. Returns how many.
-size_t aka_diag_crash_clear(const char *dir);
 void aka_diag_crash_path(const char *dir, uint32_t number, char *out, size_t size);
 
 // ---------------- what is kept over a reset (aka_diag_record.c) ----------------
 
-#define AKA_DIAG_RECORD_MAGIC 0xAD1A6001u
+#define AKA_DIAG_RECORD_MAGIC 0xAD1A6002u
+#define AKA_DIAG_TASK_BYTES 16
+
+// What the watchdog knows of the task that stalled. The core dump of a restart
+// that the watchdog's interrupt asked for does not show that task.
+typedef struct {
+    char task[AKA_DIAG_TASK_BYTES]; // empty: the watchdog did not fire
+    bool in_dump; // it was made to crash itself: the dump's backtrace is its own
+    uint32_t depth;
+    uint32_t backtrace[AKA_DIAG_BT_MAX];
+} aka_diag_stall_t;
 
 typedef struct {
     uint32_t magic; // AKA_DIAG_RECORD_MAGIC if the rest holds something
     uint32_t uptime_s;
     char fw[32];
     char elf[20];
+    aka_diag_stall_t stall;
 } aka_diag_record_t;
 
 typedef struct {
@@ -142,6 +151,10 @@ typedef struct {
 // a panic or a watchdog reset. `now` describes the run that starts.
 aka_diag_records_t aka_diag_records_boot(aka_diag_records_t before, bool have_dump,
                                          bool after_crash, const aka_diag_record_t *now);
+
+// Puts the stalled task's name, and its backtrace if the dump has not got it,
+// over what the core dump says.
+void aka_diag_crash_apply_stall(aka_diag_crash_t *crash, const aka_diag_stall_t *stall);
 
 // ---------------- system information (aka_diag_sysinfo.c) ----------------
 
@@ -160,11 +173,13 @@ void aka_diag_port_sysinfo(aka_diag_sysinfo_t *out);
 typedef struct {
     const char *name;
     bool watched;
+    bool running;     // on one of the cores right now
     uint32_t beat_ms; // the last sign of life
 } aka_diag_beat_t;
 
-// Which watched task has been silent for the watchdog time, the longest first;
-// NULL if none has (the watchdog fired for something else).
+// Which watched task has been silent for the watchdog time; NULL if none has
+// (the watchdog fired for something else). One that is running comes first: it
+// is the one that keeps the others from running. Else the longest silent.
 const char *aka_diag_wdt_culprit(const aka_diag_beat_t *beats, size_t count, uint32_t now_ms,
                                  uint32_t timeout_ms);
 
@@ -182,4 +197,11 @@ void aka_diag_coredump_boot(void);
 // There is a core dump that no file has been written for.
 bool aka_diag_coredump_pending(void);
 // Writes the pending core dump's summary to a crash file and erases the dump.
+// ESP_OK once the file is written.
 esp_err_t aka_diag_coredump_save(const char *dir);
+// Where the watchdog notes the stalled task, kept over the restart.
+aka_diag_stall_t *aka_diag_coredump_stall(void);
+
+// While `on`, the watchdog waits much longer: for one long wait that is no
+// stall. The calls do not nest. (aka_diag_wdt.c)
+void aka_diag_wdt_allow_long(bool on);

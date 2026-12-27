@@ -13,7 +13,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-#define CRASH_USAGE "usage: crash list|test|hang|clear"
+#define CRASH_USAGE "usage: crash list|test|hang"
 #else
 #define CRASH_USAGE "usage: crash list"
 #endif
@@ -98,10 +98,6 @@ static esp_err_t run_test_command(const char *name)
         printf("crash: blocking the ui task\n");
         return aka_ui_show("crashhang");
     }
-    if (strcmp(name, "clear") == 0) {
-        printf("crash: removed=%u\n", (unsigned)aka_diag_crash_clear(AKA_DIAG_CRASH_DIR));
-        return ESP_OK;
-    }
     return aka_console_fail(CRASH_USAGE);
 }
 
@@ -126,7 +122,7 @@ static esp_err_t cmd_crash(int argc, char **argv)
 AKA_CONSOLE_CMD(selftest, "check the card, DAC, battery, display and PSRAM", cmd_selftest);
 AKA_CONSOLE_CMD(sysinfo, "firmware, card, battery, chip and DAC information", cmd_sysinfo);
 #if CONFIG_AKA_CRASH_TEST
-AKA_CONSOLE_CMD(crash, "crash list|test|hang|clear: crash files and test crashes", cmd_crash);
+AKA_CONSOLE_CMD(crash, "crash list|test|hang: crash files and test crashes", cmd_crash);
 #else
 AKA_CONSOLE_CMD(crash, "crash list: the crash files on the card", cmd_crash);
 #endif

@@ -4,8 +4,7 @@ menu "aka_diag"
         bool "Commands that crash and hang the player on purpose"
         default n
         help
-            Adds `crash test` (reads NULL), `crash hang` (blocks the UI task,
-            for the task watchdog) and `crash clear` (deletes the crash files)
-            to the console. For testing only.
+            Adds `crash test` (reads NULL) and `crash hang` (blocks the UI
+            task, for the task watchdog) to the console. For testing only.
 
 endmenu

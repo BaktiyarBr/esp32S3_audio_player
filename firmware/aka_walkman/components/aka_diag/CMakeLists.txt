@@ -13,8 +13,8 @@ idf_component_register(SRCS
     INCLUDE_DIRS include
     REQUIRES esp_common
     PRIV_REQUIRES aka_audio aka_console aka_core aka_cs43131 aka_lcd aka_player aka_power
-        aka_screen_extra aka_sd aka_ui espcoredump esp_app_format esp_event esp_mm
-        esp_psram esp_system esp_timer fatfs sdmmc spi_flash)
+        aka_screen_extra aka_sd aka_ui espcoredump esp_app_format esp_event esp_hw_support
+        esp_mm esp_psram esp_system esp_timer fatfs sdmmc spi_flash xtensa)
 
 # The watchdog's signs of life, the display's result and the fault event that the
 # screens must not see come from other components' calls (aka_diag_wdt.c,

@@ -167,6 +167,66 @@ static void test_no_task_of_ours_is_silent(void)
     TEST_ASSERT_NULL(aka_diag_wdt_culprit(beats, 3, 20000, 10000));
 }
 
+static void test_a_running_task_comes_before_the_ones_it_starves(void)
+{
+    // The feed spins on its core; the player, silent for longer, cannot run.
+    const aka_diag_beat_t beats[] = {
+        {.name = "audio_feed", .watched = true, .running = true, .beat_ms = 9500},
+        {.name = "player", .watched = true, .beat_ms = 9000},
+        {.name = "ui", .watched = true, .running = true, .beat_ms = 19900},
+    };
+    TEST_ASSERT_EQUAL_STRING("audio_feed", aka_diag_wdt_culprit(beats, 3, 20000, 10000));
+}
+
+static aka_diag_crash_t crash_of_the_interrupt(void)
+{
+    return (aka_diag_crash_t){.reason = "wdt: task=ui",
+                              .task = "IDLE0",
+                              .pc = 0x1111,
+                              .has_vaddr = true,
+                              .backtrace = {0x1111, 0x2222},
+                              .depth = 2,
+                              .corrupted = true};
+}
+
+static void test_a_stalled_task_replaces_the_interrupted_one(void)
+{
+    aka_diag_crash_t crash = crash_of_the_interrupt();
+    const aka_diag_stall_t stall = {.task = "ui", .depth = 1, .backtrace = {0x3333}};
+    aka_diag_crash_apply_stall(&crash, &stall);
+    TEST_ASSERT_EQUAL_STRING("wdt: task=ui", crash.reason);
+    TEST_ASSERT_EQUAL_STRING("ui", crash.task);
+    TEST_ASSERT_EQUAL_UINT32(0x3333, crash.pc);
+    TEST_ASSERT_EQUAL_UINT32(1, crash.depth);
+    TEST_ASSERT_EQUAL_UINT32(0x3333, crash.backtrace[0]);
+    TEST_ASSERT_FALSE(crash.has_vaddr);
+    TEST_ASSERT_FALSE(crash.corrupted);
+}
+
+static void test_a_task_that_crashed_itself_keeps_the_dumps_backtrace(void)
+{
+    aka_diag_crash_t crash = crash_of_the_interrupt();
+    const aka_diag_stall_t stall = {.task = "audio_feed", .in_dump = true};
+    aka_diag_crash_apply_stall(&crash, &stall);
+    TEST_ASSERT_EQUAL_STRING("wdt: task=audio_feed", crash.reason);
+    TEST_ASSERT_EQUAL_UINT32(0x1111, crash.pc);
+    TEST_ASSERT_EQUAL_UINT32(2, crash.depth);
+}
+
+static void test_no_stall_changes_nothing_and_noise_is_bounded(void)
+{
+    aka_diag_crash_t crash = crash_of_the_interrupt();
+    const aka_diag_stall_t none = {0};
+    aka_diag_crash_apply_stall(&crash, &none);
+    TEST_ASSERT_EQUAL_STRING("IDLE0", crash.task);
+
+    aka_diag_stall_t noise = {.depth = 1000};
+    memset(noise.task, 'x', sizeof(noise.task)); // no terminator
+    aka_diag_crash_apply_stall(&crash, &noise);
+    TEST_ASSERT_EQUAL_size_t(AKA_DIAG_TASK_BYTES, strlen(crash.task));
+    TEST_ASSERT_EQUAL_UINT32(AKA_DIAG_BT_MAX, crash.depth);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -178,5 +238,9 @@ int main(void)
     RUN_TEST(test_records_after_a_power_cut_are_empty);
     RUN_TEST(test_the_silent_task_is_named);
     RUN_TEST(test_no_task_of_ours_is_silent);
+    RUN_TEST(test_a_running_task_comes_before_the_ones_it_starves);
+    RUN_TEST(test_a_stalled_task_replaces_the_interrupted_one);
+    RUN_TEST(test_a_task_that_crashed_itself_keeps_the_dumps_backtrace);
+    RUN_TEST(test_no_stall_changes_nothing_and_noise_is_bounded);
     return UNITY_END();
 }

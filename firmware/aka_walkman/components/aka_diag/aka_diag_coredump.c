@@ -68,6 +68,11 @@ void aka_diag_coredump_boot(void)
     }
 }
 
+aka_diag_stall_t *aka_diag_coredump_stall(void)
+{
+    return &records.current.stall;
+}
+
 bool aka_diag_coredump_pending(void)
 {
     return have_dump();
@@ -136,6 +141,9 @@ esp_err_t aka_diag_coredump_save(const char *dir)
             snprintf(crash->fw, sizeof(crash->fw), "unknown");
             crash->uptime_s = AKA_DIAG_UPTIME_UNKNOWN;
         }
+        if (records.crashed.magic == AKA_DIAG_RECORD_MAGIC) {
+            aka_diag_crash_apply_stall(crash, &records.crashed.stall);
+        }
         number = aka_diag_crash_save(dir, crash);
         err = number != 0 ? ESP_OK : ESP_FAIL;
     }
@@ -143,9 +151,11 @@ esp_err_t aka_diag_coredump_save(const char *dir)
         char path[64];
         aka_diag_crash_path(dir, number, path, sizeof(path));
         ESP_LOGW(TAG, "saved %s reason=%s", path, crash->reason);
-        err = esp_core_dump_image_erase();
-        if (err != ESP_OK) {
-            ESP_LOGE(TAG, "erase rc=%s", esp_err_to_name(err));
+        // A dump that stays is written once more after the next boot, not
+        // again and again now.
+        const esp_err_t erased = esp_core_dump_image_erase();
+        if (erased != ESP_OK) {
+            ESP_LOGE(TAG, "erase rc=%s", esp_err_to_name(erased));
         }
     }
     free(crash);

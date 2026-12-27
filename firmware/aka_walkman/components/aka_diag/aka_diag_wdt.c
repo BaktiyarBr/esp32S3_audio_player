@@ -13,15 +13,22 @@
 #include "../aka_player/aka_player_port.h"
 #include "../aka_player/aka_player_priv.h"
 #include "aka_diag_priv.h"
+#include "esp_cpu_utils.h"
+#include "esp_debug_helpers.h"
 #include "esp_log.h"
+#include "esp_memory_utils.h"
+#include "esp_private/crosscore_int.h"
 #include "esp_system.h"
 #include "esp_task_wdt.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/freertos_debug.h"
 #include "freertos/task.h"
 #include "sdkconfig.h"
 #include "sdmmc_cmd.h"
+#include "xtensa_context.h"
 
 #define TIMEOUT_MS (CONFIG_ESP_TASK_WDT_TIMEOUT_S * 1000)
+#define LONG_TIMEOUT_MS 60000
 // The player sleeps for at most some milliseconds while it has work.
 #define PLAYER_LONG_SLEEP_MS 5000
 #define ABORT_BYTES 40
@@ -161,7 +168,94 @@ esp_err_t __wrap_sdmmc_read_sectors(sdmmc_card_t *card, void *dst, size_t start,
     return err;
 }
 
+// ---- one long wait ----
+
+void aka_diag_wdt_allow_long(bool on)
+{
+    // As the watchdog is set up at boot, but for the time.
+    esp_task_wdt_config_t config = {.timeout_ms = on ? LONG_TIMEOUT_MS : TIMEOUT_MS};
+#if CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0
+    config.idle_core_mask |= 1u << 0;
+#endif
+#if CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1
+    config.idle_core_mask |= 1u << 1;
+#endif
+#if CONFIG_ESP_TASK_WDT_PANIC
+    config.trigger_panic = true;
+#endif
+    const esp_err_t err = esp_task_wdt_reconfigure(&config);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "reconfigure rc=%s", esp_err_to_name(err));
+    }
+}
+
 // ---- the stall ----
+
+// The return addresses of a task that is not running on the other core, from
+// the frame its context was saved in. Returns how many.
+static uint32_t backtrace_of(TaskHandle_t task, uint32_t *out, uint32_t max)
+{
+    TaskSnapshot_t snapshot = {0};
+    if (vTaskGetSnapshot(task, &snapshot) != pdTRUE) {
+        return 0;
+    }
+    const uint32_t saved = (uint32_t)snapshot.pxTopOfStack;
+    if (!esp_stack_ptr_is_sane(saved)) {
+        return 0;
+    }
+    const XtExcFrame *interrupted = (const XtExcFrame *)saved;
+    esp_backtrace_frame_t frame;
+    if (interrupted->exit != 0) {
+        frame = (esp_backtrace_frame_t){
+            .pc = interrupted->pc, .sp = interrupted->a1, .next_pc = interrupted->a0};
+    } else {
+        // It gave up the core by itself. The registers of the function that
+        // did were spilled just below the saved frame.
+        const uint32_t *below = (const uint32_t *)saved;
+        frame = (esp_backtrace_frame_t){.pc = ((const XtSolFrame *)saved)->pc,
+                                        .sp = below[-3],
+                                        .next_pc = below[-4]};
+    }
+    uint32_t depth = 0;
+    out[depth++] = esp_cpu_process_stack_pc(frame.pc);
+    while (depth < max && frame.next_pc != 0 && esp_stack_ptr_is_sane(frame.sp)) {
+        const bool sane = esp_backtrace_get_next_frame(&frame);
+        out[depth++] = esp_cpu_process_stack_pc(frame.pc);
+        if (!sane) {
+            break;
+        }
+    }
+    return depth;
+}
+
+// Notes the task in RTC memory and restarts with a core dump.
+static void __attribute__((noreturn)) stop_for(watch_t which)
+{
+    ESP_DRAM_LOGE(TAG, "task=%s", watches[which].name);
+    const int other = !xPortGetCoreID();
+    const bool on_other = xTaskGetCurrentTaskHandleForCore(other) == watches[which].task;
+    aka_diag_stall_t *stall = aka_diag_coredump_stall();
+    strlcpy(stall->task, watches[which].name, sizeof(stall->task));
+    stall->in_dump = on_other;
+    stall->depth = 0;
+    if (on_other) {
+        // Its registers are in that core only: it has to crash there.
+        esp_crosscore_int_send_twdt_abort(other);
+        for (;;) {
+        }
+    }
+    stall->depth = backtrace_of(watches[which].task, stall->backtrace, AKA_DIAG_BT_MAX);
+    static char reason[ABORT_BYTES]; // the core dump keeps it
+    strlcpy(reason, "wdt: task=", sizeof(reason));
+    strlcat(reason, watches[which].name, sizeof(reason));
+    esp_system_abort(reason);
+}
+
+static bool is_running(TaskHandle_t task)
+{
+    return task == xTaskGetCurrentTaskHandleForCore(0) ||
+           task == xTaskGetCurrentTaskHandleForCore(1);
+}
 
 // Called by the watchdog interrupt for any entry that is late, the idle tasks
 // included: only the three tasks here lead to a restart.
@@ -169,17 +263,16 @@ void esp_task_wdt_isr_user_handler(void)
 {
     aka_diag_beat_t beats[WATCH_COUNT];
     for (watch_t i = 0; i < WATCH_COUNT; i++) {
-        beats[i] = (aka_diag_beat_t){
-            .name = watches[i].name, .watched = watches[i].watched, .beat_ms = watches[i].beat_ms};
+        beats[i] = (aka_diag_beat_t){.name = watches[i].name,
+                                     .watched = watches[i].watched,
+                                     .running = watches[i].watched && is_running(watches[i].task),
+                                     .beat_ms = watches[i].beat_ms};
     }
     const uint32_t now = (uint32_t)pdTICKS_TO_MS(xTaskGetTickCountFromISR());
     const char *name = aka_diag_wdt_culprit(beats, WATCH_COUNT, now, TIMEOUT_MS);
-    if (name == NULL) {
-        return;
+    for (watch_t i = 0; name != NULL && i < WATCH_COUNT; i++) {
+        if (watches[i].name == name) {
+            stop_for(i);
+        }
     }
-    static char reason[ABORT_BYTES]; // the core dump keeps it
-    strlcpy(reason, "wdt: task=", sizeof(reason));
-    strlcat(reason, name, sizeof(reason));
-    ESP_DRAM_LOGE(TAG, "task=%s", name);
-    esp_system_abort(reason);
 }

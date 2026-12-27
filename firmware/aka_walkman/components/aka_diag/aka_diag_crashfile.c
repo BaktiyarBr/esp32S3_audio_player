@@ -216,13 +216,3 @@ void aka_diag_crash_reason(const char *dir, uint32_t number, char *out, size_t s
     }
     fclose(file);
 }
-
-size_t aka_diag_crash_clear(const char *dir)
-{
-    uint32_t numbers[LISTED_MAX];
-    const size_t count = aka_diag_crash_numbers(dir, numbers, LISTED_MAX);
-    for (size_t i = 0; i < count; i++) {
-        remove_file(dir, numbers[i]);
-    }
-    return count;
-}
