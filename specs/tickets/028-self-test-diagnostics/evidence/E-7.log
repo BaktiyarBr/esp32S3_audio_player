@@ -1,0 +1,46 @@
+$ ctest --test-dir $TMPDIR/host-build -V -R aka_diag.test_selftest
+40: firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:183:test_all_good:PASS
+40: firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:184:test_no_battery_is_not_a_failure:PASS
+40: firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:185:test_no_card:PASS
+40: firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:186:test_foreign_card:PASS
+40: firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:187:test_dac_failures:PASS
+40: firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:188:test_display_and_psram:PASS
+40: firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:189:test_first_failure_names_the_screen:PASS
+40: firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:190:test_short_buffer_is_terminated:PASS
+40: firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:191:test_walking_bit:PASS
+40: 9 Tests 0 Failures 0 Ignored 
+40: OK
+The following tests passed:
+100% tests passed out of 1
+exit=0
+
+# fake gauge and asserts in firmware/aka_walkman/components/aka_diag/host_tests/test_selftest.c:
+28:static esp_err_t fake_gauge(void *context, uint8_t reg, uint8_t bytes[2])
+29-{
+30-    (void)context;
+31-    if (!hw.gauge_answers) {
+32-        return ESP_ERR_TIMEOUT;
+33-    }
+34-    const uint16_t value = reg == 0x02 ? 49920 : reg == 0x04 ? 80 * 256 : 0;
+35-    bytes[0] = (uint8_t)(value >> 8);
+36-    bytes[1] = (uint8_t)value;
+89:static void test_no_battery_is_not_a_failure(void)
+90-{
+91-    hw.gauge_answers = false;
+92-    assert_line("sd=ok dac=ok gauge=n/a charger=n/a lcd=ok psram=ok", NULL);
+93-}
+70:static void assert_line(const char *expected, const char *code)
+71-{
+72-    const aka_diag_report_t report = aka_diag_selftest_run();
+73-    char line[AKA_DIAG_LINE_BYTES];
+74-    aka_diag_selftest_format(&report, line, sizeof(line));
+75-    TEST_ASSERT_EQUAL_STRING(expected, line);
+76-    if (code == NULL) {
+77-        TEST_ASSERT_NULL(aka_diag_selftest_code(&report));
+78-    } else {
+79-        TEST_ASSERT_EQUAL_STRING(code, aka_diag_selftest_code(&report));
+80-    }
+81-}
+82-
+83-static void test_all_good(void)
+RESULT: PASS - gauge with no ACK gives gauge=n/a (charger=n/a) and no failure code

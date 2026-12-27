@@ -1,0 +1,15 @@
+$ HWLOG_LOCK_TIMEOUT=1200 firmware/aka_walkman/tools/hwlog.sh -f 24 "vol 20" "selftest" "sysinfo" "ui show sysinfo" "@wait 3" "lcd dump" "ls /sdcard/.aka" "crash list" "ui back"   (exit 0; one call shared by E-1, E-3, R-2; normal build, # CONFIG_AKA_CRASH_TEST is not set)
+
+# boot-time self-test and boot ok (log timestamps in ms):
+I (1726) aka_walkman: fw=4c7ac59 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1726) aka_walkman: boot ok
+I (2161) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+I (2914) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+
+# boot-time selftest (2161) is 435 ms after boot ok (1726); the (2914) line is the typed "selftest" command
+aka> selftest
+I (2818) ui: screen=now
+I (2914) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+OK
+aka> sysinfo
+RESULT: PASS - selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
