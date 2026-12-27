@@ -1,0 +1,21 @@
+// The notice on the screen, "phone_alert", and the main menu's "phone".
+#pragma once
+
+#define AKA_PHONE_ALERT_MS 5000
+#define AKA_PHONE_ALERT_APP_BYTES 48
+#define AKA_PHONE_ALERT_HEADING_BYTES 96
+#define AKA_PHONE_ALERT_BODY_BYTES 192
+
+// Shows a notice for AKA_PHONE_ALERT_MS over what is on the screen; a newer one
+// takes its place and the time starts again. `app` and `body` may be "". Any
+// task.
+void aka_phone_alert_show(const char *app, const char *heading, const char *body);
+// The time is up. Any task.
+void aka_phone_alert_expired(void);
+
+// ---- the port (aka_phone.c, faked by the host tests) ----
+
+void aka_phone_alert_port_lock(void);
+void aka_phone_alert_port_unlock(void);
+// (Re)starts the time after which aka_phone_alert_expired() is called.
+void aka_phone_alert_port_start(unsigned ms);
