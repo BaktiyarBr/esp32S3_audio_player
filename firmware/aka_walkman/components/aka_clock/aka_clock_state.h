@@ -79,6 +79,7 @@ typedef struct {
     uint64_t restore_ms;
     int restore_expect; // only if it is still this
     int restore_to;
+    bool restore_when_quiet; // not while something still plays
     bool power_off; // the sleep timer's, after the restore
     uint64_t power_off_ms;
 
@@ -92,6 +93,8 @@ extern aka_clock_state_t aka_clock_state;
 void aka_clock_restore_later(int volume, uint32_t after_ms);
 // Puts it back now, if that was still to come. Returns the volume in force.
 int aka_clock_restore_now(void);
+int aka_clock_restore_take(void);
+void aka_clock_sleep_give_way(void);
 
 // aka_clock_ring.c
 void aka_clock_ring_fire(const aka_clock_alarm_t *alarm);

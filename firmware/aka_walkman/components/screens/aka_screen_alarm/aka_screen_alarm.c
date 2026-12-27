@@ -320,6 +320,13 @@ static bool on_event(const aka_event_key_t *key)
     if (on_back(key)) {
         return true;
     }
+    // The way to stop a snoozed alarm once its own screen has been left.
+    if (open_slot < 0 && key->key == AKA_KEY_ENC && key->action == AKA_KEY_LONG &&
+        aka_clock_status().ring == AKA_CLOCK_RING_SNOOZED) {
+        aka_clock_stop();
+        (void)aka_ui_toast("Alarm stopped");
+        return true;
+    }
     const int steps = aka_list_steps(key);
     const bool push = key->key == AKA_KEY_ENC && key->action == AKA_KEY_PUSH;
     if (steps != 0 && editing) {
@@ -348,6 +355,9 @@ static bool on_event(const aka_event_key_t *key)
 static const char *warning(void)
 {
     const aka_clock_status_t status = aka_clock_status();
+    if (status.ring == AKA_CLOCK_RING_SNOOZED) {
+        return "snooze";
+    }
     if (status.syncing) {
         return "sync";
     }
@@ -374,7 +384,8 @@ static void draw(void)
     aka_ui_header(0, "ALARM", warning());
     list_rows();
     aka_list_draw(list, ROW(1));
-    aka_lcd_text(0, ROW(5), AKA_LCD_FONT_6X8, "needs power on");
+    const bool snoozed = aka_clock_status().ring == AKA_CLOCK_RING_SNOOZED;
+    aka_lcd_text(0, ROW(5), AKA_LCD_FONT_6X8, snoozed ? "hold knob:stop" : "needs power on");
 }
 
 static const aka_screen_ops_t ALARM_OPS = {

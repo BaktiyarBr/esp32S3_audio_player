@@ -98,8 +98,10 @@ int aka_clock_port_start_volume(void); // the safe level after a plug-in
 int aka_clock_port_headphones(void);
 void aka_clock_port_player(aka_clock_player_t *out);
 uint64_t aka_clock_port_frames(void); // put out so far
-void aka_clock_port_pause(void);      // whoever plays
-void aka_clock_port_silence(void);    // ends the player's and the radio's sound
+bool aka_clock_port_pause(void);      // whoever plays; false: it cannot be paused
+// Ends the player's and the radio's sound. `leave`: no other source follows, so
+// radio mode is left too.
+void aka_clock_port_silence(bool leave);
 // Whether that source can be started in the current mode; asks for the switch.
 bool aka_clock_port_ready(const char *source);
 void aka_clock_port_dac_up(void);

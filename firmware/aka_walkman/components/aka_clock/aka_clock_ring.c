@@ -49,7 +49,7 @@ static void begin_attempt(aka_clock_attempt_t attempt, uint64_t now)
     ring()->started = false;
     ring()->heard = false;
     ring()->stage_ms = now;
-    aka_clock_port_silence();
+    aka_clock_port_silence(false);
 }
 
 // The next source down; the tone is tried again and again.
@@ -65,16 +65,22 @@ static void fall_back(const char *why, uint64_t now)
 }
 
 // The start of an alarm and of a snooze's end.
+static bool set_level(int level);
+
 static void ring_again(uint64_t now)
 {
-    ring()->before = aka_clock_restore_now();
+    // Quiet first: what still plays must not get any louder before it stops.
+    ring()->before = aka_clock_restore_take();
     ring()->level = 0;
     ring()->owned = false;
+    (void)set_level(0);
     ring()->target = ring()->alarm.volume;
+    if (ring()->new_plug) { // still the safe level after a snooze
+        const int safe = aka_clock_port_start_volume();
+        ring()->target = ring()->target < safe ? ring()->target : safe;
+    }
     ring()->fading = false;
     ring()->fade_step = 0;
-    ring()->new_plug = false;
-    ring()->plug = AKA_CLOCK_PLUG_UNKNOWN;
     ring()->absent = false;
     begin_attempt(AKA_CLOCK_ATTEMPT_CHOSEN, now);
     aka_clock_port_show_ring(true);
@@ -82,10 +88,11 @@ static void ring_again(uint64_t now)
 
 void aka_clock_ring_fire(const aka_clock_alarm_t *alarm)
 {
-    aka_clock_core_sleep_cancel();
+    aka_clock_sleep_give_way();
     // A snoozed alarm gives way to this one.
     const uint64_t now = aka_clock_port_now_ms();
     *ring() = (aka_clock_ring_state_t){.alarm = *alarm, .fired_ms = now};
+    ring()->plug = AKA_CLOCK_PLUG_UNKNOWN;
     ring()->phase = AKA_CLOCK_RING_STARTING;
     aka_clock_state.awake = true;
     aka_clock_port_hold_awake(true);
@@ -184,6 +191,17 @@ static void fade(uint64_t now)
     ESP_LOGI(TAG, "fade step=%d vol=%d", step, ring()->level);
 }
 
+// The headphone rules pause when the plug comes out and leave it so. A key
+// snoozes an alarm, so nobody chose this pause: the alarm goes on.
+static void restart_if_paused(uint64_t now)
+{
+    aka_clock_player_t player;
+    aka_clock_port_player(&player);
+    if (ring()->phase == AKA_CLOCK_RING_ON && player.state == AKA_CLOCK_PAUSED) {
+        begin_attempt(ring()->attempt, now);
+    }
+}
+
 // Headphones that go in while it rings get no more than the safe level.
 static void watch_plug(uint64_t now)
 {
@@ -207,9 +225,13 @@ static void watch_plug(uint64_t now)
         const int safe = aka_clock_port_start_volume();
         ring()->new_plug = true;
         ring()->target = ring()->target < safe ? ring()->target : safe;
-        if (aka_clock_port_volume() > ring()->target) {
-            (void)aka_clock_port_set_volume(ring()->target);
-            ring()->level = aka_clock_port_volume();
+        // During a snooze the volume is the user's: the cap is for later.
+        if (ring()->phase != AKA_CLOCK_RING_SNOOZED) {
+            if (aka_clock_port_volume() > ring()->target) {
+                (void)aka_clock_port_set_volume(ring()->target);
+                ring()->level = aka_clock_port_volume();
+            }
+            restart_if_paused(now);
         }
         ESP_LOGI(TAG, "headphones in, not above vol=%d", ring()->target);
     }
@@ -228,7 +250,7 @@ static void watch_sound(uint64_t now)
         return;
     }
     if (player.state == AKA_CLOCK_PAUSED) {
-        ring()->sound_ms = now; // somebody paused: their choice
+        ring()->sound_ms = now; // the headphone rules, the console: wait
         return;
     }
     const uint32_t limit = player.state == AKA_CLOCK_STOPPED ? ENDED_MS : STALLED_MS;
@@ -255,6 +277,7 @@ void aka_clock_ring_tick(uint64_t now)
         return;
     }
     if (ring()->phase == AKA_CLOCK_RING_SNOOZED) {
+        watch_plug(now);
         if (now >= ring()->snooze_until_ms) {
             ESP_LOGI(TAG, "snooze over");
             aka_clock_state.awake = true;
@@ -283,7 +306,7 @@ static void quiet(void)
     if (local && ring()->phase == AKA_CLOCK_RING_ON) {
         aka_clock_port_pause(); // the track stays, for a press of play
     } else {
-        aka_clock_port_silence(); // also what was asked for and not yet heard
+        aka_clock_port_silence(true); // also what was asked for and not yet heard
     }
     int cap = ring()->alarm.volume;
     if (ring()->new_plug && ring()->target < cap) {

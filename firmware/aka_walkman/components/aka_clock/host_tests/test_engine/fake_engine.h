@@ -30,6 +30,8 @@ typedef struct {
     int volume_at_start[FAKE_STARTS_MAX];
     int pauses;
     int silences;
+    int leaves; // silences after which nothing else follows
+    bool unpausable;
     int dac_ups;
     bool awake;
     bool wifi;

@@ -77,7 +77,7 @@ static uint8_t queue_items[QUEUE_LENGTH * sizeof(msg_t)];
 static QueueHandle_t queue;
 static esp_pm_lock_handle_t awake_lock;
 static bool awake; // the engine lock's
-static atomic_bool ringing;
+static atomic_bool waiting; // aka_pm must treat the user as expected
 static void (*_Atomic listener)(void);
 
 static portMUX_TYPE shown_mux = portMUX_INITIALIZER_UNLOCKED;
@@ -148,7 +148,7 @@ void aka_clock_port_show_ring(bool on)
     if (!on) {
         return; // the screen leaves by itself: it listens
     }
-    atomic_store(&ringing, true); // lights the display, see the wrap below
+    atomic_store(&waiting, true); // lights the display, see the wrap below
     publish(); // before the screen asks
     const esp_err_t err = aka_ui_show("ringing");
     if (err != ESP_OK) {
@@ -180,7 +180,7 @@ bool __wrap_aka_pm_waiting_for_user(void);
 
 bool __wrap_aka_pm_waiting_for_user(void)
 {
-    return atomic_load(&ringing) || __real_aka_pm_waiting_for_user();
+    return atomic_load(&waiting) || __real_aka_pm_waiting_for_user();
 }
 
 // ---------------- the lock and what is shown ----------------
@@ -209,10 +209,22 @@ static bool publish(void)
     return changed;
 }
 
+// A ringing alarm, and a snoozed one that auto-off would not let come back.
+static bool alarm_waits(void)
+{
+    if (aka_clock_core_ringing()) {
+        return true;
+    }
+    int32_t auto_off_min = 0;
+    return aka_clock_core_status().ring == AKA_CLOCK_RING_SNOOZED &&
+           aka_settings_get_int("autooff", &auto_off_min) == ESP_OK && auto_off_min > 0 &&
+           auto_off_min <= AKA_CLOCK_SNOOZE_MIN;
+}
+
 // Publishes the status, lets go of the engine and tells the listener.
 static void unlock(void)
 {
-    atomic_store(&ringing, aka_clock_core_ringing());
+    atomic_store(&waiting, alarm_waits());
     const bool changed = publish();
     xSemaphoreGive(engine);
     void (*fn)(void) = atomic_load(&listener);
@@ -366,8 +378,7 @@ esp_err_t aka_clock_alarm_set(size_t index, const aka_clock_alarm_t *alarm)
     }
     const esp_err_t err = aka_settings_set_str(ALARM_KEYS[index], record);
     lock();
-    aka_clock_core_changed();
-    aka_clock_core_tick();
+    aka_clock_core_changed(); // the clock task does the rest at its next tick
     unlock();
     return err;
 }

@@ -37,6 +37,17 @@ void aka_clock_core_sleep_cancel(void)
     ESP_LOGI(TAG, "off");
 }
 
+// For an alarm: the timer ends, and the volume of before the fade is owed
+// rather than set, so that nothing gets louder.
+void aka_clock_sleep_give_way(void)
+{
+    if (sleeper()->fading && aka_clock_port_volume() == sleeper()->level) {
+        aka_clock_restore_later(sleeper()->from, RESTORE_MS);
+    }
+    sleeper()->fading = false;
+    aka_clock_core_sleep_cancel();
+}
+
 static void start(aka_clock_sleep_t mode)
 {
     // A new choice starts over: the volume is the one of before the fade.
@@ -95,11 +106,11 @@ static void finish(uint64_t now)
 {
     aka_clock_player_t player;
     aka_clock_port_player(&player);
-    if (player.state == AKA_CLOCK_PLAYING) {
-        aka_clock_port_pause();
-    }
+    const bool paused = player.state != AKA_CLOCK_PLAYING || aka_clock_port_pause();
     if (sleeper()->fading && aka_clock_port_volume() == sleeper()->level) {
         aka_clock_restore_later(sleeper()->from, RESTORE_MS);
+        // What cannot be paused (a computer's sound) stays silent until it ends.
+        aka_clock_state.restore_when_quiet = !paused;
     }
     sleeper()->fading = false;
     sleeper()->mode = AKA_CLOCK_SLEEP_OFF;

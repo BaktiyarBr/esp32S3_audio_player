@@ -55,7 +55,13 @@ esp_err_t aka_clock_sleep_track(void)
 }
 
 void aka_clock_sleep_cancel(void) { fake.cancels++; }
-void aka_clock_stop(void) { fake.stops++; }
+// As the real one: the listener is told before it returns.
+void aka_clock_stop(void)
+{
+    fake.stops++;
+    fake.status.ring = AKA_CLOCK_RING_OFF;
+    aka_screen_alarm_close_ring();
+}
 
 void *aka_screen_alarm_port_alloc(size_t bytes)
 {
@@ -242,10 +248,32 @@ static void test_a_held_knob_stops_a_snooze(void)
 {
     fake.status.ring = AKA_CLOCK_RING_SNOOZED;
     fake.status.snooze_left_s = 540;
+    show("alarm");
     show("ringing");
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_LONG, 0);
     TEST_ASSERT_EQUAL(1, fake.stops);
+    TEST_ASSERT_EQUAL_STRING("alarm", top()); // one screen closed, not two
+}
+
+static void test_the_press_that_snoozes_keeps_the_screen(void)
+{
+    fake.status.ring = AKA_CLOCK_RING_ON;
+    show("ringing");
+    fake_ui_key(AKA_KEY_MX4, AKA_KEY_PRESS, 0);
+    fake.status.ring = AKA_CLOCK_RING_SNOOZED; // the clock task is first
+    fake_ui_key(AKA_KEY_MX4, AKA_KEY_RELEASE, 0);
+    TEST_ASSERT_EQUAL_STRING("ringing", top());
+    back(); // a second press leaves
     TEST_ASSERT_EQUAL_STRING("home", top());
+}
+
+static void test_the_alarm_screen_stops_a_snooze(void)
+{
+    fake.status.ring = AKA_CLOCK_RING_SNOOZED;
+    show("alarm");
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_LONG, 0);
+    TEST_ASSERT_EQUAL(1, fake.stops);
+    TEST_ASSERT_EQUAL_STRING("alarm", top());
 }
 
 static void test_the_ring_screen_leaves_with_the_alarm(void)
@@ -269,6 +297,8 @@ int main(void)
     RUN_TEST(test_choosing_a_time);
     RUN_TEST(test_ringing_takes_every_key);
     RUN_TEST(test_a_held_knob_stops_a_snooze);
+    RUN_TEST(test_the_press_that_snoozes_keeps_the_screen);
+    RUN_TEST(test_the_alarm_screen_stops_a_snooze);
     RUN_TEST(test_the_ring_screen_leaves_with_the_alarm);
     return UNITY_END();
 }

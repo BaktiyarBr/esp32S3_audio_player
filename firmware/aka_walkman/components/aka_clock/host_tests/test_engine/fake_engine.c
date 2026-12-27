@@ -22,6 +22,9 @@ int aka_clock_port_volume(void) { return fake.volume; }
 
 bool aka_clock_port_set_volume(int volume)
 {
+    if (fake.player.state == AKA_CLOCK_PLAYING && volume > fake.loudest) {
+        fake.loudest = volume; // louder on something that sounds
+    }
     fake.volume = volume;
     return true;
 }
@@ -31,17 +34,22 @@ int aka_clock_port_headphones(void) { return fake.plug; }
 void aka_clock_port_player(aka_clock_player_t *out) { *out = fake.player; }
 uint64_t aka_clock_port_frames(void) { return fake.frames; }
 
-void aka_clock_port_pause(void)
+bool aka_clock_port_pause(void)
 {
     fake.pauses++;
+    if (fake.unpausable) {
+        return false;
+    }
     if (fake.player.state == AKA_CLOCK_PLAYING) {
         fake.player.state = AKA_CLOCK_PAUSED;
     }
+    return true;
 }
 
-void aka_clock_port_silence(void)
+void aka_clock_port_silence(bool leave)
 {
     fake.silences++;
+    fake.leaves += leave ? 1 : 0;
     fake.player.state = AKA_CLOCK_STOPPED;
 }
 

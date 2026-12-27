@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "aka_clock_priv.h"
+#include "aka_clock_state.h"
 #include "aka_console.h"
 #include "aka_settings.h"
 
@@ -57,18 +58,20 @@ static void format_when(time_t when, char *out, size_t size)
     }
 }
 
-static void print_alarm(size_t index, const aka_clock_alarm_t *alarm)
+// The console task only.
+AKA_CLOCK_PSRAM static aka_clock_alarm_t alarm;
+
+static void print_alarm(size_t index, const aka_clock_alarm_t *shown)
 {
     char days[AKA_CLOCK_DAYS_TEXT_MAX];
-    aka_clock_format_days(alarm->days, days, sizeof(days));
+    aka_clock_format_days(shown->days, days, sizeof(days));
     printf("alarm: n=%u %s %02u:%02u days=%s vol=%u source=%s\n", (unsigned)index + 1,
-           alarm->on ? "on" : "off", (unsigned)alarm->hour, (unsigned)alarm->minute, days,
-           (unsigned)alarm->volume, alarm->source);
+           shown->on ? "on" : "off", (unsigned)shown->hour, (unsigned)shown->minute, days,
+           (unsigned)shown->volume, shown->source);
 }
 
 static esp_err_t list(void)
 {
-    static aka_clock_alarm_t alarm; // the console task only
     const time_t now = aka_clock_port_time();
     time_t next = 0;
     size_t used = 0;
@@ -96,23 +99,22 @@ static esp_err_t list(void)
 // An empty slot, else one whose alarm is switched off.
 static int free_slot(void)
 {
-    static aka_clock_alarm_t alarm;
+    AKA_CLOCK_PSRAM static aka_clock_alarm_t slot; // `alarm` is being filled
     int off = -1;
     for (size_t i = 0; i < AKA_CLOCK_ALARMS; i++) {
-        if (aka_clock_alarm_get(i, &alarm) != ESP_OK) {
+        if (aka_clock_alarm_get(i, &slot) != ESP_OK) {
             continue;
         }
-        if (!alarm.used) {
+        if (!slot.used) {
             return (int)i;
         }
-        off = !alarm.on && off < 0 ? (int)i : off;
+        off = !slot.on && off < 0 ? (int)i : off;
     }
     return off;
 }
 
 static esp_err_t add(char **argv)
 {
-    static aka_clock_alarm_t alarm;
     alarm = (aka_clock_alarm_t){.used = true, .on = true};
     int volume = 0;
     if (!aka_clock_parse_time(argv[0], &alarm.hour, &alarm.minute)) {
@@ -154,7 +156,6 @@ static esp_err_t add(char **argv)
 
 static esp_err_t off(const char *text)
 {
-    static aka_clock_alarm_t alarm;
     int number = 0;
     if (!aka_clock_parse_number(text, 1, AKA_CLOCK_ALARMS, &number) ||
         aka_clock_alarm_get((size_t)number - 1, &alarm) != ESP_OK || !alarm.used) {

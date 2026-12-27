@@ -28,9 +28,19 @@ void aka_clock_core_reset(void)
 void aka_clock_restore_later(int volume, uint32_t after_ms)
 {
     aka_clock_state.restore = true;
+    aka_clock_state.restore_when_quiet = false;
     aka_clock_state.restore_to = volume;
     aka_clock_state.restore_expect = aka_clock_port_volume();
     aka_clock_state.restore_ms = aka_clock_port_now_ms() + after_ms;
+}
+
+// The volume that is owed, else the one there is; nothing is set.
+int aka_clock_restore_take(void)
+{
+    const int volume = aka_clock_port_volume();
+    const bool owed = aka_clock_state.restore && volume == aka_clock_state.restore_expect;
+    aka_clock_state.restore = false;
+    return owed ? aka_clock_state.restore_to : volume;
 }
 
 int aka_clock_restore_now(void)
@@ -198,7 +208,11 @@ void aka_clock_core_tick(void)
     hold_awake(); // before a source is started
     aka_clock_ring_tick(now_ms);
     aka_clock_sleep_tick(now_ms);
-    if (state->restore && now_ms >= state->restore_ms) {
+    aka_clock_player_t player = {0};
+    if (state->restore && state->restore_when_quiet) {
+        aka_clock_port_player(&player);
+    }
+    if (state->restore && now_ms >= state->restore_ms && player.state != AKA_CLOCK_PLAYING) {
         (void)aka_clock_restore_now();
     }
     check_sync(now, now_ms);

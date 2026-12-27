@@ -435,6 +435,77 @@ static void test_a_clock_set_past_the_time_does_not_ring_late(void)
     TEST_ASSERT_EQUAL(0, fake.starts);
 }
 
+// ---------------- found in review ----------------
+
+static void test_an_alarm_during_a_sleep_fade_is_not_louder_first(void)
+{
+    fake_start(UTC, TUESDAY_0659);
+    fake_alarm(0, "07:00", "daily", TRACK, 30);
+    playing();
+    fake.volume = 80;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_clock_core_sleep_minutes(1));
+    fake_run_ms(45 * SEC); // fading
+    fake.loudest = fake.volume;
+    const int heard = fake.volume;
+    fake_run_ms(30 * SEC);
+    TEST_ASSERT_LESS_OR_EQUAL(heard, fake.loudest);
+    TEST_ASSERT_EQUAL(0, fake.volume_at_start[0]);
+}
+
+static void test_what_cannot_be_paused_stays_silent(void)
+{
+    fake_start(UTC, TUESDAY_0659);
+    playing();
+    fake.unpausable = true; // a computer's sound
+    fake.volume = 80;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_clock_core_sleep_minutes(1));
+    fake_run_ms(5 * MIN);
+    TEST_ASSERT_EQUAL(0, fake.volume);
+    fake.player.state = AKA_CLOCK_STOPPED;
+    fake_run_ms(2 * SEC);
+    TEST_ASSERT_EQUAL(80, fake.volume);
+}
+
+static void test_headphones_that_go_in_during_a_snooze(void)
+{
+    fake_start(UTC, TUESDAY_0659);
+    fake.plug = 0;
+    fake_alarm(0, "07:00", "daily", TRACK, 80);
+    fake_run_ms(2 * MIN);
+    fake_key(AKA_KEY_ENC, AKA_KEY_PUSH);
+    fake_run_ms(MIN);
+    fake.plug = 1;
+    fake_run_ms(10 * MIN);
+    TEST_ASSERT_EQUAL(AKA_CLOCK_RING_ON, ring());
+    TEST_ASSERT_EQUAL(30, fake.volume);
+}
+
+static void test_a_plug_that_comes_back_goes_on(void)
+{
+    fake_start(UTC, TUESDAY_0659);
+    fake_alarm(0, "07:00", "daily", TRACK, 80);
+    fake_run_ms(2 * MIN + 30 * SEC);
+    fake.plug = 0;
+    fake.player.state = AKA_CLOCK_PAUSED; // the headphone rules
+    fake_run_ms(MIN);
+    TEST_ASSERT_EQUAL(1, fake.starts);
+    fake.plug = 1;
+    fake_run_ms(5 * SEC);
+    TEST_ASSERT_EQUAL(2, fake.starts);
+    TEST_ASSERT_EQUAL(30, fake.volume_at_start[1]);
+}
+
+static void test_radio_mode_is_left_at_the_end_only(void)
+{
+    fake_start(UTC, TUESDAY_0659);
+    fake.silent = "radio:";
+    fake_alarm(0, "07:00", "daily", "radio:News", 30);
+    fake_run_ms(MIN + 45 * SEC);
+    TEST_ASSERT_EQUAL(0, fake.leaves);
+    fake_key(AKA_KEY_ENC, AKA_KEY_PUSH);
+    TEST_ASSERT_EQUAL(AKA_CLOCK_RING_SNOOZED, ring());
+}
+
 // ---------------- daylight saving (E-8) ----------------
 
 static void across(const char *before, const char *first, const char *second)
@@ -502,6 +573,11 @@ int main(void)
     RUN_TEST(test_fetches_the_time_once_a_day);
     RUN_TEST(test_without_a_clock_nothing_fires);
     RUN_TEST(test_a_clock_set_past_the_time_does_not_ring_late);
+    RUN_TEST(test_an_alarm_during_a_sleep_fade_is_not_louder_first);
+    RUN_TEST(test_what_cannot_be_paused_stays_silent);
+    RUN_TEST(test_headphones_that_go_in_during_a_snooze);
+    RUN_TEST(test_a_plug_that_comes_back_goes_on);
+    RUN_TEST(test_radio_mode_is_left_at_the_end_only);
     RUN_TEST(test_local_seven_across_the_spring_change);
     RUN_TEST(test_local_seven_across_the_autumn_change);
     RUN_TEST(test_a_skipped_time_fires_once);

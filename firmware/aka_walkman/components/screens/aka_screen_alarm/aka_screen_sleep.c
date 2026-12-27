@@ -31,6 +31,7 @@ static const char *items[ITEMS] = {"Off",    "5 min",  "15 min",  "30 min",     
                                    "60 min", "90 min", "120 min", "End of track", "Power off: no"};
 static aka_list_t list;
 static bool ring_visible;
+static bool back_is_the_alarms; // the UI task only
 static bool loaded;
 
 // The menu reads it where it is; its last byte stays 0.
@@ -153,6 +154,7 @@ void aka_screen_alarm_close_ring(void)
 static void ring_enter(void)
 {
     ring_visible = true;
+    back_is_the_alarms = false;
     aka_screen_alarm_close_ring();
 }
 
@@ -164,14 +166,24 @@ static void ring_leave(void)
 static bool ring_event(const aka_event_key_t *key)
 {
     const aka_clock_ring_t ring = aka_clock_status().ring;
+    // A press of MX4 that began while it rang snoozes, and closes nothing: the
+    // clock has already snoozed by the time its release arrives here.
+    if (key->key == AKA_KEY_MX4) {
+        const bool alarms = back_is_the_alarms;
+        if (key->action == AKA_KEY_PRESS) {
+            back_is_the_alarms = ring == AKA_CLOCK_RING_STARTING || ring == AKA_CLOCK_RING_ON;
+        } else if (key->action == AKA_KEY_RELEASE && alarms) {
+            back_is_the_alarms = false;
+            return true;
+        }
+    }
     if (ring == AKA_CLOCK_RING_STARTING || ring == AKA_CLOCK_RING_ON) {
         return true; // every key is the alarm's
     }
     if (ring == AKA_CLOCK_RING_SNOOZED && key->key == AKA_KEY_ENC) {
         if (key->action == AKA_KEY_LONG) {
-            aka_clock_stop();
+            aka_clock_stop(); // its listener closes this screen
             (void)aka_ui_toast("Alarm stopped");
-            (void)aka_ui_pop();
         }
         return true;
     }

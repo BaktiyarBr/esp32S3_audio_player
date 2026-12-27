@@ -90,10 +90,10 @@ uint64_t aka_clock_port_frames(void)
     return aka_audio_stats(&stats) == ESP_OK ? stats.frames_out : 0;
 }
 
-void aka_clock_port_pause(void)
+bool aka_clock_port_pause(void)
 {
     if (!session_read()) {
-        return;
+        return false;
     }
     esp_err_t err = ESP_OK;
     if (strcmp(session.source, LOCAL_SOURCE) == 0) {
@@ -104,6 +104,7 @@ void aka_clock_port_pause(void)
     if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
         ESP_LOGW(TAG, "pause rc=%s", esp_err_to_name(err));
     }
+    return err == ESP_OK || err == ESP_ERR_INVALID_STATE; // the latter: not playing
 }
 
 static void request_local(void)
@@ -114,15 +115,22 @@ static void request_local(void)
     }
 }
 
-void aka_clock_port_silence(void)
+void aka_clock_port_silence(bool leave)
 {
 #if CONFIG_AKA_STREAM
-    // Also a station that was asked for and has not started.
-    if (radio_asked || strcmp(aka_mode_current(), AKA_RADIO_MODE) == 0) {
+    const bool there = strcmp(aka_mode_current(), AKA_RADIO_MODE) == 0;
+    if (radio_asked || there) {
         radio_asked = false;
         (void)aka_radio_stop();
-        request_local();
+        // A switch to radio mode that is still on its way is called off. A
+        // switch away is not asked for while another station may follow: it
+        // would overtake it. Another kind of source asks for its own mode.
+        if (leave || !there) {
+            request_local();
+        }
     }
+#else
+    (void)leave;
 #endif
     const esp_err_t err = aka_player_stop();
     if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
@@ -228,7 +236,7 @@ static esp_err_t start_radio(const char *station)
 // The queue is replaced once there is a first file to put into it.
 static bool queue_file(void *ctx, const char *path)
 {
-    static aka_queue_entry_t entry; // the engine lock's
+    AKA_CLOCK_PSRAM static aka_queue_entry_t entry; // the engine lock's
     size_t *queued = ctx;
     if (strlen(path) >= sizeof(entry.path)) {
         return true;
