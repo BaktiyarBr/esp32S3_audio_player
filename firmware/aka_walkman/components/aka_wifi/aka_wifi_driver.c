@@ -15,6 +15,7 @@
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_netif.h"
+#include "esp_pm.h"
 #include "esp_random.h"
 #include "esp_wifi.h"
 #include "nvs_flash.h"
@@ -32,6 +33,31 @@ static aka_wifi_seen_t seen[AKA_WIFI_SEEN_MAX];
 static int seen_count;
 // Set by a leave, cleared by its event or by the next address.
 static volatile bool leaving;
+
+// Held while the radio is on. A light sleep would stop it, also while a network
+// is only being looked for, when nothing else keeps the player awake.
+static esp_pm_lock_handle_t awake;
+static bool awake_held;
+
+static void keep_awake(bool on)
+{
+    if (on == awake_held) {
+        return;
+    }
+    if (awake == NULL) {
+        const esp_err_t made = esp_pm_lock_create(ESP_PM_NO_LIGHT_SLEEP, 0, "aka_wifi", &awake);
+        if (made != ESP_OK) {
+            ESP_LOGW(TAG, "sleep lock rc=%s", esp_err_to_name(made));
+            return;
+        }
+    }
+    const esp_err_t err = on ? esp_pm_lock_acquire(awake) : esp_pm_lock_release(awake);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "sleep lock rc=%s", esp_err_to_name(err));
+        return;
+    }
+    awake_held = on;
+}
 
 static bool refused(uint8_t reason)
 {
@@ -124,6 +150,8 @@ esp_err_t aka_wifi_port_radio_on(void)
     err = start_driver();
     if (err != ESP_OK) {
         destroy(&sta_netif);
+    } else {
+        keep_awake(true);
     }
     return err;
 }
@@ -139,6 +167,7 @@ void aka_wifi_port_radio_off(void)
     }
     destroy(&ap_netif);
     destroy(&sta_netif);
+    keep_awake(false);
     aka_wifi_port_lock();
     seen_count = 0;
     aka_wifi_port_unlock();

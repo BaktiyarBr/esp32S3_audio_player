@@ -17,7 +17,7 @@ idf_component_register(SRCS ${srcs}
     LDFRAGMENTS ${fragments}
     REQUIRES esp_common
     PRIV_REQUIRES aka_console aka_core aka_lcd aka_mode aka_settings aka_ui bt esp_event
-                  esp_http_server esp_netif esp_timer esp_wifi lwip mdns nvs_flash
+                  esp_http_server esp_netif esp_pm esp_timer esp_wifi lwip mdns nvs_flash
     EMBED_TXTFILES ${page})
 
 if(CONFIG_AKA_WIFI)
