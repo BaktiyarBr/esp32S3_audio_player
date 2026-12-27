@@ -46,7 +46,7 @@ Keeps the project buildable by others and compliant with the licences it now car
 - Every `components/aka_*/` source file except through the formatter run (formatting changes only, in one commit)
 
 ## Dependencies
-- 001-051 (034 was removed): this ticket reformats every component and lists every library, so it runs last
+- 001-051 (034 was removed) and 053: this ticket reformats every component and lists every library, so it runs last
 
 ## Decisions made
 - **Agreed with the user**: Toolchain: plain ESP-IDF v6.1 (`idf.py`); New project `firmware/aka_walkman/` beside the old Arduino sketch, which stays untouched; Hardware checks are serial-log assertions plus host tests; listening and LCD-look checks are `human`
