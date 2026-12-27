@@ -18,24 +18,33 @@ void spk_stretch_init(spk_stretch_t *s, int32_t *buf, uint32_t rate, float speed
     s->search = (int)(rate / SEARCH_PER_S);
 }
 
+// What one search reads, at the highest rate.
+#define OVERLAP_MAX (SPK_STRETCH_RATE_MAX / OVERLAP_PER_S)
+#define WINDOW_MAX (2 * (SPK_STRETCH_RATE_MAX / SEARCH_PER_S) + OVERLAP_MAX)
+
 // One channel to compare by, 16 bits: enough, and the sums cannot overflow. The
-// right one counts half, so that channels in opposite phase do not cancel.
-static int32_t mono(const int32_t *buf, size_t i)
+// right one counts half, so that channels in opposite phase do not cancel. Made
+// once for each search: the input is in slow memory and every frame of it takes
+// part in many matches.
+static void mix_down(const int32_t *buf, size_t from, size_t n, int16_t *mono)
 {
-    return (buf[CH * i] >> 17) + (buf[CH * i + 1] >> 18);
+    for (size_t i = 0; i < n; i++) {
+        const size_t at = CH * (from + i);
+        mono[i] = (int16_t)((buf[at] >> 17) + (buf[at + 1] >> 18));
+    }
 }
 
-// How well the input at `at` continues like the input at `ref`: the normalised
+// How well the input `at` continues like the input `ref`: the normalised
 // correlation, its square with the sign kept.
-static float match(spk_stretch_t *s, size_t ref, size_t at, int step)
+static float match(spk_stretch_t *s, const int16_t *ref, const int16_t *at, int step)
 {
     int64_t dot = 0;
     int64_t energy = 1;
     for (int i = 0; i < s->overlap; i += step) {
-        const int32_t a = mono(s->buf, ref + i);
-        const int32_t b = mono(s->buf, at + i);
-        dot += (int64_t)a * b;
-        energy += (int64_t)b * b;
+        const int32_t a = ref[i];
+        const int32_t b = at[i];
+        dot += a * b;
+        energy += b * b;
     }
     s->macs += 2u * (unsigned)(s->overlap / step);
     const float d = (float)dot;
@@ -45,10 +54,14 @@ static float match(spk_stretch_t *s, size_t ref, size_t at, int step)
 // The start in [lo, hi] that matches best; `near` wins a tie (silence).
 static size_t best_start(spk_stretch_t *s, size_t ref, size_t lo, size_t hi, size_t near)
 {
+    int16_t last[OVERLAP_MAX];
+    int16_t window[WINDOW_MAX]; // from `lo`
+    mix_down(s->buf, ref, (size_t)s->overlap, last);
+    mix_down(s->buf, lo, hi - lo + (size_t)s->overlap, window);
     size_t best = near;
-    float score = match(s, ref, near, COARSE);
+    float score = match(s, last, window + (near - lo), COARSE);
     for (size_t at = lo; at <= hi; at += COARSE) {
-        const float now = match(s, ref, at, COARSE);
+        const float now = match(s, last, window + (at - lo), COARSE);
         if (now > score) {
             score = now;
             best = at;
@@ -56,9 +69,9 @@ static size_t best_start(spk_stretch_t *s, size_t ref, size_t lo, size_t hi, siz
     }
     const size_t from = best > lo + COARSE ? best - COARSE + 1 : lo;
     const size_t to = best + COARSE - 1 < hi ? best + COARSE - 1 : hi;
-    score = match(s, ref, best, 1);
+    score = match(s, last, window + (best - lo), 1);
     for (size_t at = from; at <= to; at++) {
-        const float now = match(s, ref, at, 1);
+        const float now = match(s, last, window + (at - lo), 1);
         if (now > score) {
             score = now;
             best = at;
