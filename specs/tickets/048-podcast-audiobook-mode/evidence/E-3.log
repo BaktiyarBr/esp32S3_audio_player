@@ -1,0 +1,17 @@
+E-3 at a0514cc: ctest -R 'spoken.test_stretch'
+UpdateCTestConfiguration  from :.job/tmp/host-build/DartConfiguration.tcl
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:165:test_48k_at_0_75:PASS
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:166:test_48k_at_1_25:PASS
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:167:test_48k_at_1_5:PASS
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:168:test_48k_at_2_0:PASS
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:169:test_44k1_at_0_75:PASS
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:170:test_44k1_at_1_5:PASS
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:171:test_44k1_at_1_75:PASS
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:172:test_44k1_at_2_0:PASS
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:173:test_the_tone_stays_clean:PASS
+97: stretch: cycles_per_s=25665840 share=10.7%
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:174:test_cost_at_2x_48k_is_within_35_percent_of_a_core:PASS
+97: firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:175:test_silence_stays_silent_and_a_short_file_comes_out:PASS
+97: 11 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 1
