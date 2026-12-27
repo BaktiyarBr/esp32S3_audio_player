@@ -83,7 +83,8 @@ errors in the log, because its other lines name addresses of the home network.
 Both are set on the console (`set airplay_48k on`); they have no menu rows.
 
 Log tag `airplay`: `advertised`, `stream start rate=<hz>`,
-`stats underruns=<n> buffer_ms=<n>` (every 10 s, at pause and at the end),
+`stats underruns=<n> buffer_ms=<n> peak=<n>` (every 10 s, at pause and at the end;
+`peak` is the loudest sample written since the last one, 0 to 32768),
 `network lost`, `network back`, `unsupported <what>`, `sender gone`, and on
 leaving `task stack free=<bytes>`.
 
@@ -110,6 +111,11 @@ leaving `task stack free=<bytes>`.
   upstream's AirPlay 2 setup does not read (only PTP, as Apple devices use). Over
   AirPlay 1 it sends L16, which upstream's setup takes for ALAC. No Apple sender
   has been tried yet.
+- **Late senders.** A sender's sync packets say at which time each part of the
+  audio plays. If they say times already past when the audio arrives (more than
+  about 1.2 s behind), there is nothing to play: the stream stays silent, shown
+  as playing. pyatv does this over AirPlay 1 when the replies to its requests
+  are slow, because it reads its clock once, before sending them.
 - **Name.** `walkman.local` stays the player's host name.
 - **Multi-room** is not built (ticket 039).
 
@@ -118,7 +124,10 @@ leaving `task stack free=<bytes>`.
 Stacks, buffers and static data are in PSRAM. In internal RAM are about 1.5 KB of
 static data (mostly libsodium) and, while the mode runs, task control blocks,
 queues and locks. Measured figures belong to the ticket's results. The mode is
-refused if less than 36 KB of internal RAM is free.
+refused if less than 36 KB of internal RAM is free. It does not run with
+Bluetooth on, as a stream would leave 12 KB free: it refuses to start, and
+turning Bluetooth on while it runs goes back to the local player. (During a
+stream Bluetooth does not turn on at all: it asks for 64 KB free.)
 
 ## Updating upstream
 

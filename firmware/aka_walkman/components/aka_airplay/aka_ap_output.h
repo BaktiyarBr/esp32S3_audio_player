@@ -32,3 +32,7 @@ void aka_ap_output_set_48k(bool on);
 // Of the stream so far (or of the last one): times the output ran dry or had a
 // hole to fill, and what is buffered now, in ms.
 void aka_ap_output_stats(uint32_t *underruns, uint32_t *buffer_ms);
+
+// The loudest sample written since the last call, 0 to 32768: whether what a
+// sender plays really reaches the audio engine, which "no underruns" does not say.
+uint32_t aka_ap_output_take_peak(void);

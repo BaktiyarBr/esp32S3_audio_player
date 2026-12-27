@@ -52,6 +52,7 @@ static struct {
     atomic_bool released;   // it has seen AKA_AP_HOLD_LOCAL and holds nothing
     atomic_uint underruns;  // of this or the last stream
     atomic_uint buffer_ms;
+    atomic_uint peak;       // since it was last taken
     SemaphoreHandle_t done;
     TaskHandle_t task;
 } shared = {.source_rate = SOURCE_RATE};
@@ -166,6 +167,21 @@ static size_t convert(player_t *player, blocks_t *blocks, size_t n, int rate)
     return n;
 }
 
+// Remembers the loudest sample written, on a 16-bit scale. The control task takes
+// and clears it meanwhile, so the old figure is only raised, never written back.
+static void note_peak(const int32_t *frames, size_t count)
+{
+    uint32_t top = 0;
+    for (size_t i = 0; i < count * 2; i++) {
+        const int32_t sample = frames[i] >> 16;
+        const uint32_t level = (uint32_t)(sample < 0 ? -sample : sample);
+        top = level > top ? level : top;
+    }
+    unsigned seen = atomic_load(&shared.peak);
+    while (top > seen && !atomic_compare_exchange_weak(&shared.peak, &seen, top)) {
+    }
+}
+
 // One turn; returns how long to sleep after it.
 static uint32_t turn(player_t *player, blocks_t *blocks)
 {
@@ -207,6 +223,8 @@ static uint32_t turn(player_t *player, blocks_t *blocks)
         } else if (err != ESP_OK) {
             ESP_LOGW(TAG, "write rc=%s", esp_err_to_name(err));
             return IDLE_MS;
+        } else {
+            note_peak(blocks->out, frames);
         }
     }
     count(player, true);
@@ -240,6 +258,7 @@ esp_err_t aka_ap_output_start(void)
     atomic_store(&shared.source_rate, SOURCE_RATE);
     atomic_store(&shared.underruns, 0u);
     atomic_store(&shared.buffer_ms, 0u);
+    atomic_store(&shared.peak, 0u);
     atomic_store(&shared.running, true);
     shared.done = xSemaphoreCreateBinary();
     blocks_t *blocks = heap_caps_malloc_prefer(sizeof(*blocks), 2, MALLOC_CAP_SPIRAM,
@@ -315,6 +334,11 @@ void aka_ap_output_stats(uint32_t *underruns, uint32_t *buffer_ms)
 {
     *underruns = atomic_load(&shared.underruns);
     *buffer_ms = atomic_load(&shared.buffer_ms);
+}
+
+uint32_t aka_ap_output_take_peak(void)
+{
+    return atomic_exchange(&shared.peak, 0u);
 }
 
 // ---------------- upstream's audio_output.h ----------------

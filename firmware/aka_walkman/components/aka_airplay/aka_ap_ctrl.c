@@ -12,10 +12,13 @@
 #include "aka_ap_session.h"
 #include "aka_ap_volume.h"
 #include "aka_ap_wrap.h"
+#include "aka_ble.h"
 #include "aka_dsp.h"
 #include "aka_events.h"
+#include "aka_mode.h"
 #include "aka_player.h"
 #include "aka_settings.h"
+#include "aka_ui.h"
 #include "aka_wifi.h"
 #include "dacp_client.h"
 #include "esp_event.h"
@@ -73,6 +76,7 @@ static struct {
     bool streaming;     // told aka_wifi_streaming(true)
     uint32_t position_ms; // of the last tick
     uint32_t stats_ms;    // of the last stats line
+    bool leaving;         // the local mode was asked for, because of Bluetooth
     esp_event_handler_instance_t on_wifi_up;
     esp_event_handler_instance_t on_wifi_down;
     esp_event_handler_instance_t on_setting;
@@ -223,7 +227,8 @@ static void print_stats(void)
     uint32_t underruns = 0;
     uint32_t buffer_ms = 0;
     aka_ap_output_stats(&underruns, &buffer_ms);
-    ESP_LOGI(TAG, "stats underruns=%u buffer_ms=%u", (unsigned)underruns, (unsigned)buffer_ms);
+    ESP_LOGI(TAG, "stats underruns=%u buffer_ms=%u peak=%u", (unsigned)underruns,
+             (unsigned)buffer_ms, (unsigned)aka_ap_output_take_peak());
     state.stats_ms = now_ms();
 }
 
@@ -454,6 +459,32 @@ static void handle(const aka_ap_msg_t *msg)
     }
 }
 
+// ---------------- Bluetooth ----------------
+// With Bluetooth on, a stream left 12 KB of internal RAM free, the largest block
+// under 9 KB; without it, 37 KB. The mode manager's check before the start cannot
+// tell the two apart, as what is free then also depends on whether Wi-Fi is up.
+
+static void say_bluetooth_is_why(void)
+{
+    ESP_LOGE(TAG, "turn Bluetooth off first: not enough memory for both");
+    // Stays until a key is pressed; a "no memory" toast lies over it for its
+    // short time. Three lines of 13 characters: this takes two.
+    (void)aka_ui_popup("AirPlay needs Bluetooth off", NULL, NULL);
+}
+
+// Turned on in this mode, which aka_ble allows while no stream runs. Its state,
+// not its setting: the console can set that and have the start refused.
+static void leave_for_bluetooth(void)
+{
+#ifdef CONFIG_AKA_BLE
+    if (!state.leaving && aka_ble_state() != AKA_BLE_OFF
+        && aka_mode_request(AKA_MODE_LOCAL) == ESP_OK) {
+        state.leaving = true;
+        say_bluetooth_is_why();
+    }
+#endif
+}
+
 // What happens without a message.
 static void tick(void)
 {
@@ -478,6 +509,7 @@ static void tick(void)
     if (state.session && state.streaming && now - state.stats_ms >= STATS_MS) {
         print_stats();
     }
+    leave_for_bluetooth();
 }
 
 // ---------------- start and stop ----------------
@@ -629,6 +661,12 @@ static void delete_control_task(void)
 
 esp_err_t aka_ap_ctrl_start(void)
 {
+#ifdef CONFIG_AKA_BLE
+    if (aka_ble_enabled()) {
+        say_bluetooth_is_why();
+        return ESP_ERR_NO_MEM;
+    }
+#endif
     if (queue == NULL) {
         queue = xQueueCreateWithCaps(QUEUE_LENGTH, sizeof(aka_ap_msg_t),
                                      MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);

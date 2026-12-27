@@ -10,6 +10,7 @@ AKA_SETTING(device_name, STRING, "aka_walkman", 1, AKA_AP_DEVICE_NAME_MAX, 0);
 AKA_SETTING(airplay_48k, BOOL, 0, 0, 1, 0);
 
 // What is checked before the start: the receiver's buffers in PSRAM, and our
-// tasks and sockets in internal RAM. BLE may stay on.
+// tasks and sockets in internal RAM. Not with BLE on: the mode refuses
+// to start, and ends if BLE is turned on in it (aka_ap_ctrl.c).
 AKA_MODE_STACK("airplay", aka_ap_ctrl_start, aka_ap_ctrl_stop,
-               {.wifi = true, .ble_ok = true, .psram_mb = 2, .internal_kb = 36});
+               {.wifi = true, .ble_ok = false, .psram_mb = 2, .internal_kb = 36});

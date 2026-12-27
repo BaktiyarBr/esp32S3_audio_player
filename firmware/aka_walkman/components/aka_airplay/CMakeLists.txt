@@ -112,8 +112,8 @@ endif()
 idf_component_register(SRCS ${srcs}
     LDFRAGMENTS linker.lf
     PRIV_INCLUDE_DIRS ${includes}
-    PRIV_REQUIRES aka_audio aka_codec aka_codec_aac aka_core aka_dsp aka_mode aka_player
-                  aka_settings aka_tags aka_wifi esp_app_format esp_event esp_http_client
+    PRIV_REQUIRES aka_audio aka_ble aka_codec aka_codec_aac aka_core aka_dsp aka_mode
+                  aka_player aka_settings aka_tags aka_ui aka_wifi esp_app_format esp_event esp_http_client
                   esp_netif esp_timer esp_wifi libsodium lwip mbedtls mdns nvs_flash)
 
 if(CONFIG_AKA_AIRPLAY AND NOT CMAKE_BUILD_EARLY_EXPANSION)
