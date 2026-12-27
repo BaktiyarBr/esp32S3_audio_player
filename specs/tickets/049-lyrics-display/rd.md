@@ -1,6 +1,6 @@
 # 049: Lyrics display (.lrc and embedded)
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Show synchronised lyrics from `.lrc` files next to the track or from embedded USLT/SYLT tags on a Lyrics screen of the player.
