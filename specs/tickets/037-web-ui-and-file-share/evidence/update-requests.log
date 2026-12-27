@@ -1,0 +1,7 @@
+note: walkman.local did not resolve here, using --resolve
+-s -S --path-as-is --max-time 120 http://walkman.local/api/files/list?path=%2Fupdate -> 200 in 0.461981 s
+-s -S --path-as-is --max-time 120 -T /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab623651dac068e48/.job/board/images/update/aka_walkman.bin -u user:test1234 http://walkman.local/api/update/aka_walkman.bin -> 201 in 3.416304 s
+-s -S --path-as-is --max-time 120 -T /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab623651dac068e48/.job/tmp/unsigned.sig -u user:test1234 http://walkman.local/api/update/aka_walkman.sig -> 201 in 0.056590 s
+-s -S --path-as-is --max-time 120 -X POST -d {} -u user:test1234 http://walkman.local/api/update -> 202 in 0.031101 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/update -> 200 in 0.544797 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/files/list?path=%2Fupdate -> 200 in 0.025339 s
