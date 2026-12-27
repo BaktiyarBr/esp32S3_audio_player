@@ -1,0 +1,8 @@
+menu "aka_lyrion"
+
+    config AKA_NET_LYRION
+        bool "Lyrion Music Server (Squeezebox) client: mode netclient:lyrion"
+        depends on AKA_WIFI
+        default y
+
+endmenu
