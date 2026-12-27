@@ -5,6 +5,8 @@
 
 // The server is being stopped: a transfer gives up now. From any task.
 bool aka_web_server_stopping(void);
+// An upload, once admitted, may take as long as it needs. Server task only.
+void aka_web_server_long_body(void);
 
 // Files were added, moved or removed: the music library looks again once it has
 // been quiet for a while. From any task.

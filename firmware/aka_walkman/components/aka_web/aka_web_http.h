@@ -10,10 +10,11 @@
 #include "aka_web_store.h"
 #include "esp_err.h"
 #include "esp_http_server.h"
+#include "sdkconfig.h"
 
 #define AKA_WEB_TAG "web"
 #define AKA_WEB_CHUNK_BYTES 4096 // of a transfer to or from the card
-#define AKA_WEB_URI_BYTES 1536   // a 511 byte path with every byte escaped
+#define AKA_WEB_URI_BYTES CONFIG_HTTPD_MAX_URI_LEN
 
 #define AKA_WEB_JSON_TYPE "application/json"
 
@@ -55,6 +56,10 @@ bool aka_web_length(httpd_req_t *req, uint32_t *bytes);
 
 // Sends `len` bytes as they are, past the server's own framing.
 bool aka_web_send_raw(httpd_req_t *req, const char *data, size_t len);
+
+// False, and answered: a part of `path` is on the card under another spelling
+// than this one (see aka_web_store_spelled).
+bool aka_web_spelled(httpd_req_t *req, const char *path, esp_err_t *result);
 
 // The card path after the first `prefix` characters of the request's address.
 // false: answered with 400, 403 or 503; the handler returns `*result`.

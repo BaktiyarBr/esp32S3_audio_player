@@ -24,7 +24,8 @@
 #define US_PER_MS 1000
 #define HEAD_BYTES 320
 
-// While a file moves: Wi-Fi stays on and awake, and the CPU at full speed.
+// While a file moves: Wi-Fi stays on and awake, and the CPU clock at the most
+// that aka_pm allows just now (80 MHz when nothing plays, 160 MHz else).
 static void busy(bool on)
 {
     static esp_pm_lock_handle_t speed;
@@ -121,6 +122,7 @@ bool aka_web_receive(httpd_req_t *req, const char *path, bool *created, esp_err_
     if (done == AKA_WEB_FS_OK) {
         const int64_t began = esp_timer_get_time();
         busy(true);
+        aka_web_server_long_body();
         aka_web_continue(req);
         done = stream_in(req, &upload, chunk, bytes, &cut_off);
         if (done == AKA_WEB_FS_OK) {

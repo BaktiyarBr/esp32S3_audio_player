@@ -151,6 +151,15 @@ async function settings() {
       Object.assign(values, changed);
     }, "Saved");
   main.append(el("h1", null, "Settings"), table, button("Save", save));
+  if (values.web_password === "***") {
+    // An empty field means "unchanged", so removing it has a button of its own.
+    const remove = () =>
+      run(async () => {
+        await post("/api/settings", { web_password: "" });
+        location.reload();
+      }, "Web password removed");
+    main.append(button("Remove web password", () => confirm("Remove the web password?") && remove()));
+  }
 }
 
 // ---- equaliser ----

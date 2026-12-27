@@ -24,6 +24,7 @@
 #define DRAIN_MAX_BYTES (64 * 1024)
 // Silences of the sender, each recv_wait_timeout long, before it is given up.
 #define SILENCES_MAX 4
+#define LINGER_US (3 * 1000000LL)
 #define ERROR_BYTES 160
 #define US_PER_MS 1000
 #define LENGTH_BYTES 24
@@ -110,6 +111,20 @@ bool aka_web_drain(httpd_req_t *req)
     return !aka_web_header(req, "Expect", expect, sizeof(expect)) && read_away(req);
 }
 
+// Closing with unread bytes resets the connection, which can lose an answer
+// that the sender has not read yet. So what still comes is taken for a moment.
+static void linger(httpd_req_t *req)
+{
+    char expect[SITE_BYTES];
+    if (aka_web_header(req, "Expect", expect, sizeof(expect))) {
+        return; // waits for "100 Continue": nothing is on its way
+    }
+    char waste[512];
+    const int64_t end = esp_timer_get_time() + LINGER_US;
+    while (esp_timer_get_time() < end && aka_web_recv(req, waste, sizeof(waste)) > 0) {
+    }
+}
+
 // An answer to a request whose body may still be on its way.
 static esp_err_t turn_down(httpd_req_t *req, const char *status, const char *text)
 {
@@ -120,6 +135,9 @@ static esp_err_t turn_down(httpd_req_t *req, const char *status, const char *tex
         ESP_LOGW(TAG, "header not set");
     }
     const esp_err_t err = aka_web_reply(req, status, AKA_WEB_JSON_TYPE, body);
+    if (!drained && err == ESP_OK) {
+        linger(req);
+    }
     return drained ? err : ESP_FAIL;
 }
 
@@ -303,6 +321,15 @@ static bool made(httpd_req_t *req, aka_web_path_t got, esp_err_t *result)
     return false;
 }
 
+bool aka_web_spelled(httpd_req_t *req, const char *path, esp_err_t *result)
+{
+    if (aka_web_store_spelled(AKA_WEB_ROOT, path, aka_web_store_exists)) {
+        return true;
+    }
+    *result = turn_down(req, "404 Not Found", "no such name");
+    return false;
+}
+
 bool aka_web_uri_path(httpd_req_t *req, size_t prefix, char path[AKA_WEB_PATH_MAX],
                       esp_err_t *result)
 {
@@ -313,14 +340,14 @@ bool aka_web_uri_path(httpd_req_t *req, size_t prefix, char path[AKA_WEB_PATH_MA
     return made(req,
                 sound ? aka_web_path_make(decoded, path, AKA_WEB_PATH_MAX) : AKA_WEB_PATH_BAD,
                 result)
-           && aka_web_card(req, result);
+           && aka_web_card(req, result) && aka_web_spelled(req, path, result);
 }
 
 bool aka_web_json_path(httpd_req_t *req, const char *rel, char path[AKA_WEB_PATH_MAX],
                        esp_err_t *result)
 {
     return made(req, aka_web_path_make(rel, path, AKA_WEB_PATH_MAX), result)
-           && aka_web_card(req, result);
+           && aka_web_card(req, result) && aka_web_spelled(req, path, result);
 }
 
 bool aka_web_playing(const char *path)

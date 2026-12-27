@@ -4,7 +4,9 @@
 //
 // Who else starts a server on port 80 is noticed by wrapping httpd_start (see
 // CMakeLists.txt): ours is stopped first, so that theirs can have the port.
+#include <errno.h>
 #include <stdatomic.h>
+#include <stdint.h>
 #include <string.h>
 
 #include "aka_events.h"
@@ -29,6 +31,7 @@
 #include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "lwip/sockets.h"
 
 #define TAG AKA_WEB_TAG
 #define HTTP_PORT 80
@@ -36,7 +39,9 @@
 #define CONTROL_PORT 32769 // the setup page's server has the default, 32768
 #define SERVER_STACK_BYTES 8192
 #define SERVER_SOCKETS 5
-#define HEADER_BYTES 2048
+#define HEADER_BYTES 3072 // a Destination header can be 1.6 kB
+// For the headers, and for a body that is not an upload.
+#define REQUEST_LIMIT_US (10 * 1000000LL)
 #define RECV_TIMEOUT_S 2
 #define SERVER_PRIORITY 2 // below the player
 #define CONTROL_STACK_BYTES 4096
@@ -59,6 +64,9 @@ static httpd_handle_t server;
 static int port; // of `server`, 0 if it does not run
 static httpd_handle_t other_server; // somebody else's on port 80
 static atomic_bool stopping;
+// Of the request being read; the server task alone uses these.
+static int64_t limit_us; // 0: no request under way
+static int limit_fd = -1;
 static TaskHandle_t control;
 static esp_timer_handle_t rescan_timer;
 
@@ -91,6 +99,59 @@ void aka_web_server_files_changed(void)
     }
 }
 
+// ---------------- connections ----------------
+
+// The server has one task and reads what a handler left unread without asking
+// whether it should stop. So every read and write goes through these two: they
+// fail once the server is stopping, and a read also when the request has had
+// its time, however slowly the bytes trickle in.
+static int guarded_recv(httpd_handle_t handle, int fd, char *buffer, size_t len, int flags)
+{
+    (void)handle;
+    const int64_t now = esp_timer_get_time();
+    if (limit_us == 0 || fd != limit_fd) {
+        limit_fd = fd;
+        limit_us = now + REQUEST_LIMIT_US;
+    }
+    if (aka_web_server_stopping() || now > limit_us) {
+        return HTTPD_SOCK_ERR_FAIL;
+    }
+    const int got = recv(fd, buffer, len, flags);
+    if (got >= 0) {
+        return got;
+    }
+    return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR ? HTTPD_SOCK_ERR_TIMEOUT
+                                                                    : HTTPD_SOCK_ERR_FAIL;
+}
+
+static int guarded_send(httpd_handle_t handle, int fd, const char *data, size_t len, int flags)
+{
+    (void)handle;
+    if (aka_web_server_stopping()) {
+        return HTTPD_SOCK_ERR_FAIL;
+    }
+    const int sent = send(fd, data, len, flags);
+    if (sent >= 0) {
+        return sent;
+    }
+    return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR ? HTTPD_SOCK_ERR_TIMEOUT
+                                                                    : HTTPD_SOCK_ERR_FAIL;
+}
+
+static esp_err_t guard_session(httpd_handle_t handle, int fd)
+{
+    if (fd == limit_fd) {
+        limit_us = 0;
+    }
+    ESP_RETURN_ON_ERROR(httpd_sess_set_recv_override(handle, fd, guarded_recv), TAG, "recv");
+    return httpd_sess_set_send_override(handle, fd, guarded_send);
+}
+
+void aka_web_server_long_body(void)
+{
+    limit_us = INT64_MAX;
+}
+
 // ---------------- requests ----------------
 
 // Whether the address is `prefix`, or lies below it.
@@ -101,8 +162,11 @@ static bool below(const char *uri, const char *prefix)
            && (uri[len] == '\0' || uri[len] == '/' || uri[len] == '?');
 }
 
+// The path limit of 511 bytes, every byte percent-encoded, behind "/api/files/upload".
+_Static_assert(CONFIG_HTTPD_MAX_URI_LEN >= 1600, "long paths need a longer URI");
+
 // Every request comes through here, and none gets past the access check.
-static esp_err_t route(httpd_req_t *req)
+static esp_err_t answer(httpd_req_t *req)
 {
     const bool change = req->method != HTTP_GET && req->method != HTTP_HEAD
                         && req->method != HTTP_OPTIONS && req->method != HTTP_PROPFIND;
@@ -123,6 +187,15 @@ static esp_err_t route(httpd_req_t *req)
         return aka_web_api_handle(req);
     }
     return aka_web_static_handle(req);
+}
+
+static esp_err_t route(httpd_req_t *req)
+{
+    limit_fd = httpd_req_to_sockfd(req);
+    limit_us = esp_timer_get_time() + REQUEST_LIMIT_US;
+    const esp_err_t result = answer(req);
+    limit_us = 0; // for what the server itself still reads
+    return result;
 }
 
 // ---------------- start and stop (lock held) ----------------
@@ -169,9 +242,9 @@ static void start_server(int at)
     config.max_uri_handlers = 1;
     config.max_resp_headers = 12;
     config.max_req_hdr_len = HEADER_BYTES;
-    config.max_uri_len = AKA_WEB_URI_BYTES;
     config.recv_wait_timeout = RECV_TIMEOUT_S;
     config.lru_purge_enable = true;
+    config.open_fn = guard_session;
     config.uri_match_fn = httpd_uri_match_wildcard;
     esp_err_t err = __real_httpd_start(&server, &config);
     if (err == ESP_OK) {

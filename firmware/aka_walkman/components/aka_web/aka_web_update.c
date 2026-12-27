@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "aka_wifi.h"
 #include "aka_web_handlers.h"
 #include "aka_web_http.h"
 #include "sdkconfig.h"
@@ -31,6 +32,7 @@
 #include "freertos/task.h"
 
 #define TAG AKA_WEB_TAG
+#define WIFI_REASON "web-update"
 #define BIN_PATH AKA_OTA_UPDATE_DIR "/" AKA_OTA_IMAGE_NAME
 #define SIG_PATH AKA_OTA_UPDATE_DIR "/" AKA_OTA_SIG_NAME
 #define IMAGE_MAX_BYTES (6u * 1024 * 1024) // an application slot
@@ -83,6 +85,12 @@ static bool bad_files(aka_ota_result_t result)
 static void install_task(void *arg)
 {
     (void)arg;
+    // aka_pm does not know of this install. A held Wi-Fi keeps it from putting
+    // the player to sleep or off, even if the network goes.
+    const esp_err_t held = aka_wifi_acquire(WIFI_REASON);
+    if (held != ESP_OK) {
+        ESP_LOGW(TAG, "wifi hold rc=%s", esp_err_to_name(held));
+    }
     // Fades out. An error only says that nothing was playing.
     (void)aka_player_stop();
     const aka_ota_result_t result = aka_ota_run(true, progress, NULL);
@@ -99,6 +107,9 @@ static void install_task(void *arg)
         (void)unlink(SIG_PATH);
         have_bin = false;
         have_sig = false;
+    }
+    if (held == ESP_OK) {
+        (void)aka_wifi_release(WIFI_REASON);
     }
     (void)aka_ui_error("E03");
     aka_ui_redraw();

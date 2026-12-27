@@ -33,8 +33,8 @@ password:
 
 The first password is made on the player: **Settings > Web password > New**. The
 player shows it once. Any user name goes with it. After that it can be changed on
-the Settings page (at least 8 characters; empty removes it) or removed on the
-player. It is never sent out by the player.
+the Settings page (at least 8 characters; **Remove web password** removes it) or
+removed on the player. It is never sent out by the player.
 
 Further rules, for every request:
 
@@ -44,7 +44,10 @@ Further rules, for every request:
   the player under a name of its own.
 - A change sent by another web page (its `Origin` or `Sec-Fetch-Site` says so) is
   refused (403).
-- After 5 wrong passwords, all passwords are refused for 30 s (429).
+- After 5 wrong passwords, all passwords are refused for 30 s (429). This holds
+  for everyone, so a device that keeps guessing keeps you out too.
+- Headers, and a body that is not an upload, have 10 s to arrive.
+- One request is served at a time: a long transfer makes the others wait.
 
 The connection is plain HTTP: someone who can listen on your network can read the
 password. Use one that you use nowhere else, on a network that you trust.
@@ -58,6 +61,8 @@ percent-encoded. These are refused:
 - `\ : * ? " < > |` and control characters in a name: 400
 - a name over 255 bytes, or a whole path over 511: 400
 - the player's own folder `/.aka`: 403
+- an existing name written otherwise than the folder lists it, such as a FAT
+  short name (`SONGFI~1.FLA`) or another case of a non-ASCII letter: 404
 
 Without a card every file request gets 503 `no card`. The file that is playing,
 and the folders that hold it, cannot be replaced, moved or deleted (409).

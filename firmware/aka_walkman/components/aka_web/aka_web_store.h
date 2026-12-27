@@ -55,3 +55,11 @@ aka_web_fs_t aka_web_fs_move(const char *from, const char *to, bool overwrite, b
 // folder without what is in it.
 aka_web_fs_t aka_web_fs_copy(const char *from, const char *to, bool overwrite, bool shallow,
                              bool *created, void *buffer, size_t buffer_bytes);
+
+// FAT opens a file under more names than the folder lists: the short one
+// ("~1.AKA" for ".aka") and other cases of non-ASCII letters. Every part of
+// `path` below `root` that exists has to be spelled as listed (ASCII case aside),
+// or rules about names could be walked round. `exists` is stat() but in tests.
+typedef bool (*aka_web_exists_t)(const char *path);
+bool aka_web_store_spelled(const char *root, const char *path, aka_web_exists_t exists);
+bool aka_web_store_exists(const char *path);

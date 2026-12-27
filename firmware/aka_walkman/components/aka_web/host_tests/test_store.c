@@ -180,6 +180,29 @@ static void test_copies_a_tree(void)
     TEST_ASSERT_FALSE(there("work/.aka-upload.part"));
 }
 
+// Like FAT: opens ".aka" as "~1.aka" too, and a long name by its short one.
+static bool fat_exists(const char *path)
+{
+    return there(path) || strcmp(path, "work/~1.aka") == 0
+           || strcmp(path, "work/LONGSO~1.FLA") == 0 || strcmp(path, "work/MYMUSI~1") == 0;
+}
+
+static void test_a_name_has_to_be_spelled_as_listed(void)
+{
+    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_OK, aka_web_fs_mkdir("work/.aka"));
+    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_OK, aka_web_fs_mkdir("work/My Music"));
+    put("work/My Music/long song.flac", "x");
+    TEST_ASSERT_TRUE(aka_web_store_spelled("work", "work", fat_exists));
+    TEST_ASSERT_TRUE(aka_web_store_spelled("work", "work/My Music/long song.flac", fat_exists));
+    TEST_ASSERT_TRUE(aka_web_store_spelled("work", "work/My Music/new.flac", fat_exists));
+    TEST_ASSERT_TRUE(aka_web_store_spelled("work", "work/new/deeper", fat_exists));
+    TEST_ASSERT_FALSE(aka_web_store_spelled("work", "work/~1.aka", fat_exists));
+    TEST_ASSERT_FALSE(aka_web_store_spelled("work", "work/~1.aka/fav.txt", fat_exists));
+    TEST_ASSERT_FALSE(aka_web_store_spelled("work", "work/LONGSO~1.FLA", fat_exists));
+    TEST_ASSERT_FALSE(aka_web_store_spelled("work", "work/MYMUSI~1/x", fat_exists));
+    TEST_ASSERT_FALSE(aka_web_store_spelled("work", "elsewhere/x", fat_exists));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -192,5 +215,6 @@ int main(void)
     RUN_TEST(test_moves);
     RUN_TEST(test_never_moves_a_folder_into_itself_or_over_its_holder);
     RUN_TEST(test_copies_a_tree);
+    RUN_TEST(test_a_name_has_to_be_spelled_as_listed);
     return UNITY_END();
 }

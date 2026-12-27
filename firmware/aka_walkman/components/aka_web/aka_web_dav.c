@@ -205,7 +205,7 @@ static bool destination(httpd_req_t *req, esp_err_t *result)
                       : aka_web_error(req, "400 Bad Request", "bad file name");
         return false;
     }
-    return true;
+    return aka_web_spelled(req, other, result);
 }
 
 static esp_err_t move_or_copy(httpd_req_t *req, bool move)
