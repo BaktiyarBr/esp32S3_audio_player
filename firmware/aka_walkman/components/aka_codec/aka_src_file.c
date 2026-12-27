@@ -16,8 +16,8 @@
 #include "esp_log.h"
 
 #define CHUNK_BYTES (32 * 1024)
-// A quarter of a chunk: the card gives 9.8 MB/s in pieces of this size, DSD128
-// needs 1.4, and every KB here is one that the output and the radios lack.
+// A quarter of a chunk, so four card reads fill one: every KB here is one that the
+// output and the radios lack.
 #define DMA_PIECE_BYTES (8 * 1024)
 
 // Static, so in internal RAM and there for certain. The card cannot reach PSRAM:
