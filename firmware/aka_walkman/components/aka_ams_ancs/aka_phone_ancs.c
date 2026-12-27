@@ -8,7 +8,9 @@
 #include "aka_phone_priv.h"
 #include "aka_settings.h"
 #include "esp_log.h"
+#ifdef ESP_PLATFORM
 #include "sdkconfig.h"
+#endif
 
 static const char *TAG = "ancs";
 
