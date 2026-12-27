@@ -246,7 +246,10 @@ esp_err_t aka_mode_request(const char *name)
                                    TASK_PRIORITY, NULL, TASK_CORE) == pdPASS) {
         return ESP_OK;
     }
-    aka_mode_ask_failed();
+    const aka_mode_stack_t *dropped = aka_mode_ask_failed();
+    if (dropped != NULL && dropped != next) { // its caller was told ESP_OK
+        ESP_LOGE(TAG, "%s dropped: %s", dropped->name, aka_mode_reason(AKA_MODE_NO_MEMORY));
+    }
     return ESP_ERR_NO_MEM;
 }
 

@@ -82,12 +82,14 @@ aka_mode_stack_t *aka_mode_take(void)
     return next;
 }
 
-void aka_mode_ask_failed(void)
+aka_mode_stack_t *aka_mode_ask_failed(void)
 {
     aka_mode_port_enter();
+    aka_mode_stack_t *dropped = asked;
     asked = NULL;
     asking = false;
     aka_mode_port_exit();
+    return dropped;
 }
 
 const char *aka_mode_reason(aka_mode_result_t result)

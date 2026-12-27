@@ -43,8 +43,9 @@ const char *aka_mode_boot_target(const char *boot_mode, const char *last_mode);
 bool aka_mode_ask(aka_mode_stack_t *next);
 // NULL: nothing is asked for, and the task has to end.
 aka_mode_stack_t *aka_mode_take(void);
-// The task could not be started: what was asked for is dropped.
-void aka_mode_ask_failed(void);
+// The task could not be started: what was asked for is dropped, and returned. It
+// is another one than the caller's if a request came in between.
+aka_mode_stack_t *aka_mode_ask_failed(void);
 
 // Host tests: "local" is on and nothing is stuck.
 void aka_mode_reset(void);

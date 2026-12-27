@@ -368,7 +368,8 @@ static void test_requests_are_merged(void)
     TEST_ASSERT_EQUAL_PTR(aka_mode_find("d"), aka_mode_take());
     TEST_ASSERT_NULL(aka_mode_take()); // the task ends
     TEST_ASSERT_TRUE(aka_mode_ask(aka_mode_find("a")));
-    aka_mode_ask_failed();
+    TEST_ASSERT_FALSE(aka_mode_ask(aka_mode_find("b"))); // while the task is made
+    TEST_ASSERT_EQUAL_PTR(aka_mode_find("b"), aka_mode_ask_failed());
     TEST_ASSERT_TRUE(aka_mode_ask(aka_mode_find("a")));
 }
 
