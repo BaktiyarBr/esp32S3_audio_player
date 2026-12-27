@@ -17,6 +17,7 @@
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_timer.h"
+#include "esp_wifi.h"
 #include "freertos/idf_additions.h"
 #include "freertos/task.h"
 
@@ -209,10 +210,21 @@ static void on_player_event(void *arg, esp_event_base_t base, int32_t id, void *
     }
 }
 
+// In the event task, before aka_wifi's task has acted on it.
+static void on_link_lost(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    (void)id;
+    (void)data;
+    atomic_store(&inbox.link_lost, true);
+}
+
 static const int32_t PLAYER_EVENTS[] = {AKA_EVENT_PLAY_STARTED, AKA_EVENT_PLAY_ERROR};
 
 static void unregister_events(void)
 {
+    (void)esp_event_handler_unregister(WIFI_EVENT, WIFI_EVENT_STA_DISCONNECTED, on_link_lost);
     for (size_t i = 0; i < sizeof(PLAYER_EVENTS) / sizeof(PLAYER_EVENTS[0]); i++) {
         (void)esp_event_handler_unregister(AKA_EVENT, PLAYER_EVENTS[i], on_player_event);
     }
@@ -220,6 +232,11 @@ static void unregister_events(void)
 
 static esp_err_t register_events(void)
 {
+    const esp_err_t link = esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_STA_DISCONNECTED,
+                                                      on_link_lost, NULL);
+    if (link != ESP_OK) {
+        return link;
+    }
     for (size_t i = 0; i < sizeof(PLAYER_EVENTS) / sizeof(PLAYER_EVENTS[0]); i++) {
         const esp_err_t err =
             esp_event_handler_register(AKA_EVENT, PLAYER_EVENTS[i], on_player_event, NULL);

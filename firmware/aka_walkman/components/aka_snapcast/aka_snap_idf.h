@@ -19,6 +19,7 @@ typedef struct {
     atomic_uint toggles;    // play/pause presses not yet taken
     atomic_bool local_started;
     atomic_bool local_refused; // the player could not open the output
+    atomic_bool link_lost;     // since the last mDNS search began
 } aka_snap_inbox_t;
 
 // The last block that went past the tap; behind `lock`.
@@ -38,7 +39,7 @@ typedef struct {
 } aka_snap_server_t;
 
 // The server of the setting, or one that mDNS finds. False: none now.
-bool aka_snap_find_server(const atomic_bool *stop, aka_snap_server_t *server);
+bool aka_snap_find_server(aka_snap_inbox_t *inbox, aka_snap_server_t *server);
 
 // All the rest, in PSRAM from the start of the mode to its end.
 typedef struct {

@@ -59,14 +59,17 @@ static bool first_address(const mdns_result_t *results, aka_snap_server_t *serve
     return false;
 }
 
-static bool discover(aka_snap_server_t *server)
+// aka_wifi stops mDNS when the link drops, some ms after the event that says
+// so; calling mDNS then asserts. Its "not up" comes only after the stop, too late
+// to go by. After the event, what the search holds is left behind.
+static bool discover(aka_snap_inbox_t *inbox, aka_snap_server_t *server)
 {
+    atomic_store(&inbox->link_lost, false);
     atomic_store(&search_done, 0);
     mdns_search_once_t *search = mdns_query_async_new(
         NULL, SERVICE, "_tcp", MDNS_TYPE_PTR, MDNS_TIMEOUT_MS, MDNS_RESULTS, on_search_done);
-    // With Wi-Fi gone, mDNS is stopped and not to be called at all: what the
-    // search holds is left behind.
-    if (search == NULL || !search_ended(search) || !aka_wifi_is_up()) {
+    if (search == NULL || !search_ended(search) || atomic_load(&inbox->link_lost)
+        || !aka_wifi_is_up()) {
         return false;
     }
     mdns_result_t *results = NULL;
@@ -139,7 +142,7 @@ static bool resolve(const atomic_bool *stop, aka_snap_server_t *server)
 
 // The setting is read before every attempt, so a change needs no restart of the
 // mode; the mode's start has read it once, so this is from RAM.
-bool aka_snap_find_server(const atomic_bool *stop, aka_snap_server_t *server)
+bool aka_snap_find_server(aka_snap_inbox_t *inbox, aka_snap_server_t *server)
 {
     char text[AKA_SNAP_HOST_MAX] = "";
     if (aka_settings_get_str(AKA_SNAP_SERVER_SETTING, text, sizeof(text)) != ESP_OK
@@ -148,5 +151,5 @@ bool aka_snap_find_server(const atomic_bool *stop, aka_snap_server_t *server)
         ESP_LOGE(TAG, "ERR no server: bad %s", AKA_SNAP_SERVER_SETTING);
         return false;
     }
-    return server->host[0] == '\0' ? discover(server) : resolve(stop, server);
+    return server->host[0] == '\0' ? discover(inbox, server) : resolve(&inbox->stop, server);
 }

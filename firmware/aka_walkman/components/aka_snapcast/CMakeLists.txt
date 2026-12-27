@@ -9,7 +9,7 @@ idf_component_register(SRCS ${srcs}
     PRIV_INCLUDE_DIRS .
     PRIV_REQUIRES aka_audio aka_codec aka_codec_flac aka_codec_vorbis aka_core aka_dsp aka_mode
                   aka_player aka_settings aka_ui aka_wifi esp_app_format esp_event esp_hw_support
-                  esp_timer lwip mdns)
+                  esp_timer esp_wifi lwip mdns)
 
 if(CONFIG_AKA_NET_SNAPCAST)
     # Sample loops and checksums; the default debug build is too slow for them.

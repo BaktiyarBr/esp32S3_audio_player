@@ -364,7 +364,7 @@ typedef struct {
 static void attempt(aka_snap_client_t *client, said_t *said)
 {
     aka_snap_server_t server = {0};
-    if (!aka_snap_find_server(&client->inbox->stop, &server)) {
+    if (!aka_snap_find_server(client->inbox, &server)) {
         if (!said->no_server && !stopping(client)) {
             ESP_LOGE(TAG, "ERR no server: none found, set %s", AKA_SNAP_SERVER_SETTING);
             said->no_server = true;
