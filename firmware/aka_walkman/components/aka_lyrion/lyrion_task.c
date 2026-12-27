@@ -8,6 +8,7 @@
 
 #include "aka_dsp.h"
 #include "aka_player.h"
+#include "aka_shutdown.h"
 #include "aka_wifi.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
@@ -36,6 +37,7 @@
 #define RETRY_MS 10000
 #define FIND_MS 1000
 #define KEY_YIELD (-1)
+#define SHUTDOWN_PRIORITY 0 // the settings are saved at 0
 #define PSRAM (MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
 
 typedef struct {
@@ -379,6 +381,21 @@ void lyrion_task_stop(void)
     xSemaphoreTake(client->decode_done, portMAX_DELAY);
     release();
 }
+
+// At power off the settings are saved next: not with what a server raised.
+static esp_err_t shut_down(void)
+{
+    if (client != NULL) {
+        const int back = lyrion_volume_leave(client->core.volume, aka_dsp_volume());
+        if (back != LYRION_VOLUME_NONE) {
+            return aka_dsp_set_volume(back);
+        }
+    }
+    return ESP_OK;
+}
+
+// Equal priorities run in the order of their names: this one before the settings.
+AKA_SHUTDOWN(aka_lyrion, shut_down, SHUTDOWN_PRIORITY);
 
 static void post(int key, int value)
 {

@@ -110,7 +110,7 @@ static int run(lyrion_volume_t *v, int current, uint32_t *now, uint32_t ms)
 static void test_a_server_cannot_raise_the_volume_on_connecting(void)
 {
     uint32_t now = 1000;
-    lyrion_volume_t v = lyrion_volume_connect(30, now);
+    lyrion_volume_t v = lyrion_volume_connect((lyrion_volume_t){0}, 30, now);
     v = lyrion_volume_server(v, 100, now);
     TEST_ASSERT_EQUAL(30, run(&v, 30, &now, 2000));
     v = lyrion_volume_server(v, 100, now); // still just connected
@@ -122,7 +122,7 @@ static void test_a_server_cannot_raise_the_volume_on_connecting(void)
 static void test_a_raise_on_the_server_comes_step_by_step(void)
 {
     uint32_t now = 0;
-    lyrion_volume_t v = lyrion_volume_connect(30, now);
+    lyrion_volume_t v = lyrion_volume_connect((lyrion_volume_t){0}, 30, now);
     v = lyrion_volume_server(v, 40, now);
     now += 10000;
     v = lyrion_volume_server(v, 100, now);
@@ -138,7 +138,7 @@ static void test_a_raise_on_the_server_comes_step_by_step(void)
 static void test_a_lowering_never_ends_louder(void)
 {
     uint32_t now = 0;
-    lyrion_volume_t v = lyrion_volume_connect(30, now);
+    lyrion_volume_t v = lyrion_volume_connect((lyrion_volume_t){0}, 30, now);
     v = lyrion_volume_server(v, 100, now); // held back
     now += 10000;
     v = lyrion_volume_server(v, 90, now); // the slider moved down
@@ -148,7 +148,7 @@ static void test_a_lowering_never_ends_louder(void)
 static void test_keys_and_the_settings_menu_win(void)
 {
     uint32_t now = 10000;
-    lyrion_volume_t v = lyrion_volume_connect(30, 0);
+    lyrion_volume_t v = lyrion_volume_connect((lyrion_volume_t){0}, 30, 0);
     v = lyrion_volume_server(v, 50, 0);
     v = lyrion_volume_user(v, 31, now);
     v = lyrion_volume_server(v, 90, now + 100); // the server's echo of the key
@@ -162,7 +162,7 @@ static void test_keys_and_the_settings_menu_win(void)
 static void test_leaving_takes_back_what_the_server_raised(void)
 {
     uint32_t now = 0;
-    lyrion_volume_t v = lyrion_volume_connect(25, now);
+    lyrion_volume_t v = lyrion_volume_connect((lyrion_volume_t){0}, 25, now);
     v = lyrion_volume_server(v, 20, now);
     now += 10000;
     v = lyrion_volume_server(v, 80, now);
@@ -170,6 +170,22 @@ static void test_leaving_takes_back_what_the_server_raised(void)
     TEST_ASSERT_EQUAL(80, current);
     TEST_ASSERT_EQUAL(25, lyrion_volume_leave(v, current));
     TEST_ASSERT_EQUAL(LYRION_VOLUME_NONE, lyrion_volume_leave(v, 40)); // chosen since
+}
+
+static void test_a_reconnection_keeps_the_user_s_volume(void)
+{
+    uint32_t now = 1000;
+    lyrion_volume_t v = lyrion_volume_connect((lyrion_volume_t){0}, 30, now);
+    v = lyrion_volume_server(v, 20, now);
+    now += 10000;
+    v = lyrion_volume_server(v, 90, now);
+    int current = run(&v, 30, &now, 2000); // half way up
+    v = lyrion_volume_hold(v);             // the server goes
+    TEST_ASSERT_EQUAL(current, run(&v, current, &now, 3000));
+    v = lyrion_volume_connect(v, current, now);
+    TEST_ASSERT_EQUAL(30, lyrion_volume_leave(v, current));
+    v = lyrion_volume_server(v, 90, now); // and cannot raise it on the way back
+    TEST_ASSERT_EQUAL(current, run(&v, current, &now, 2000));
 }
 
 static void test_addresses(void)
@@ -252,6 +268,7 @@ int main(void)
     RUN_TEST(test_a_lowering_never_ends_louder);
     RUN_TEST(test_keys_and_the_settings_menu_win);
     RUN_TEST(test_leaving_takes_back_what_the_server_raised);
+    RUN_TEST(test_a_reconnection_keeps_the_user_s_volume);
     RUN_TEST(test_addresses);
     RUN_TEST(test_json_fields);
     RUN_TEST(test_radio_titles_are_taken_out_of_the_stream);

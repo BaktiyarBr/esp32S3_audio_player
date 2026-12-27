@@ -6,15 +6,24 @@ static int lower(int a, int b)
     return a < b ? a : b;
 }
 
-lyrion_volume_t lyrion_volume_connect(int current, uint32_t now_ms)
+lyrion_volume_t lyrion_volume_connect(lyrion_volume_t last, int current, uint32_t now_ms)
 {
-    return (lyrion_volume_t){.own = current,
+    // Unchanged since the last connection set it: the user's own is still the
+    // one from then, not what that server raised it to.
+    const bool left_as_set = last.connected_ms != 0 && current == last.expected;
+    return (lyrion_volume_t){.own = left_as_set ? last.own : current,
                              .target = current,
                              .expected = current,
                              .server = LYRION_VOLUME_NONE,
                              .connected_ms = now_ms,
                              .echo_until_ms = now_ms,
                              .step_ms = now_ms};
+}
+
+lyrion_volume_t lyrion_volume_hold(lyrion_volume_t v)
+{
+    v.target = v.expected;
+    return v;
 }
 
 lyrion_volume_t lyrion_volume_server(lyrion_volume_t v, int wanted, uint32_t now_ms)
@@ -25,7 +34,7 @@ lyrion_volume_t lyrion_volume_server(lyrion_volume_t v, int wanted, uint32_t now
     if (echo) {
         // The server's answer to a key of the player: its number is not ours.
     } else if (fresh) {
-        v.target = lower(v.own, wanted);
+        v.target = lower(v.target, wanted);
     } else if (wanted > v.server) {
         v.target = wanted;
     } else if (wanted < v.server) {

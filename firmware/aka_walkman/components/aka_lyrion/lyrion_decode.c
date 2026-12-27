@@ -410,7 +410,7 @@ static uint32_t pump(void)
     shared.pushed += work.pending;
     lyrion_decode_port_unlock();
     work.pending = 0;
-    return 0;
+    return 1; // lets the core's idle task run while the buffer fills
 }
 
 // Nothing to decode: once the output is nearly empty it is closed, which plays

@@ -25,8 +25,11 @@ typedef struct {
     uint32_t step_ms; // when the last step up was made
 } lyrion_volume_t;
 
-// `current` is the player's volume now. Returns the state for a new connection.
-lyrion_volume_t lyrion_volume_connect(int current, uint32_t now_ms);
+// `current` is the player's volume now, `last` the state of the connection
+// before (all zero for the first). Returns the state for a new one.
+lyrion_volume_t lyrion_volume_connect(lyrion_volume_t last, int current, uint32_t now_ms);
+// The server is gone: a climb that was under way ends where it is.
+lyrion_volume_t lyrion_volume_hold(lyrion_volume_t v);
 // The server asks for `wanted`.
 lyrion_volume_t lyrion_volume_server(lyrion_volume_t v, int wanted, uint32_t now_ms);
 // A key or knob of the player chose `chosen`, which the caller sets.

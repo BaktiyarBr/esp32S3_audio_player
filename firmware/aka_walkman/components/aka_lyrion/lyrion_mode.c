@@ -1,5 +1,7 @@
 // Mode "netclient:lyrion": the setting, the session the keys and screens see,
 // and what starting and stopping the mode take and give back.
+#include <string.h>
+
 #include "aka_dsp.h"
 #include "aka_events.h"
 #include "aka_mode.h"
@@ -125,6 +127,10 @@ static esp_err_t lyrion_start(void)
 {
     char server[LYRION_HOST_MAX] = "";
     esp_err_t err = aka_settings_get_str(SETTING, server, sizeof(server));
+    // The console quotes with "" only: '' typed there is meant as empty too.
+    if (err == ESP_OK && strcmp(server, "''") == 0) {
+        server[0] = '\0';
+    }
     if (err == ESP_OK) {
         err = aka_wifi_acquire(WIFI_REASON);
     }

@@ -45,7 +45,8 @@ void lyrion_core_connected(lyrion_core_t *core)
     drop(core, true);
     core->connected = true;
     core->redirect_ip4 = 0;
-    core->volume = lyrion_volume_connect(lyrion_port_volume(), lyrion_port_now_ms());
+    core->volume =
+        lyrion_volume_connect(core->volume, lyrion_port_volume(), lyrion_port_now_ms());
     lyrion_decode_t decode;
     lyrion_port_decode_status(&decode);
     core->underruns_at_start = decode.underruns;
@@ -65,6 +66,7 @@ void lyrion_core_lost(lyrion_core_t *core)
 {
     drop(core, true);
     core->connected = false;
+    core->volume = lyrion_volume_hold(core->volume);
     lyrion_report_publish(core);
 }
 
