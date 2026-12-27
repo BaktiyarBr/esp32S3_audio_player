@@ -1,0 +1,18 @@
+E-4: PASS. Host test components/screens/aka_screen_now_playing/host_tests/test_format.c (commit 77df607).
+test_badges_of_the_ticket asserts, by exact string: FLAC 16/44.1 -> FLAC 16/44, FLAC 24/192 -> FLAC 24/192, DSF 1/176.4 -> DSD64, MP3 16/44.1 -> MP3, AAC 16/44.1 -> AAC
+
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:252:test_badges_of_the_ticket:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:253:test_badges_of_other_files:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:254:test_badges_that_need_a_look_into_the_file:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:255:test_a_format_of_another_shape_is_kept:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:256:test_times:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:257:test_bar:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:258:test_bar_without_room_is_empty:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:259:test_sniff_mp4:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:260:test_sniff_broken_mp4:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:261:test_sniff_ogg:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:262:test_sniff_mka:PASS
+86: firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_format.c:263:test_sniff_opens_only_what_it_can_read:PASS
+86: 12 Tests 0 Failures 0 Ignored 
+86: OK
+1/2 Test #86: aka_screen_now_playing.test_format ...   Passed    0.00 sec

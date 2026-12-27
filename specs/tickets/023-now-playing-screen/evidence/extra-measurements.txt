@@ -1,0 +1,48 @@
+Ticket 023 extra measurements on the board (2026-12-27).
+Taken with build 77df607 plus a temporary probe (a console command 'probe' for task
+stack high water marks and a 4000x4000 cover, and two log lines around the cover
+decode) that was never committed. /sdcard/np023/ held the probe's cover.jpg and a copy
+of flac_192000_24_long.flac and was removed afterwards. Volume 20 (about -47 dB).
+
+== UI task free stack (bytes of 6144), 'probe stack' ==
+-- after boot, screen 'now' shown:
+probe: stack ui free=3144
+probe: stack now free=3076
+probe: stack now_tags free=15680
+probe: stack sys_evt free=2004
+probe: stack player free=32008
+probe: stack console free=5068
+-- after text and dense layouts with covers, pause, knob, next, menu and back, toast (lowest seen):
+probe: stack ui free=2552
+probe: stack now free=3028
+probe: stack now_tags free=10528
+probe: stack sys_evt free=1988
+probe: stack player free=14280
+probe: stack console free=5068
+
+== Internal heap: before and after 10 track changes with covers (vorbis FLAC, ID3 MP3, MP4 queue, repeat all) ==
+-- idle after boot:
+status: uptime_s=1 heap_int_free=144163 heap_psram_free=12472080 tasks=16
+-- first queue track playing, cover shown:
+status: uptime_s=44 heap_int_free=79931 heap_psram_free=12432448 tasks=16
+-- after 10 'next', still playing:
+status: uptime_s=75 heap_int_free=79551 heap_psram_free=12154040 tasks=17
+-- after stop:
+status: uptime_s=97 heap_int_free=143963 heap_psram_free=12471560 tasks=16
+-- at the end, after the 192 kHz run:
+status: uptime_s=129 heap_int_free=143963 heap_psram_free=12471560 tasks=16
+
+== 4000x4000 baseline JPEG folder cover (680999 bytes) while playing 192 kHz / 24 bit FLAC ==
+host reference: tools/dither_ref.py gives crc32=9ba1a2ab
+probe: cover 680999 bytes ok=1
+probe: read back 680999 bytes, 0 differ, first at 0
+probe: copied 16634638 bytes ok=1
+cover: src=folder 32x32 crc32=9ba1a2ab
+cover: ms=1198
+I (45993) play: start file=/sdcard/np023/a.flac rate=192000 bits=24
+I (46014) probe: cover begin
+I (47580) probe: cover end has=1 source=2 big=0
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=1955
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2716
+I (56004) play: pos_ms=10025 underruns=0
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2721
