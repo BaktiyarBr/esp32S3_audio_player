@@ -1,0 +1,19 @@
+# E-5: hwlog.sh -f 20 "fav add /sdcard/test.flac" "fav list" "cat /sdcard/.aka/fav.txt"  (commit 37c9c5d)
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1621) aka_walkman: fw=37c9c5d idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1621) aka_walkman: boot ok
+aka> fav add /sdcard/test.flac
+OK
+aka> fav list
+fav: /sdcard/test.flac
+OK
+aka> cat /sdcard/.aka/fav.txt
+/sdcard/test.flac
+OK
+aka> # cleanup (in the next hwlog.sh call): the favourite added by this test is removed
+aka> fav remove /sdcard/test.flac
+OK
+aka> fav list
+OK
+aka> cat /sdcard/.aka/fav.txt
+OK
