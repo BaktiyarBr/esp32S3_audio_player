@@ -1,0 +1,11 @@
+Music Player Daemon 0.25.1 (v0.25.1)
+253:test_greeting_status_and_time:PASS
+254:test_an_error_is_told_and_the_connection_goes_on:PASS
+255:test_search_with_quotes:PASS
+256:test_idle_and_noidle:PASS
+257:test_artists_albums_and_tracks:PASS
+258:test_tracks_in_pages:PASS
+259:test_the_queue:PASS
+7 Tests 0 Failures 0 Ignored 
+OK
+exit 0

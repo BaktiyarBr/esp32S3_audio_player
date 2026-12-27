@@ -1,0 +1,6 @@
+ 35/166 Test  #89: aka_mpd.test_net ...........................   Passed    0.08 sec
+ 66/166 Test #156: aka_screen_mpd.test_mpd_screen .............   Passed    0.21 sec
+141/166 Test  #88: aka_mpd.test_core ..........................   Passed    0.00 sec
+160/166 Test  #90: aka_mpd.test_proto .........................   Passed    0.00 sec
+100% tests passed out of 166
+Total Test time (real) =  47.90 sec

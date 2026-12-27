@@ -1,0 +1,2 @@
+firmware/aka_walkman/components/aka_mpd/host_tests/test_proto.c:170:test_quotes_in_a_name_are_escaped:PASS
+11 Tests 0 Failures 0 Ignored 

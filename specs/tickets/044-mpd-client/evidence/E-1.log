@@ -1,0 +1,5 @@
+1/4 Test  #88: aka_mpd.test_core ................   Passed    0.00 sec
+2/4 Test  #89: aka_mpd.test_net .................   Passed    0.01 sec
+3/4 Test  #90: aka_mpd.test_proto ...............   Passed    0.00 sec
+4/4 Test #156: aka_screen_mpd.test_mpd_screen ...   Passed    0.01 sec
+100% tests passed out of 4
