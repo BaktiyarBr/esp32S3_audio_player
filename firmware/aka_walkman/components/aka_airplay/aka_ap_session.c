@@ -118,10 +118,10 @@ static void set_state(aka_session_state_t state, uint32_t now_ms)
     publish(now_ms);
 }
 
-void aka_ap_session_state(aka_session_state_t state, uint32_t now_ms)
+void aka_ap_session_state(aka_session_state_t state, bool show, uint32_t now_ms)
 {
     set_state(state, now_ms);
-    if (session != NULL) {
+    if (show && session != NULL) {
         activate(session);
     }
 }

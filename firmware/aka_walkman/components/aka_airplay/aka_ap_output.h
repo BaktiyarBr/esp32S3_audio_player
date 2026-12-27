@@ -22,6 +22,10 @@ void aka_ap_output_stop(void);
 void aka_ap_output_session(bool active);
 void aka_ap_output_hold(unsigned reason, bool on);
 unsigned aka_ap_output_holds(void);
+
+// Sets AKA_AP_HOLD_LOCAL and returns once the engine is closed. True if the
+// hold is new: the receiver had the output until now. From any task.
+bool aka_ap_output_yield(void);
 // Setting airplay_48k.
 void aka_ap_output_set_48k(bool on);
 

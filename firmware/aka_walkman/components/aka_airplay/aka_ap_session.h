@@ -12,7 +12,7 @@ esp_err_t aka_ap_session_register(void);
 void aka_ap_session_unregister(void);
 
 // A sender's stream plays or is paused; the session becomes the active one.
-void aka_ap_session_state(aka_session_state_t state, uint32_t now_ms);
+void aka_ap_session_state(aka_session_state_t state, bool show, uint32_t now_ms);
 // The sender left: the local player's session is the active one again.
 void aka_ap_session_end(void);
 // The local player started: its session is the active one, ours is paused.

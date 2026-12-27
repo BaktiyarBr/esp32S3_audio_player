@@ -11,6 +11,7 @@
 #include "aka_ap_port.h"
 #include "aka_ap_session.h"
 #include "aka_ap_volume.h"
+#include "aka_ap_wrap.h"
 #include "aka_dsp.h"
 #include "aka_events.h"
 #include "aka_player.h"
@@ -43,6 +44,7 @@
 #define TICK_MS 50
 #define POSITION_MS 1000u
 #define STATS_MS 10000u
+#define ASK_PAUSE_MS 3000u // a shorter pause is the sender changing tracks
 #define POST_WAIT_MS 100
 // The mode manager gives stop_fn 5 s; the RTSP tasks get most of it.
 #define RTSP_END_MS 3000
@@ -67,10 +69,10 @@ static struct {
     bool network;       // Wi-Fi is up
     bool session;       // a sender's stream is up
     bool paused;        // the sender paused it
+    uint32_t paused_ms; // when
     bool streaming;     // told aka_wifi_streaming(true)
     uint32_t position_ms; // of the last tick
     uint32_t stats_ms;    // of the last stats line
-    esp_event_handler_instance_t on_player;
     esp_event_handler_instance_t on_wifi_up;
     esp_event_handler_instance_t on_wifi_down;
     esp_event_handler_instance_t on_setting;
@@ -100,9 +102,6 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)data;
     aka_ap_msg_t msg = {0};
     switch (id) {
-    case AKA_EVENT_PLAY_STARTED:
-        msg.type = AKA_AP_MSG_LOCAL_PLAY;
-        break;
     case AKA_EVENT_WIFI_UP:
         msg.type = AKA_AP_MSG_WIFI_UP;
         break;
@@ -133,7 +132,6 @@ static void unlisten(int32_t id, esp_event_handler_instance_t *instance)
 
 static void unlisten_all(void)
 {
-    unlisten(AKA_EVENT_PLAY_STARTED, &state.on_player);
     unlisten(AKA_EVENT_WIFI_UP, &state.on_wifi_up);
     unlisten(AKA_EVENT_WIFI_DOWN, &state.on_wifi_down);
     unlisten(AKA_EVENT_SETTING_CHANGED, &state.on_setting);
@@ -214,6 +212,19 @@ static void set_streaming(bool on)
     }
 }
 
+// The local player has the output, and with it the screen, keys and volume.
+static bool local_has_it(void)
+{
+    return (aka_ap_output_holds() & AKA_AP_HOLD_LOCAL) != 0;
+}
+
+// A sender connected: from here it can only turn down, for a while. The same
+// ends a rise it had asked for.
+static void guard_volume(void)
+{
+    state.volume = aka_ap_volume_guard(state.volume, now_ms());
+}
+
 // The local player stops, and the audio engine is free for the sender.
 static void take_engine(void)
 {
@@ -226,23 +237,31 @@ static void take_engine(void)
 
 static void on_playing(void)
 {
-    const bool resumed = !state.session || state.paused;
-    if (!state.session) {
+    const bool first = !state.session;
+    const bool resumed = first || state.paused;
+    // A short pause is a change of track, not the user asking to hear it again.
+    const bool asked = first || (resumed && now_ms() - state.paused_ms >= ASK_PAUSE_MS);
+    if (first) {
         take_engine();
-        state.volume = aka_ap_volume_guard(state.volume, now_ms());
+        guard_volume();
         state.session = true;
         aka_ap_output_session(true);
         state.stats_ms = now_ms();
         ESP_LOGI(TAG, "playing");
-    } else if (resumed && (aka_ap_output_holds() & AKA_AP_HOLD_LOCAL) != 0) {
+    } else if (asked && local_has_it()) {
         take_engine(); // the sender asked again after the local player had it
+        guard_volume();
+    }
+    state.paused = false;
+    if (local_has_it()) {
+        aka_ap_session_state(AKA_SESSION_PLAYING, false, now_ms());
+        return;
     }
     if (resumed) {
         aka_ap_output_hold(AKA_AP_HOLD_USER, false);
     }
-    state.paused = false;
     set_streaming(true);
-    aka_ap_session_state(AKA_SESSION_PLAYING, now_ms());
+    aka_ap_session_state(AKA_SESSION_PLAYING, true, now_ms());
 }
 
 static void on_paused(void)
@@ -250,14 +269,18 @@ static void on_paused(void)
     if (!state.session) {
         return;
     }
-    state.paused = true;
+    if (!state.paused) {
+        state.paused = true;
+        state.paused_ms = now_ms();
+    }
     set_streaming(false);
-    aka_ap_session_state(AKA_SESSION_PAUSED, now_ms());
+    aka_ap_session_state(AKA_SESSION_PAUSED, !local_has_it(), now_ms());
     print_stats();
 }
 
 static void on_disconnected(void)
 {
+    guard_volume(); // what it had asked for ends with it
     if (!state.session) {
         return;
     }
@@ -271,13 +294,13 @@ static void on_disconnected(void)
     ESP_LOGI(TAG, "sender gone");
 }
 
-// The local player started while a sender's stream was up: it wins.
+// The local player took the output from a sender (aka_ap_wrap.c): it wins.
 static void on_local_play(void)
 {
-    if (!state.session) {
+    guard_volume(); // a rise the sender asked for was not meant for this file
+    if (!state.session || !local_has_it()) {
         return;
     }
-    aka_ap_output_hold(AKA_AP_HOLD_LOCAL, true);
     set_streaming(false);
     aka_ap_session_yield(now_ms());
     if (!state.paused && dacp_can_send()) {
@@ -294,7 +317,7 @@ static void on_play_pause(void)
     }
     const bool hold = (aka_ap_output_holds() & AKA_AP_HOLD_USER) == 0;
     aka_ap_output_hold(AKA_AP_HOLD_USER, hold);
-    aka_ap_session_state(hold ? AKA_SESSION_PAUSED : AKA_SESSION_PLAYING, now_ms());
+    aka_ap_session_state(hold ? AKA_SESSION_PAUSED : AKA_SESSION_PLAYING, true, now_ms());
     ESP_LOGI(TAG, "%s on the player only", hold ? "paused" : "resumed");
 }
 
@@ -307,6 +330,20 @@ static void skip(bool forward)
     } else {
         dacp_send_prev();
     }
+}
+
+// The sender's slider. It may turn the player up only while it is what sounds:
+// not before it plays, and not while the local player has the output.
+static void on_sender_volume(int percent)
+{
+    const int now = aka_dsp_volume();
+    if (local_has_it()) {
+        return;
+    }
+    if (!state.session && percent >= now) {
+        return;
+    }
+    state.volume = aka_ap_volume_request(state.volume, percent, now, now_ms());
 }
 
 // A setting that was read once is answered from memory.
@@ -331,10 +368,10 @@ static void handle(const aka_ap_msg_t *msg)
         on_local_play();
         break;
     case AKA_AP_MSG_SENDER:
-        state.volume = aka_ap_volume_guard(state.volume, now_ms());
+        guard_volume();
         break;
     case AKA_AP_MSG_VOLUME:
-        state.volume = aka_ap_volume_request(state.volume, msg->value, aka_dsp_volume(), now_ms());
+        on_sender_volume(msg->value);
         break;
     case AKA_AP_MSG_USER_VOLUME:
         state.volume = aka_ap_volume_set_by_user(state.volume, msg->value);
@@ -382,10 +419,14 @@ static void tick(void)
     int volume = -1;
     state.volume = aka_ap_volume_step(state.volume, aka_dsp_volume(), now, &volume);
     if (volume >= 0) {
+        aka_ap_wrap_sender_volume(volume, state.volume.user);
         const esp_err_t err = aka_dsp_set_volume(volume);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "volume rc=%s", esp_err_to_name(err));
         }
+    }
+    if (aka_dsp_volume() == state.volume.user) {
+        aka_ap_wrap_sender_volume_gone(); // the player's own again
     }
     if (state.session && now - state.position_ms >= POSITION_MS) {
         state.position_ms = now;
@@ -447,9 +488,6 @@ static esp_err_t start(void)
     dacp_init();
     err = aka_ap_session_register();
     if (err == ESP_OK) {
-        err = listen(AKA_EVENT_PLAY_STARTED, &state.on_player);
-    }
-    if (err == ESP_OK) {
         err = listen(AKA_EVENT_WIFI_UP, &state.on_wifi_up);
     }
     if (err == ESP_OK) {
@@ -507,8 +545,8 @@ static void stop(void)
     state.session = false;
     aka_ap_session_unregister();
     const int volume = aka_ap_volume_leave(state.volume, aka_dsp_volume());
-    if (volume >= 0) {
-        (void)aka_dsp_set_volume(volume);
+    if (volume < 0 || aka_dsp_set_volume(volume) == ESP_OK) {
+        aka_ap_wrap_sender_volume_gone();
     }
     (void)aka_wifi_release(WIFI_REASON);
 }

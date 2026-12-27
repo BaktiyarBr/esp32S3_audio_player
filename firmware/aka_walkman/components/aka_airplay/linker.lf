@@ -6,3 +6,5 @@ archive: libaka_airplay.a
 entries:
     if AKA_AIRPLAY = y:
         * (extram_bss)
+    else:
+        * (default)

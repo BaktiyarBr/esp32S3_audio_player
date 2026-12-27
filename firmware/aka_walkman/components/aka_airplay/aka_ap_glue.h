@@ -16,7 +16,7 @@ typedef enum {
     AKA_AP_MSG_SETTINGS,      // a setting changed
     AKA_AP_MSG_WIFI_UP,
     AKA_AP_MSG_WIFI_DOWN,
-    AKA_AP_MSG_LOCAL_PLAY,    // the local player started
+    AKA_AP_MSG_LOCAL_PLAY,    // the local player took the output
     AKA_AP_MSG_SENDER,        // a sender connected
     AKA_AP_MSG_VOLUME,        // value: the sender's slider, percent
     AKA_AP_MSG_USER_VOLUME,   // value: set on the player, percent

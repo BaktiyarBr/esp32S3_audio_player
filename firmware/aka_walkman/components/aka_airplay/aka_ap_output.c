@@ -30,6 +30,8 @@
 #define IDLE_MS 10
 #define AWAY_MS 20
 #define FULL_MS 5
+#define YIELD_WAIT_MS 10
+#define YIELD_TRIES 100 // a write may block for WRITE_TIMEOUT_MS
 
 // audio_receiver.c: patched in.
 void audio_receiver_get_playout(uint32_t *conceals, uint32_t *buffered_ms);
@@ -46,6 +48,8 @@ static struct {
     atomic_bool set_48k;
     atomic_bool flush;      // drop what the engine holds
     atomic_int source_rate;
+    atomic_bool running;    // the playback task lives
+    atomic_bool released;   // it has seen AKA_AP_HOLD_LOCAL and holds nothing
     atomic_uint underruns;  // of this or the last stream
     atomic_uint buffer_ms;
     SemaphoreHandle_t done;
@@ -167,7 +171,8 @@ static uint32_t turn(player_t *player, blocks_t *blocks)
 {
     const unsigned holds = atomic_load(&shared.holds);
     if ((holds & AKA_AP_HOLD_LOCAL) != 0) {
-        player->rate = 0; // the engine is the local player's now: hands off
+        close_engine(player); // for the local player, which waits for this
+        atomic_store(&shared.released, true);
         return AWAY_MS;
     }
     if (!atomic_load(&shared.session)) {
@@ -219,6 +224,7 @@ static void output_task(void *arg)
         }
     }
     close_engine(&player);
+    atomic_store(&shared.running, false);
     aka_ap_resample_destroy(player.resample);
     heap_caps_free(blocks);
     xSemaphoreGive(shared.done);
@@ -234,6 +240,7 @@ esp_err_t aka_ap_output_start(void)
     atomic_store(&shared.source_rate, SOURCE_RATE);
     atomic_store(&shared.underruns, 0u);
     atomic_store(&shared.buffer_ms, 0u);
+    atomic_store(&shared.running, true);
     shared.done = xSemaphoreCreateBinary();
     blocks_t *blocks = heap_caps_malloc_prefer(sizeof(*blocks), 2, MALLOC_CAP_SPIRAM,
                                                MALLOC_CAP_DEFAULT);
@@ -243,6 +250,7 @@ esp_err_t aka_ap_output_start(void)
                                MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS) {
         return ESP_OK;
     }
+    atomic_store(&shared.running, false);
     heap_caps_free(blocks);
     if (shared.done != NULL) {
         vSemaphoreDelete(shared.done);
@@ -262,6 +270,21 @@ void aka_ap_output_stop(void)
     vSemaphoreDelete(shared.done);
     shared.done = NULL;
     shared.task = NULL;
+}
+
+bool aka_ap_output_yield(void)
+{
+    if (!atomic_load(&shared.running)) {
+        return false;
+    }
+    // Before the hold, so that only a turn that saw it can answer.
+    atomic_store(&shared.released, false);
+    const unsigned before = atomic_fetch_or(&shared.holds, AKA_AP_HOLD_LOCAL);
+    for (int i = 0; i < YIELD_TRIES && atomic_load(&shared.running)
+                    && !atomic_load(&shared.released); i++) {
+        vTaskDelay(pdMS_TO_TICKS(YIELD_WAIT_MS));
+    }
+    return (before & AKA_AP_HOLD_LOCAL) == 0;
 }
 
 void aka_ap_output_session(bool active)

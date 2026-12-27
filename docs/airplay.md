@@ -62,6 +62,7 @@ Ours, in `components/aka_airplay/`:
 | `aka_ap_volume.c` | the sender's slider and the player's volume |
 | `aka_ap_resample.c` | setting `airplay_48k` |
 | `aka_ap_glue.c` | the rest of what upstream expects from its own project |
+| `aka_ap_wrap.c` | two linker wraps: the player's output open, the saved volume |
 | `aka_ap_port.c` | upstream's memory and task stacks in PSRAM |
 
 Three upstream files are compiled from a patched copy in the build folder
@@ -90,13 +91,16 @@ leaving `task stack free=<bytes>`.
 
 - **Volume.** For 3 s after a sender connects or starts to play it can only turn
   the volume down. After that, down is at once and up takes 20 steps a second. A
-  change on the player wins. Leaving the mode goes back to the player's own
-  volume if the sender left it louder.
+  sender that is not playing can only turn it down, and one whose place a local
+  file took cannot change it. A change on the player wins. A sender's louder
+  level is never saved, and leaving the mode goes back to the player's own.
 - **Keys.** Play/pause, next and previous are sent to the sender if it takes
   remote commands. If it takes none, play/pause mutes on the player only, and
   next and previous do nothing.
-- **Local files.** Starting a file while a sender streams wins: the sender is
-  told to pause, or is silenced.
+- **Local files.** Starting a file while a sender streams wins: the output is
+  handed over and the sender is told to pause, or is silenced. It takes the
+  output back when it is paused for 3 s or more and then plays again (a shorter
+  pause is taken for a change of track).
 - **Formats.** ALAC and AAC-LC, at 16 bit out. AAC-ELD and Opus (screen
   mirroring, calls) are reported as unsupported and stay silent.
 - **Name.** `walkman.local` stays the player's host name.

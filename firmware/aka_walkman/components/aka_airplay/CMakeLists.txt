@@ -91,7 +91,8 @@ if(CONFIG_AKA_AIRPLAY)
         aka_ap_port.c
         aka_ap_resample.c
         aka_ap_session.c
-        aka_ap_volume.c)
+        aka_ap_volume.c
+        aka_ap_wrap.c)
     set(srcs ${own_srcs} ${upstream_srcs} ${patched} ${resampler})
 
     # aka_codec_aac and aka_tags keep their decoders' headers to themselves.
@@ -116,6 +117,14 @@ idf_component_register(SRCS ${srcs}
                   esp_netif esp_timer esp_wifi libsodium lwip mbedtls mdns nvs_flash)
 
 if(CONFIG_AKA_AIRPLAY AND NOT CMAKE_BUILD_EARLY_EXPANSION)
+    # aka_ap_wrap.c makes way for the local player and keeps a sender's volume
+    # out of the saved settings.
+    target_link_libraries(${COMPONENT_LIB} INTERFACE
+        "-Wl,--wrap=aka_player_output_open"
+        "-Wl,--wrap=aka_settings_record_int"
+        "-u __wrap_aka_player_output_open"
+        "-u __wrap_aka_settings_record_int")
+
     # Sample loops and ciphers; the default debug build is too slow for them.
     target_compile_options(${COMPONENT_LIB} PRIVATE -O2)
 
