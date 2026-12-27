@@ -1,1 +1,1 @@
-E-1 | PASS | specs/tickets/029-ota-recovery-update/evidence/ota-host-tests.log (aka_ota.test_image sign_then_verify: signed image installs, one flipped byte refused as signature invalid)
+E-1 | PASS | specs/tickets/029-ota-recovery-update/evidence/ota-host-tests.log

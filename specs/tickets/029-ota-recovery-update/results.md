@@ -1,19 +1,19 @@
 # 029-ota-recovery-update results
 
-A-1 | PASS | specs/tickets/029-ota-recovery-update/evidence/A-1.log (build and clean full build exit 0, no compiler warnings in main/ or aka_*)
-A-2 | PASS | specs/tickets/029-ota-recovery-update/evidence/A-2.log (108/108 host tests)
+A-1 | PASS | specs/tickets/029-ota-recovery-update/evidence/A-1.log (clean build exit 0, no compiler warnings in main/ or aka_*)
+A-2 | PASS | specs/tickets/029-ota-recovery-update/evidence/A-2.log (114/114 host tests)
 E-1 | PASS | specs/tickets/029-ota-recovery-update/evidence/ota-host-tests.log
-E-2 | PASS | specs/tickets/029-ota-recovery-update/evidence/E-2.log (test build with CONFIG_AKA_OTA_SERIAL_PUT=y)
-E-3 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/X-1.log (not run on the board: board work stopped after X-1)
-E-4 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/board-step4a.log (not run as written: board work stopped after X-1)
+E-2 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/E-2.log (waiting for board turn; passed on the earlier build)
+E-3 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/X-1.log (waiting for board turn)
+E-4 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/board-step4a.log (waiting for board turn)
 E-5 | HUMAN | recovery app on the display and MX1 at power-up, left to the user
 E-6 | HUMAN | power pulled during an SD update, left to the user
 E-7 | PASS | specs/tickets/029-ota-recovery-update/evidence/E-7.log
-E-8 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/X-1.log (not run: board work stopped after X-1; no 3 MB time)
+E-8 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/X-1.log (waiting for board turn)
+E-10 | PASS | specs/tickets/029-ota-recovery-update/evidence/E-10.log (recovery.bin 394768 bytes)
 E-9 | PASS | specs/tickets/029-ota-recovery-update/evidence/ota-host-tests.log
-E-10 | PASS | specs/tickets/029-ota-recovery-update/evidence/E-10.log (recovery.bin 394624 bytes)
 R-1 | PASS | specs/tickets/029-ota-recovery-update/evidence/A-2.log
-R-2 | PASS | specs/tickets/029-ota-recovery-update/evidence/R-2.log
+R-2 | BLOCKED | specs/tickets/029-ota-recovery-update/evidence/R-2.log (waiting for board turn; passed on the earlier build)
 
 ## Open failure (X-1, an extra check)
 
@@ -21,16 +21,28 @@ Music was playing, then `ota sd` was typed. Playback stopped, the update task
 started, and the signed 0.0.4 image was refused with `ota: signature invalid`
 (evidence/X-1.log). Nothing was erased or switched.
 
-- The files were right: the two files on the card had the CRC-32 of the signed
-  files (evidence/X-1-after.log), those verify on a computer against the
-  firmware's public key, and every image holds that key.
-- The cause is not known. The key import did not fail; `psa_verify_hash` did,
-  and its status was not logged. It is logged now (commit 9a13dd6, not yet run
-  on the board).
-- The one install that succeeded on the board (E-2) ran at start-up. An install
-  asked for later has not succeeded yet, with or without music before.
+**The cause is not known.** It was looked for off the board only.
+
+- The files were right: they verify on a computer against the public key in the
+  firmware, and the card held the same bytes (CRC-32, evidence/X-1-after.log).
+- One install was accepted (E-2, run by the check at start, 3 s after start) and
+  one refused (from the console, 238 s after start, after music, another image).
+  Three things differed, so none of them is shown to matter.
+- From the code: the key import did not fail (it would have logged a line), and
+  an error reported by the hash driver would have given `flash error`. Nothing
+  calls `esp_pm_configure()`, so the clock does not change and there is no light
+  sleep. No other component of this project calls the crypto library. The check
+  multiplies on the RSA hardware without its interrupt.
+- Still possible: a wrong hash (bytes read wrong, or SHA or its DMA) or a wrong
+  verdict on a right hash (hardware multiply, or memory).
+
+A test build now logs `ota: verify psa=...` and `ota: diag ...` on a refusal,
+which tells these apart (components/aka_ota/aka_ota_diag.c). Not yet run on the
+board.
 
 ## Seen on the board
+
+All on the build before main was merged in and before the `ota: diag` line.
 
 - Test build option: `CONFIG_AKA_OTA_SERIAL_PUT=y` (off by default) put the
   files on the card over serial.
