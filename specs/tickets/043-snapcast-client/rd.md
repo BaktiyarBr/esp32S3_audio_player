@@ -1,6 +1,6 @@
 # 043: Snapcast client
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 A Snapcast client that connects to a snapserver, receives PCM/FLAC/Opus chunks with time stamps and plays them synchronised with the server clock.
