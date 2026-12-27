@@ -1,4 +1,4 @@
-E-1 at a475926: ctest -R 'spoken.test_store|spoken.test_spoken'
+E-1 at 786f727: ctest -R 'spoken.test_store|spoken.test_spoken'
 UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/.job/tmp/host-build/DartConfiguration.tcl
 95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:698:test_at_boot_the_position_kept_here_decides:PASS
 95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:699:test_at_boot_a_finished_file_is_at_its_start:PASS

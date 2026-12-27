@@ -1,4 +1,4 @@
-E-3 at a475926: ctest -R 'spoken.test_stretch'
+E-3 at 786f727: ctest -R 'spoken.test_stretch'
 UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/.job/tmp/host-build/DartConfiguration.tcl
 97: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:165:test_48k_at_0_75:PASS
 97: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_stretch.c:166:test_48k_at_1_25:PASS

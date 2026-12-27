@@ -1,4 +1,4 @@
-E-5 at a475926: ctest -R 'spoken.test_chapters|spoken.test_spoken|spoken.test_keys'
+E-5 at 786f727: ctest -R 'spoken.test_chapters|spoken.test_spoken|spoken.test_keys'
 UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/.job/tmp/host-build/DartConfiguration.tcl
 93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:394:test_the_chapter_track_of_an_m4b:PASS
 93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:395:test_a_nero_chapter_list:PASS
