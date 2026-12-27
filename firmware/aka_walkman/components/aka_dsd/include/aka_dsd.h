@@ -8,13 +8,14 @@
 //
 //   const aka_codec_info_t *info = aka_codec_info(codec);
 //   if (info->bit_depth == AKA_DSD_SOURCE_BITS) {
-//       aka_dsd_output_open(info->sample_rate);   // instead of aka_audio_open
-//       aka_audio_write(frames, n, timeout);      // as decoded
-//       aka_dsd_output_close(frames_written);     // instead of aka_audio_close
+//       aka_dsd_output_prepare(info->sample_rate);  // instead of aka_audio_open
+//       aka_dsd_output_write(frames, n, timeout);   // as decoded
+//       aka_dsd_output_finish();                    // instead of aka_audio_close
 //   }
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "aka_src.h"
@@ -52,3 +53,30 @@ esp_err_t aka_dsd_output_open(uint32_t carrier_rate);
 // `frames_written` is how many DoP frames were written since the open. The DAC
 // is left muted, as the engine leaves it.
 esp_err_t aka_dsd_output_close(uint64_t frames_written);
+
+// DoP silence sent before the first and after the last frame of a file.
+uint32_t aka_dsd_lead_frames(uint32_t carrier_rate);
+// Stops at once, dropping what is buffered: mute, DoP off, engine closed.
+esp_err_t aka_dsd_output_abort(void);
+
+// ---------------- for a player that pauses and seeks ----------------
+//
+// prepare() instead of open(), then write() instead of aka_audio_write(), and
+// finish() or abort() at the end. All from one task, like the two above.
+
+// As open(), but nothing is sent and the DAC stays muted until the first write.
+esp_err_t aka_dsd_output_prepare(uint32_t carrier_rate);
+// The first one after prepare() or flush() sends DoP silence in front of the
+// frames and unmutes once the DAC receives it. Errors as aka_audio_write(),
+// ESP_FAIL if that start fails.
+esp_err_t aka_dsd_output_write(const int32_t *frames, size_t n, uint32_t timeout_ms);
+// aka_audio_pause() for a DoP stream: mutes first. A resume that fails leaves it
+// paused.
+esp_err_t aka_dsd_output_pause(bool pause);
+// Drops what is buffered, muted, for a seek. The stream stays in DoP mode.
+esp_err_t aka_dsd_output_flush(void);
+// close(), or abort() if there is nothing to play out.
+esp_err_t aka_dsd_output_finish(void);
+// To call before PCM is opened: if DoP could not be switched off, tries again.
+// Anything but ESP_OK means that the DAC must not be given PCM.
+esp_err_t aka_dsd_output_release(void);

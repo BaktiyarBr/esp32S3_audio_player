@@ -15,6 +15,7 @@
 typedef struct {
     int rate;
     int bits;
+    uint32_t flags;
     bool open;
     bool paused;
     size_t capacity;      // of the ring buffer, frames
@@ -36,6 +37,26 @@ typedef struct {
     char source[AKA_EVENT_NAME_LEN];
 } fake_event_t;
 
+// The CS43131 as aka_dsd drives it. The engine's sink mutes it when the output
+// stops and unmutes it when it starts, and so does the fake engine.
+typedef struct {
+    bool muted;
+    bool dop;
+    bool running;      // the output
+    int dop_on_fails;  // the next calls of set_dop(true) that fail
+    int dop_off_fails; // and of set_dop(false); the DAC stays in DoP then
+    bool unmute_fails;
+    bool silent_output; // one that does not unmute, as at resume
+    // What must never happen, counted:
+    int wrong_mode;     // frames written that are not what the DAC decodes
+    int broken_markers; // DoP frames that do not go on alternating
+    int stopped_loud;   // a DoP output stopped while not muted
+    int switched_loud;  // DoP switched while not muted or with the output running
+    // The calls and writes so far, e.g. "open176400bp mute format176400 dop-on".
+    char trace[4096];
+} fake_dac_t;
+
+extern fake_dac_t fake_dac;
 extern fake_audio_t fake_audio;
 extern fake_event_t fake_events[FAKE_EVENTS_MAX];
 extern size_t fake_event_count;

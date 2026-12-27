@@ -120,6 +120,47 @@ static void test_dop_switches_while_muted(void)
     assert_switch_is_muted(start, 0x02);
 }
 
+// The volume of both modes is on the DAC before a switch lets any sound out.
+static void assert_volume_written_before_unmute(int start, uint8_t steps)
+{
+    int unmute = fake_find_write(CS_REG_DSD_CTL1, 0xEC, start);
+    const uint32_t registers[] = {CS_REG_PCM_VOL_A, CS_REG_PCM_VOL_B, CS_REG_DSD_VOL_A,
+                                  CS_REG_DSD_VOL_B};
+    for (size_t i = 0; i < sizeof(registers) / sizeof(registers[0]); i++) {
+        int written = fake_find_write(registers[i], steps, start);
+        TEST_ASSERT_TRUE(written >= 0 && written < unmute);
+    }
+}
+
+static void test_dop_switches_write_the_current_volume_before_unmuting(void)
+{
+    aka_cs43131_set_format(176400, 24);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_cs43131_set_volume_db(-50.0f));
+    int start = fake_event_count();
+
+    TEST_ASSERT_EQUAL(ESP_OK, aka_cs43131_set_dop(true));
+    assert_volume_written_before_unmute(start, 100);
+
+    assert_volume(-62.0f, 124); // a change during DSD reaches its registers
+    start = fake_event_count();
+    TEST_ASSERT_EQUAL(ESP_OK, aka_cs43131_set_dop(false));
+    assert_volume_written_before_unmute(start, 124);
+}
+
+static void test_dop_stays_muted_if_the_volume_cannot_be_written(void)
+{
+    aka_cs43131_set_format(176400, 24);
+    aka_cs43131_set_volume_db(-50.0f);
+    fake_fail_write(CS_REG_DSD_VOL_A, 100);
+
+    TEST_ASSERT_EQUAL(ESP_FAIL, aka_cs43131_set_dop(true));
+
+    TEST_ASSERT_EQUAL_HEX8(0xEF, fake_register(CS_REG_PCM_CTL1));
+    TEST_ASSERT_EQUAL_HEX8(0xEF, fake_register(CS_REG_DSD_CTL1));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_cs43131_set_dop(true));
+    TEST_ASSERT_EQUAL_HEX8(0xEC, fake_register(CS_REG_DSD_CTL1));
+}
+
 static void test_dop_keeps_the_users_mute(void)
 {
     aka_cs43131_mute(true);
@@ -256,6 +297,8 @@ int main(void)
     RUN_TEST(test_gain_profiles_select_out_fs);
     RUN_TEST(test_gain_changes_with_the_amplifier_off);
     RUN_TEST(test_dop_switches_while_muted);
+    RUN_TEST(test_dop_switches_write_the_current_volume_before_unmuting);
+    RUN_TEST(test_dop_stays_muted_if_the_volume_cannot_be_written);
     RUN_TEST(test_dop_keeps_the_users_mute);
     RUN_TEST(test_dsd_speed_follows_the_format);
     RUN_TEST(test_lost_power_down_report_does_not_block_later_changes);

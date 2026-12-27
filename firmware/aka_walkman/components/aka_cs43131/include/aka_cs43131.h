@@ -53,9 +53,10 @@ esp_err_t aka_cs43131_mute(bool mute);
 esp_err_t aka_cs43131_set_gain(aka_cs43131_gain_t profile);
 
 // Decodes the serial port as DSD-over-PCM instead of PCM. The switch happens
-// while muted and the mute state is restored afterwards. The DSD speed follows
-// the format: 128xFs at 352800 Hz, else 64xFs. After a failed switch the DAC
-// stays muted until the call is repeated (or aka_cs43131_mute(false)).
+// while muted, with the volume written again for both modes, and the mute state
+// is restored afterwards. The DSD speed follows the format: 128xFs at
+// 352800 Hz, else 64xFs. After a failed switch the DAC stays muted until the
+// call is repeated (or aka_cs43131_mute(false)).
 esp_err_t aka_cs43131_set_dop(bool dop);
 
 // Debounced plug state (250 ms both ways, so it reads "not plugged" for the

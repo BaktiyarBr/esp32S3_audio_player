@@ -5,8 +5,6 @@
 #include "aka_player_priv.h"
 #include "esp_log.h"
 
-#define DSD_BIT_DEPTH 1
-
 bool aka_player_same_entry(const aka_queue_entry_t *a, const aka_queue_entry_t *b)
 {
     return a->cue_track == b->cue_track && a->start_ms == b->start_ms && a->end_ms == b->end_ms
@@ -51,6 +49,8 @@ bool aka_player_ahead_fits(const aka_player_ahead_t *ahead, const aka_codec_info
         return false;
     }
     const aka_codec_info_t *next = &ahead->track->info;
-    return next->bit_depth != DSD_BIT_DEPTH && next->sample_rate == current->sample_rate
+    // DSD never joins: nothing may follow it into a stream that is in DoP mode.
+    return !aka_player_is_dsd(current) && !aka_player_is_dsd(next)
+           && next->sample_rate == current->sample_rate
            && aka_player_output_bits(next) == aka_player_output_bits(current);
 }

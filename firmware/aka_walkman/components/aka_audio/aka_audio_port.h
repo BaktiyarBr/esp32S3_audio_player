@@ -49,6 +49,8 @@ void aka_audio_port_post_fault(const aka_event_audio_fault_t *fault);
 
 esp_err_t aka_audio_port_dac_format(int rate, int bits);
 esp_err_t aka_audio_port_dac_mute(bool mute);
+// Whether the DAC decodes DoP. Nothing is done if it is in that mode already.
+esp_err_t aka_audio_port_dac_dop(bool dop);
 // Powers the DAC down and up again.
 esp_err_t aka_audio_port_dac_restart(void);
 

@@ -13,7 +13,7 @@ idf_component_register(SRCS
         aka_session.c
     INCLUDE_DIRS include
     REQUIRES aka_codec aka_core
-    PRIV_REQUIRES aka_audio aka_console esp_event esp_hw_support esp_timer)
+    PRIV_REQUIRES aka_audio aka_console aka_dsd esp_event esp_hw_support esp_timer)
 
 # Sample loops; the default debug build is too slow for hi-res.
 target_compile_options(${COMPONENT_LIB} PRIVATE -O2)

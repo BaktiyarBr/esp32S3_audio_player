@@ -106,6 +106,7 @@ static void play_and_check(size_t lead, size_t bytes)
 
     const size_t frames = bytes / 2;
     const int32_t *sent = fake_capture();
+    lead += fake_frames_at_unmute(); // the engine's DoP silence comes first
     TEST_ASSERT_GREATER_THAN(lead + frames, fake_frames());
     // Nothing but DoP ever reaches the DAC: no PCM zeros, no broken markers.
     TEST_ASSERT_TRUE(aka_dsd_markers_ok(sent, fake_frames()));
@@ -136,9 +137,9 @@ static void test_plays_dsd64(void)
     play_and_check(LEAD64, BYTES);
     assert_logged("I dsd: dop rate=176400 channels=2 marker_ok=1");
     // Muted for every change of mode.
-    TEST_ASSERT_EQUAL_STRING("mute=1 format=176400 dop=1 mute=1 mute=0 mute=1 dop=0 ",
+    TEST_ASSERT_EQUAL_STRING("mute=1 format=176400 dop=1 mute=1 dop=0 ",
                              dac_calls);
-    TEST_ASSERT_NOT_NULL(strstr(fake_calls(), "format=176400/24 i2s_open"));
+    TEST_ASSERT_NOT_NULL(strstr(fake_calls(), "format=176400/24 dop=1 i2s_open"));
 }
 
 static void test_plays_dsd128(void)
@@ -245,6 +246,7 @@ static void test_close_gives_up_on_a_stuck_output(void)
 {
     path[0] = '\0';
     TEST_ASSERT_EQUAL(ESP_OK, aka_dsd_output_open(176400));
+    fake_play_out(); // the lead-in has gone
     fake_set_clock(false);
     TEST_ASSERT_EQUAL(ESP_ERR_TIMEOUT, aka_dsd_output_close(0));
     assert_logged("E dsd: drain rc=ESP_ERR_TIMEOUT");

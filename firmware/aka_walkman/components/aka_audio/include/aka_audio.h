@@ -21,6 +21,10 @@
 
 // No processing hook and no software fades, only the DAC mute. DoP needs it.
 #define AKA_AUDIO_BITPERFECT 0x01u
+// The frames are DoP (DSD over PCM); only with AKA_AUDIO_BITPERFECT. The I2S
+// sink puts the DAC into DoP mode and sends DoP silence before it unmutes, after
+// it mutes and whenever it has nothing else to send.
+#define AKA_AUDIO_DOP 0x02u
 
 #define AKA_AUDIO_CHANNELS 2
 #define AKA_AUDIO_MAX_TAPS 4
