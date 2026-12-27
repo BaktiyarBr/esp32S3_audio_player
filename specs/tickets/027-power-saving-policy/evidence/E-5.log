@@ -1,5 +1,5 @@
-E-5 (round 2)
-$ ctest --test-dir $TMPDIR/host-build -R 'aka_pm\.test_battery' -V   (exit 0)
+E-5 round 3, commit 0fa0e93
+$ ctest --test-dir $TMPDIR/host-build -R aka_pm\.test_battery -V   (exit 0)
 UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/.job/tmp/host-build/DartConfiguration.tcl
 Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/.job/tmp/host-build
 Constructing a list of tests
@@ -8,27 +8,27 @@ Updating test list for fixtures
 Added 0 tests to meet fixture requirements
 Checking test dependency graph...
 Checking test dependency graph end
-test 82
-    Start 82: aka_pm.test_battery
+test 83
+    Start 83: aka_pm.test_battery
 
-82: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/.job/tmp/host-build/aka_pm__test_battery
-82: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/.job/tmp/host-build/run/aka_pm__test_battery
-82: Test timeout computed to be: 30
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:171:test_low_then_critical_then_charging:PASS
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:172:test_three_low_readings_and_ten_seconds_switch_off:PASS
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:173:test_no_power_off_before_the_warning_is_over:PASS
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:174:test_one_bad_reading_cancels:PASS
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:175:test_a_missing_reading_starts_the_count_again:PASS
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:176:test_a_countdown_that_was_interrupted_warns_again:PASS
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:177:test_implausible_voltages_do_not_count:PASS
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:178:test_readings_without_a_critical_event_never_switch_off:PASS
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:179:test_unplugging_while_still_empty_starts_again:PASS
-82: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:180:test_the_limit_ends_when_the_battery_has_recovered:PASS
-82: 
-82: -----------------------
-82: 10 Tests 0 Failures 0 Ignored 
-82: OK
-1/1 Test #82: aka_pm.test_battery ..............   Passed    0.00 sec
+83: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/.job/tmp/host-build/aka_pm__test_battery
+83: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/.job/tmp/host-build/run/aka_pm__test_battery
+83: Test timeout computed to be: 30
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:171:test_low_then_critical_then_charging:PASS
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:172:test_three_low_readings_and_ten_seconds_switch_off:PASS
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:173:test_no_power_off_before_the_warning_is_over:PASS
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:174:test_one_bad_reading_cancels:PASS
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:175:test_a_missing_reading_starts_the_count_again:PASS
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:176:test_a_countdown_that_was_interrupted_warns_again:PASS
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:177:test_implausible_voltages_do_not_count:PASS
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:178:test_readings_without_a_critical_event_never_switch_off:PASS
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:179:test_unplugging_while_still_empty_starts_again:PASS
+83: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_pm/host_tests/test_battery.c:180:test_the_limit_ends_when_the_battery_has_recovered:PASS
+83: 
+83: -----------------------
+83: 10 Tests 0 Failures 0 Ignored 
+83: OK
+1/1 Test #83: aka_pm.test_battery ..............   Passed    0.00 sec
 
 The following tests passed:
 	aka_pm.test_battery
@@ -61,3 +61,6 @@ static void test_low_then_critical_then_charging(void)
     reading(2, 3400, AKA_CHARGE_CHARGING, 20000);
     TEST_ASSERT_EQUAL(0, power_offs);
 }
+
+Rerun at effe74d (full ctest, exit 0):
+ 83/120 Test  #83: aka_pm.test_battery ..................   Passed    0.00 sec
