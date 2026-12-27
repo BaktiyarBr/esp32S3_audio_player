@@ -47,13 +47,27 @@ static bool bitperfect(void)
     return (fake_audio.flags & AKA_AUDIO_BITPERFECT) != 0;
 }
 
-static void output_starts(void)
+// As the engine's I2S sink does: the DAC is muted, put into the mode of the
+// stream, then unmuted. A silent output does none of this.
+static esp_err_t output_starts(void)
 {
-    if (!fake_dac.running) {
-        fake_dac.running = true;
-        fake_dac.muted = fake_dac.muted && fake_dac.silent_output; // by the engine's sink
-        last_marker = -1;
+    if (fake_dac.running) {
+        return ESP_OK;
     }
+    if (!fake_dac.silent_output) {
+        fake_dac.muted = true;
+        esp_err_t err = aka_cs43131_set_dop((fake_audio.flags & AKA_AUDIO_DOP) != 0);
+        if (err == ESP_OK && fake_dac.unmute_fails) {
+            err = ESP_FAIL;
+        }
+        if (err != ESP_OK) {
+            return err;
+        }
+        fake_dac.muted = false;
+    }
+    fake_dac.running = true;
+    last_marker = -1;
+    return ESP_OK;
 }
 
 static void output_stops(void)
@@ -115,11 +129,6 @@ bool aka_dsd_port_audio_busy(void)
     return fake_audio.open;
 }
 
-bool aka_dsd_port_dac_muted(void)
-{
-    return fake_dac.muted;
-}
-
 static void hear(uint32_t ms);
 
 void aka_dsd_port_delay_ms(uint32_t ms)
@@ -163,7 +172,10 @@ esp_err_t aka_audio_write(const int32_t *frames, size_t n, uint32_t timeout_ms)
     fake_audio.buffered += n;
     fake_audio.written += n;
     if (!fake_audio.paused) {
-        output_starts();
+        const esp_err_t err = output_starts();
+        if (err != ESP_OK) {
+            return err;
+        }
     }
     check_frames(frames, n);
     trace(bitperfect() ? "dop" : "pcm", 0);
@@ -212,7 +224,7 @@ esp_err_t aka_audio_pause(bool pause)
     if (pause) {
         output_stops();
     } else if (fake_audio.buffered > 0) {
-        output_starts();
+        return output_starts();
     }
     return ESP_OK;
 }

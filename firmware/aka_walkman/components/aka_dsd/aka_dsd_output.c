@@ -1,12 +1,13 @@
 // The way in and out of DoP. The DAC changes mode only while it is muted and
 // the engine's output is stopped:
 //
-//   in:  claim the engine, mute, set the format, DoP on, send DoP silence, and
-//        once the DAC is receiving it, mute and unmute again
+//   in:  claim the engine, mute, set the format, DoP on, send DoP silence
 //   out: send DoP silence, mute while it plays, stop, DoP off, close
 //
-// A player also pauses and seeks. Both stop the output, muted first, and each
-// time it starts again the DAC is muted until it receives DoP again.
+// A player also pauses and seeks. Both stop the output, muted first.
+//
+// The stream is opened as AKA_AUDIO_DOP, so the engine's sink puts the DAC into
+// DoP mode and lets it see DoP before it unmutes, each time the output starts.
 //
 // Samples are only ever passed on as they are: there is no maths on them. The
 // volume is the DAC's own, which its driver puts on the DSD registers with every
@@ -23,7 +24,6 @@
 #define RATE_DOP128 (AKA_DSD_RATE_128 / AKA_DSD_BITS_PER_FRAME)
 #define DOP_BITS 24
 #define SILENCE_MS 200 // longer than the DMA holds, plus the waits below
-#define LOCK_MS 50     // for the DAC to see DoP after the output started
 #define RAMP_MS 20     // for the DAC's mute to take hold, while DoP still runs
 #define DRAIN_LEFT_MS (SILENCE_MS / 2) // of the closing silence, when muting
 #define DRAIN_STALL_MS 1000 // without any progress: the output is stuck
@@ -122,33 +122,6 @@ static esp_err_t enter_dop(void)
     return err;
 }
 
-// The engine unmutes when it starts its output, before the DAC has seen any
-// DoP. So it is muted again until it has. A DAC that is still muted was not
-// unmuted by the output (resume at boot loads a track into a silent one): it
-// stays as it is.
-static esp_err_t settle(void)
-{
-    if (aka_dsd_port_dac_muted()) {
-        return ESP_OK;
-    }
-    esp_err_t err = dac_mute(true);
-    if (err == ESP_OK) {
-        aka_dsd_port_delay_ms(LOCK_MS);
-        err = dac_mute(false);
-    }
-    return err;
-}
-
-// Writing the silence starts the output.
-static esp_err_t start_silent(uint64_t first)
-{
-    esp_err_t err = write_silence(first);
-    if (err == ESP_OK) {
-        err = settle();
-    }
-    return err;
-}
-
 esp_err_t aka_dsd_output_prepare(uint32_t carrier_rate)
 {
     if (carrier_rate != RATE_DOP64 && carrier_rate != RATE_DOP128) {
@@ -158,8 +131,8 @@ esp_err_t aka_dsd_output_prepare(uint32_t carrier_rate)
         return ESP_ERR_INVALID_STATE;
     }
     // First, so that nothing else starts a stream while the DAC changes.
-    esp_err_t err = report("open", aka_audio_open((int)carrier_rate, DOP_BITS,
-                                                  AKA_DSD_CHANNELS, AKA_AUDIO_BITPERFECT));
+    esp_err_t err = report("open", aka_audio_open((int)carrier_rate, DOP_BITS, AKA_DSD_CHANNELS,
+                                                  AKA_AUDIO_BITPERFECT | AKA_AUDIO_DOP));
     if (err != ESP_OK) {
         return err;
     }
@@ -181,7 +154,7 @@ esp_err_t aka_dsd_output_open(uint32_t carrier_rate)
         return err;
     }
     lead_owed = false;
-    err = start_silent(0);
+    err = write_silence(0); // writing starts the output
     if (err != ESP_OK) {
         (void)aka_dsd_output_abort();
     }
@@ -242,11 +215,11 @@ static bool odd_marker(int32_t word)
 }
 
 // The silence in front of `frames` is numbered so that its markers lead into
-// theirs. While paused it only goes into the buffer: resuming settles the DAC.
+// theirs.
 static esp_err_t lead_in(const int32_t *frames)
 {
     const uint64_t first = odd_marker(frames[0]) ? 1 : 0;
-    esp_err_t err = paused ? write_silence(first) : start_silent(first);
+    esp_err_t err = write_silence(first);
     lead_owed = err != ESP_OK;
     // Never ESP_ERR_TIMEOUT, which a caller of write() takes to mean "full".
     return err == ESP_OK ? ESP_OK : ESP_FAIL;
@@ -278,12 +251,9 @@ esp_err_t aka_dsd_output_pause(bool pause)
         paused = paused || err == ESP_OK;
         return err;
     }
-    esp_err_t err = report("resume", aka_audio_pause(false)); // unmutes
-    if (err == ESP_OK && !lead_owed) {
-        err = settle();
-        if (err != ESP_OK) {
-            (void)report("pause", aka_audio_pause(true)); // stays paused, silent
-        }
+    const esp_err_t err = report("resume", aka_audio_pause(false)); // unmutes
+    if (err != ESP_OK) {
+        (void)aka_audio_pause(true); // stays paused, silent
     }
     paused = paused && err != ESP_OK;
     return err;

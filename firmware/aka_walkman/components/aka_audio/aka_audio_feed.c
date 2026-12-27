@@ -10,6 +10,10 @@
 #define SINK_RETRY_MS 10
 // Silence after the last frame, so that all of it has left the DMA buffers.
 #define TAIL_FRAMES (AKA_AUDIO_DMA_BUFFERS * AKA_AUDIO_DMA_FRAMES)
+// A DoP word: the marker on top, then 16 DSD bits. 0x69 is DSD silence.
+#define DOP_SILENCE_EVEN 0x05696900
+#define DOP_SILENCE_ODD 0xFA696900
+#define DOP_MARKER_ODD 0xFAu
 
 // Used by the feed task only; reset while it is idle.
 static struct {
@@ -25,13 +29,32 @@ static struct {
     size_t written; // frames of `block` already written
     bool counted;   // `block` holds frames of the stream, not silence
     uint32_t dma_seen; // the port's underflows already counted
+    bool dop_odd;      // the next DoP frame sent carries the odd marker
 } feed;
 
 static int32_t block[AUDIO_BLOCK_FRAMES * AKA_AUDIO_CHANNELS]; // internal RAM
 
+static bool odd_marker(int32_t word)
+{
+    return (uint32_t)word >> 24 == DOP_MARKER_ODD;
+}
+
 void audio_feed_reset(void)
 {
     memset(&feed, 0, sizeof(feed));
+    if ((audio_state.flags & AKA_AUDIO_DOP) == 0) {
+        return;
+    }
+    // DoP silence leads into the first frame waiting, so the markers go on.
+    aka_audio_port_lock(AKA_AUDIO_LOCK_STATE);
+    const uint64_t at = audio_state.ring.tail;
+    const bool waiting = audio_state.ring.head > at;
+    aka_audio_port_unlock(AKA_AUDIO_LOCK_STATE);
+    if (waiting) {
+        int32_t first[AKA_AUDIO_CHANNELS];
+        audio_ring_copy_out(&audio_state.ring, at, first, 1);
+        feed.dop_odd = odd_marker(first[0]);
+    }
 }
 
 static size_t fade_frames(int ms)
@@ -139,9 +162,40 @@ static void queue_block(size_t n, bool counted)
     write_pending();
 }
 
+// Zeros, but DoP silence for a DoP stream: the DAC must go on seeing markers.
+// An even number of frames leaves the markers where they were.
+static void fill_silence(size_t n)
+{
+    if ((audio_state.flags & AKA_AUDIO_DOP) == 0) {
+        memset(block, 0, n * AUDIO_FRAME_BYTES);
+        return;
+    }
+    for (size_t i = 0; i < n; i++, feed.dop_odd = !feed.dop_odd) {
+        const int32_t word = (int32_t)(feed.dop_odd ? DOP_SILENCE_ODD : DOP_SILENCE_EVEN);
+        for (int c = 0; c < AKA_AUDIO_CHANNELS; c++) {
+            block[i * AKA_AUDIO_CHANNELS + c] = word;
+        }
+    }
+}
+
+void audio_feed_dop_silence(size_t frames)
+{
+    fill_silence(AUDIO_BLOCK_FRAMES); // even, so it can be sent over and over
+    for (size_t done = 0; done < frames || done % AUDIO_BLOCK_FRAMES != 0;) {
+        const size_t at = done % AUDIO_BLOCK_FRAMES;
+        size_t written = 0;
+        (void)aka_audio_port_i2s_write(&block[at * AKA_AUDIO_CHANNELS], AUDIO_BLOCK_FRAMES - at,
+                                       &written, SINK_TIMEOUT_MS);
+        if (written == 0) {
+            return; // no clock: nothing is heard, and the monitor will see it
+        }
+        done += written;
+    }
+}
+
 static void queue_silence(size_t n)
 {
-    memset(block, 0, n * AUDIO_FRAME_BYTES);
+    fill_silence(n);
     memset(feed.last, 0, sizeof(feed.last));
     queue_block(n, false);
 }
@@ -176,6 +230,9 @@ static void queue_frames(size_t n)
         audio_hooks_process(block, n);
     }
     audio_crc_add(block, n);
+    if (audio_state.flags & AKA_AUDIO_DOP) {
+        feed.dop_odd = !odd_marker(block[(n - 1) * AKA_AUDIO_CHANNELS]);
+    }
     apply_fade_in(block, n);
     memcpy(feed.last, &block[(n - 1) * AKA_AUDIO_CHANNELS], AUDIO_FRAME_BYTES);
     apply_fade_out(block, n);

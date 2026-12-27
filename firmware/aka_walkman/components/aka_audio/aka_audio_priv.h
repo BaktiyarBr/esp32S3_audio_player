@@ -82,7 +82,11 @@ void audio_crc_report(void);
 
 // ---------------- I2S sink ----------------
 extern const aka_audio_sink_t audio_i2s_sink;
-void audio_i2s_set_bitperfect(bool bitperfect);
+// The flags of the stream. Called while the output is stopped.
+void audio_i2s_set_flags(uint32_t flags);
+// DoP silence straight to the sink, at least `frames` of it. Only while the feed
+// task is idle.
+void audio_feed_dop_silence(size_t frames);
 
 // ---------------- monitor ----------------
 // Logs underruns and raises faults. Every 100 ms, from the monitor task.

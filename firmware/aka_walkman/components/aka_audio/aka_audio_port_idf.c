@@ -217,6 +217,11 @@ esp_err_t aka_audio_port_dac_mute(bool mute)
     return aka_cs43131_mute(mute);
 }
 
+esp_err_t aka_audio_port_dac_dop(bool dop)
+{
+    return aka_cs43131_set_dop(dop);
+}
+
 static esp_err_t restore_dac(const cs43131_state_t *before)
 {
     esp_err_t err = aka_cs43131_set_volume_db(-(float)before->volume_steps / 2.0f);

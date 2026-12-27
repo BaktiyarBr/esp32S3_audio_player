@@ -84,7 +84,7 @@ static esp_err_t start_output(audio_request_t request)
         return ESP_OK;
     }
     audio_feed_reset();
-    audio_i2s_set_bitperfect(audio_state.flags & AKA_AUDIO_BITPERFECT);
+    audio_i2s_set_flags(audio_state.flags);
     // Full speed first: the I2S clock is worked out from the running PLL.
     aka_audio_port_pm_lock(true);
     esp_err_t err = sink->open(sink->ctx, audio_state.rate, audio_state.bits);
@@ -311,7 +311,8 @@ bool audio_format_supported(int rate, int bits)
 esp_err_t aka_audio_open(int rate, int bits, int channels, uint32_t flags)
 {
     if (!audio_format_supported(rate, bits) || channels != AKA_AUDIO_CHANNELS ||
-        (flags & ~AKA_AUDIO_BITPERFECT) != 0) {
+        (flags & ~(AKA_AUDIO_BITPERFECT | AKA_AUDIO_DOP)) != 0 ||
+        flags == AKA_AUDIO_DOP) { // nothing may be done to DoP samples
         return ESP_ERR_INVALID_ARG;
     }
     if (!audio_state.initialised) {

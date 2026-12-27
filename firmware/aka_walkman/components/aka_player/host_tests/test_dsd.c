@@ -139,9 +139,8 @@ static void test_a_dsd_file_goes_out_as_dop(void)
     TEST_ASSERT_EQUAL_STRING("1/176.4", now_playing().format);
     fake_run(5000);
     logged("play: end file=");
-    // Muted while DoP goes on, until the DAC receives it, and again at the end.
-    TEST_ASSERT_EQUAL_STRING("open176400bp mute format176400 dop-on dop mute unmute dop "
-                             "mute flush dop-off close ",
+    // Muted for the switch, and again at the end while DoP goes on.
+    TEST_ASSERT_EQUAL_STRING("open176400bp mute format176400 dop-on dop mute flush dop-off close ",
                              fake_dac.trace);
     assert_captured_dop(LEAD64, SHORT_BYTES / 2);
     assert_stopped_quietly();
@@ -194,8 +193,8 @@ static void test_the_queue_switches_between_pcm_and_dsd(void)
 
     logged("play: queue end\n");
     TEST_ASSERT_EQUAL_INT(3, fake_audio.opens);
-    traced("open44100 pcm close open176400bp mute format176400 dop-on dop mute unmute dop "
-           "mute flush dop-off close open44100 pcm close ");
+    traced("open44100 pcm close open176400bp mute format176400 dop-on dop mute flush dop-off "
+           "close open44100 pcm close ");
     TEST_ASSERT_FALSE(fake_dac.dop);
 }
 
@@ -262,7 +261,8 @@ static void test_pause_and_resume(void)
 
     forget_trace();
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_resume());
-    TEST_ASSERT_EQUAL_STRING("resume mute unmute ", fake_dac.trace);
+    TEST_ASSERT_EQUAL_STRING("resume ", fake_dac.trace);
+    TEST_ASSERT_FALSE(fake_dac.muted);
     fake_run(5000);
     logged("play: end file=");
     assert_stopped_quietly();
@@ -310,7 +310,8 @@ static void test_skipping_while_paused_stays_paused(void)
     TEST_ASSERT_TRUE(fake_audio.paused);
     forget_trace();
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_resume());
-    traced("resume mute unmute ");
+    traced("resume ");
+    TEST_ASSERT_FALSE(fake_dac.muted);
 }
 
 static void test_seek(void)
@@ -321,11 +322,11 @@ static void test_seek(void)
 
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_seek(600));
 
-    traced("mute pause mute flush resume dop mute unmute dop ");
+    traced("mute pause mute flush resume dop ");
     TEST_ASSERT_EQUAL_UINT32(600, now_playing().position_ms);
-    // Position counts the file only: the first 150 ms heard are still silence.
+    // Position counts the file only: the first 200 ms heard are still silence.
     fake_run(250);
-    TEST_ASSERT_UINT32_WITHIN(15, 700, now_playing().position_ms);
+    TEST_ASSERT_UINT32_WITHIN(15, 650, now_playing().position_ms);
     fake_run(5000);
     logged("play: end file=");
     assert_stopped_quietly();
@@ -361,7 +362,8 @@ static void test_seek_while_paused_is_silent(void)
     TEST_ASSERT_TRUE(fake_dac.muted);
     forget_trace();
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_resume());
-    traced("resume mute unmute ");
+    traced("resume ");
+    TEST_ASSERT_FALSE(fake_dac.muted);
     fake_run(5000);
     assert_stopped_quietly();
 }
@@ -390,7 +392,7 @@ static void test_loading_into_a_silent_output_never_unmutes(void)
     fake_dac.silent_output = false; // the real one is back
     forget_trace();
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_resume());
-    traced("resume mute unmute ");
+    traced("resume ");
     TEST_ASSERT_FALSE(fake_dac.muted);
 }
 
