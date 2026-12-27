@@ -295,8 +295,12 @@ static void on_player_event(void *arg, esp_event_base_t base, int32_t id, void *
 {
     (void)arg;
     (void)base;
-    (void)data;
     if (!atomic_load(&running)) {
+        return;
+    }
+    // The error of a queued file is not ours: our source is in no queue.
+    if (id == AKA_EVENT_PLAY_ERROR && data != NULL
+        && ((const aka_event_play_t *)data)->queue_index >= 0) {
         return;
     }
     const aka_mpd_cmd_t command = {
