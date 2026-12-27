@@ -1,0 +1,13 @@
+A-2: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build ... && ctest ... (HEAD fe0d8dc, TMPDIR=<worktree>/.job/tmp)
+Runs 1 and 2 (heavy disk load): exit 8, 132/133, only aka_spoken.test_spoken timed out (30 s limit); it also timed out twice when rerun alone. Binary run directly: 30 Tests 0 Failures, real 32 s, user+sys 3 s
+Run 3, the whole command again with disk load low:
+exit=0
+100/133 Test #100: aka_spoken.test_spoken ................   Passed    2.86 sec
+101/133 Test #101: aka_spoken.test_store .................   Passed    0.67 sec
+114/133 Test #114: aka_usb_msc.test_msc_bot ..............   Passed    0.00 sec
+115/133 Test #115: aka_usb_msc.test_msc_dirty ............   Passed    0.08 sec
+116/133 Test #116: aka_usb_msc.test_msc_session ..........   Passed    0.00 sec
+117/133 Test #117: aka_usb_msc.test_msc_unavailable ......   Passed    0.00 sec
+118/133 Test #118: aka_usb_msc.test_msc_writers ..........   Passed    0.00 sec
+100% tests passed out of 133
+Total Test time (real) =  97.30 sec

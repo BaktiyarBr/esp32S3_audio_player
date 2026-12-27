@@ -1,0 +1,7 @@
+E-6: test aka_usb_msc.test_msc_unavailable (HEAD fe0d8dc), built with CONFIG_AKA_USB_AVAILABLE unset = n
+asserts aka_msc_session_start returns ESP_ERR_NOT_SUPPORTED, card not taken, log 'E usb: msc unavailable: ' naming docs/usb-feasibility.md
+117: E usb: msc unavailable: no USB data wiring to the S3, see docs/usb-feasibility.md
+117: test_msc_unavailable.c:29:test_unavailable:PASS
+117: 1 Tests 0 Failures 0 Ignored 
+117: OK
+4/5 Test #117: aka_usb_msc.test_msc_unavailable ...   Passed    0.00 sec
