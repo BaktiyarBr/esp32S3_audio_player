@@ -1,0 +1,15 @@
+Wrote 24576 bytes (2554 compressed) at 0x00009000 in 0.2 seconds (1054.3 kbit/s).
+Hash of data verified.
+Wrote 8192 bytes (43 compressed) at 0x0000f000 in 0.1 seconds (1261.5 kbit/s).
+Hash of data verified.
+Wrote 1441792 bytes (968663 compressed) at 0x00120000 in 18.7 seconds (618.0 kbit/s).
+Hash of data verified.
+  ok   nvs: identical to before
+  ok   otadata: identical to before
+  ok   ota0-head: identical to before
+  ok   bootloader: identical to before
+  ok   partitions: identical to before
+  ok   recovery: identical to before
+version: fw=effe74d-dirty idf=v6.1
+status: uptime_s=3 heap_int_free=163855 heap_psram_free=11009304 tasks=22 heap_int_largest=90112
+  ok   settings list as before

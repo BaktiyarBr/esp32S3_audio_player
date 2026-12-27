@@ -1,0 +1,7 @@
+R-1 round 2, commit 64eb093: host tests run again, same command -> exit 0
+ 52/120 Test  #52: aka_headphones.test_dsd ..............   Passed    0.00 sec
+ 53/120 Test  #53: aka_headphones.test_logic ............   Passed    0.00 sec
+ 54/120 Test  #54: aka_headphones.test_profiles .........   Passed    0.00 sec
+ 55/120 Test  #55: aka_headphones.test_sound ............   Passed    0.00 sec
+100% tests passed out of 120
+Total Test time (real) =  49.38 sec

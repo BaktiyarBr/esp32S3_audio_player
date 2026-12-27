@@ -1,0 +1,260 @@
+   0.39s ESP-ROM:esp32s3-20210327
+   0.39s Build:Mar 27 2021
+   0.40s rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+   0.40s SPIWP:0xee
+   0.40s Octal Flash Mode Enabled
+   0.40s For OPI Flash, Use Default Flash Boot Mode
+   0.40s mode:SLOW_RD, clock div:1
+   0.41s load:0x3fce2820,len:0x1520
+   0.41s load:0x403c8700,len:0xee8
+   0.42s load:0x403cb700,len:0x2ff0
+   0.42s entry 0x403c8924
+   0.43s I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+   0.43s I (33) boot: compile time Dec 27 2026 11:49:45
+   0.43s I (33) boot: Multicore bootloader
+   0.43s I (33) boot: chip revision: v0.2
+   0.43s I (36) boot: efuse block revision: v1.4
+   0.44s I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+   0.45s I (43) boot.esp32s3: SPI Mode       : SLOW READ
+   0.45s I (47) boot.esp32s3: SPI Flash Size : 32MB
+   0.45s I (51) boot: Enabling RNG early entropy source...
+   0.46s I (56) boot: Partition Table:
+   0.46s I (58) boot: ## Label            Usage          Type ST Offset   Length
+   0.47s I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+   0.48s I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+   0.48s I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+   0.48s I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+   0.50s I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+   0.50s I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+   0.51s I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+   0.51s I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+   0.52s I (117) boot: End of partition table
+   0.52s I (120) esp_image: segment 0: paddr=00120020 vaddr=3c0e0020 size=65a68h (416360) map
+   0.62s I (231) esp_image: segment 1: paddr=00185a90 vaddr=3fc98500 size=07ab8h ( 31416) load
+   0.63s I (241) esp_image: segment 2: paddr=0018d550 vaddr=40374000 size=02ac8h ( 10952) load
+   0.64s I (245) esp_image: segment 3: paddr=00190020 vaddr=42000020 size=db5fch (898556) map
+   0.86s I (467) esp_image: segment 4: paddr=0026b624 vaddr=40376ac8 size=119cch ( 72140) load
+   0.89s I (493) esp_image: segment 5: paddr=0027cff8 vaddr=50000128 size=00024h (    36) load
+   0.89s I (494) esp_image: segment 6: paddr=0027d024 vaddr=600fe000 size=00058h (    88) load
+   0.90s I (506) boot: Loaded app from partition at offset 0x120000
+   0.90s I (506) boot: Disabling RNG early entropy source...
+   0.91s I (519) MSPI Timing: Enter flash timing tuning
+   0.91s I (520) octal_psram: vendor id    : 0x0d (AP)
+   0.92s I (520) octal_psram: dev id       : 0x03 (generation 4)
+   0.92s I (521) octal_psram: density      : 0x05 (128 Mbit)
+   0.93s I (526) octal_psram: good-die     : 0x01 (Pass)
+   0.93s I (530) octal_psram: Latency      : 0x01 (Fixed)
+   0.93s I (534) octal_psram: VCC          : 0x00 (1.8V)
+   0.94s I (538) octal_psram: SRF          : 0x01 (Fast Refresh)
+   0.94s I (543) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+   0.95s I (548) octal_psram: BurstLen     : 0x01 (32 Byte)
+   0.95s I (553) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+   0.96s I (558) octal_psram: DriveStrength: 0x00 (1/1)
+   0.97s I (562) MSPI Timing: Enter psram timing tuning
+   0.97s I (567) esp_psram: Found 16MB PSRAM device
+   0.97s I (570) esp_psram: Speed: 80MHz
+   0.99s I (598) mmu_psram: Read only data copied and mapped to SPIRAM
+   1.04s I (653) mmu_psram: Instructions copied and mapped to SPIRAM
+   1.05s I (653) cpu_start: Multicore app
+   1.82s I (1436) esp_psram: SPI SRAM memory test OK
+   1.84s I (1444) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+   1.84s I (1444) cpu_start: Pro cpu start user code
+   1.84s I (1444) cpu_start: cpu freq: 240000000 Hz
+   1.85s I (1447) app_init: Application information:
+   1.85s I (1450) app_init: Project name:     aka_walkman
+   1.85s I (1455) app_init: App version:      effe74d-dirty
+   1.86s I (1459) app_init: Compile time:     Dec 27 2026 16:48:51
+   1.87s I (1464) app_init: ELF file SHA256:  8f04c56ed...
+   1.87s I (1469) app_init: ESP-IDF:          v6.1
+   1.87s I (1473) efuse_init: Min chip rev:     v0.0
+   1.88s I (1476) efuse_init: Max chip rev:     v0.99 
+   1.88s I (1481) efuse_init: Chip rev:         v0.2
+   1.89s I (1485) heap_init: Initializing. RAM available for dynamic allocation:
+   1.89s I (1491) heap_init: At 3FCAF280 len 0003A490 (233 KiB): RAM
+   1.90s I (1496) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+   1.90s I (1501) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+   1.91s I (1507) heap_init: At 600FE058 len 00001F90 (7 KiB): RTCRAM
+   1.92s I (1512) esp_psram: Adding pool of 15040K of PSRAM memory to heap allocator
+   1.93s I (1519) esp_psram: Adding pool of 41K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+   1.93s I (1530) spi_flash: detected chip: mxic (opi)
+   1.93s I (1534) spi_flash: flash io: opi_dtr
+   1.94s I (1539) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+   1.95s I (1544) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+   1.95s I (1550) esp_core_dump_flash: Init core dump to flash
+   1.96s I (1555) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+   1.96s I (1574) main_task: Started on CPU0
+   1.97s I (1574) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+   1.97s I (1575) main_task: Calling app_main()
+   2.01s I (1618) core: module aka_ota_boot init rc=ESP_OK
+   2.01s I (1618) core: module events init rc=ESP_OK
+   2.02s I (1618) core: module aka_diag_record init rc=ESP_OK
+   2.02s I (1622) core: assets mounted files=1
+   2.02s I (1623) core: module assets init rc=ESP_OK
+   2.03s I (1627) core: module screens_early init rc=ESP_OK
+   2.03s I (1632) core: module aka_sd init rc=ESP_OK
+   2.03s I (1635) SD_HOST: src_freq_hz: 160000000
+   2.07s W (1681) SD_HOST: input line delay not supported, fallback to 0 delay
+   2.08s W (1682) SD_HOST: input line delay not supported, fallback to 0 delay
+   2.09s I (1684) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+   2.09s I (1688) core: module aka_sd_mount init rc=ESP_OK
+   2.09s I (1705) core: module lcd init rc=ESP_OK
+   2.10s I (1706) core: module power init rc=ESP_OK
+   2.10s I (1707) core: module input init rc=ESP_OK
+   2.14s I (1750) cs43131: id=0x43131 rev=A1
+   2.15s I (1766) core: module cs43131 init rc=ESP_OK
+   2.16s I (1766) core: module aka_library init rc=ESP_OK
+   2.16s I (1769) lib: loaded tracks=33
+   2.16s I (1769) core: module aka_library_load init rc=ESP_OK
+   2.17s I (1771) audio: ring_kb=4096 psram=1 feed core=1
+   2.18s I (1775) core: module audio init rc=ESP_OK
+   2.18s I (1779) core: module ui init rc=ESP_OK
+   2.18s I (1785) ui: screen=splash
+   2.18s I (1786) ui: splash shown
+   2.19s I (1787) core: module screens init rc=ESP_OK
+   2.19s I (1792) core: module aka_player init rc=ESP_OK
+   2.19s I (1796) dsp: vol=30 db=-30.0
+   2.20s I (1799) core: module aka_dsp init rc=ESP_OK
+   2.20s I (1809) settings: restored volume=20
+   2.20s I (1809) core: module aka_settings init rc=ESP_OK
+   2.21s I (1810) core: module aka_screen_settings init rc=ESP_OK
+   2.21s I (1815) ui: screen=now
+   2.22s I (1818) core: module aka_screen_now_playing init rc=ESP_OK
+   2.22s I (1820) ui: screen=splash
+   2.23s I (1826) core: module aka_lyrics init rc=ESP_OK
+   2.23s I (1829) core: module aka_screen_library init rc=ESP_OK
+   2.23s I (1834) core: module pm init rc=ESP_OK
+   2.24s I (1839) core: module aka_ota init rc=ESP_OK
+   2.25s I (1863) play: start file=/sdcard/test.flac rate=44100 bits=16
+   2.26s I (1863) play: event track changed
+   2.26s I (1864) play: event started
+   2.26s I (1864) pm: state=active cpu_mhz=160
+   2.37s I (1985) play: event paused
+   2.38s I (1995) play: seek ms=13668
+   2.45s I (2059) settings: resume file=/sdcard/test.flac pos_ms=13668
+   2.45s I (2060) settings: resume state=paused
+   2.46s I (2060) settings: task stack free=3892
+   2.46s I (2061) core: module aka_settings_resume init rc=ESP_OK
+   2.46s I (2066) core: module aka_mode init rc=ESP_OK
+   2.47s I (2071) core: module power_monitor init rc=ESP_OK
+   2.47s I (2081) lyrics: loaded src=lrc lines=60
+   2.48s I (2081) lyrics: line=7/60 ms=12000 text=Line 6
+   2.48s I (2078) core: module console init rc=ESP_OK
+   2.49s I (2082) core: module aka_diag init rc=ESP_OK
+   2.49s I (2082) core: module aka_ota_confirm init rc=ESP_OK
+   2.50s I (2082) aka_walkman: fw=effe74d-dirty idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+   2.50s I (2083) aka_walkman: boot ok
+   2.50s I (2083) main_task: Returned from app_main()
+   2.51s aka> vol 20
+   2.51s dsp: vol=20 db=-46.7
+   2.51s OK
+   3.00s aka> 
+   3.00s I (2614) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+   3.31s aka> 
+   3.31s I (2928) ui: screen=now
+   3.52s aka> play /sdcard/test/dsd128.dsf
+   3.56s I (3174) cs43131: format rate=352800 bits=24 clk=pll
+   3.61s I (3220) cs43131: format rate=352800 bits=24 clk=pll
+   3.78s I (3388) play: start file=/sdcard/test/dsd128.dsf rate=352800 bits=24
+   3.78s I (3388) play: event track changed
+   3.78s I (3388) play: event started
+   3.78s OK
+   3.83s aka> 
+   3.83s I (3444) lyrics: loaded src=none lines=0
+   5.54s aka> dac regs
+   5.54s reg 0x10006=0x05
+   5.54s reg 0x1000B=0x07
+   5.54s reg 0x1000C=0x05
+   5.54s reg 0x1000D=0x02
+   5.54s reg 0x20000=0xA2
+   5.54s reg 0x30001=0x01
+   5.55s reg 0x40018=0x1C
+   5.55s reg 0x70002=0xEC
+   5.55s reg 0x70004=0x54
+   5.55s reg 0x80000=0x20
+   5.55s reg 0x90001=0x5D
+   5.56s reg 0x90002=0x5D
+   5.56s reg 0x90003=0xEC
+   5.56s reg 0xB0000=0x1C
+   5.56s reg 0xD0000=0xEA
+   5.56s reg 0xD0001=0x20
+   5.56s OK
+   6.52s aka> pause
+   6.63s I (6241) play: event paused
+   6.63s OK
+   7.38s aka> 
+   7.38s I (6989) pm: state=dim cpu_mhz=240
+  36.67s aka> 
+  36.67s I (36283) cs43131: power down
+  62.27s aka> 
+  62.27s I (61885) pm: state=display_off cpu_mhz=80
+  66.67s aka> 
+  66.90s I (66286) pm: state=idle_sleep cpu_mhz=80
+  66.90s I (66289) pm: light sleep
+ 107.12s aka> 
+ 107.12s I (67404) pm: awake after 198 sleeps (serial)
+ 107.13s I (67405) pm: light sleep held off: console
+ 107.32s aka> 
+ 107.53s aka> pm status
+ 107.54s pm: state=idle_sleep cpu_mhz=80 max_mhz=80 next=none
+ 107.54s pm: locks cpu=0 apb=0 no_sleep=0
+ 107.54s pm: dac=down awake=console sleeps=198 volume_limit=off autooff_s=off
+ 107.54s pm: stack_free=2492 dry_run=0
+ 107.54s OK
+ 108.55s aka> resume
+ 108.60s I (68881) cs43131: id=0x43131 rev=A1
+ 108.62s I (68902) cs43131: power up
+ 108.65s I (68930) cs43131: format rate=352800 bits=24 clk=pll
+ 108.68s I (68957) pm: state=display_off cpu_mhz=240
+ 108.71s I (68994) play: event started
+ 108.71s OK
+ 111.53s aka> dac regs
+ 111.53s reg 0x10006=0x05
+ 111.53s reg 0x1000B=0x07
+ 111.53s reg 0x1000C=0x05
+ 111.54s reg 0x1000D=0x02
+ 111.54s reg 0x20000=0xA2
+ 111.54s reg 0x30001=0x01
+ 111.54s reg 0x40018=0x1C
+ 111.54s reg 0x70002=0xEC
+ 111.54s reg 0x70004=0x54
+ 111.54s reg 0x80000=0x20
+ 111.55s reg 0x90001=0x5D
+ 111.55s reg 0x90002=0x5D
+ 111.55s reg 0x90003=0xEC
+ 111.55s reg 0xB0000=0x1C
+ 111.55s reg 0xD0000=0xEA
+ 111.55s reg 0xD0001=0x20
+ 111.55s OK
+ 112.51s aka> audio
+ 112.52s audio: state=playing rate=352800 bits=24 underruns=0 buffered_ms=1406
+ 112.52s OK
+ 113.53s aka> pm status
+ 113.53s pm: state=display_off cpu_mhz=240 max_mhz=240 next=none
+ 113.53s pm: lock i2s_driver APB_FREQ_MAX held=1
+ 113.54s pm: lock audio_awake NO_LIGHT_SLEEP held=1
+ 113.54s pm: lock audio_cpu CPU_FREQ_MAX held=1
+ 113.54s pm: locks cpu=1 apb=1 no_sleep=1
+ 113.55s pm: dac=up awake=not idle sleeps=198 volume_limit=off autooff_s=off
+ 113.55s pm: stack_free=2492 dry_run=0
+ 113.55s OK
+ 114.51s aka> stop
+ 114.62s I (74903) play: event stopped
+ 114.62s OK
+ 115.53s aka> play /sdcard/test.flac
+ 115.58s I (75861) cs43131: format rate=44100 bits=16 clk=pll
+ 115.60s I (75875) play: start file=/sdcard/test.flac rate=44100 bits=16
+ 115.60s I (75875) play: event track changed
+ 115.60s I (75875) play: event started
+ 115.60s OK
+ 115.63s aka> 
+ 115.63s I (75909) lyrics: loaded src=lrc lines=60
+ 115.63s I (75909) lyrics: line=1/60 ms=0 text=Line 0
+ 117.83s aka> 
+ 117.83s I (78109) lyrics: line=2/60 ms=2000 text=Line 1
+ 118.56s aka> audio
+ 118.60s audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11878
+ 118.60s OK
+ 119.52s aka> stop
+ 119.65s I (79935) play: event stopped
+ 119.65s OK
+ 145.40s aka> 

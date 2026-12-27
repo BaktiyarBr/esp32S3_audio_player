@@ -1,0 +1,48 @@
+A-1 round 3, commit 0fa0e93
+$ . ~/lib/esp-idf/export.sh && cd firmware/aka_walkman && idf.py build
+exit=0 (incremental: nothing recompiled)
+Executing action: all (aliases: build)
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0xf000 build/otadata_ota0.bin 0x120000 build/aka_walkman.bin 0xd20000 build/assets.bin
+or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"
+
+Warning check: same sources and sdkconfig, full compile with -B .job/tmp/tester-r3/full/build
+exit=0, log lines: 2029, C/C++ objects compiled: 1474 (413 under main/ and aka_*)
+compiler 'warning:' or 'error:' lines:
+0
+other lines that mention warning:
+55:CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+59:  policy and suppress this warning.
+73:This warning is for project developers.  Use -Wno-author to suppress it.
+112:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+127:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+142:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+157:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+171:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+194:[2/1548] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/.job/tmp/tester-r3/full/build/esp-idf/aka_ota && /usr/bin/cmake -E echo "WARNING: this firmware accepts updates signed with a TEST KEY. Replace keys/update_pub.pem with your own key before you rely on it (docs/ota.md)."
+195:WARNING: this firmware accepts updates signed with a TEST KEY. Replace keys/update_pub.pem with your own key before you rely on it (docs/ota.md).
+209:WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+212:WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+2014:Warning: 1/3 app partitions are too small for binary aka_walkman.bin size 0x15d0a0:
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+Project build complete. To flash, run:
+
+--- rerun at effe74d (committed 16:48, during this run) ---
+idf.py build in firmware/aka_walkman: exit=0; compiler warning:/error: lines: 0
+full-compile folder rebuilt too (all 8 aka_pm files recompiled): exit=0; compiler warning:/error: lines: 0
+Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_console.c.obj
+Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_battery.c.obj
+Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_dac.c.obj
+Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_sleep.c.obj
+Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_policy.c.obj
+Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_hw.c.obj
+Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_wraps.c.obj
+Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_task.c.obj

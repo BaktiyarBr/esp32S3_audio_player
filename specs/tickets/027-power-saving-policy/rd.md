@@ -1,6 +1,6 @@
 # 027: Power saving and low-battery policy
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_pm` lowers power use: backlight and display timeout, CPU frequency scaling, light sleep when idle, DAC and rail power-down when idle, optional auto-off, and the low-battery behaviour.
