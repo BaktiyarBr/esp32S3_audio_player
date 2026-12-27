@@ -9,9 +9,10 @@
 #include "esp_http_server.h"
 
 // Receives the request body into the card file `path` in pieces of
-// AKA_WEB_CHUNK_BYTES. A transfer that breaks off leaves nothing behind, and an
-// old file of that name as it was. false: it did not, and the answer has been
-// sent; the handler returns `*result`. On true nothing has been answered yet.
+// AKA_WEB_CHUNK_BYTES, or of AKA_WEB_CHUNK_BIG_BYTES while internal memory is
+// plentiful. A transfer that breaks off leaves nothing behind, and an old file
+// of that name as it was. false: it did not, and the answer has been sent; the
+// handler returns `*result`. On true nothing has been answered yet.
 bool aka_web_receive(httpd_req_t *req, const char *path, bool *created, esp_err_t *result);
 
 // aka_web_fs_copy() with a buffer of its own.

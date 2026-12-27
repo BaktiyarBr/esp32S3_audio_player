@@ -23,6 +23,10 @@
 #define WIFI_REASON "web"
 #define US_PER_MS 1000
 #define HEAD_BYTES 320
+// Internal memory that stays free beside the bigger chunk: Bluetooth does not
+// turn on with less (CONFIG_AKA_BLE_MIN_FREE_KB).
+#define LEFT_FREE_BYTES (64 * 1024)
+#define PLENTY_BYTES (LEFT_FREE_BYTES + AKA_WEB_CHUNK_BIG_BYTES)
 
 // While a file moves: Wi-Fi stays on and awake, and the CPU clock at the most
 // that aka_pm allows just now (80 MHz when nothing plays, 160 MHz else).
@@ -48,8 +52,16 @@ static void busy(bool on)
 
 // Internal memory that the card can take straight, so that nothing is copied a
 // sector at a time; PSRAM serves when there is none.
-static char *chunk_alloc(void)
+static char *chunk_alloc(size_t *size)
 {
+    *size = AKA_WEB_CHUNK_BYTES;
+    if (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) >= PLENTY_BYTES) {
+        char *big = heap_caps_malloc(AKA_WEB_CHUNK_BIG_BYTES, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+        if (big != NULL) {
+            *size = AKA_WEB_CHUNK_BIG_BYTES;
+            return big;
+        }
+    }
     char *chunk = heap_caps_malloc(AKA_WEB_CHUNK_BYTES, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
     return chunk != NULL ? chunk
                          : heap_caps_malloc(AKA_WEB_CHUNK_BYTES, MALLOC_CAP_SPIRAM);
@@ -73,11 +85,11 @@ static bool fits(uint32_t bytes)
 
 // The body into the upload, one full chunk at a time.
 static aka_web_fs_t stream_in(httpd_req_t *req, aka_web_upload_t *upload, char *chunk,
-                              uint32_t bytes, bool *cut_off)
+                              size_t size, uint32_t bytes, bool *cut_off)
 {
     uint32_t left = bytes;
     while (left > 0) {
-        const size_t want = left < AKA_WEB_CHUNK_BYTES ? left : AKA_WEB_CHUNK_BYTES;
+        const size_t want = left < size ? left : size;
         size_t have = 0;
         while (have < want) {
             const int got = aka_web_recv(req, chunk + have, want - have);
@@ -112,7 +124,8 @@ bool aka_web_receive(httpd_req_t *req, const char *path, bool *created, esp_err_
         *result = aka_web_fs_error(req, AKA_WEB_FS_FULL);
         return false;
     }
-    char *chunk = chunk_alloc();
+    size_t size = 0;
+    char *chunk = chunk_alloc(&size);
     if (chunk == NULL) {
         *result = aka_web_error(req, "503 Service Unavailable", "no memory");
         return false;
@@ -124,7 +137,7 @@ bool aka_web_receive(httpd_req_t *req, const char *path, bool *created, esp_err_
         busy(true);
         aka_web_server_long_body();
         aka_web_continue(req);
-        done = stream_in(req, &upload, chunk, bytes, &cut_off);
+        done = stream_in(req, &upload, chunk, size, bytes, &cut_off);
         if (done == AKA_WEB_FS_OK) {
             done = aka_web_upload_finish(&upload, created);
         }
@@ -150,13 +163,13 @@ bool aka_web_receive(httpd_req_t *req, const char *path, bool *created, esp_err_
 aka_web_fs_t aka_web_copy(const char *from, const char *to, bool overwrite, bool shallow,
                           bool *created)
 {
-    char *chunk = chunk_alloc();
+    size_t size = 0;
+    char *chunk = chunk_alloc(&size);
     if (chunk == NULL) {
         return AKA_WEB_FS_ERROR;
     }
     busy(true);
-    const aka_web_fs_t done = aka_web_fs_copy(from, to, overwrite, shallow, created, chunk,
-                                              AKA_WEB_CHUNK_BYTES);
+    const aka_web_fs_t done = aka_web_fs_copy(from, to, overwrite, shallow, created, chunk, size);
     busy(false);
     heap_caps_free(chunk);
     return done;
@@ -188,7 +201,8 @@ esp_err_t aka_web_send_file(httpd_req_t *req, const char *path, bool head)
         return send_head(req, (long)info.st_size) ? ESP_OK : ESP_FAIL;
     }
     const int file = open(path, O_RDONLY);
-    char *chunk = file >= 0 ? chunk_alloc() : NULL;
+    size_t size = 0;
+    char *chunk = file >= 0 ? chunk_alloc(&size) : NULL;
     if (chunk == NULL) {
         if (file >= 0) {
             (void)close(file);
@@ -199,7 +213,7 @@ esp_err_t aka_web_send_file(httpd_req_t *req, const char *path, bool head)
     long left = (long)info.st_size;
     bool good = send_head(req, left);
     while (good && left > 0) {
-        const ssize_t got = read(file, chunk, AKA_WEB_CHUNK_BYTES);
+        const ssize_t got = read(file, chunk, size);
         good = got > 0 && got <= left && aka_web_send_raw(req, chunk, (size_t)got);
         left -= good ? got : 0;
     }

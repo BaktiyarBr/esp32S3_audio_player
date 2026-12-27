@@ -13,7 +13,10 @@
 #include "sdkconfig.h"
 
 #define AKA_WEB_TAG "web"
-#define AKA_WEB_CHUNK_BYTES 4096 // of a transfer to or from the card
+// Of a transfer to or from the card. The bigger one, only while internal memory
+// is plentiful (nothing playing): it makes an upload faster.
+#define AKA_WEB_CHUNK_BYTES 4096
+#define AKA_WEB_CHUNK_BIG_BYTES 16384
 #define AKA_WEB_URI_BYTES CONFIG_HTTPD_MAX_URI_LEN
 
 #define AKA_WEB_JSON_TYPE "application/json"
