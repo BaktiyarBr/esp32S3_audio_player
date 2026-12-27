@@ -69,6 +69,7 @@ static bool start(aka_uac_stream_t *stream, const aka_uac_format_t *want)
     uint64_t played = 0;
     port->played(port->ctx, &played, &stream->underruns_seen);
     stream->level = frames_of(want->rate, AKA_UAC_TARGET_MS);
+    stream->just_opened = true; // opening may have taken longer than IDLE_MS
     aka_uac_ring_clear(stream->ring);
     return true;
 }
@@ -146,6 +147,10 @@ void aka_uac_stream_step(aka_uac_stream_t *stream, const aka_uac_format_t *want,
         aka_uac_ring_clear(stream->ring);
         return;
     }
+    if (stream->just_opened) {
+        stream->just_opened = false;
+        stream->data_ms = now_ms;
+    }
     if (aka_uac_ring_level(stream->ring) == 0) {
         // Underruns of a stream that just ends are not counted.
         if (stream->phase != AKA_UAC_IDLE && now_ms - stream->data_ms >= AKA_UAC_IDLE_MS) {
@@ -157,7 +162,6 @@ void aka_uac_stream_step(aka_uac_stream_t *stream, const aka_uac_format_t *want,
         if (!start(stream, want)) {
             aka_uac_ring_clear(stream->ring);
         }
-        stream->data_ms = now_ms;
         return;
     }
     if (drain(stream) && stream->phase != AKA_UAC_IDLE) {

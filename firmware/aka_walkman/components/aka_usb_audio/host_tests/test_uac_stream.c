@@ -184,11 +184,14 @@ static void test_rates_are_named_in_khz(void)
 
 static void test_the_host_never_plays_louder_than_the_player_was(void)
 {
-    TEST_ASSERT_EQUAL_FLOAT(-30.0f, aka_uac_dac_db(-30.0f, 0));
-    TEST_ASSERT_EQUAL_FLOAT(-30.0f, aka_uac_dac_db(-30.0f, INT16_MAX));
-    TEST_ASSERT_EQUAL_FLOAT(-42.0f, aka_uac_dac_db(-30.0f, -12 * 256));
-    TEST_ASSERT_EQUAL_FLOAT(-80.0f, aka_uac_dac_db(-30.0f, -60 * 256));
-    TEST_ASSERT_EQUAL_FLOAT(0.0f, aka_uac_dac_db(6.0f, 0));
+    TEST_ASSERT_EQUAL_FLOAT(-30.0f, aka_uac_dac_db(-30.0f, 0, 0));
+    TEST_ASSERT_EQUAL_FLOAT(-30.0f, aka_uac_dac_db(-30.0f, INT16_MAX, 0));
+    TEST_ASSERT_EQUAL_FLOAT(-42.0f, aka_uac_dac_db(-30.0f, -12 * 256, 0));
+    TEST_ASSERT_EQUAL_FLOAT(-80.0f, aka_uac_dac_db(-30.0f, -60 * 256, 0));
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, aka_uac_dac_db(6.0f, 0, 0));
+    TEST_ASSERT_EQUAL_FLOAT(-60.0f, aka_uac_dac_db(-30.0f, 0, 30));
+    TEST_ASSERT_EQUAL_FLOAT(-80.0f, aka_uac_dac_db(-70.0f, -20 * 256, 30));
+    TEST_ASSERT_EQUAL_FLOAT(-30.0f, aka_uac_dac_db(-30.0f, 0, -5));
 }
 
 #define AHEAD_FRAMES ((AKA_UAC_TARGET_MS + AKA_UAC_DMA_MS) * 48u)
@@ -236,6 +239,7 @@ static void start_playing(void)
     tick(48, 0);
     TEST_ASSERT_EQUAL_INT(AKA_UAC_PLAYING, stream.phase);
     engine.played += AKA_UAC_DMA_MS * 48; // the output's buffer fills at once
+    aka_uac_stream_step(&stream, &want, ++now_ms); // the feeder comes round again
 }
 
 static void test_a_slow_open_adds_no_latency_and_counts_nothing(void)
@@ -248,6 +252,15 @@ static void test_a_slow_open_adds_no_latency_and_counts_nothing(void)
     TEST_ASSERT_UINT32_WITHIN(2, AKA_UAC_TARGET_MS, stats.buffered_ms);
     TEST_ASSERT_EQUAL_UINT32(0, stats.overflows);
     TEST_ASSERT_EQUAL_UINT32(0, stats.underruns);
+}
+
+static void test_an_open_longer_than_the_idle_time_keeps_the_stream(void)
+{
+    tick(48, 0);
+    now_ms += 2 * AKA_UAC_IDLE_MS; // the output took that long to open
+    aka_uac_stream_step(&stream, &want, now_ms);
+    TEST_ASSERT_EQUAL_INT(AKA_UAC_PLAYING, stream.phase);
+    TEST_ASSERT_EQUAL_INT(0, engine.closes);
 }
 
 static void test_bytes_of_a_newer_format_are_never_played(void)
@@ -361,6 +374,7 @@ int main(void)
     RUN_TEST(test_starts_at_once_with_silence_ahead);
     RUN_TEST(test_the_sound_comes_in_from_silence);
     RUN_TEST(test_a_slow_open_adds_no_latency_and_counts_nothing);
+    RUN_TEST(test_an_open_longer_than_the_idle_time_keeps_the_stream);
     RUN_TEST(test_bytes_of_a_newer_format_are_never_played);
     RUN_TEST(test_steady_stream_stays_near_the_target);
     RUN_TEST(test_a_fast_host_is_cut_before_the_latency_grows);

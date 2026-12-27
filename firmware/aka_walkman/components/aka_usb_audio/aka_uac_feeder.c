@@ -89,7 +89,7 @@ static void apply_loudness(feeder_t *f, const aka_uac_usb_state_t *usb, uint32_t
     }
     // The player's own volume is the loudest the host gets.
     const float ceiling = aka_dsp_volume_db(aka_dsp_volume());
-    const float db = aka_uac_dac_db(ceiling, usb->volume) - (float)f->ramp_db;
+    const float db = aka_uac_dac_db(ceiling, usb->volume, f->ramp_db);
     if (db != f->dac_db || now - f->volume_ms >= VOLUME_REAPPLY_MS) {
         f->dac_db = db;
         f->volume_ms = now;
@@ -180,7 +180,9 @@ static void step(feeder_t *f)
     const bool silence = atomic_load(&silence_wanted);
     usb.format.on = usb.format.on && !silence;
     watch_host(f, &usb, now);
-    apply_loudness(f, &usb, now);
+    if (!silence) { // the mode is ending: the DAC is the player's again
+        apply_loudness(f, &usb, now);
+    }
     const bool was_playing = memory->stream.phase != AKA_UAC_IDLE;
     aka_uac_stream_step(&memory->stream, &usb.format, now);
     aka_uac_usb_set_missing(aka_uac_stream_missing(&memory->stream));
@@ -299,8 +301,11 @@ static esp_err_t start_locked(bool windows_feedback)
     const aka_uac_usb_config_t usb = {
         .ring = &memory->ring, .feeder = task, .windows = windows_feedback};
     err = aka_uac_usb_start(&usb);
-    // ESP_ERR_TIMEOUT: TinyUSB may still run and write into the memory.
-    if (err != ESP_OK && err != ESP_ERR_TIMEOUT && end_task()) {
+    if (err == ESP_ERR_TIMEOUT) {
+        // TinyUSB may still run and write into the memory: it stays.
+        atomic_store(&silence_wanted, true);
+        (void)aka_session_activate(NULL);
+    } else if (err != ESP_OK && end_task()) {
         release_memory();
     }
     return err;

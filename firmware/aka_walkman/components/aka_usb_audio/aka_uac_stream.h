@@ -65,6 +65,7 @@ typedef struct {
     uint32_t faded; // frames of the fade-in that have passed
     uint32_t level; // frames in the engine, smoothed
     uint32_t data_ms;
+    bool just_opened; // the time without data counts from the next step
     uint32_t underruns; // since init
     uint32_t overflows;
     uint8_t raw[AKA_UAC_CHUNK_FRAMES * 6];

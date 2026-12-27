@@ -57,5 +57,6 @@ void aka_uac_rate_text(uint32_t rate, char *out, size_t size);
 // ---------------- loudness ----------------
 
 // The DAC's volume for the host's volume (1/256 dB, 0 or less): below the
-// player's own volume, never above it.
-float aka_uac_dac_db(float ceiling_db, int16_t host_volume);
+// player's own volume, never above it. `ramp_db` is how much of the fade-up
+// after a connect is still to come. Never below the DAC's -80 dB.
+float aka_uac_dac_db(float ceiling_db, int16_t host_volume, int ramp_db);

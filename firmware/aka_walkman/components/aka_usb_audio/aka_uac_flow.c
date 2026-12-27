@@ -119,9 +119,10 @@ void aka_uac_rate_text(uint32_t rate, char *out, size_t size)
     }
 }
 
-float aka_uac_dac_db(float ceiling_db, int16_t host_volume)
+float aka_uac_dac_db(float ceiling_db, int16_t host_volume, int ramp_db)
 {
     const float ceiling = ceiling_db > 0.0f ? 0.0f : ceiling_db;
-    const float wanted = host_volume < 0 ? ceiling + (float)host_volume / VOLUME_PER_DB : ceiling;
+    const float host = host_volume < 0 ? ceiling + (float)host_volume / VOLUME_PER_DB : ceiling;
+    const float wanted = host - (float)(ramp_db > 0 ? ramp_db : 0);
     return wanted < DAC_MIN_DB ? DAC_MIN_DB : wanted;
 }
