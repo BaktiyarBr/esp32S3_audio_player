@@ -193,6 +193,7 @@ static void cancel_rise(void)
 // Back to the player's own volume, if the sender left it louder.
 static void give_volume_back(void)
 {
+    cancel_rise(); // first: it ends even if the DAC cannot be written
     const int own = aka_ap_volume_leave(state.volume, aka_dsp_volume());
     if (own >= 0) {
         const esp_err_t err = aka_dsp_set_volume(own);
@@ -201,7 +202,6 @@ static void give_volume_back(void)
             return; // the louder level is still not saved
         }
     }
-    cancel_rise();
     aka_ap_wrap_volume(aka_dsp_volume(), aka_dsp_volume());
 }
 
@@ -333,18 +333,32 @@ static void on_local_play(void)
     }
 }
 
-// The player's play/pause key. A sender that cannot be told is silenced here.
+// Silence on the player only, for a sender that cannot be told to pause.
+static void mute(bool on)
+{
+    aka_ap_output_hold(AKA_AP_HOLD_USER, on);
+    cancel_rise();
+    aka_ap_session_state(on || state.paused ? AKA_SESSION_PAUSED : AKA_SESSION_PLAYING, true,
+                         now_ms());
+    ESP_LOGI(TAG, "%s on the player only", on ? "paused" : "resumed");
+}
+
+// The player's play/pause key. A mute ends first: the sender may have become
+// reachable since.
 static void on_play_pause(void)
 {
+    const bool muted = (aka_ap_output_holds() & AKA_AP_HOLD_USER) != 0;
+    if (muted) {
+        mute(false);
+        if (!state.paused) {
+            return; // the sender has been playing all along
+        }
+    }
     if (dacp_can_send()) {
         dacp_send_playpause();
-        return;
+    } else if (!muted) {
+        mute(true);
     }
-    const bool hold = (aka_ap_output_holds() & AKA_AP_HOLD_USER) == 0;
-    aka_ap_output_hold(AKA_AP_HOLD_USER, hold);
-    cancel_rise();
-    aka_ap_session_state(hold ? AKA_SESSION_PAUSED : AKA_SESSION_PLAYING, true, now_ms());
-    ESP_LOGI(TAG, "%s on the player only", hold ? "paused" : "resumed");
 }
 
 static void skip(bool forward)
