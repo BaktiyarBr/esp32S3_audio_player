@@ -13,7 +13,6 @@
 #include "aka_dsp.h"
 #include "aka_events.h"
 #include "aka_lcd.h"
-#include "aka_library.h"
 #include "aka_module.h"
 #include "aka_pm_board.h"
 #include "aka_power.h"
@@ -319,12 +318,17 @@ static bool updating(void)
 #endif
 }
 
+// Loading or scanning: the library's worker task lives only that long.
+// aka_library_get_stats() tells it too, but logs a line at every call.
+static bool library_busy(void)
+{
+    return xTaskGetHandle("library") != NULL;
+}
+
 static void look_around(uint32_t now)
 {
     const bool session_playing = session_is_playing();
-    aka_library_stats_t library = {0};
-    const bool scanning = aka_library_get_stats(&library) == ESP_OK && library.scanning;
-    run.working = scanning || updating();
+    run.working = library_busy() || updating();
     run.playing = aka_pm_dac_output_on() || session_playing;
     if (run.playing || run.working) {
         run.busy_ms = now;
