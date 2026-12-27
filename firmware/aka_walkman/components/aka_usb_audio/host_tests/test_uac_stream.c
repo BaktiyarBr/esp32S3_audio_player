@@ -19,8 +19,9 @@ typedef struct {
     uint64_t written;
     uint64_t played;
     uint32_t underruns;
-    int32_t first;
+    int32_t largest; // of the samples written
     bool closed_under_us;
+    int backlog; // USB frames that arrive while the output opens
 } engine_t;
 
 static engine_t engine;
@@ -44,7 +45,12 @@ static esp_err_t fake_open(void *ctx, uint32_t rate, uint8_t bits)
 
 static esp_err_t fake_pause(void *ctx, bool pause)
 {
-    ((engine_t *)ctx)->paused = pause;
+    static const uint8_t packet[1024];
+    engine_t *e = ctx;
+    e->paused = pause;
+    for (int i = 0; !pause && i < e->backlog; i++) {
+        TEST_ASSERT_TRUE(aka_uac_ring_push(&ring, packet, 48u * 2u * want.subslot));
+    }
     return ESP_OK;
 }
 
@@ -54,7 +60,10 @@ static esp_err_t fake_write(void *ctx, const int32_t *frames, size_t n)
     if (e->closed_under_us) {
         return ESP_ERR_INVALID_STATE;
     }
-    e->first = e->written == 0 ? frames[0] : e->first;
+    for (size_t i = 0; i < 2 * n; i++) {
+        const int32_t size = frames[i] < 0 ? -(frames[i] + 1) : frames[i];
+        e->largest = size > e->largest ? size : e->largest;
+    }
     e->written += n;
     return ESP_OK;
 }
@@ -87,6 +96,7 @@ void setUp(void)
 {
     memset(&engine, 0, sizeof(engine));
     aka_uac_ring_init(&ring, ring_data, RING_BYTES);
+    aka_uac_ring_mark(&ring, 1);
     aka_uac_stream_init(&stream, &PORT, &ring);
     want = (aka_uac_format_t){
         .on = true, .rate = RATE, .bits = 16, .subslot = 2, .generation = 1};
@@ -181,19 +191,37 @@ static void test_the_host_never_plays_louder_than_the_player_was(void)
     TEST_ASSERT_EQUAL_FLOAT(0.0f, aka_uac_dac_db(6.0f, 0));
 }
 
-static void test_opens_paused_and_starts_when_enough_is_in(void)
+#define AHEAD_FRAMES ((AKA_UAC_TARGET_MS + AKA_UAC_DMA_MS) * 48u)
+
+static void test_starts_at_once_with_silence_ahead(void)
 {
-    tick(48, 0);
+    static uint8_t loud[48 * 4];
+    memset(loud, 0x7F, sizeof(loud));
+    TEST_ASSERT_TRUE(aka_uac_ring_push(&ring, loud, sizeof(loud)));
+    aka_uac_stream_step(&stream, &want, ++now_ms);
     TEST_ASSERT_EQUAL_INT(1, engine.opens);
     TEST_ASSERT_EQUAL_UINT32(RATE, engine.rate);
     TEST_ASSERT_EQUAL_UINT8(16, engine.bits);
-    TEST_ASSERT_TRUE(engine.paused);
-    TEST_ASSERT_EQUAL_INT(AKA_UAC_PRIMING, stream.phase);
-    for (int i = 0; i < AKA_UAC_TARGET_MS + AKA_UAC_DMA_MS; i++) {
-        tick(48, 0);
-    }
     TEST_ASSERT_FALSE(engine.paused);
     TEST_ASSERT_EQUAL_INT(AKA_UAC_PLAYING, stream.phase);
+    TEST_ASSERT_EQUAL_UINT32(AHEAD_FRAMES, (uint32_t)engine.written);
+    TEST_ASSERT_EQUAL_INT32(0, engine.largest);
+}
+
+static void test_the_sound_comes_in_from_silence(void)
+{
+    static uint8_t loud[48 * 4];
+    memset(loud, 0x7F, sizeof(loud));
+    tick(48, 0);
+    TEST_ASSERT_TRUE(aka_uac_ring_push(&ring, loud, sizeof(loud)));
+    aka_uac_stream_step(&stream, &want, ++now_ms);
+    TEST_ASSERT_TRUE(engine.largest > 0);
+    TEST_ASSERT_TRUE(engine.largest < 0x7F7F0000 / AKA_UAC_FADE_MS);
+    for (int i = 0; i < AKA_UAC_FADE_MS; i++) {
+        TEST_ASSERT_TRUE(aka_uac_ring_push(&ring, loud, sizeof(loud)));
+        aka_uac_stream_step(&stream, &want, ++now_ms);
+    }
+    TEST_ASSERT_EQUAL_HEX32(0x7F7F0000, engine.largest);
 }
 
 static void play(int ms, uint32_t frames, uint32_t taken)
@@ -205,9 +233,36 @@ static void play(int ms, uint32_t frames, uint32_t taken)
 
 static void start_playing(void)
 {
-    play(AKA_UAC_TARGET_MS + AKA_UAC_DMA_MS, 48, 48);
+    tick(48, 0);
     TEST_ASSERT_EQUAL_INT(AKA_UAC_PLAYING, stream.phase);
     engine.played += AKA_UAC_DMA_MS * 48; // the output's buffer fills at once
+}
+
+static void test_a_slow_open_adds_no_latency_and_counts_nothing(void)
+{
+    engine.backlog = 60; // the output takes 60 ms to open
+    start_playing();
+    TEST_ASSERT_EQUAL_UINT32(0, aka_uac_ring_level(&ring));
+    play(1000, 48, 48);
+    const aka_uac_stats_t stats = aka_uac_stream_stats(&stream);
+    TEST_ASSERT_UINT32_WITHIN(2, AKA_UAC_TARGET_MS, stats.buffered_ms);
+    TEST_ASSERT_EQUAL_UINT32(0, stats.overflows);
+    TEST_ASSERT_EQUAL_UINT32(0, stats.underruns);
+}
+
+static void test_bytes_of_a_newer_format_are_never_played(void)
+{
+    static uint8_t loud[96 * 6];
+    memset(loud, 0x7F, sizeof(loud));
+    start_playing();
+    play(100, 48, 48);
+    const uint64_t before = engine.written;
+    aka_uac_ring_mark(&ring, 2); // the host switched; `want` is still the old one
+    TEST_ASSERT_TRUE(aka_uac_ring_push(&ring, loud, sizeof(loud)));
+    aka_uac_stream_step(&stream, &want, ++now_ms);
+    TEST_ASSERT_EQUAL_UINT32((uint32_t)before, (uint32_t)engine.written);
+    TEST_ASSERT_EQUAL_INT(AKA_UAC_IDLE, stream.phase);
+    TEST_ASSERT_EQUAL_INT32(0, engine.largest);
 }
 
 static void test_steady_stream_stays_near_the_target(void)
@@ -258,6 +313,7 @@ static void test_another_format_reopens_the_engine(void)
     start_playing();
     want = (aka_uac_format_t){
         .on = true, .rate = 96000, .bits = 24, .subslot = 3, .generation = 2};
+    aka_uac_ring_mark(&ring, 2);
     tick(96, 0);
     TEST_ASSERT_EQUAL_INT(1, engine.closes);
     TEST_ASSERT_EQUAL_INT(2, engine.opens);
@@ -280,7 +336,6 @@ static void test_a_short_sound_is_still_let_go(void)
     tick(48, 0);
     want.on = false;
     aka_uac_stream_step(&stream, &want, ++now_ms);
-    TEST_ASSERT_FALSE(engine.paused);
     TEST_ASSERT_EQUAL_INT(1, engine.closes);
 }
 
@@ -303,7 +358,10 @@ int main(void)
     RUN_TEST(test_feedback_formats);
     RUN_TEST(test_rates_are_named_in_khz);
     RUN_TEST(test_the_host_never_plays_louder_than_the_player_was);
-    RUN_TEST(test_opens_paused_and_starts_when_enough_is_in);
+    RUN_TEST(test_starts_at_once_with_silence_ahead);
+    RUN_TEST(test_the_sound_comes_in_from_silence);
+    RUN_TEST(test_a_slow_open_adds_no_latency_and_counts_nothing);
+    RUN_TEST(test_bytes_of_a_newer_format_are_never_played);
     RUN_TEST(test_steady_stream_stays_near_the_target);
     RUN_TEST(test_a_fast_host_is_cut_before_the_latency_grows);
     RUN_TEST(test_underruns_are_counted_while_data_arrives);

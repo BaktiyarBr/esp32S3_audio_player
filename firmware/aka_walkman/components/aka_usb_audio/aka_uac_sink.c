@@ -21,11 +21,12 @@
 #define DMA_MS 15
 #define SETTLE_MS 10
 #define FRAME_BYTES (2 * sizeof(int32_t))
+#define SILENT_DB (-80.0f)
 
 static i2s_chan_handle_t channel; // NULL while closed
 static size_t partial_bytes;      // of the next frame, already taken by the driver
 static atomic_bool host_muted;
-static _Atomic float volume_db = -80.0f;
+static _Atomic float volume_db = SILENT_DB;
 
 static void warn(const char *what, esp_err_t err)
 {
@@ -84,6 +85,15 @@ static esp_err_t prepare_dac(int rate, int bits)
     return err;
 }
 
+static void delete_channel(void)
+{
+    warn("i2s disable", i2s_channel_disable(channel));
+    warn("i2s delete", i2s_del_channel(channel));
+    channel = NULL;
+}
+
+// On failure nothing stays open (the engine does not call close then) and the
+// DAC stays muted.
 static esp_err_t sink_open(void *ctx, int rate, int bits)
 {
     (void)ctx;
@@ -93,10 +103,14 @@ static esp_err_t sink_open(void *ctx, int rate, int bits)
         err = create_channel(rate);
     }
     if (err != ESP_OK) {
-        return err; // the DAC stays muted
+        return err;
     }
     vTaskDelay(pdMS_TO_TICKS(SETTLE_MS));
-    return atomic_load(&host_muted) ? ESP_OK : aka_cs43131_mute(false);
+    err = atomic_load(&host_muted) ? ESP_OK : aka_cs43131_mute(false);
+    if (err != ESP_OK) {
+        delete_channel();
+    }
+    return err;
 }
 
 static esp_err_t sink_write(void *ctx, const int32_t *frames, size_t n, size_t *written,
@@ -125,9 +139,7 @@ static void sink_close(void *ctx)
     }
     warn("dac mute", aka_cs43131_mute(true));
     vTaskDelay(pdMS_TO_TICKS(SETTLE_MS));
-    warn("i2s disable", i2s_channel_disable(channel));
-    warn("i2s delete", i2s_del_channel(channel));
-    channel = NULL;
+    delete_channel();
 }
 
 static const aka_audio_sink_t SINK = {
@@ -135,6 +147,12 @@ static const aka_audio_sink_t SINK = {
     .write = sink_write,
     .close = sink_close,
 };
+
+void aka_uac_sink_reset(void)
+{
+    atomic_store(&host_muted, false);
+    atomic_store(&volume_db, SILENT_DB);
+}
 
 const aka_audio_sink_t *aka_uac_sink(void)
 {

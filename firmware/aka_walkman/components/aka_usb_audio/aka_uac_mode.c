@@ -24,7 +24,7 @@
 #define TAG "usb"
 #define MODE_NAME "usb_dac"
 #define MODULE_PRIORITY 875 // after the screens and the mode manager
-#define SHUTDOWN_PRIORITY 210 // before the audio is shut down
+#define SHUTDOWN_PRIORITY 95 // before the audio is quiesced (100)
 // Two task stacks, the endpoints and up to 20 ms of I2S buffers at 192 kHz.
 #define INTERNAL_KB 40
 #define SETTING_WINDOWS "usb_windows"
@@ -59,7 +59,14 @@ static void give_output_back(void)
 static esp_err_t dac_start(void)
 {
     warn("player stop", aka_player_stop());
-    esp_err_t err = aka_audio_set_sink(aka_uac_sink());
+    // What a stop that failed has left behind.
+    esp_err_t err = aka_uac_feeder_stop();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "uac still not stopped rc=%s", esp_err_to_name(err));
+        return err;
+    }
+    aka_uac_sink_reset();
+    err = aka_audio_set_sink(aka_uac_sink());
     if (err == ESP_OK) {
         err = aka_uac_feeder_start(windows_feedback());
     }
@@ -74,6 +81,8 @@ static esp_err_t dac_start(void)
     return ESP_OK;
 }
 
+// The mode is over even when something did not end: the player gets its output
+// back, and the next start tries to free what is left.
 static esp_err_t dac_stop(void)
 {
     if (!atomic_load(&running)) {
@@ -82,13 +91,12 @@ static esp_err_t dac_stop(void)
     const esp_err_t err = aka_uac_feeder_stop();
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "uac did not stop rc=%s", esp_err_to_name(err));
-        return err;
     }
     atomic_store(&running, false);
     give_output_back();
     aka_uac_screen_show(false);
     ESP_LOGI(TAG, "uac stopped");
-    return ESP_OK;
+    return err;
 }
 
 AKA_MODE_STACK(MODE_NAME, dac_start, dac_stop,
@@ -106,17 +114,6 @@ static void on_play_started(void *arg, esp_event_base_t base, int32_t id, void *
     if (atomic_load(&running)) {
         warn("player stop", aka_player_stop());
         warn("toast", aka_ui_toast(TOAST_IN_DAC));
-    }
-}
-
-static void on_setting(void *arg, esp_event_base_t base, int32_t id, void *data)
-{
-    (void)arg;
-    (void)base;
-    (void)id;
-    const aka_event_setting_t *setting = data;
-    if (atomic_load(&running) && strcmp(setting->key, "volume") == 0) {
-        aka_uac_feeder_volume_changed();
     }
 }
 
@@ -141,16 +138,13 @@ AKA_CONSOLE_CMD(usb, "usb stats: the sound card's counters", cmd_usb);
 
 static esp_err_t shutdown(void)
 {
-    return atomic_load(&running) ? aka_uac_feeder_stop() : ESP_OK;
+    return aka_uac_feeder_stop();
 }
 
 static esp_err_t init(void)
 {
-    esp_err_t err = esp_event_handler_register(AKA_EVENT, AKA_EVENT_PLAY_STARTED,
-                                               on_play_started, NULL);
-    if (err == ESP_OK) {
-        err = esp_event_handler_register(AKA_EVENT, AKA_EVENT_SETTING_CHANGED, on_setting, NULL);
-    }
+    const esp_err_t err = esp_event_handler_register(AKA_EVENT, AKA_EVENT_PLAY_STARTED,
+                                                     on_play_started, NULL);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "event handler rc=%s", esp_err_to_name(err));
     }

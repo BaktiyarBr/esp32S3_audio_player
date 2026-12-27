@@ -239,8 +239,8 @@ esp_err_t aka_uac_usb_start(const aka_uac_usb_config_t *config)
     task_running = true;
     if (xSemaphoreTake(ready, pdMS_TO_TICKS(START_WAIT_MS)) != pdTRUE || !stack_up) {
         ESP_LOGE(TAG, "tinyusb did not start");
-        (void)aka_uac_usb_stop();
-        return ESP_FAIL;
+        const esp_err_t stopped = aka_uac_usb_stop();
+        return stopped != ESP_OK ? stopped : ESP_FAIL;
     }
     return ESP_OK;
 }

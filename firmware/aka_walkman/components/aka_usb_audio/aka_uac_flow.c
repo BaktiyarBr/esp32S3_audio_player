@@ -15,6 +15,7 @@ void aka_uac_ring_init(aka_uac_ring_t *ring, uint8_t *data, uint32_t size)
     ring->size = size;
     atomic_store(&ring->head, 0);
     atomic_store(&ring->tail, 0);
+    atomic_store(&ring->generation, 0);
 }
 
 uint32_t aka_uac_ring_level(const aka_uac_ring_t *ring)
@@ -53,6 +54,25 @@ uint32_t aka_uac_ring_pop(aka_uac_ring_t *ring, uint8_t *out, uint32_t max)
 void aka_uac_ring_clear(aka_uac_ring_t *ring)
 {
     atomic_store(&ring->tail, atomic_load(&ring->head));
+}
+
+void aka_uac_ring_mark(aka_uac_ring_t *ring, uint32_t generation)
+{
+    atomic_store(&ring->generation, generation);
+}
+
+uint32_t aka_uac_ring_generation(const aka_uac_ring_t *ring)
+{
+    return atomic_load(&ring->generation);
+}
+
+uint32_t aka_uac_fade_in(int32_t *frames, size_t n, uint32_t done, uint32_t total)
+{
+    for (size_t i = 0; i < n && done < total; i++, done++) {
+        frames[2 * i] = (int32_t)((int64_t)frames[2 * i] * done / total);
+        frames[2 * i + 1] = (int32_t)((int64_t)frames[2 * i + 1] * done / total);
+    }
+    return done;
 }
 
 void aka_uac_unpack(const uint8_t *in, int32_t *out, size_t frames, uint8_t subslot)

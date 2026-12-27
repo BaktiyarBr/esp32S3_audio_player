@@ -15,6 +15,7 @@ typedef struct {
     uint32_t size;     // bytes, a power of two
     atomic_uint head;  // bytes ever written
     atomic_uint tail;  // bytes ever read
+    atomic_uint generation; // of the format of what is pushed now
 } aka_uac_ring_t;
 
 // `size` must be a power of two.
@@ -26,12 +27,20 @@ bool aka_uac_ring_push(aka_uac_ring_t *ring, const uint8_t *bytes, uint32_t n);
 uint32_t aka_uac_ring_pop(aka_uac_ring_t *ring, uint8_t *out, uint32_t max);
 // Drops what is in the ring. The reader's side only.
 void aka_uac_ring_clear(aka_uac_ring_t *ring);
+// The writer says, before it pushes bytes of another format, which one it is.
+// A reader that finds another number after a pop must throw those bytes away.
+void aka_uac_ring_mark(aka_uac_ring_t *ring, uint32_t generation);
+uint32_t aka_uac_ring_generation(const aka_uac_ring_t *ring);
 
 // ---------------- samples ----------------
 
 // Little endian 16 (subslot 2) or 24 bit (subslot 3) stereo to the engine's
 // left-aligned 32 bit; `frames` of them.
 void aka_uac_unpack(const uint8_t *in, int32_t *out, size_t frames, uint8_t subslot);
+
+// Ramps the first `total` frames of a stream up from silence. `done` of them
+// have passed; returns how many have after these.
+uint32_t aka_uac_fade_in(int32_t *frames, size_t n, uint32_t done, uint32_t total);
 
 // ---------------- the feedback endpoint ----------------
 

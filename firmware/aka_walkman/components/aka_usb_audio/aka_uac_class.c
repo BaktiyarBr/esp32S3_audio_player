@@ -44,7 +44,11 @@ static void set_host(aka_uac_host_t next)
         generation++;
     }
     host = next;
+    const uint32_t now = generation;
     portEXIT_CRITICAL(&lock);
+    if (ring != NULL) {
+        aka_uac_ring_mark(ring, now); // before a packet of the new format comes
+    }
 }
 
 static aka_uac_host_t get_host(uint32_t *gen)

@@ -20,7 +20,9 @@
 
 #define TAG "usb"
 #define SOURCE "usb_dac"
-#define RING_BYTES (32 * 1024) // in PSRAM; 40 ms at 192 kHz
+// In PSRAM; 170 ms at 192 kHz, more than opening the output takes, so that a
+// stream that starts counts no packets as dropped.
+#define RING_BYTES (128 * 1024)
 #define TASK_STACK_BYTES 5120
 #define TASK_PRIORITY (configMAX_PRIORITIES - 5) // below the engine's feed task
 #define TASK_CORE 1
@@ -34,6 +36,9 @@
 // it sends starts at full strength.
 #define RAMP_DB 30
 #define RAMP_STEP_MS 20
+// The DAC's volume is written again this often: `vol`, a settings change and a
+// restart of the DAC all set it to the player's own volume, above the host's.
+#define VOLUME_REAPPLY_MS 100
 
 typedef struct {
     aka_uac_stream_t stream;
@@ -50,8 +55,8 @@ typedef struct {
     uint32_t stats_ms;
     uint32_t ramp_ms;
     int ramp_db; // still to come up
+    uint32_t volume_ms; // when the DAC's volume was written last
     float dac_db;
-    float ceiling_db;
 } feeder_t;
 
 static memory_t *memory;
@@ -63,7 +68,8 @@ static SemaphoreHandle_t silenced;
 static SemaphoreHandle_t ended;
 static atomic_bool silence_wanted;
 static atomic_bool quit_wanted;
-static atomic_bool volume_changed;
+static StaticSemaphore_t control_memory;
+static SemaphoreHandle_t control; // start and stop, one at a time
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
 static aka_uac_stats_t shared_stats; // under `lock`
 
@@ -76,17 +82,17 @@ static uint32_t now_ms(void)
 
 static void apply_loudness(feeder_t *f, const aka_uac_usb_state_t *usb, uint32_t now)
 {
-    if (atomic_exchange(&volume_changed, false)) {
-        f->ceiling_db = aka_dsp_volume_db(aka_dsp_volume());
-        f->dac_db = 1.0f; // set anew: the change has set the DAC itself
-    }
-    if (f->ramp_db > 0 && memory->stream.phase == AKA_UAC_PLAYING && now - f->ramp_ms >= RAMP_STEP_MS) {
+    if (f->ramp_db > 0 && memory->stream.phase == AKA_UAC_PLAYING
+        && now - f->ramp_ms >= RAMP_STEP_MS) {
         f->ramp_ms = now;
         f->ramp_db--;
     }
-    const float db = aka_uac_dac_db(f->ceiling_db, usb->volume) - (float)f->ramp_db;
-    if (db != f->dac_db) {
+    // The player's own volume is the loudest the host gets.
+    const float ceiling = aka_dsp_volume_db(aka_dsp_volume());
+    const float db = aka_uac_dac_db(ceiling, usb->volume) - (float)f->ramp_db;
+    if (db != f->dac_db || now - f->volume_ms >= VOLUME_REAPPLY_MS) {
         f->dac_db = db;
+        f->volume_ms = now;
         aka_uac_sink_volume(db);
     }
     aka_uac_sink_mute(usb->mute);
@@ -191,7 +197,6 @@ static void feeder_task(void *arg)
 {
     (void)arg;
     feeder_t f = {.lost_ms = now_ms(), .dac_db = 1.0f, .ramp_db = RAMP_DB};
-    f.ceiling_db = aka_dsp_volume_db(aka_dsp_volume());
     bool told = false;
     while (!atomic_load(&quit_wanted)) {
         (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(IDLE_WAIT_MS));
@@ -259,7 +264,6 @@ static esp_err_t start_task(void)
     (void)xSemaphoreTake(ended, 0);
     atomic_store(&silence_wanted, false);
     atomic_store(&quit_wanted, false);
-    atomic_store(&volume_changed, false);
     portENTER_CRITICAL(&lock);
     shared_stats = (aka_uac_stats_t){0};
     portEXIT_CRITICAL(&lock);
@@ -271,7 +275,14 @@ static esp_err_t start_task(void)
     return ESP_OK;
 }
 
-esp_err_t aka_uac_feeder_start(bool windows_feedback)
+// Before any task: a mode that starts at boot may run before this component's
+// module does.
+__attribute__((constructor)) static void create_control(void)
+{
+    control = xSemaphoreCreateMutexStatic(&control_memory);
+}
+
+static esp_err_t start_locked(bool windows_feedback)
 {
     if (memory != NULL) {
         return ESP_ERR_INVALID_STATE;
@@ -288,13 +299,14 @@ esp_err_t aka_uac_feeder_start(bool windows_feedback)
     const aka_uac_usb_config_t usb = {
         .ring = &memory->ring, .feeder = task, .windows = windows_feedback};
     err = aka_uac_usb_start(&usb);
-    if (err != ESP_OK && end_task()) {
+    // ESP_ERR_TIMEOUT: TinyUSB may still run and write into the memory.
+    if (err != ESP_OK && err != ESP_ERR_TIMEOUT && end_task()) {
         release_memory();
     }
     return err;
 }
 
-esp_err_t aka_uac_feeder_stop(void)
+static esp_err_t stop_locked(void)
 {
     if (memory == NULL) {
         return ESP_OK;
@@ -317,15 +329,29 @@ esp_err_t aka_uac_feeder_stop(void)
     return ESP_OK;
 }
 
+esp_err_t aka_uac_feeder_start(bool windows_feedback)
+{
+    (void)xSemaphoreTake(control, portMAX_DELAY);
+    const esp_err_t err = start_locked(windows_feedback);
+    (void)xSemaphoreGive(control);
+    return err;
+}
+
+esp_err_t aka_uac_feeder_stop(void)
+{
+    (void)xSemaphoreTake(control, portMAX_DELAY);
+    const esp_err_t err = stop_locked();
+    if (err != ESP_OK) {
+        (void)aka_session_activate(NULL); // the keys are the player's again
+    }
+    (void)xSemaphoreGive(control);
+    return err;
+}
+
 aka_uac_stats_t aka_uac_feeder_stats(void)
 {
     portENTER_CRITICAL(&lock);
     const aka_uac_stats_t stats = shared_stats;
     portEXIT_CRITICAL(&lock);
     return stats;
-}
-
-void aka_uac_feeder_volume_changed(void)
-{
-    atomic_store(&volume_changed, true);
 }

@@ -11,12 +11,15 @@
 #include "esp_err.h"
 
 // Latency: what the engine holds, plus the output's own buffer, plus one frame.
-// It starts at TARGET and may drift up to MAX before sound is dropped.
+// It starts at TARGET and may drift up to MAX before sound is dropped. A stream
+// starts with TARGET of silence: opening the output takes a while, and what
+// arrives meanwhile is dropped, so that it does not add to the latency.
 #define AKA_UAC_TARGET_MS 28
 #define AKA_UAC_MAX_MS 40
 #define AKA_UAC_DMA_MS 16 // the output's buffer (aka_uac_sink.c), rounded up
 #define AKA_UAC_USB_MS 1  // a packet waits one USB frame
 #define AKA_UAC_IDLE_MS 100 // no data for so long ends the stream
+#define AKA_UAC_FADE_MS 10  // the sound comes in from silence
 
 #define AKA_UAC_CHUNK_FRAMES 196 // one packet at 192 kHz, and a few
 
@@ -41,7 +44,6 @@ typedef struct {
 
 typedef enum {
     AKA_UAC_IDLE,
-    AKA_UAC_PRIMING, // the engine is open and paused until enough is in
     AKA_UAC_PLAYING,
 } aka_uac_phase_t;
 
@@ -60,6 +62,7 @@ typedef struct {
     uint64_t written;        // frames given to the engine since open
     uint64_t played_base;
     uint32_t underruns_seen;
+    uint32_t faded; // frames of the fade-in that have passed
     uint32_t level; // frames in the engine, smoothed
     uint32_t data_ms;
     uint32_t underruns; // since init
