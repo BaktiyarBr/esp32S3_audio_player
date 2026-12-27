@@ -483,6 +483,29 @@ static esp_err_t ask_uri(aka_mpd_op_t op, const char *uri)
     return ask_with(op, 0, uri, length + 1);
 }
 
+static void redraw(void *arg)
+{
+    (void)arg;
+    aka_ui_redraw();
+}
+
+// The mode may be refused, and then nothing answers: the screen looks again
+// once the wait is over, and finds that out.
+static void look_again_later(void)
+{
+    static esp_timer_handle_t timer;
+    const esp_timer_create_args_t args = {.callback = redraw, .name = "mpd"};
+    esp_err_t err = timer != NULL ? ESP_OK : esp_timer_create(&args, &timer);
+    if (err == ESP_OK) {
+        (void)esp_timer_stop(timer); // an error only says it was not running
+        err = esp_timer_start_once(timer,
+                                   (AKA_MPD_BROWSE_WAIT_MS + STEP_MS) * (uint64_t)US_PER_MS);
+    }
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "timer rc=%s", esp_err_to_name(err));
+    }
+}
+
 esp_err_t aka_mpd_browse(const aka_mpd_query_t *query, uint32_t *ticket)
 {
     if (query == NULL || ticket == NULL) {
@@ -490,6 +513,9 @@ esp_err_t aka_mpd_browse(const aka_mpd_query_t *query, uint32_t *ticket)
     }
     *ticket = atomic_fetch_add(&latest_ticket, 1) + 1;
     atomic_store(&asked_at, aka_mpd_port_now_ms());
+    if (!atomic_load(&running)) {
+        look_again_later();
+    }
     return ask_with(AKA_MPD_OP_BROWSE, *ticket, query, sizeof(*query));
 }
 
