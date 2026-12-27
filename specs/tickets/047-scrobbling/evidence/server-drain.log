@@ -1,0 +1,7 @@
+02:02:42 listening on port 8100
+02:02:50 listen service=lb type=import artist='Unknown Artist' title='test' album='' at=1798405235
+02:02:50 listen service=lb type=import artist='Unknown Artist' title='test' album='' at=1798405316
+02:02:50 received service=lb n=2
+02:02:50 listen service=lastfm method=track.scrobble artist='Unknown Artist' title='test' album='' at=1798405235
+02:02:50 listen service=lastfm method=track.scrobble artist='Unknown Artist' title='test' album='' at=1798405316
+02:02:50 received service=lastfm n=2 signature=ok
