@@ -253,7 +253,9 @@ void lyrion_core_yield(lyrion_core_t *core)
     if (!core->loaded) {
         return;
     }
-    const bool playing = !core->paused && !core->told_ran_dry;
+    // Held until a time the server gave counts as playing: it goes on by itself.
+    const bool held = core->resume_at_ms != 0;
+    const bool playing = (!core->paused || held) && !core->told_ran_dry;
     drop(core, false);
     if (core->connected) {
         if (playing) {

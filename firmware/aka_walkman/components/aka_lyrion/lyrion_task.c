@@ -285,10 +285,16 @@ static void serve(void)
 static void net_task(void *arg)
 {
     (void)arg;
+    // Said once: the mode can be on before Wi-Fi is, so the switch did not.
+    bool told = client->server[0] != '\0';
     while (!stopping()) {
         lyrion_server_t server;
         if (!aka_wifi_is_up() || !find_server(&server)
             || !lyrion_net_connect(client->net, &server)) {
+            if (!told && aka_wifi_is_up()) {
+                told = true;
+                ESP_LOGW("lyrion", "no server: none answers and setting lyrion_server is empty");
+            }
             offline(aka_wifi_is_up() ? RETRY_MS : OFFLINE_MS);
             continue;
         }

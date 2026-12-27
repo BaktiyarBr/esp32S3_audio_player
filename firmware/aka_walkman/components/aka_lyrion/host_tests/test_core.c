@@ -351,6 +351,15 @@ static void test_a_finished_playlist_is_not_paused_by_a_local_track(void)
     TEST_ASSERT_EQUAL_HEX32(0, fake.ir);
 }
 
+static void test_a_local_track_during_a_timed_wait_pauses_the_server(void)
+{
+    start_playing();
+    MESSAGE(FIX_STRM_PAUSE);
+    core.resume_at_ms = fake.now + 500; // as a timed pause or unpause leaves it
+    lyrion_core_yield(&core);
+    TEST_ASSERT_EQUAL_HEX32(LYRION_IR_PAUSE, fake.ir);
+}
+
 static void test_a_local_track_takes_over_and_a_lost_server_stops(void)
 {
     start_playing();
@@ -394,6 +403,7 @@ int main(void)
     RUN_TEST(test_keys_go_to_the_server_as_remote_keys);
     RUN_TEST(test_a_timed_unpause_holds_the_output_until_then);
     RUN_TEST(test_a_finished_playlist_is_not_paused_by_a_local_track);
+    RUN_TEST(test_a_local_track_during_a_timed_wait_pauses_the_server);
     RUN_TEST(test_a_local_track_takes_over_and_a_lost_server_stops);
     RUN_TEST(test_the_name_and_a_held_stream);
     return UNITY_END();
