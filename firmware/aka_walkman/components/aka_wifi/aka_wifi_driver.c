@@ -28,6 +28,8 @@ static esp_netif_t *ap_netif;
 // The last scan: written by the Wi-Fi task, read by the portal, behind the lock.
 static aka_wifi_seen_t seen[AKA_WIFI_SEEN_MAX];
 static int seen_count;
+// Set by a leave, cleared by its event or by the next address.
+static volatile bool leaving;
 
 static bool refused(uint8_t reason)
 {
@@ -42,13 +44,15 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)arg;
     aka_wifi_msg_t msg = {0};
     if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
+        leaving = false;
         msg.type = AKA_WIFI_MSG_UP;
         msg.number = ((const ip_event_got_ip_t *)data)->ip_info.ip.addr;
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_SCAN_DONE) {
         msg.type = AKA_WIFI_MSG_SCANNED;
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         const uint8_t reason = ((const wifi_event_sta_disconnected_t *)data)->reason;
-        if (reason == WIFI_REASON_ASSOC_LEAVE) {
+        if (reason == WIFI_REASON_ASSOC_LEAVE && leaving) {
+            leaving = false;
             return; // left on purpose: not an answer to the join that follows
         }
         msg.type = AKA_WIFI_MSG_DOWN;
@@ -202,6 +206,7 @@ esp_err_t aka_wifi_port_join(const char *ssid, const char *pass)
 
 void aka_wifi_port_leave(void)
 {
+    leaving = true;
     const esp_err_t err = esp_wifi_disconnect();
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "disconnect rc=%s", esp_err_to_name(err));
@@ -234,9 +239,10 @@ esp_err_t aka_wifi_port_ap_on(const char *ssid, const char *pass)
     if (ap_netif == NULL) {
         return ESP_ERR_NO_MEM;
     }
+    aka_wifi_portal_announce(ap_netif);
     esp_err_t err = configure_ap(ssid, pass);
     if (err == ESP_OK) {
-        err = aka_wifi_portal_start(ap_netif);
+        err = aka_wifi_portal_start();
     }
     if (err != ESP_OK) {
         aka_wifi_port_ap_off();

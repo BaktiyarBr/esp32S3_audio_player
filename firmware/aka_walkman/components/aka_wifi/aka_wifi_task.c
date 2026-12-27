@@ -110,7 +110,6 @@ static void wifi_task(void *arg)
             aka_wifi_driver_collect();
         }
         aka_wifi_core_handle(&msg, now_ms());
-        ESP_LOGD(TAG, "task stack free=%u", (unsigned)uxTaskGetStackHighWaterMark(NULL));
     }
 }
 
@@ -165,6 +164,7 @@ void aka_wifi_port_went_up(const char *ssid, uint32_t ip4)
     aka_event_wifi_up_t payload = {.ip4 = ip4};
     strncpy(payload.ssid, ssid, sizeof(payload.ssid) - 1);
     post(AKA_EVENT_WIFI_UP, &payload, sizeof(payload));
+    ESP_LOGI(TAG, "task stack free=%u", (unsigned)uxTaskGetStackHighWaterMark(NULL));
 }
 
 void aka_wifi_port_went_down(int reason)

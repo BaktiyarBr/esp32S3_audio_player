@@ -276,38 +276,35 @@ static void dns_end(void)
 
 // ---------------- both ----------------
 
-// Tells a phone with the DHCP answer that there is a portal (RFC 8910).
-static void announce(esp_netif_t *ap)
-{
-    esp_err_t err = esp_netif_dhcps_stop(ap);
-    if (err == ESP_OK || err == ESP_ERR_ESP_NETIF_DHCP_ALREADY_STOPPED) {
-        err = esp_netif_dhcps_option(ap, ESP_NETIF_OP_SET, ESP_NETIF_CAPTIVEPORTAL_URI,
-                                     portal_uri, strlen(portal_uri));
-        const esp_err_t started = esp_netif_dhcps_start(ap);
-        err = err == ESP_OK ? started : err;
-    }
-    if (err != ESP_OK && err != ESP_ERR_ESP_NETIF_DHCP_ALREADY_STARTED) {
-        ESP_LOGW(TAG, "portal not announced rc=%s", esp_err_to_name(err));
-    }
-}
-
-esp_err_t aka_wifi_portal_start(esp_netif_t *ap)
+// Tells a phone with the DHCP answer that there is a portal (RFC 8910). Before
+// the access point starts: the server then comes up with the option, and must
+// not be stopped or it would not start by itself.
+void aka_wifi_portal_announce(esp_netif_t *ap)
 {
     esp_netif_ip_info_t ip;
     esp_err_t err = esp_netif_get_ip_info(ap, &ip);
     if (err != ESP_OK) {
-        return err;
+        ESP_LOGW(TAG, "access point address rc=%s", esp_err_to_name(err));
+        return;
     }
     ap_ip4 = ip.ip.addr;
     char text[URI_BYTES];
     aka_wifi_ip_text(ap_ip4, text, sizeof(text));
     snprintf(portal_uri, sizeof(portal_uri), "http://%.15s/", text);
-    announce(ap);
+    err = esp_netif_dhcps_option(ap, ESP_NETIF_OP_SET, ESP_NETIF_CAPTIVEPORTAL_URI, portal_uri,
+                                 strlen(portal_uri));
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "portal not announced rc=%s", esp_err_to_name(err));
+    }
+}
+
+esp_err_t aka_wifi_portal_start(void)
+{
     // Phones ask for many things that are not there.
     esp_log_level_set("httpd_uri", ESP_LOG_ERROR);
     esp_log_level_set("httpd_txrx", ESP_LOG_ERROR);
     esp_log_level_set("httpd_parse", ESP_LOG_ERROR);
-    err = server_start();
+    const esp_err_t err = server_start();
     return err == ESP_OK ? dns_start() : err;
 }
 
