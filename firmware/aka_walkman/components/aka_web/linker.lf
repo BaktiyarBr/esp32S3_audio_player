@@ -1,0 +1,12 @@
+# The buffers of these files go to PSRAM: internal RAM is scarce. Not the files
+# with atomics (server, store, update), which do not work there.
+[mapping:aka_web]
+archive: libaka_web.a
+entries:
+    aka_web_api (extram_bss)
+    aka_web_dav (extram_bss)
+    aka_web_davxml (extram_bss)
+    aka_web_files (extram_bss)
+    aka_web_http (extram_bss)
+    aka_web_static (extram_bss)
+    aka_web_transfer (extram_bss)

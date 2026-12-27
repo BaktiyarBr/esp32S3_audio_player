@@ -1,0 +1,11 @@
+// When the server runs, and what the handlers may ask it.
+#pragma once
+
+#include <stdbool.h>
+
+// The server is being stopped: a transfer gives up now. From any task.
+bool aka_web_server_stopping(void);
+
+// Files were added, moved or removed: the music library looks again once it has
+// been quiet for a while. From any task.
+void aka_web_server_files_changed(void);
