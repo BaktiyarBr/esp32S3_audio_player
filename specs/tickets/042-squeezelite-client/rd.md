@@ -1,6 +1,6 @@
 # 042: Squeezelite / Lyrion Music Server client
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Run the `squeezelite-esp32` style player core (SlimProto) so the player appears in a Lyrion Music Server (LMS) as a player and plays its streams (FLAC, MP3, AAC, Ogg, PCM).
