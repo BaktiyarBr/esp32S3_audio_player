@@ -1,0 +1,245 @@
+A-1 (round 2)
+$ cd firmware/aka_walkman && idf.py build   (exit 0; incremental, 9 C objects recompiled)
+
+Full compile of the same sources and sdkconfig into an empty scratch folder, for the warning check:
+$ idf.py -B .job/tester-r2/build build   (exit 0)
+C/C++ objects compiled: 1471
+of which in main/ and components/aka_*: 410
+lines containing 'warning:' (compiler warnings): 0
+
+--- full output of 'idf.py build' (lines cut at 300 chars) ---
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+-- Component directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/screens does not contain a CMakeLists.txt file. No component will be added
+-- Minimal build - OFF
+-- Building ESP-IDF components for target esp32s3
+NOTE: Processing 2 dependencies:
+NOTE: [1/2] joltwallet/littlefs (1.23.4)
+NOTE: [2/2] idf (6.1.0)
+-- KCONFIG_REPORT_VERBOSITY not set, using default
+-- Project sdkconfig file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/sdkconfig
+NOTE: /home/n2749/lib/esp-idf/components/bt/host/nimble/Kconfig.in:1428: BT_NIMBLE_MESH_PROVISIONER: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/fatfs/Kconfig:240: FATFS_PRINT_LLI: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/fatfs/Kconfig:245: FATFS_PRINT_FLOAT: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/n2749/lib/esp-idf/components/bootloader/Kconfig.projbuild:383: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bootloader/Kconfig.projbuild:423: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/common/Kconfig.in:136: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/host/nimble/Kconfig.in:1023: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/controller/esp32c3/Kconfig.in:652: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_hw_support/./lowpower/port/esp32p4/Kconfig.p4_rev3_mspi_workaround:6: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_mm/Kconfig:20: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_system/./port/soc/esp32s3/Kconfig.memory:21: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/openthread/Kconfig:106: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/sdkconfig.rename.esp32s3:4: duplicate rename mapping for CONFIG_BT_NIMBLE_COEX_PHY_CODED_TX_RX_TLIM_EN: previous target CONFIG_BT_LE_COEX_PHY_CODED_TX_RX_TLIM_EN, new target CONFIG_BT_CTRL_COEX_PHY_CODED_TX_RX_TLIM_EN - last mapping is used
+NOTE: /home/n2749/lib/esp-idf/components/bt/sdkconfig.rename.esp32s3:5: duplicate rename mapping for CONFIG_BT_NIMBLE_COEX_PHY_CODED_TX_RX_TLIM_DIS: previous target CONFIG_BT_LE_COEX_PHY_CODED_TX_RX_TLIM_DIS, new target CONFIG_BT_CTRL_COEX_PHY_CODED_TX_RX_TLIM_DIS - last mapping is used
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/sdkconfig.defaults...
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_audio/sdkconfig.defaults...
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_console/sdkconfig.defaults...
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_diag/sdkconfig.defaults...
+NOTE: unknown kconfig symbol 'ESP_COREDUMP_DATA_FORMAT_ELF' assigned to 'y' in /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_diag/sdkconfig.defaults
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_library/sdkconfig.defaults...
+NOTE: unknown kconfig symbol 'ESP_COREDUMP_DATA_FORMAT_ELF' assigned to 'y' in /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_library/sdkconfig.defaults
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_sd/sdkconfig.defaults...
+NOTE: unknown kconfig symbol 'ESP_COREDUMP_DATA_FORMAT_ELF' assigned to 'y' in /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_sd/sdkconfig.defaults
+Loading defaults file /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_settings/sdkconfig.defaults...
+NOTE: unknown kconfig symbol 'ESP_COREDUMP_DATA_FORMAT_ELF' assigned to 'y' in /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_settings/sdkconfig.defaults
+NOTE: Kconfig parser version: 1
+NOTE: Kconfig defaults policy: use sdkconfig
+NOTE: Status: Finished with notifications
+NOTE: /home/n2749/lib/esp-idf/components/esp_stdio/Kconfig:150: ESP_CONSOLE_UART_BAUDRATE has user-set value 115200 from /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/sdkconfig but is not visible (disabled dependency)
+-- Compiler supported targets: xtensa-esp-elf
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  Policy CMP0225 is not set: ExternalProject sets CMAKE_INSTALL_PREFIX to
+  <INSTALL_DIR> in the default configure command.  Run "cmake --help-policy
+  CMP0225" for policy details.  Use the cmake_policy command to set the
+  policy and suppress this warning.
+
+  ExternalProject_Add(bootloader) uses the default configure command without
+  a CMAKE_INSTALL_PREFIX.  The OLD behavior leaves the external project's
+  install prefix at the CMake default; the NEW behavior sets it to
+  <INSTALL_DIR>.
+Call Stack (most recent call first):
+  /usr/share/cmake/Modules/ExternalProject.cmake:2833 (_ep_extract_configure_command)
+  /usr/share/cmake/Modules/ExternalProject.cmake:3316 (_ep_add_configure_command)
+  /home/n2749/lib/esp-idf/components/bootloader/project_include.cmake:127 (externalproject_add)
+  /home/n2749/lib/esp-idf/tools/cmake/build.cmake:519 (include)
+  /home/n2749/lib/esp-idf/tools/cmake/build.cmake:836 (__build_process_project_includes)
+  /home/n2749/lib/esp-idf/tools/cmake/project.cmake:868 (idf_build_process)
+  CMakeLists.txt:20 (project)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- App "aka_walkman" version: f8b021b
+-- Setting up mbedtls configuration
+-- Linkage type is PUBLIC
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_hal_wdt/esp32s3/rom.wdt.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_system/ld/esp32s3/memory.ld.in
+--   -> Preprocessing .in script: /home/n2749/lib/esp-idf/components/esp_system/ld/esp32s3/memory.ld.in
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_system/ld/esp32s3/sections.ld.in
+--   -> Preprocessing .in script: /home/n2749/lib/esp-idf/components/esp_system/ld/esp32s3/sections.ld.in
+--   -> Applying ldgen processing: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build/esp-idf/esp_system/ld/sections.ld.in
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.api.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.bt_funcs.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.libgcc.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.version.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_master.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_50.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_smp.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_dtm.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_test.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.ble_scan.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_rom/esp32s3/ld/esp32s3.rom.libc.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/soc/esp32s3/ld/esp32s3.peripherals.ld
+-- Adding linker script /home/n2749/lib/esp-idf/components/esp_hal_regi2c/esp32s3/rom.regi2c.ld
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/esp_wifi/wifi_apps/roaming_app/include'
+  belongs to component esp_wifi but is being used by component
+  wpa_supplicant.  It is recommended to define the component dependency for
+  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
+  PRIV_REQUIRES esp_wifi)' in the CMakeLists.txt of wpa_supplicant, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component esp_wifi.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/esp_wifi/wifi_apps/roaming_app/src'
+  belongs to component esp_wifi but is being used by component
+  wpa_supplicant.  It is recommended to define the component dependency for
+  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
+  PRIV_REQUIRES esp_wifi)' in the CMakeLists.txt of wpa_supplicant, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component esp_wifi.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/esp_wifi/wifi_apps/include/apps_private'
+  belongs to component esp_wifi but is being used by component
+  wpa_supplicant.  It is recommended to define the component dependency for
+  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
+  PRIV_REQUIRES esp_wifi)' in the CMakeLists.txt of wpa_supplicant, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component esp_wifi.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/wpa_supplicant/src' belongs to
+  component wpa_supplicant but is being used by component esp_wifi.  It is
+  recommended to define the component dependency for esp_wifi on the
+  component wpa_supplicant, i.e.  'idf_component_register(...  PRIV_REQUIRES
+  wpa_supplicant)' in the CMakeLists.txt of esp_wifi, and specify the
+  included directory as idf_component_register(...  PRIV_INCLUDE_DIRS <dir
+  relative to component>) in the CMakeLists.txt of component wpa_supplicant.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/n2749/lib/esp-idf/components/wpa_supplicant/esp_supplicant/src'
+  belongs to component wpa_supplicant but is being used by component
+  esp_wifi.  It is recommended to define the component dependency for
+  esp_wifi on the component wpa_supplicant, i.e.  'idf_component_register(...
+  PRIV_REQUIRES wpa_supplicant)' in the CMakeLists.txt of esp_wifi, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component wpa_supplicant.
+Call Stack (most recent call first):
+  /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/n2749/lib/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+-- Component idf::esp_trace will be linked with -Wl,--whole-archive
+-- Components: aka_audio aka_codec aka_codec_aac aka_codec_ape aka_codec_flac aka_codec_mp3 aka_codec_vorbis aka_codec_wavpack aka_codec_wma aka_console aka_core aka_cs43131 aka_diag aka_dsd aka_dsp aka_input aka_lcd aka_library aka_lyrics aka_ota aka_player aka_pm aka_power aka_screen_extra aka_scr
+-- Component paths: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_audio /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/aka_codec /home/n2749/projects/esp32S3
+-- Configuring done (23.9s)
+-- Generating done (1.2s)
+-- Build files have been written to: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build
+[0/4] Re-checking globbed directories...
+[1/23] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build/esp-idf/aka_ota && /usr/bin/cmake -E echo "WARNING: this firmware accepts updates signed with a TEST KEY. Replace keys/update_pub.pem with your own key before you rely on it (docs
+WARNING: this firmware accepts updates signed with a TEST KEY. Replace keys/update_pub.pem with your own key before you rely on it (docs/ota.md).
+[2/23] Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_console.c.obj
+[3/23] Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_policy.c.obj
+[4/23] Building C object esp-idf/esp_app_format/CMakeFiles/__idf_esp_app_format.dir/esp_app_desc.c.obj
+[5/23] Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_battery.c.obj
+[6/23] Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_dac.c.obj
+[7/23] Linking C static library esp-idf/esp_app_format/libesp_app_format.a
+[8/23] Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_hw.c.obj
+[9/23] Performing build step for 'bootloader'
+[1/1] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build/bootloader && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+[10/23] Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_wraps.c.obj
+[11/23] Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_sleep.c.obj
+[12/23] No install step for 'bootloader'
+[13/23] Completed 'bootloader'
+[14/23] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build && /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build/littlefs_py_venv/bin/python -m littlefs create /home/n2749/proje
+LittleFS Configuration:
+  Block Size:       4096  /  0x1000
+  Image Size:    4194304  /  0x400000
+  Block Count:      1024
+  Name Max:           64
+  Image:       /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build/assets.bin
+Adding Directory: core
+Adding File:      core/version.txt
+[15/23] Building C object esp-idf/aka_pm/CMakeFiles/__idf_aka_pm.dir/aka_pm_task.c.obj
+[16/23] Linking C static library esp-idf/aka_pm/libaka_pm.a
+[17/23] Generating esp-idf/esp_system/ld/sections.ld
+NOTE: /home/n2749/lib/esp-idf/components/bt/host/nimble/Kconfig.in:1428: BT_NIMBLE_MESH_PROVISIONER: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/fatfs/Kconfig:240: FATFS_PRINT_LLI: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/components/fatfs/Kconfig:245: FATFS_PRINT_FLOAT: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/n2749/lib/esp-idf/components/bootloader/Kconfig.projbuild:383: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bootloader/Kconfig.projbuild:423: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/common/Kconfig.in:136: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/host/nimble/Kconfig.in:1023: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/bt/controller/esp32c3/Kconfig.in:652: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_hw_support/./lowpower/port/esp32p4/Kconfig.p4_rev3_mspi_workaround:6: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_mm/Kconfig:20: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/esp_system/./port/soc/esp32s3/Kconfig.memory:21: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/n2749/lib/esp-idf/components/openthread/Kconfig:106: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+Skipping linker fragment parsing, fragment files unchanged
+[18/23] Linking CXX executable aka_walkman.elf
+[19/23] Generating binary image from built executable
+esptool v5.6.0
+Creating ESP32-S3 image...
+Merged 4 ELF sections.
+Successfully created ESP32-S3 image.
+Generated /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build/aka_walkman.bin
+[20/23] cd /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build && /home/n2749/lib/esp-idf-tools/python_env/idf6.1_py3.14_env/bin/python /home/n2749/lib/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /h
+Warning: 1/3 app partitions are too small for binary aka_walkman.bin size 0x15bfc0:
+  - Part 'recovery' 0/0 @ 0x20000 size 0x100000 (overflow 0x5bfc0)
+Executing action: all (aliases: build)
+Running ninja in directory /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0xf000 build/otadata_ota0.bin 0x120000 build/aka_walkman.bin 0xd
+or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a4a1cba631b3672bc/firmware/aka_walkman/build" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"
