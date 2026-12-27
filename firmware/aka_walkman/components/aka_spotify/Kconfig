@@ -1,0 +1,14 @@
+menu "aka_spotify"
+
+    config AKA_SPOTIFY
+        bool "Spotify Connect receiver (unofficial, needs a Premium account)"
+        depends on AKA_WIFI && AKA_CODEC_VORBIS
+        default n
+        help
+            The mode netclient:spotify: the player shows up as a device in the
+            Spotify app and plays what is sent to it. It is not made or approved
+            by Spotify, may stop working at any time and may give no sound for
+            an account that Spotify no longer serves to such clients. Read
+            docs/spotify.md before turning it on.
+
+endmenu
