@@ -1,0 +1,12 @@
+menu "aka_airplay"
+
+    config AKA_AIRPLAY
+        bool "AirPlay receiver (mode \"airplay\")"
+        depends on AKA_WIFI && AKA_CODEC_AAC
+        default y
+        help
+            The player shows up on an iPhone or Mac as an AirPlay speaker.
+            Built on airplay-esp32 (GPL-3.0-or-later), see docs/airplay.md.
+            Say n to leave the receiver out of the build.
+
+endmenu

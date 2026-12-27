@@ -1,0 +1,69 @@
+Why the 10-minute AirPlay 1 stream never played (board-alac.log), found off the board
+2026-12-28.  Tools in this folder; nothing here touched the board.
+
+CAUSE: the stand-in sender, not the player.
+pyatv 0.18 reads its clock once, before the RTSP requests that start a stream
+(progress, metadata, RECORD, FLUSH), then stamps every sync packet with that
+moment plus the frames sent since. The time D from that reading to the first
+audio packet therefore stays in every sync packet for the whole stream. A sync
+packet says what plays at which time; pyatv leads by 1.5 s; the player needs
+0.18 s of output and a 0.05 to 0.18 s run-up. With D above about 1.2 s every
+packet arrives after its own play time, and there is nothing to play.
+
+MEASURED, pyatv against fake.py on localhost (lead.py): play time of a frame as
+the sync packets give it, minus its arrival:
+  replies at once, D = 0.001 s                      +1.498 s, steady for 40 s
+  every reply 250 ms late, D = 1.0 s                +0.494 s
+  every reply 450 ms late, D = 1.8 s                -0.307 s
+(Decoding the 600 s file happens before the clock is read: D is 0.001 s for it
+and for the 60 s file alike. The file's length is not the cause by itself.)
+
+REPLAYED into upstream's engine (replay.c, run.sh CSV 6.3):
+                          accepted/rejected at 5 s  playing  first sound  buffer_ms every 10 s
+  board, failed 10 min    601 / 0                   never    never        1146 2337 3549 396 1600 2795
+  board, short runs       558 / 67..68              by 10 s  not recorded 935 966 983 1007
+  replay, D = 2.0 s       627 / 0                   never    never        1205 2410 3615 423 1628 (sawtooth)
+  replay, D = 1.8 s       627 / 0                   never    never        1205 2410 3607 415 1620
+  replay, D = 0           558 / 69                  by 10 s  7.3 s        1324
+  replay, D = 1.0 s       624 / 3                   by 5 s   4.5 s        319
+  replay, D = 2.0 s,
+    clock read again      627 / 0                   by 5 s   4.0 s        1324
+  replay, D = 1.8 s,
+    (every reply late)
+    clock read again      627 / 0                   by 5 s   3.3 s        1324
+The failed run's figures are those of a late sender: nothing rejected, never
+playing, and the buffer filling and being emptied every 4.4 s (the whole ring is
+behind the play position). The short runs' figures are those of a sender on
+time: the ring full (558) before the player's clock locks, about 68 rejected.
+
+ON THE BOARD (2026-12-28, image ca930a2; logs ../proof-*.log). D is printed by
+the sender.
+  log                      D        stall added  timing      stats reports
+  proof-late.log           3.05 s   2 s          pyatv's     peak=0, never playing
+                                                             (rejected 0, accepted 627)
+  proof-fixed.log          3.05 s   2 s          read again  peak=727 = the file's
+  proof-stream.log         0.03 s   none         read again  peak=727 in 23 reports
+  proof-stream-1036.log    1.64 s   none         read again  peak=1037 in 23 reports
+underruns=0 in all of them. So the board's own D ran from 0.03 to about 1.6 s
+between streams with the same command: the last one would have been silent with
+pyatv's timing. proof-late.log repeats the failed run's figures. (D of the failed
+10-minute run itself was not logged.) Why the replies are sometimes slow was not
+looked into.
+The first tone's largest sample is 727, not the 1036 meant (ffmpeg takes 3 dB off
+when it makes two channels from a mono sine). board-verdicts.txt therefore has
+FAIL for P-fixed and P-stream against a threshold of 900, which assumed 1036; the
+reports equal the file's peak. P-stream's last report, peak=0, is after the
+script had stopped the sender. The long stream was repeated with a tone of 1036.
+
+FIX (the stand-in sender only, stand_in.py): read the clock again when the first
+packet is about to go. RTP times stay as FLUSH announced them. No playout code
+in the player changed; nothing in the player keeps an on-time stream silent in
+these replays.
+
+ALSO SEEN (player, not changed): an AirPlay 1 stream starts late. The player's
+NTP client takes three answers 3 s apart before it locks, 6.3 s after SETUP, and
+the audio due before then is not played. AirPlay 2 senders time by PTP instead.
+
+LIMITS of the replay: audio_receiver.c itself is not compiled; replay.c repeats
+its two steps (arm the anchor once the clock has locked, render 352 frames as
+the output drains). No network loss, no clock offset error, no decoder.

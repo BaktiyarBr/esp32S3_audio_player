@@ -1,0 +1,10 @@
+# AirPlay holds about a dozen sockets at once (RTSP, event, data, control,
+# clocks, remote control, mDNS), beside what the player uses already.
+CONFIG_LWIP_MAX_SOCKETS=16
+# The real-time stream arrives as about 125 UDP packets a second, in bursts.
+CONFIG_LWIP_UDP_RECVMBOX_SIZE=32
+CONFIG_LWIP_SO_RCVBUF=y
+# libsodium hashes with its own SHA, as upstream builds it.
+CONFIG_LIBSODIUM_USE_MBEDTLS_SHA=n
+# For linker.lf.
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y

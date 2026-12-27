@@ -1,0 +1,5 @@
+avahi-browse -rtp _airplay._tcp, the player's lines:
++;wlp4s0;IPv4;aka_walkman;AirPlay Remote Video;local
++;eno1;IPv4;aka_walkman;AirPlay Remote Video;local
+=;wlp4s0;IPv4;aka_walkman;AirPlay Remote Video;local;walkman.local;<ip>;7000
+=;eno1;IPv4;aka_walkman;AirPlay Remote Video;local;walkman.local;<ip>;7000

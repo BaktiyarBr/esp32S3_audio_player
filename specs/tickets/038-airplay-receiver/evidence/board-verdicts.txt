@@ -1,0 +1,31 @@
+# Verdict lines as the board scripts printed them; results.md is the record.
+# First two passes. X-local and X-bt here had no stream, so they prove nothing:
+R-boot | PASS | R-boot.log: boot ok, no panic
+E-6 | PASS | E-6.log: internal used 49944, left 7520; PSRAM used 142436, left 4800; largest while running 31744
+E-6 | PASS | E-6-joined.log: internal used 9988, left -32440; PSRAM used 71076, left -66552; largest while running 31744
+E-2 | PASS | E-2.log: aka_walkman resolved with an address
+E-4 | FAIL | first pass: pyatv stopped at its AirPlay remote-control channel; no stream
+X-local | FAIL | board-local.log: stream=False, local file played=True
+X-bt | PASS | board-bt.log: stream=False, internal free/largest/PSRAM [(93979, 31744, 9520416), (44327, 31744, 9377968), (44327, 31744, 9377988), (86679, 31744, 9515636)]
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+# Last pass and the board as left:
+X-stream | FAIL | board-alac.log: underruns=[0]; 29 samples, internal free 37479..69215, largest block 31744, stalls after start-up 119
+X-local | PASS | board-local.log: stream=True, local file played=True
+X-bt | PASS | board-bt.log: underruns=[0]; 10 samples, internal free 12035..12275, largest block 8704, stalls after start-up 0
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+final | PASS | board-036.log: app ['45d55b7-dirty'], settings different: [], keys this image lacks: ['airplay_48k', 'device_name'], saved networks: 1, queue entries: 0
+R-boot | PASS | R-boot.log: boot ok, no panic
+P-bt | PASS | proof-bt.log: AirPlay refused with Bluetooth on
+P-bt-later | PASS | proof-bt-later.log: Bluetooth on during AirPlay: mode left=True, Bluetooth refused it=False
+P-late | PASS | proof-late.log: peaks=[0, 0]; underruns=[0]; 6 samples, internal free 37463..37463, largest block 31744, stalls after start-up 4; stand-in: first packet 3.05 s after pyatv read its clock, kept
+P-fixed | FAIL | proof-fixed.log: peaks=[727, 727, 727]; underruns=[0]; 7 samples, internal free 37479..37479, largest block 31744, stalls after start-up 0; stand-in: first packet 3.05 s after pyatv read its clock, read again
+P-stream | FAIL | proof-stream.log: peaks=[727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 727, 0]; underruns=[0]; 17 samples, internal free 37379..69211, largest block 31744, stalls after start-up 0; stand-in: first packet 0.03 s after pyatv read its clock, read again
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+final | PASS | board-036.log: app ['45d55b7-dirty'], settings different: [], keys this image lacks: ['airplay_48k', 'device_name'], saved networks: 1, queue entries: 0
+P-stream-1036 | PASS | proof-stream-1036.log: peaks=[1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037, 1037]; underruns=[0]; 16 samples, internal free 37451..37451, largest block 31744, stalls after start-up 0; stand-in: first packet 1.64 s after pyatv read its clock, read again
+restore | PASS | board-after.log: settings different: []; saved networks kept: True
+final | PASS | board-036.log: app ['45d55b7-dirty'], settings different: [], keys this image lacks: ['airplay_48k', 'device_name'], saved networks: 1, queue entries: 0
+note: P-fixed and P-stream above: the threshold of 900 assumed a tone peak of 1036, but that file peaks at 727, which every report equals; see replay/results.txt. P-stream-1036 is the repeat.

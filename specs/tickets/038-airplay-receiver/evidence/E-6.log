@@ -1,0 +1,243 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 11:49:45
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c200020 size=94300h (606976) map
+I (278) esp_image: segment 1: paddr=001b4328 vaddr=3fc9b300 size=0a9c8h ( 43464) load
+I (290) esp_image: segment 2: paddr=001becf8 vaddr=40374000 size=01320h (  4896) load
+I (292) esp_image: segment 3: paddr=001c0020 vaddr=42000020 size=1fc69ch (2082460) map
+I (808) esp_image: segment 4: paddr=003bc6c4 vaddr=40375320 size=15ef0h ( 89840) load
+I (839) esp_image: segment 5: paddr=003d25bc vaddr=50000128 size=00024h (    36) load
+I (840) esp_image: segment 6: paddr=003d25e8 vaddr=600fe000 size=00058h (    88) load
+I (854) boot: Loaded app from partition at offset 0x120000
+I (854) boot: Disabling RNG early entropy source...
+I (865) MSPI Timing: Enter flash timing tuning
+I (866) octal_psram: vendor id    : 0x0d (AP)
+I (866) octal_psram: dev id       : 0x03 (generation 4)
+I (867) octal_psram: density      : 0x05 (128 Mbit)
+I (872) octal_psram: good-die     : 0x01 (Pass)
+I (876) octal_psram: Latency      : 0x01 (Fixed)
+I (880) octal_psram: VCC          : 0x00 (1.8V)
+I (885) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (890) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (894) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (899) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (904) octal_psram: DriveStrength: 0x00 (1/1)
+I (908) MSPI Timing: Enter psram timing tuning
+I (913) esp_psram: Found 16MB PSRAM device
+I (916) esp_psram: Speed: 80MHz
+I (955) mmu_psram: Read only data copied and mapped to SPIRAM
+I (1081) mmu_psram: Instructions copied and mapped to SPIRAM
+I (1081) cpu_start: Multicore app
+I (1793) esp_psram: SPI SRAM memory test OK
+I (1802) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1803) cpu_start: Pro cpu start user code
+I (1803) cpu_start: cpu freq: 240000000 Hz
+I (1805) app_init: Application information:
+I (1809) app_init: Project name:     aka_walkman
+I (1813) app_init: App version:      d8d14db
+I (1817) app_init: Compile time:     Dec 27 2026 22:04:42
+I (1822) app_init: ELF file SHA256:  4b6a6fb33...
+I (1827) app_init: ESP-IDF:          v6.1
+I (1830) efuse_init: Min chip rev:     v0.0
+I (1834) efuse_init: Max chip rev:     v0.99 
+I (1838) efuse_init: Chip rev:         v0.2
+I (1842) heap_init: Initializing. RAM available for dynamic allocation:
+I (1849) heap_init: At 3FCB9AA0 len 0002FC70 (191 KiB): RAM
+I (1854) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1859) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1864) heap_init: At 600FE058 len 00001F90 (7 KiB): RTCRAM
+I (1870) esp_psram: Adding pool of 13660K of PSRAM memory to heap allocator
+I (1876) esp_psram: Adding pool of 47K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1888) spi_flash: detected chip: mxic (opi)
+I (1892) spi_flash: flash io: opi_dtr
+I (1897) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1901) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1908) esp_core_dump_flash: Init core dump to flash
+I (1913) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+I (1931) coexist: coex firmware version: a830d28
+I (1931) coexist: coexist rom version e7ae62f
+I (1932) main_task: Started on CPU0
+I (1932) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1940) main_task: Calling app_main()
+I (1984) core: module aka_ota_boot init rc=ESP_OK
+I (1984) core: module events init rc=ESP_OK
+I (1984) core: module aka_diag_record init rc=ESP_OK
+I (1988) core: assets mounted files=1
+I (1989) core: module assets init rc=ESP_OK
+I (1993) core: module screens_early init rc=ESP_OK
+I (1998) core: module aka_sd init rc=ESP_OK
+I (2001) SD_HOST: src_freq_hz: 160000000
+W (2047) SD_HOST: input line delay not supported, fallback to 0 delay
+W (2048) SD_HOST: input line delay not supported, fallback to 0 delay
+I (2051) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (2054) core: module aka_sd_mount init rc=ESP_OK
+I (2071) core: module lcd init rc=ESP_OK
+I (2072) core: module power init rc=ESP_OK
+I (2073) core: module input init rc=ESP_OK
+I (2116) cs43131: id=0x43131 rev=A1
+I (2132) core: module cs43131 init rc=ESP_OK
+I (2132) core: module aka_library init rc=ESP_OK
+I (2135) lib: loaded tracks=33
+I (2135) core: module aka_library_load init rc=ESP_OK
+I (2137) audio: ring_kb=4096 psram=1 feed core=1
+I (2141) core: module audio init rc=ESP_OK
+I (2145) core: module ui init rc=ESP_OK
+I (2151) ui: screen=splash
+I (2152) ui: splash shown
+I (2153) core: module screens init rc=ESP_OK
+I (2158) core: module aka_player init rc=ESP_OK
+I (2162) dsp: vol=30 db=-30.0
+I (2165) core: module aka_dsp init rc=ESP_OK
+I (2182) settings: restored volume=20
+I (2182) core: module aka_settings init rc=ESP_OK
+I (2183) hp: dac volume pcm=93 dsd=93 (half dB down)
+I (2183) core: module aka_headphones_safe init rc=ESP_OK
+I (2189) core: module aka_screen_bluetooth init rc=ESP_OK
+I (2194) core: module aka_screen_settings init rc=ESP_OK
+I (2199) ui: screen=now
+I (2202) core: module aka_screen_now_playing init rc=ESP_OK
+I (2204) ui: screen=splash
+I (2210) core: module aka_spoken init rc=ESP_OK
+I (2214) core: module aka_ams_ancs init rc=ESP_OK
+I (2218) core: module aka_lyrics init rc=ESP_OK
+I (2222) core: module aka_screen_library init rc=ESP_OK
+I (2226) core: module aka_ble init rc=ESP_OK
+I (2231) core: module pm init rc=ESP_OK
+I (2235) core: module aka_ota init rc=ESP_OK
+I (2239) core: module aka_wifi init rc=ESP_OK
+I (2242) settings: task stack free=5480
+I (2246) core: module aka_settings_resume init rc=ESP_OK
+I (2251) core: module aka_headphones init rc=ESP_OK
+I (2255) core: module aka_mode init rc=ESP_OK
+I (2259) core: module aka_spoken_booted init rc=ESP_OK
+I (2264) core: module power_monitor init rc=ESP_OK
+I (2265) pm: state=active cpu_mhz=80
+I (2277) core: module console init rc=ESP_OK
+I (2277) core: module aka_diag init rc=ESP_OK
+I (2278) core: module aka_ota_confirm init rc=ESP_OK
+I (2278) aka_walkman: fw=d8d14db idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2278) aka_walkman: boot ok
+I (2278) main_task: Returned from app_main()
+aka> status
+status: uptime_s=0 heap_int_free=119371 heap_psram_free=9568876 tasks=25 heap_int_largest=45056
+OK
+aka> 
+I (2883) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> 
+I (3313) ui: screen=now
+aka> mode set airplay
+I (3412) airplay: keys stack free=3344
+I (3419) pp: pp rom version: e7ae62f
+I (3419) net80211: net80211 rom version: e7ae62f
+I (3421) wifi:wifi driver task: 3fce14c4, prio:23, stack:6656, core=0
+I (3426) mode: local -> airplay ok free_int=103811 free_psram=9506860 ms=100
+I (3433) wifi:wifi firmware version: e12a754
+I (3434) wifi:wifi certification version: v7.0
+I (3434) wifi:config NVS flash: enabled
+I (3434) wifi:config nano formatting: disabled
+I (3434) wifi:Init data frame dynamic rx buffer num: 32
+I (3435) wifi:Init static rx mgmt buffer num: 5
+I (3435) wifi:Init management short buffer num: 32
+I (3436) wifi:Init static tx buffer num: 8
+I (3438) wifi:Init tx cache buffer num: 32
+I (3438) wifi:Init static tx FG buffer num: 2
+I (3439) wifi:Init static rx buffer size: 1600
+I (3439) wifi:Init static rx buffer num: 4
+I (3439) wifi:Init dynamic rx buffer num: 32
+I (3442) wifi_init: rx ba win: 8
+I (3442) wifi_init: accept mbox: 6
+I (3442) wifi_init: tcpip mbox: 32
+I (3442) wifi_init: udp mbox: 32
+I (3442) wifi_init: tcp mbox: 6
+I (3443) wifi_init: tcp tx win: 5760
+I (3443) wifi_init: tcp rx win: 5760
+I (3443) wifi_init: tcp mss: 1440
+I (3443) wifi_init: WiFi/LWIP prefer SPIRAM
+I (3444) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+I (3487) wifi:mode : sta (<mac>)
+I (3488) wifi:enable tsf
+I (3490) wifi: connecting
+OK
+aka> 
+I (3766) wifi:state: init -> auth (0xb0)
+aka> 
+I (3770) wifi:state: auth -> assoc (0x0)
+I (3774) wifi:state: assoc -> run (0x10)
+I (3792) wifi:connected with <ssid>, aid = 3, channel 1, BW20, bssid = <mac>
+I (3792) wifi:security: WPA2-PSK, phy: bgn, rssi: -53, cipher(pairwise:0x3, group:0x3), pmf:1
+I (3793) wifi:pm start, type: 1
+
+I (3793) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+I (3848) wifi:AP's beacon interval = 204800 us, DTIM period = 1
+aka> 
+I (5061) esp_netif_handlers: sta ip: <ip>, mask: 255.255.255.0, gw: <ip>
+I (5064) wifi:Set ps type: 1, coexist: 0
+
+I (5068) mdns_mem: mDNS task will be created from SPIRAM
+I (5072) wifi:<ba-add>idx:0 (ifx:0, <mac>), tid:0, ssn:2, winSize:64
+I (5082) wifi:<ba-add>idx:1 (ifx:0, <mac>), tid:7, ssn:2, winSize:64
+I (5074) wifi: task stack free=6076
+I (5087) wifi: state=up ssid=<ssid> ip=<ip> rssi=-53
+aka> 
+I (5411) wifi: time synced
+aka> 
+E (6421) mdns_responder: mdns_service_remove_for_host(1592): Service doesn't exist
+E (6421) mdns_responder: mdns_service_remove_for_host(1592): Service doesn't exist
+I (6425) airplay: advertised
+aka> 
+I (12266) pm: state=dim cpu_mhz=80
+aka> status
+status: uptime_s=22 heap_int_free=69427 heap_psram_free=9426440 tasks=34 heap_int_largest=31744
+OK
+aka> mode set local
+I (25888) airplay: task stack free=7512
+I (25894) wifi:state: run -> init (0x0)
+I (25895) wifi:pm stop, total sleep time: 19918109 us / 22101574 us
+
+I (25895) wifi:<ba-del>idx:0, tid:0
+I (25895) wifi:<ba-del>idx:1, tid:7
+I (25912) wifi:flush txq
+I (25912) wifi:stop sw txq
+I (25913) wifi:lmac stop hw txq
+I (25919) wifi:Deinit lldesc rx mblock:4
+I (25923) wifi: off
+I (25945) mode: airplay -> local ok free_int=119551 free_psram=9564068 ms=620
+OK
+aka> status
+status: uptime_s=29 heap_int_free=111851 heap_psram_free=9564076 tasks=26 heap_int_largest=31744
+OK
+aka> 
+I (32676) cs43131: power down
+aka> 
+I (62281) pm: state=display_off cpu_mhz=80
+I (62283) pm: state=idle_sleep cpu_mhz=80
+I (62283) pm: light sleep held off: console
+aka> 

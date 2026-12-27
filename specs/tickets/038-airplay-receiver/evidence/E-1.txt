@@ -1,0 +1,22 @@
+round 3: idf.py build -> exit 0 (see A-1.txt)
+--- grep -E 'AirPlay|airplay-esp32' docs/airplay.md | head -3
+# AirPlay receiver
+Mode `airplay` makes the player an AirPlay speaker on the Wi-Fi network. It is
+component `aka_airplay`, built around the open-source project airplay-esp32.
+--- docs name commit and licence
+11:| Commit | `35be6fcb58f7224a50b9f8500482fa8a2a989307` (release v0.3.0) |
+25:airplay-esp32 is **GPL-3.0-or-later** (`LICENSE` in the submodule), with an
+26:additional permission under GPL section 7 (`LICENSE-EXCEPTION`): its copyright
+29:code only. With it the firmware is **GPL-3.0**: the repository root has the
+32:Two things in upstream are **not** covered by the GPL or by any licence, as its
+43:FAAD2 (GPL-2.0-or-later, "Code from FAAD2 is copyright (c) Nero AG,
+--- git submodule status
+ 35be6fcb58f7224a50b9f8500482fa8a2a989307 firmware/aka_walkman/third_party/airplay-esp32 (v0.3.0)
+--- head -1 LICENSE (plus line 2, line count)
+                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+674 LICENSE
+--- step 2 again, after the last doc change
+# AirPlay receiver
+Mode `airplay` makes the player an AirPlay speaker on the Wi-Fi network. It is
+component `aka_airplay`, built on airplay-esp32 (commit `35be6fc`, GPL-3.0-or-later).
