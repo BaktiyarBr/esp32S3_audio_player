@@ -284,8 +284,10 @@ void aka_pm_on_output(bool on)
 static void follow_frequency(uint32_t now)
 {
     bool on = aka_pm_dac_output_on();
-    if (on && underruns() > atomic_load(&underrun_base)) {
-        atomic_store(&underran, true); // the higher frequency wins
+    const uint32_t count = underruns();
+    if (on && count > atomic_load(&underrun_base)) {
+        atomic_store(&underrun_base, count); // seen: the next track starts low
+        atomic_store(&underran, true);       // the higher frequency wins
     }
     // Once more if the output started or stopped meanwhile: what was set may be
     // over what the engine has just chosen.

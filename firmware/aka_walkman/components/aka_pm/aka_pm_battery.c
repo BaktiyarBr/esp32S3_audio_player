@@ -5,6 +5,7 @@
 // warning. The power-off needs AKA_PM_LOW_READS plausible low readings in a
 // row: a bad or missing one never switches the player off. One that is not low
 // ends the countdown; the next low one starts it again, with its warning.
+#include "aka_dsp.h"
 #include "aka_pm_priv.h"
 
 #define CRITICAL_SOC_PERCENT 3 // as aka_power
@@ -19,6 +20,12 @@
 static aka_pm_battery_step_t unchanged(aka_pm_battery_t battery)
 {
     return (aka_pm_battery_step_t){.battery = battery};
+}
+
+int aka_pm_limit_volume(bool limited, int volume)
+{
+    const bool over = limited && volume > AKA_PM_VOLUME_LIMIT && volume <= AKA_DSP_VOLUME_MAX;
+    return over ? AKA_PM_VOLUME_LIMIT : volume;
 }
 
 aka_pm_battery_step_t aka_pm_battery_low(aka_pm_battery_t battery)

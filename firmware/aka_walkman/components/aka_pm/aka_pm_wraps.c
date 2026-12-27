@@ -191,12 +191,9 @@ esp_err_t __wrap_aka_dsp_set_volume(int volume);
 void __real_aka_player_set_volume_handler(aka_player_volume_fn fn, void *ctx);
 void __wrap_aka_player_set_volume_handler(aka_player_volume_fn fn, void *ctx);
 
-// Lowers only. A value outside 0..100 goes on as it is, to be refused.
 static int limit(int volume)
 {
-    const bool over = atomic_load(&limited) && volume > AKA_PM_VOLUME_LIMIT &&
-                      volume <= AKA_DSP_VOLUME_MAX;
-    return over ? AKA_PM_VOLUME_LIMIT : volume;
+    return aka_pm_limit_volume(atomic_load(&limited), volume);
 }
 
 esp_err_t __wrap_aka_dsp_set_volume(int volume)

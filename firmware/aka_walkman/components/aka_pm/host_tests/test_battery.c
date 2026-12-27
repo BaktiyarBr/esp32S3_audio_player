@@ -45,6 +45,11 @@ static void test_low_then_critical_then_charging(void)
     take(aka_pm_battery_low(battery));
     TEST_ASSERT_EQUAL(1, limits);
     TEST_ASSERT_FALSE(battery.counting);
+    TEST_ASSERT_EQUAL(80, aka_pm_limit_volume(battery.limited, 100));
+    TEST_ASSERT_EQUAL(80, aka_pm_limit_volume(battery.limited, 81));
+    TEST_ASSERT_EQUAL(50, aka_pm_limit_volume(battery.limited, 50)); // never raised
+    TEST_ASSERT_EQUAL(101, aka_pm_limit_volume(battery.limited, 101)); // to be refused
+    TEST_ASSERT_EQUAL(100, aka_pm_limit_volume(false, 100));
 
     take(aka_pm_battery_critical(battery, false, 1000));
     TEST_ASSERT_EQUAL(1, warnings);

@@ -130,6 +130,10 @@ typedef struct {
     bool power_off;
 } aka_pm_battery_step_t;
 
+// What a wanted volume (0..100) becomes: lowered to AKA_PM_VOLUME_LIMIT while
+// the limit is in force, never raised. A value outside the range stays as it is,
+// to be refused by its receiver.
+int aka_pm_limit_volume(bool limited, int volume);
 aka_pm_battery_step_t aka_pm_battery_low(aka_pm_battery_t battery);
 aka_pm_battery_step_t aka_pm_battery_critical(aka_pm_battery_t battery, bool charging,
                                               uint32_t now_ms);
