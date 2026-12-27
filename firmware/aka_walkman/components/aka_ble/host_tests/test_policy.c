@@ -80,6 +80,17 @@ static void test_only_the_trusted_device_changes_its_own_data(void)
     TEST_ASSERT_TRUE(aka_ble_policy_store(AKA_BLE_RECORD_OWN, &NOBODY, false, NULL));
 }
 
+static void test_only_the_trusted_device_deletes_its_own_records(void)
+{
+    // Not with a saved device's address, and not with the all-zero one, which
+    // NimBLE reads as any device.
+    TEST_ASSERT_FALSE(aka_ble_policy_delete(AKA_BLE_RECORD_PEER_DATA, &OWNER, NULL));
+    TEST_ASSERT_FALSE(aka_ble_policy_delete(AKA_BLE_RECORD_PEER_DATA, &NOBODY, &STRANGER));
+    TEST_ASSERT_FALSE(aka_ble_policy_delete(AKA_BLE_RECORD_KEY, &OWNER, &STRANGER));
+    TEST_ASSERT_TRUE(aka_ble_policy_delete(AKA_BLE_RECORD_PEER_DATA, &OWNER, &OWNER));
+    TEST_ASSERT_TRUE(aka_ble_policy_delete(AKA_BLE_RECORD_OWN, &NOBODY, NULL));
+}
+
 static void test_only_keys_push_out_the_oldest_device(void)
 {
     const aka_ble_bonds_t list = only_the_owner();
@@ -115,6 +126,7 @@ int main(void)
     RUN_TEST(test_the_all_zero_address_gets_nothing);
     RUN_TEST(test_keys_are_stored_only_after_a_passkey);
     RUN_TEST(test_only_the_trusted_device_changes_its_own_data);
+    RUN_TEST(test_only_the_trusted_device_deletes_its_own_records);
     RUN_TEST(test_only_keys_push_out_the_oldest_device);
     RUN_TEST(test_a_listed_device_without_keys_leaves_the_list);
     return UNITY_END();

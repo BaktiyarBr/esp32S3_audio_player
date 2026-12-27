@@ -38,6 +38,11 @@ typedef enum {
 bool aka_ble_policy_store(aka_ble_record_t record, const aka_ble_addr_t *peer,
                           bool authenticated, const aka_ble_addr_t *trusted);
 
+// Whether NimBLE may delete a record. It does so on a peer's word, for example
+// when a device unsubscribes; our own deletions do not ask.
+bool aka_ble_policy_delete(aka_ble_record_t record, const aka_ble_addr_t *peer,
+                           const aka_ble_addr_t *trusted);
+
 // Whether a full store makes room by forgetting the oldest device, `oldest`.
 bool aka_ble_policy_evict(aka_ble_record_t record, const aka_ble_bonds_t *list,
                           aka_ble_addr_t *oldest);

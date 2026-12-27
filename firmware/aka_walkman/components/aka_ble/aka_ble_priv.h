@@ -46,8 +46,9 @@ bool aka_ble_stack_allows(uint16_t connection);
 // Registers the service; a NimBLE error code. Before the host task runs.
 int aka_ble_gatt_register(void);
 const ble_uuid128_t *aka_ble_gatt_service_uuid(void);
+// Before the host task runs; false without memory.
+bool aka_ble_gatt_started(void);
 // In the host task.
-void aka_ble_gatt_started(void);
 void aka_ble_gatt_connected(uint16_t connection);
 void aka_ble_gatt_disconnected(void);
 // The host task has ended: discards what there is.

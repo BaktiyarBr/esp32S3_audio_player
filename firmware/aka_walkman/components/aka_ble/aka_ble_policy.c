@@ -37,6 +37,13 @@ bool aka_ble_policy_store(aka_ble_record_t record, const aka_ble_addr_t *peer,
     }
 }
 
+bool aka_ble_policy_delete(aka_ble_record_t record, const aka_ble_addr_t *peer,
+                           const aka_ble_addr_t *trusted)
+{
+    return record == AKA_BLE_RECORD_OWN ||
+           (trusted != NULL && aka_ble_addr_equal(peer, trusted));
+}
+
 bool aka_ble_policy_evict(aka_ble_record_t record, const aka_ble_bonds_t *list,
                           aka_ble_addr_t *oldest)
 {

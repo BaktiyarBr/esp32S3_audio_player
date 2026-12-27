@@ -164,6 +164,10 @@ notification stalls nothing.
 
 The image is collected in PSRAM. The NimBLE host allocates from PSRAM and its
 two tasks have their stacks there; the controller needs internal RAM while
-Bluetooth is on. Linking Bluetooth in also costs about 16 KB of internal RAM for
-static data, also while it is off. A build without it: set
-`CONFIG_AKA_BLE=n` and `CONFIG_BT_ENABLED=n`.
+Bluetooth is on. Linking Bluetooth in also costs about 15 KB of internal RAM,
+also while it is off: 8.5 KB for the radio's PHY library, 2.3 KB for the
+controller, and the rest mostly interrupt-safe code of ESP-IDF. A build without
+it: set `CONFIG_AKA_BLE=n` and `CONFIG_BT_ENABLED=n`.
+
+Wi-Fi coexistence is off; a change that adds Wi-Fi has to turn it on again
+(`CONFIG_ESP_COEX_SW_COEXIST_ENABLE` in `components/aka_ble/sdkconfig.defaults`).

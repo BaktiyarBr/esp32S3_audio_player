@@ -28,8 +28,17 @@ static const ble_uuid128_t SERVICE_UUID = UUID_OF(0x01);
 static const ble_uuid128_t CONTROL_UUID = UUID_OF(0x02);
 static const ble_uuid128_t DATA_UUID = UUID_OF(0x03);
 
+#define WRITTEN_BYTES \
+    (AKA_BLE_DFU_PACKET_BYTES > CONTROL_BYTES ? AKA_BLE_DFU_PACKET_BYTES : CONTROL_BYTES)
+
+// The transfer and the buffer for one write, in PSRAM while the stack runs.
+typedef struct {
+    aka_ble_dfu_t dfu;
+    uint8_t written[WRITTEN_BYTES];
+} session_t;
+
 // Host task only.
-static aka_ble_dfu_t dfu;
+static session_t *session;
 static int shown_percent;
 static struct ble_npl_callout tick;
 static struct ble_npl_event installed;
@@ -106,7 +115,7 @@ static void gave_up(const char *why)
 static void on_tick(struct ble_npl_event *event)
 {
     (void)event;
-    if (aka_ble_dfu_tick(&dfu, &PORT, now_ms())) {
+    if (aka_ble_dfu_tick(&session->dfu, &PORT, now_ms())) {
         const aka_ble_dfu_status_t status = {.type = AKA_BLE_DFU_ERROR,
                                              .code = AKA_BLE_DFU_TIMED_OUT};
         send(&status);
@@ -117,8 +126,8 @@ static void on_tick(struct ble_npl_event *event)
 
 static void show_percent(void)
 {
-    const int percent = aka_ble_dfu_percent(&dfu);
-    if (dfu.phase == AKA_BLE_DFU_RECEIVING && percent != shown_percent) {
+    const int percent = aka_ble_dfu_percent(&session->dfu);
+    if (session->dfu.phase == AKA_BLE_DFU_RECEIVING && percent != shown_percent) {
         shown_percent = percent;
         aka_ble_post_update(AKA_BLE_UPDATE_RECEIVING, percent);
     }
@@ -127,42 +136,42 @@ static void show_percent(void)
 static void log_control(const aka_ble_dfu_status_t *status, aka_ble_dfu_phase_t before)
 {
     if (status->type == AKA_BLE_DFU_READY) {
-        ESP_LOGI(TAG, "update start size=%u version=%s from=%u", (unsigned)dfu.start.size,
-                 dfu.start.version, (unsigned)status->offset);
+        ESP_LOGI(TAG, "update start size=%u version=%s from=%u", (unsigned)session->dfu.start.size,
+                 session->dfu.start.version, (unsigned)status->offset);
     } else if (status->type == AKA_BLE_DFU_ERROR) {
         ESP_LOGW(TAG, "update refused code=%u", status->code);
     }
     // Aborted, or replaced by a request that was refused.
-    if (before == AKA_BLE_DFU_RECEIVING && dfu.phase == AKA_BLE_DFU_IDLE) {
+    if (before == AKA_BLE_DFU_RECEIVING && session->dfu.phase == AKA_BLE_DFU_IDLE) {
         gave_up(status->type == AKA_BLE_DFU_ABORTED ? "aborted" : "replaced");
     }
 }
 
 static void on_control(const uint8_t *bytes, size_t len)
 {
-    const aka_ble_dfu_phase_t before = dfu.phase;
+    const aka_ble_dfu_phase_t before = session->dfu.phase;
     bool install = false;
     aka_ble_dfu_status_t status =
-        aka_ble_dfu_control(&dfu, &PORT, bytes, len, now_ms(), &install);
+        aka_ble_dfu_control(&session->dfu, &PORT, bytes, len, now_ms(), &install);
     log_control(&status, before);
     if (!install) {
         send(&status);
         show_percent();
         return;
     }
-    ESP_LOGI(TAG, "update received size=%u", (unsigned)dfu.start.size);
+    ESP_LOGI(TAG, "update received size=%u", (unsigned)session->dfu.start.size);
     send(&status); // before the installer can report
-    if (aka_ble_install_start(dfu.image, &dfu.start) != ESP_OK) {
+    if (aka_ble_install_start(session->dfu.image, &session->dfu.start) != ESP_OK) {
         status = (aka_ble_dfu_status_t){.type = AKA_BLE_DFU_ERROR, .code = AKA_BLE_DFU_NO_MEMORY};
         send(&status);
-        aka_ble_dfu_reset(&dfu, &PORT);
+        aka_ble_dfu_reset(&session->dfu, &PORT);
         gave_up("not installed");
     }
 }
 
 static void on_data(const uint8_t *bytes, size_t len)
 {
-    const aka_ble_dfu_status_t status = aka_ble_dfu_data(&dfu, bytes, len, now_ms());
+    const aka_ble_dfu_status_t status = aka_ble_dfu_data(&session->dfu, bytes, len, now_ms());
     if (status.type == AKA_BLE_DFU_RESEND) {
         ESP_LOGI(TAG, "update resend from=%u", (unsigned)status.offset);
     }
@@ -193,10 +202,9 @@ static int access_update(uint16_t conn, uint16_t handle, struct ble_gatt_access_
     if (ctxt->op != BLE_GATT_ACCESS_OP_WRITE_CHR) {
         return BLE_ATT_ERR_UNLIKELY;
     }
-    static uint8_t written[AKA_BLE_DFU_PACKET_BYTES > CONTROL_BYTES ? AKA_BLE_DFU_PACKET_BYTES
-                                                                   : CONTROL_BYTES];
+    uint8_t *written = session->written;
     uint16_t len = 0;
-    if (ble_hs_mbuf_to_flat(ctxt->om, written, sizeof(written), &len) != 0) {
+    if (ble_hs_mbuf_to_flat(ctxt->om, written, sizeof(session->written), &len) != 0) {
         return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
     }
     if (arg != NULL) {
@@ -207,30 +215,31 @@ static int access_update(uint16_t conn, uint16_t handle, struct ble_gatt_access_
     return 0;
 }
 
+// Both const, so they stay in flash.
+static const struct ble_gatt_chr_def CHARACTERISTICS[] = {
+    {
+        .uuid = &CONTROL_UUID.u,
+        .access_cb = access_update,
+        .val_handle = &control_handle,
+        .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_READ_ENC | BLE_GATT_CHR_F_READ_AUTHEN |
+                 BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_ENC | BLE_GATT_CHR_F_WRITE_AUTHEN |
+                 BLE_GATT_CHR_F_NOTIFY,
+    },
+    {
+        .uuid = &DATA_UUID.u,
+        .access_cb = access_update,
+        .arg = (void *)1,
+        .flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP | BLE_GATT_CHR_F_WRITE_ENC |
+                 BLE_GATT_CHR_F_WRITE_AUTHEN,
+    },
+    {0},
+};
+
 static const struct ble_gatt_svc_def SERVICES[] = {
     {
         .type = BLE_GATT_SVC_TYPE_PRIMARY,
         .uuid = &SERVICE_UUID.u,
-        .characteristics =
-            (struct ble_gatt_chr_def[]){
-                {
-                    .uuid = &CONTROL_UUID.u,
-                    .access_cb = access_update,
-                    .val_handle = &control_handle,
-                    .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_READ_ENC |
-                             BLE_GATT_CHR_F_READ_AUTHEN | BLE_GATT_CHR_F_WRITE |
-                             BLE_GATT_CHR_F_WRITE_ENC | BLE_GATT_CHR_F_WRITE_AUTHEN |
-                             BLE_GATT_CHR_F_NOTIFY,
-                },
-                {
-                    .uuid = &DATA_UUID.u,
-                    .access_cb = access_update,
-                    .arg = (void *)1,
-                    .flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP |
-                             BLE_GATT_CHR_F_WRITE_ENC | BLE_GATT_CHR_F_WRITE_AUTHEN,
-                },
-                {0},
-            },
+        .characteristics = CHARACTERISTICS,
     },
     {0},
 };
@@ -254,7 +263,7 @@ int aka_ble_gatt_register(void)
 static void on_installed(struct ble_npl_event *event)
 {
     (void)event;
-    aka_ble_dfu_reset(&dfu, &PORT);
+    aka_ble_dfu_reset(&session->dfu, &PORT);
     shown_percent = -1;
 }
 
@@ -263,14 +272,19 @@ void aka_ble_gatt_install_finished(void)
     ble_npl_eventq_put(nimble_port_get_dflt_eventq(), &installed);
 }
 
-void aka_ble_gatt_started(void)
+bool aka_ble_gatt_started(void)
 {
+    session = heap_caps_calloc(1, sizeof(*session), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (session == NULL) {
+        return false;
+    }
     const aka_ble_dfu_status_t idle = {.type = AKA_BLE_DFU_NOTHING};
     aka_ble_gatt_notify(&idle);
     shown_percent = -1;
     ble_npl_event_init(&installed, on_installed, NULL);
     ble_npl_callout_init(&tick, nimble_port_get_dflt_eventq(), on_tick, NULL);
     ble_npl_callout_reset(&tick, ble_npl_time_ms_to_ticks32(TICK_MS));
+    return true;
 }
 
 void aka_ble_gatt_connected(uint16_t conn)
@@ -283,17 +297,22 @@ void aka_ble_gatt_connected(uint16_t conn)
 void aka_ble_gatt_disconnected(void)
 {
     aka_ble_gatt_connected(AKA_BLE_NO_CONNECTION);
-    aka_ble_dfu_disconnected(&dfu, now_ms());
+    aka_ble_dfu_disconnected(&session->dfu, now_ms());
 }
 
 void aka_ble_gatt_stopped(void)
 {
+    if (session == NULL) {
+        return; // never started
+    }
     ble_npl_callout_stop(&tick);
     ble_npl_callout_deinit(&tick);
     ble_npl_event_deinit(&installed);
     aka_ble_gatt_connected(AKA_BLE_NO_CONNECTION);
-    if (dfu.phase != AKA_BLE_DFU_IDLE) {
+    if (session->dfu.phase != AKA_BLE_DFU_IDLE) {
         gave_up("stopped");
     }
-    aka_ble_dfu_reset(&dfu, &PORT);
+    aka_ble_dfu_reset(&session->dfu, &PORT);
+    heap_caps_free(session);
+    session = NULL;
 }

@@ -6,6 +6,7 @@
 #include "aka_ble_adv.h"
 #include "aka_ble_policy.h"
 #include "aka_ble_priv.h"
+#include "aka_ble_records.h"
 #include "esp_log.h"
 #include "esp_random.h"
 #include "freertos/FreeRTOS.h"
@@ -50,83 +51,7 @@ static struct ble_npl_event list_changed;
 static uint8_t own_address_type;
 static uint16_t connection = AKA_BLE_NO_CONNECTION;
 static bool pairing; // a passkey is on the screen
-// The device on a connection that passed aka_ble_policy_link().
-static bool trusted;
-static aka_ble_addr_t trusted_peer;
-// The keys of a device that is pairing again, until the new pairing has proved
-// itself: anyone can claim its address.
-static struct {
-    bool held;
-    bool has_ours;
-    bool has_theirs;
-    ble_addr_t addr;
-    struct ble_store_value_sec ours;
-    struct ble_store_value_sec theirs;
-} set_aside;
-
-static ble_store_write_fn *store_write; // NimBLE's, behind write_record()
-
 static int on_gap(struct ble_gap_event *event, void *arg);
-
-static aka_ble_addr_t from_nimble(const ble_addr_t *addr)
-{
-    aka_ble_addr_t out = {.type = (uint8_t)(addr->type & 1)};
-    memcpy(out.val, addr->val, sizeof(out.val));
-    return out;
-}
-
-static ble_addr_t to_nimble(const aka_ble_addr_t *addr)
-{
-    ble_addr_t out = {.type = addr->type != 0 ? BLE_ADDR_RANDOM : BLE_ADDR_PUBLIC};
-    memcpy(out.val, addr->val, sizeof(out.val));
-    return out;
-}
-
-static int delete_keys(const aka_ble_addr_t *addr)
-{
-    if (aka_ble_addr_is_nobody(addr)) {
-        return BLE_HS_EINVAL;
-    }
-    const ble_addr_t peer = to_nimble(addr);
-    const int rc = ble_store_util_delete_peer(&peer);
-    if (rc != 0) {
-        ESP_LOGW(TAG, "keys not deleted rc=%d", rc);
-    }
-    return rc;
-}
-
-// ---------------- the keys of a device that pairs again ----------------
-
-static void set_keys_aside(const ble_addr_t *addr)
-{
-    const struct ble_store_key_sec key = {.peer_addr = *addr};
-    set_aside.addr = *addr;
-    set_aside.has_ours = ble_store_read_our_sec(&key, &set_aside.ours) == 0;
-    set_aside.has_theirs = ble_store_read_peer_sec(&key, &set_aside.theirs) == 0;
-    set_aside.held = true;
-}
-
-// The new pairing failed: the old keys come back, in place of any it left.
-static void restore_keys(void)
-{
-    if (!set_aside.held) {
-        return;
-    }
-    set_aside.held = false;
-    const aka_ble_addr_t peer = from_nimble(&set_aside.addr);
-    const aka_ble_bonds_t list = aka_ble_store_bonds();
-    (void)delete_keys(&peer);
-    if (aka_ble_bonds_find(&list, &peer) < 0) {
-        return; // forgotten meanwhile
-    }
-    int rc = set_aside.has_ours ? ble_store_write_our_sec(&set_aside.ours) : 0;
-    if (rc == 0 && set_aside.has_theirs) {
-        rc = ble_store_write_peer_sec(&set_aside.theirs);
-    }
-    if (rc != 0) {
-        ESP_LOGE(TAG, "keys not restored rc=%d", rc);
-    }
-}
 
 // ---------------- advertising ----------------
 
@@ -155,7 +80,7 @@ static int start_advertising(const aka_ble_adv_t *step)
         .disc_mode = step->directed ? BLE_GAP_DISC_MODE_NON : BLE_GAP_DISC_MODE_GEN,
         .high_duty_cycle = 0, // high duty would end after 1.28 s
     };
-    const ble_addr_t peer = to_nimble(&step->peer);
+    const ble_addr_t peer = aka_ble_to_nimble(&step->peer);
     const int rc = set_fields();
     return rc != 0 ? rc
                    : ble_gap_adv_start(own_address_type, step->directed ? &peer : NULL,
@@ -218,7 +143,7 @@ static void pairing_failed(void)
 {
     ESP_LOGW(TAG, "pairing failed");
     pairing_over(false);
-    restore_keys();
+    aka_ble_records_restore();
 }
 
 static void give_up_pairing(void)
@@ -232,7 +157,7 @@ static void give_up_pairing(void)
 static void on_deadline(struct ble_npl_event *event)
 {
     (void)event;
-    if (connection != AKA_BLE_NO_CONNECTION && !trusted) {
+    if (connection != AKA_BLE_NO_CONNECTION && aka_ble_records_trusted() == NULL) {
         give_up_pairing();
     }
 }
@@ -270,7 +195,7 @@ static void remember(const aka_ble_addr_t *addr)
     bool did_evict = false;
     aka_ble_store_paired(addr, &evicted, &did_evict);
     if (did_evict) {
-        (void)delete_keys(&evicted);
+        (void)aka_ble_records_forget(&evicted);
     }
     aka_ble_post(AKA_BLE_EVENT_BONDS, NULL, 0);
 }
@@ -283,7 +208,7 @@ static void on_encrypted(uint16_t handle, int status)
         terminate(handle);
         return;
     }
-    const aka_ble_addr_t peer = from_nimble(&desc.peer_id_addr);
+    const aka_ble_addr_t peer = aka_ble_from_nimble(&desc.peer_id_addr);
     const aka_ble_link_t link = {.succeeded = status == 0,
                                  .encrypted = desc.sec_state.encrypted,
                                  .authenticated = desc.sec_state.authenticated,
@@ -292,8 +217,8 @@ static void on_encrypted(uint16_t handle, int status)
     const aka_ble_verdict_t verdict = aka_ble_policy_link(&bonds, &peer, &link);
     char text[AKA_BLE_ADDR_TEXT_BYTES];
     aka_ble_addr_format(&peer, text);
-    trusted = verdict == AKA_BLE_LINK_PAIRED || verdict == AKA_BLE_LINK_SECURED;
-    trusted_peer = peer;
+    const bool accepted = verdict == AKA_BLE_LINK_PAIRED || verdict == AKA_BLE_LINK_SECURED;
+    aka_ble_records_trust(accepted ? &peer : NULL);
     if (verdict == AKA_BLE_LINK_REFUSED) {
         pairing_failed();
         terminate(handle);
@@ -301,11 +226,11 @@ static void on_encrypted(uint16_t handle, int status)
     }
     if (verdict == AKA_BLE_LINK_UNLISTED) {
         ESP_LOGW(TAG, "%s is not paired", text);
-        (void)delete_keys(&peer);
+        (void)aka_ble_records_forget(&peer);
         terminate(handle);
         return;
     }
-    set_aside.held = false; // the new keys have taken over
+    aka_ble_records_keep(); // the new keys have taken over
     if (verdict == AKA_BLE_LINK_PAIRED) {
         ESP_LOGI(TAG, "paired %s", text);
         if (desc.sec_state.bonded) {
@@ -329,60 +254,10 @@ static int on_repeat_pairing(uint16_t handle)
     if (ble_gap_conn_find(handle, &desc) != 0) {
         return BLE_GAP_REPEAT_PAIRING_IGNORE;
     }
-    restore_keys(); // of an earlier attempt on this connection
-    set_keys_aside(&desc.peer_id_addr);
-    const aka_ble_addr_t peer = from_nimble(&desc.peer_id_addr);
+    aka_ble_records_restore(); // of an earlier attempt on this connection
     // RETRY with the keys still there would ask again for ever.
-    if (delete_keys(&peer) != 0) {
-        restore_keys();
-        return BLE_GAP_REPEAT_PAIRING_IGNORE;
-    }
-    return BLE_GAP_REPEAT_PAIRING_RETRY;
-}
-
-static aka_ble_record_t record_of(int obj_type)
-{
-    switch (obj_type) {
-    case BLE_STORE_OBJ_TYPE_OUR_SEC:
-    case BLE_STORE_OBJ_TYPE_PEER_SEC:
-        return AKA_BLE_RECORD_KEY;
-    case BLE_STORE_OBJ_TYPE_CCCD:
-    case BLE_STORE_OBJ_TYPE_CSFC:
-        return AKA_BLE_RECORD_PEER_DATA;
-    case BLE_STORE_OBJ_TYPE_PEER_ADDR:
-        return AKA_BLE_RECORD_ADDRESS;
-    default:
-        return AKA_BLE_RECORD_OWN;
-    }
-}
-
-// The device a record is about; all zero if it is about none.
-static aka_ble_addr_t peer_of(int obj_type, const union ble_store_value *value)
-{
-    switch (obj_type) {
-    case BLE_STORE_OBJ_TYPE_OUR_SEC:
-    case BLE_STORE_OBJ_TYPE_PEER_SEC:
-        return from_nimble(&value->sec.peer_addr);
-    case BLE_STORE_OBJ_TYPE_CCCD:
-        return from_nimble(&value->cccd.peer_addr);
-    case BLE_STORE_OBJ_TYPE_CSFC:
-        return from_nimble(&value->csfc.peer_addr);
-    default:
-        return (aka_ble_addr_t){0};
-    }
-}
-
-// NimBLE stores records before it says how a pairing went, also for one without
-// a passkey, which anyone can do. aka_ble_policy_store() keeps those out. The
-// records about a device (not the keys) are written after on_encrypted().
-static int write_record(int obj_type, const union ble_store_value *value)
-{
-    const aka_ble_record_t record = record_of(obj_type);
-    const aka_ble_addr_t peer = peer_of(obj_type, value);
-    const bool authenticated = record == AKA_BLE_RECORD_KEY && value->sec.authenticated;
-    const bool wanted = aka_ble_policy_store(record, &peer, authenticated,
-                                             trusted ? &trusted_peer : NULL);
-    return wanted ? store_write(obj_type, value) : 0;
+    return aka_ble_records_set_aside(&desc.peer_id_addr) == 0 ? BLE_GAP_REPEAT_PAIRING_RETRY
+                                                              : BLE_GAP_REPEAT_PAIRING_IGNORE;
 }
 
 // NimBLE's store is full. Only for keys is room made: the oldest of our list
@@ -394,15 +269,18 @@ static int on_store_status(struct ble_store_status_event *event, void *arg)
     if (event->event_code != BLE_STORE_EVENT_OVERFLOW) {
         return 0; // nearly full: go on
     }
+    const bool keys = event->overflow.obj_type == BLE_STORE_OBJ_TYPE_OUR_SEC ||
+                      event->overflow.obj_type == BLE_STORE_OBJ_TYPE_PEER_SEC;
     const aka_ble_bonds_t bonds = aka_ble_store_bonds();
     aka_ble_addr_t oldest;
-    if (!aka_ble_policy_evict(record_of(event->overflow.obj_type), &bonds, &oldest)) {
+    if (!aka_ble_policy_evict(keys ? AKA_BLE_RECORD_KEY : AKA_BLE_RECORD_PEER_DATA, &bonds,
+                              &oldest)) {
         return BLE_HS_ESTORE_CAP;
     }
     char text[AKA_BLE_ADDR_TEXT_BYTES];
     aka_ble_addr_format(&oldest, text);
     ESP_LOGI(TAG, "bond list full, forgetting the oldest %s", text);
-    const int rc = delete_keys(&oldest);
+    const int rc = aka_ble_records_forget(&oldest);
     (void)aka_ble_store_remove(&oldest);
     return rc;
 }
@@ -416,13 +294,13 @@ static void on_connect(uint16_t handle, int status)
         return;
     }
     connection = handle;
-    trusted = false;
+    aka_ble_records_trust(NULL);
     aka_ble_gatt_connected(handle);
     ESP_LOGI(TAG, "connected");
     aka_ble_set_state(AKA_BLE_CONNECTED);
     struct ble_gap_conn_desc desc;
     if (ble_gap_conn_find(handle, &desc) == 0) {
-        const aka_ble_addr_t peer = from_nimble(&desc.peer_id_addr);
+        const aka_ble_addr_t peer = aka_ble_from_nimble(&desc.peer_id_addr);
         if (aka_ble_addr_is_nobody(&peer)) {
             ESP_LOGW(TAG, "device without an address");
             terminate(handle);
@@ -442,10 +320,10 @@ static void on_disconnect(int reason)
     if (pairing) {
         pairing_failed();
     }
-    restore_keys();
+    aka_ble_records_restore();
     ble_npl_callout_stop(&pairing_timer);
     connection = AKA_BLE_NO_CONNECTION;
-    trusted = false;
+    aka_ble_records_trust(NULL);
     aka_ble_gatt_disconnected();
     ESP_LOGI(TAG, "disconnected reason=%d", reason);
     advertise_from_the_start();
@@ -496,9 +374,9 @@ static void reconcile(void)
     const aka_ble_bonds_t list = aka_ble_store_bonds();
     aka_ble_addr_t keys[AKA_BLE_BONDS_MAX];
     for (int i = 0; i < count; i++) {
-        keys[i] = from_nimble(&peers[i]);
+        keys[i] = aka_ble_from_nimble(&peers[i]);
         if (aka_ble_bonds_find(&list, &keys[i]) < 0) {
-            (void)delete_keys(&keys[i]);
+            (void)aka_ble_records_forget(&keys[i]);
         }
     }
     const aka_ble_bonds_t kept = aka_ble_policy_with_keys(&list, keys, count);
@@ -528,6 +406,7 @@ static void on_sync(void)
     char text[AKA_BLE_ADDR_TEXT_BYTES];
     aka_ble_addr_format(&own, text);
     ESP_LOGI(TAG, "address %s", text);
+    aka_ble_records_recover();
     reconcile();
     advertise_from_the_start();
     (void)xSemaphoreGive(synced);
@@ -560,14 +439,15 @@ static void on_list_changed(struct ble_npl_event *event)
         count = 0; // the connection is still ended below
     }
     for (int i = 0; i < count; i++) {
-        const aka_ble_addr_t peer = from_nimble(&peers[i]);
+        const aka_ble_addr_t peer = aka_ble_from_nimble(&peers[i]);
         if (aka_ble_bonds_find(&list, &peer) < 0) {
-            (void)delete_keys(&peer);
+            (void)aka_ble_records_forget(&peer);
         }
     }
     // A connection that is not trusted yet meets the list in on_encrypted().
-    if (trusted && aka_ble_bonds_find(&list, &trusted_peer) < 0) {
-        trusted = false;
+    const aka_ble_addr_t *trusted = aka_ble_records_trusted();
+    if (trusted != NULL && aka_ble_bonds_find(&list, trusted) < 0) {
+        aka_ble_records_trust(NULL);
         terminate(connection);
     }
 }
@@ -624,8 +504,7 @@ static void release(void)
     }
     connection = AKA_BLE_NO_CONNECTION;
     pairing = false;
-    trusted = false;
-    set_aside.held = false;
+    aka_ble_records_trust(NULL);
     aka_ble_set_passkey(AKA_BLE_NO_PASSKEY);
 }
 
@@ -659,12 +538,14 @@ esp_err_t aka_ble_stack_start(void)
     ble_npl_callout_init(&pairing_timer, nimble_port_get_dflt_eventq(), on_deadline, NULL);
     ble_npl_event_init(&reject_requested, on_reject, NULL);
     ble_npl_event_init(&list_changed, on_list_changed, NULL);
-    aka_ble_gatt_started();
+    if (!aka_ble_gatt_started()) {
+        release();
+        return ESP_ERR_NO_MEM;
+    }
     configure();
     const int rc = aka_ble_gatt_register();
     ble_store_config_init();
-    store_write = ble_hs_cfg.store_write_cb;
-    ble_hs_cfg.store_write_cb = write_record;
+    aka_ble_records_hook();
     if (rc != 0) {
         ESP_LOGE(TAG, "services rc=%d", rc);
         release();
@@ -687,7 +568,7 @@ esp_err_t aka_ble_stack_start(void)
 
 bool aka_ble_stack_allows(uint16_t handle)
 {
-    return handle == connection && (trusted || pairing);
+    return handle == connection && (aka_ble_records_trusted() != NULL || pairing);
 }
 
 void aka_ble_stack_list_changed(void)
