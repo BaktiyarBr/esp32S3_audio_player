@@ -3,7 +3,8 @@
 //
 // The gauge posts BATT_CRITICAL on a single reading, so that only starts the
 // warning. The power-off needs AKA_PM_LOW_READS plausible low readings in a
-// row: a bad or missing one never switches the player off.
+// row: a bad or missing one never switches the player off. One that is not low
+// ends the countdown; the next low one starts it again, with its warning.
 #include "aka_pm_priv.h"
 
 #define CRITICAL_SOC_PERCENT 3 // as aka_power
@@ -32,7 +33,7 @@ static aka_pm_battery_step_t start(aka_pm_battery_t battery, uint32_t now_ms)
 {
     aka_pm_battery_step_t step = unchanged(battery);
     step.battery.counting = true;
-    step.battery.waiting_unplug = false;
+    step.battery.waiting = false;
     step.battery.started_ms = now_ms;
     step.battery.low_reads = 0;
     step.warn = true;
@@ -44,7 +45,7 @@ aka_pm_battery_step_t aka_pm_battery_critical(aka_pm_battery_t battery, bool cha
 {
     if (charging) {
         aka_pm_battery_step_t step = unchanged(battery);
-        step.battery.waiting_unplug = true;
+        step.battery.waiting = true;
         return step;
     }
     return battery.counting ? unchanged(battery) : start(battery, now_ms);
@@ -55,7 +56,7 @@ aka_pm_battery_step_t aka_pm_battery_charging(aka_pm_battery_t battery)
     aka_pm_battery_step_t step = unchanged(battery);
     if (battery.counting) {
         step.battery.counting = false;
-        step.battery.waiting_unplug = true;
+        step.battery.waiting = true;
         step.cancel = true;
     }
     return step;
@@ -70,29 +71,31 @@ static bool is_low(aka_pm_reading_t reading)
 aka_pm_battery_step_t aka_pm_battery_reading(aka_pm_battery_t battery, aka_pm_reading_t reading,
                                              uint32_t now_ms)
 {
-    if (reading.state == AKA_CHARGE_CHARGING) {
-        return aka_pm_battery_charging(battery);
-    }
-    aka_pm_battery_step_t step = unchanged(battery);
     const bool known = reading.soc_percent != AKA_SOC_UNKNOWN;
+    aka_pm_battery_t next = battery;
     if (known && reading.soc_percent > LOW_SOC_PERCENT + HYSTERESIS_PERCENT) {
-        step.battery.limited = false; // BATT_LOW can come again
+        next.limited = false; // BATT_LOW can come again
     }
+    if (reading.state == AKA_CHARGE_CHARGING) {
+        return aka_pm_battery_charging(next);
+    }
+    aka_pm_battery_step_t step = unchanged(next);
     if (known && reading.soc_percent > RECOVERED_SOC_PERCENT) {
-        step.cancel = battery.counting;
+        step.cancel = next.counting;
         step.battery.counting = false;
-        step.battery.waiting_unplug = false;
-        return step;
-    }
-    // Unplugged again and still empty.
-    if (battery.waiting_unplug && is_low(reading)) {
-        step = start(step.battery, now_ms);
-        step.battery.low_reads = 1;
+        step.battery.waiting = false;
         return step;
     }
     if (!is_low(reading)) {
-        step.battery.low_reads = 0;
-    } else if (battery.counting && battery.low_reads < AKA_PM_LOW_READS) {
+        step.cancel = next.counting;
+        step.battery.waiting = next.waiting || next.counting;
+        step.battery.counting = false;
+        return step;
+    }
+    if (next.waiting) { // unplugged again, or readings again, and still empty
+        step = start(next, now_ms);
+        step.battery.low_reads = 1;
+    } else if (next.counting && next.low_reads < AKA_PM_LOW_READS) {
         step.battery.low_reads++;
     }
     return step;

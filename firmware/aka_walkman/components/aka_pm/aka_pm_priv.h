@@ -117,7 +117,7 @@ typedef struct {
 typedef struct {
     bool limited;        // the volume limit is in force
     bool counting;       // the critical countdown runs
-    bool waiting_unplug; // critical, but charging
+    bool waiting;        // critical, but not counting: the next low reading starts
     uint32_t started_ms;
     uint8_t low_reads;
 } aka_pm_battery_t;

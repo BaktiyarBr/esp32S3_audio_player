@@ -102,7 +102,8 @@ void __wrap_aka_audio_port_pm_lock(bool on)
 
 static atomic_uint console_ms;
 static atomic_bool console_used;
-static atomic_bool console_busy; // a benchmark runs
+static atomic_bool console_running; // a command is at work
+static atomic_bool console_busy;    // that command is a benchmark
 
 void aka_pm_console_note(void)
 {
@@ -112,7 +113,7 @@ void aka_pm_console_note(void)
 
 bool aka_pm_console_seen(uint32_t *last_ms)
 {
-    *last_ms = atomic_load(&console_ms);
+    *last_ms = atomic_load(&console_running) ? aka_pm_port_now_ms() : atomic_load(&console_ms);
     return atomic_load(&console_used);
 }
 
@@ -137,6 +138,7 @@ void __wrap_aka_console_execute(const char *line);
 void __wrap_aka_console_execute(const char *line)
 {
     aka_pm_console_note();
+    atomic_store(&console_running, true);
     if (is_command(line, "dac")) {
         (void)aka_pm_dac_up();
     }
@@ -148,6 +150,7 @@ void __wrap_aka_console_execute(const char *line)
     __real_aka_console_execute(line);
     atomic_store(&console_busy, false);
     aka_pm_console_note(); // a long command counts from its end
+    atomic_store(&console_running, false);
 }
 
 // ---------------- the setting's second name ----------------

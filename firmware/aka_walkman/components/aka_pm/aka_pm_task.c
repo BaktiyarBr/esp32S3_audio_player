@@ -34,9 +34,9 @@
 #define TASK_STACK_BYTES 4096
 #define MODULE_PRIORITY 400 // a feature: the gauge's first reading comes later
 #define FREQ_HOLD_MS 2000   // a seek stops the output for a moment
-// After a console line the chip stays awake this long: somebody is on the
-// serial port, and a sleeping chip loses what is sent first.
-#define CONSOLE_HOLD_MS (30u * 60u * 1000u)
+// A console line or a UART wake-up keeps the chip awake as long as a key press
+// does: a sleeping chip loses what is sent first.
+#define CONSOLE_HOLD_MS AKA_PM_SLEEP_MS
 #define DIM_DIVIDER 4
 #define MS_PER_MIN 60000u
 #define MS_PER_S 1000u
@@ -268,22 +268,31 @@ void aka_pm_on_output(bool on)
     if (on) {
         atomic_store(&underrun_base, underruns());
         atomic_store(&had_output, true);
+        aka_pm_dac_output(true, now); // first: the task must not set 80 MHz now
         apply_frequency(true, false);
-    } else {
-        atomic_store(&output_off_ms, now);
+        return;
     }
-    aka_pm_dac_output(on, now);
+    atomic_store(&output_off_ms, now);
+    aka_pm_dac_output(false, now);
 }
 
 static void follow_frequency(uint32_t now)
 {
-    const bool on = aka_pm_dac_output_on();
+    bool on = aka_pm_dac_output_on();
     if (on && underruns() > atomic_load(&underrun_base)) {
         atomic_store(&underran, true); // the higher frequency wins
     }
-    const bool streaming = on || (atomic_load(&had_output) &&
-                                  now - atomic_load(&output_off_ms) < FREQ_HOLD_MS);
-    apply_frequency(streaming, run.scanning);
+    // Once more if the output started or stopped meanwhile: what was set may be
+    // over what the engine has just chosen.
+    for (;;) {
+        const bool streaming = on || (atomic_load(&had_output) &&
+                                      now - atomic_load(&output_off_ms) < FREQ_HOLD_MS);
+        apply_frequency(streaming, run.scanning);
+        if (on == aka_pm_dac_output_on()) {
+            return;
+        }
+        on = !on;
+    }
 }
 
 // ---------------- what the player does ----------------
@@ -446,6 +455,19 @@ static void dac_down_if_idle(uint32_t now)
 
 // ---------------- auto-off ----------------
 
+// Playing, scanning, Wi-Fi or another mode. And external power: the player
+// cannot switch itself off then, and would be left half shut down. A dry run
+// cuts nothing and may happen on the cable.
+static bool autooff_held(void)
+{
+    portENTER_CRITICAL(&mux);
+    const bool in_use = inbox.wifi || inbox.other_mode;
+    portEXIT_CRITICAL(&mux);
+    const aka_charge_state_t charge = aka_power_status().state;
+    const bool external = charge == AKA_CHARGE_CHARGING || charge == AKA_CHARGE_FULL;
+    return run.playing || run.scanning || in_use || (external && !POWER_OFF_DRY);
+}
+
 // The time at which auto-off is due, AKA_PM_NEVER if it is not.
 static uint32_t autooff_due(uint32_t now)
 {
@@ -455,12 +477,13 @@ static uint32_t autooff_due(uint32_t now)
         run.autooff_from_ms = now; // a new choice counts from now
         run.autooff_done = false;
     }
-    if (run.playing || run.scanning) {
+    // The idle time starts again after anything that holds auto-off.
+    if (autooff_held()) {
+        run.autooff_from_ms = now;
         run.autooff_done = false;
+        return AKA_PM_NEVER;
     }
-    // A charging player cannot switch itself off.
-    if (minutes <= 0 || run.autooff_done || run.playing || run.scanning ||
-        aka_power_status().state == AKA_CHARGE_CHARGING) {
+    if (minutes <= 0 || run.autooff_done) {
         return AKA_PM_NEVER;
     }
     const uint32_t input = now - run.machine.input_ms;

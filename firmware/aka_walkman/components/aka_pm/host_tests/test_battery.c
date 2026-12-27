@@ -107,6 +107,20 @@ static void test_a_missing_reading_starts_the_count_again(void)
     TEST_ASSERT_EQUAL(1, power_offs);
 }
 
+static void test_a_countdown_that_was_interrupted_warns_again(void)
+{
+    take(aka_pm_battery_critical(battery, false, 0));
+    low(0);
+    reading(4, 3400, AKA_CHARGE_DISCHARGING, 5000);
+    TEST_ASSERT_FALSE(battery.counting);
+    low(600000); // much later: a new warning and a new 10 s, not at once
+    TEST_ASSERT_EQUAL(2, warnings);
+    low(605000);
+    TEST_ASSERT_EQUAL(0, power_offs);
+    low(610000);
+    TEST_ASSERT_EQUAL(1, power_offs);
+}
+
 static void test_implausible_voltages_do_not_count(void)
 {
     take(aka_pm_battery_critical(battery, false, 0));
@@ -142,7 +156,7 @@ static void test_the_limit_ends_when_the_battery_has_recovered(void)
     reading(12, 3800, AKA_CHARGE_CHARGING, 0);
     reading(12, 3800, AKA_CHARGE_DISCHARGING, 1);
     TEST_ASSERT_TRUE(battery.limited);
-    reading(13, 3800, AKA_CHARGE_DISCHARGING, 2);
+    reading(13, 3800, AKA_CHARGE_CHARGING, 2);
     TEST_ASSERT_FALSE(battery.limited);
 }
 
@@ -154,6 +168,7 @@ int main(void)
     RUN_TEST(test_no_power_off_before_the_warning_is_over);
     RUN_TEST(test_one_bad_reading_cancels);
     RUN_TEST(test_a_missing_reading_starts_the_count_again);
+    RUN_TEST(test_a_countdown_that_was_interrupted_warns_again);
     RUN_TEST(test_implausible_voltages_do_not_count);
     RUN_TEST(test_readings_without_a_critical_event_never_switch_off);
     RUN_TEST(test_unplugging_while_still_empty_starts_again);
