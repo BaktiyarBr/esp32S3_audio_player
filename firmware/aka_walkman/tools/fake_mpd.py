@@ -32,6 +32,7 @@ VERSION = "0.23.5"
 HERE = pathlib.Path(__file__).resolve().parent
 HOST_TESTS = HERE.parent / "tests" / "host"
 TEST_TARGETS = ("aka_mpd__test_proto", "aka_mpd__test_core", "aka_mpd__test_net",
+                "aka_mpd__test_flac_join",
                 "aka_screen_mpd__test_mpd_screen")
 TEST_PATTERN = r"^(aka_mpd|aka_screen_mpd)\."
 ACK_ARG, ACK_PASSWORD, ACK_PERMISSION, ACK_UNKNOWN, ACK_NO_EXIST = 2, 3, 4, 5, 50

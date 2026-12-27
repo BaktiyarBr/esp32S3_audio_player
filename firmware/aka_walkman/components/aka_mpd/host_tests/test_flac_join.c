@@ -34,6 +34,8 @@ typedef struct {
     const uint8_t *data;
     size_t len, pos, piece;
     size_t fail_at; // -1 from there on; 0: never
+    size_t again;   // at the end go back here, for ever; 0: the stream ends
+    size_t taken;   // bytes handed out
     bool closed;
 } pipe_t;
 
@@ -43,11 +45,15 @@ static int pipe_read(aka_src_t *src, void *buffer, size_t len)
     if (pipe->fail_at > 0 && pipe->pos >= pipe->fail_at) {
         return -1;
     }
+    if (pipe->again > 0 && pipe->pos >= pipe->len) {
+        pipe->pos = pipe->again;
+    }
     size_t count = pipe->len - pipe->pos;
     count = count < len ? count : len;
     count = count < pipe->piece ? count : pipe->piece;
     memcpy(buffer, pipe->data + pipe->pos, count);
     pipe->pos += count;
+    pipe->taken += count;
     return (int)count;
 }
 
@@ -282,6 +288,38 @@ static void test_half_a_frame_at_either_end_is_left_out(void)
     TEST_ASSERT_EQUAL_UINT_ARRAY(expected, seen, 3);
 }
 
+// Bytes without end that hold no good frame: `unit` is repeated behind the
+// stream's header.
+static void assert_gives_up(const void *unit, size_t len)
+{
+    put_header();
+    const size_t audio = stream_len;
+    for (int i = 0; i < 2000; i++) {
+        put(unit, len);
+    }
+    aka_src_t *joined = NULL;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_mpd_flac_wrap(open_pipe(1024), &joined));
+    input.again = audio;
+    uint8_t out[256];
+    int got = 1;
+    for (int reads = 0; got > 0 && reads < 100; reads++) {
+        got = joined->read(joined, out, sizeof(out));
+    }
+    TEST_ASSERT_EQUAL_INT(-1, got);
+    TEST_ASSERT_EQUAL_INT(-1, joined->read(joined, out, sizeof(out)));
+    TEST_ASSERT_LESS_THAN_size_t(400 * 1024, input.taken);
+    joined->close(joined);
+}
+
+static void test_a_stream_without_a_good_frame_is_given_up(void)
+{
+    const uint8_t noise[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+    assert_gives_up(noise, sizeof(noise));
+    uint8_t header[8] = {0xff, 0xf8, 0x69, 0x18, 0, BLOCK - 1, 0, 0};
+    header[6] = crc8(header, 6); // a good header with no frame behind it
+    assert_gives_up(header, sizeof(header));
+}
+
 static void test_a_failing_stream_fails(void)
 {
     make_stream(5, 9);
@@ -322,6 +360,7 @@ int main(void)
     RUN_TEST(test_a_stream_from_its_start_is_unchanged);
     RUN_TEST(test_a_damaged_frame_is_left_out);
     RUN_TEST(test_half_a_frame_at_either_end_is_left_out);
+    RUN_TEST(test_a_stream_without_a_good_frame_is_given_up);
     RUN_TEST(test_a_failing_stream_fails);
     RUN_TEST(test_no_memory_leaves_the_stream_to_its_owner);
     return UNITY_END();

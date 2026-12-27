@@ -1,7 +1,8 @@
 // A FLAC stream that is joined while it runs, as MPD's is after a pause or a
 // skip: the header, then frames numbered from where the server is. The player's
 // decoder wants them in sequence from 0, so this source numbers them again. A
-// frame whose checksum is wrong is left out. Plain C, tested on the host.
+// frame whose checksum is wrong is left out; a stream with no good frame left
+// fails, so that no damage keeps the player busy. Plain C, tested on the host.
 #include <stddef.h>
 #include <string.h>
 
@@ -19,6 +20,10 @@
 #define LAST_BLOCK 0x80
 #define CHANNELS_MAX 8
 #define SUBFRAME_SPARE_BYTES 16
+// Without a good frame in between: each damaged start costs a pass over the
+// buffer, and more bytes than these are no FLAC stream.
+#define RESYNCS_MAX 16
+#define LOST_BYTES_MAX (256 * 1024)
 
 typedef struct {
     size_t bytes; // of the header, with its checksum
@@ -44,6 +49,8 @@ typedef struct {
     size_t summed;
     uint16_t sum; // of the first `summed` bytes
     size_t used;  // input that the frame being given came from
+    unsigned resyncs; // damaged starts since the last good frame
+    size_t lost;      // bytes dropped since then
     const uint8_t *out;
     size_t out_len;
     uint8_t data[HEADROOM + FRAME_BYTES_MAX];
@@ -243,6 +250,8 @@ static void renumber(flac_t *flac, const header_t *header, size_t end)
     flac->out = start;
     flac->out_len = (size_t)(in + end - start);
     flac->used = end;
+    flac->resyncs = 0;
+    flac->lost = 0;
 }
 
 // Drops what stands before the next header. False if more input is needed.
@@ -255,9 +264,18 @@ static bool find_header(flac_t *flac, header_t *header)
         at++;
     }
     if (at > 0) {
+        flac->lost += at;
         drop(flac, at);
     }
     return found > 0;
+}
+
+// The frame at the start of the input is damaged: go on at the next header.
+static void give_up_frame(flac_t *flac)
+{
+    flac->resyncs++;
+    flac->lost++;
+    drop(flac, 1);
 }
 
 // Sets up the next frame to give. 1: done; 0: the stream has ended; -1: it failed.
@@ -268,6 +286,9 @@ static int next_frame(flac_t *flac)
         flac->used = 0;
     }
     for (;;) {
+        if (flac->resyncs > RESYNCS_MAX || flac->lost > LOST_BYTES_MAX) {
+            return -1;
+        }
         header_t header;
         const bool begins = find_header(flac, &header);
         const size_t end = begins ? frame_end(flac, &header) : 0;
@@ -275,10 +296,10 @@ static int next_frame(flac_t *flac)
             renumber(flac, &header, end);
             return 1;
         }
-        // Longer than a frame can be: it is damaged, go on at the next header.
+        // Longer than a frame can be.
         if (flac->len == FRAME_BYTES_MAX
             || (begins && flac->len > header.bound + HEADER_BYTES_MAX)) {
-            drop(flac, 1);
+            give_up_frame(flac);
             continue;
         }
         const size_t room = FRAME_BYTES_MAX - flac->len;
@@ -295,7 +316,7 @@ static int next_frame(flac_t *flac)
                 renumber(flac, &header, flac->len);
                 return 1;
             }
-            drop(flac, 1); // there may be whole frames behind a damaged one
+            give_up_frame(flac); // there may be whole frames behind it
             continue;
         }
         flac->len += (size_t)got;
