@@ -34,6 +34,13 @@ void fake_set_clock(bool running);
 void fake_fail_restart(esp_err_t err);
 // The next dac_format calls return this.
 void fake_fail_format(esp_err_t err);
+// The next dac_dop calls that would change the mode return this.
+void fake_fail_dop(esp_err_t err);
+// Whether the fake DAC decodes DoP. A dac_restart leaves it in PCM, as one of a
+// DAC that was off does.
+bool fake_dac_dop(void);
+// fake_frames() at the last unmute.
+size_t fake_frames_at_unmute(void);
 void fake_set_underflows(uint32_t count);
 
 bool fake_pm_locked(void);

@@ -4,6 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "aka_cs43131.h"
+#include "aka_dsd.h"
+#include "aka_dsd_port.h"
 #include "aka_player.h"
 #include "esp_log.h"
 #include "fake_player.h"
@@ -13,23 +16,140 @@
 #define TICK_MS 5
 
 fake_audio_t fake_audio = {.capacity = DEFAULT_CAPACITY};
+fake_dac_t fake_dac = {.muted = true};
 fake_event_t fake_events[FAKE_EVENTS_MAX];
 size_t fake_event_count;
 
 static uint32_t now_ms;
 static uint32_t random_state = 1;
+static int last_marker = -1; // of the DoP frames since the output last started
+
+// ---------------- the DAC ----------------
+
+// Appends a word to the trace, unless it is the last one already.
+static void trace(const char *format, int value)
+{
+    char word[32];
+    snprintf(word, sizeof(word), format, value);
+    strcat(word, " ");
+    const size_t used = strlen(fake_dac.trace);
+    const size_t len = strlen(word);
+    if (used >= len && strcmp(fake_dac.trace + used - len, word) == 0) {
+        return;
+    }
+    if (used + len < sizeof(fake_dac.trace)) {
+        memcpy(fake_dac.trace + used, word, len + 1);
+    }
+}
+
+static bool bitperfect(void)
+{
+    return (fake_audio.flags & AKA_AUDIO_BITPERFECT) != 0;
+}
+
+// As the engine's I2S sink does: the DAC is muted, put into the mode of the
+// stream, then unmuted. A silent output does none of this.
+static esp_err_t output_starts(void)
+{
+    if (fake_dac.running) {
+        return ESP_OK;
+    }
+    if (!fake_dac.silent_output) {
+        fake_dac.muted = true;
+        esp_err_t err = aka_cs43131_set_dop((fake_audio.flags & AKA_AUDIO_DOP) != 0);
+        if (err == ESP_OK && fake_dac.unmute_fails) {
+            err = ESP_FAIL;
+        }
+        if (err != ESP_OK) {
+            return err;
+        }
+        fake_dac.muted = false;
+    }
+    fake_dac.running = true;
+    last_marker = -1;
+    return ESP_OK;
+}
+
+static void output_stops(void)
+{
+    if (fake_dac.running) {
+        fake_dac.stopped_loud += bitperfect() && !fake_dac.muted;
+        fake_dac.running = false;
+        fake_dac.muted = true;
+    }
+}
+
+static void check_frames(const int32_t *frames, size_t n)
+{
+    fake_dac.wrong_mode += bitperfect() != fake_dac.dop;
+    for (size_t i = 0; bitperfect() && i < n; i++) {
+        const uint32_t left = (uint32_t)frames[2 * i] >> 24;
+        const uint32_t right = (uint32_t)frames[2 * i + 1] >> 24;
+        const bool marker = left == 0x05 || left == 0xFA;
+        fake_dac.broken_markers += !marker || right != left || (int)left == last_marker;
+        last_marker = (int)left;
+    }
+}
+
+esp_err_t aka_cs43131_mute(bool mute)
+{
+    trace(mute ? "mute" : "unmute", 0);
+    if (!mute && fake_dac.unmute_fails) {
+        return ESP_FAIL;
+    }
+    fake_dac.muted = mute;
+    return ESP_OK;
+}
+
+esp_err_t aka_cs43131_set_format(int rate, int bits)
+{
+    (void)bits;
+    trace("format%d", rate);
+    return ESP_OK;
+}
+
+esp_err_t aka_cs43131_set_dop(bool dop)
+{
+    if (dop == fake_dac.dop) {
+        return ESP_OK;
+    }
+    trace(dop ? "dop-on" : "dop-off", 0);
+    int *fails = dop ? &fake_dac.dop_on_fails : &fake_dac.dop_off_fails;
+    if (*fails > 0) {
+        (*fails)--;
+        return ESP_FAIL;
+    }
+    fake_dac.switched_loud += !fake_dac.muted || fake_dac.running;
+    fake_dac.dop = dop;
+    return ESP_OK;
+}
+
+bool aka_dsd_port_audio_busy(void)
+{
+    return fake_audio.open;
+}
+
+static void hear(uint32_t ms);
+
+void aka_dsd_port_delay_ms(uint32_t ms)
+{
+    now_ms += ms;
+    hear(ms);
+}
 
 // ---------------- audio engine ----------------
 
 esp_err_t aka_audio_open(int rate, int bits, int channels, uint32_t flags)
 {
-    (void)flags;
-    const bool supported = rate == 44100 || rate == 48000 || rate == 96000 || rate == 192000;
+    const bool supported = rate == 44100 || rate == 48000 || rate == 96000 || rate == 192000
+                           || rate == 176400 || rate == 352800;
     if (!supported || channels != AKA_AUDIO_CHANNELS) {
         return ESP_ERR_INVALID_ARG;
     }
     fake_audio.rate = rate;
     fake_audio.bits = bits;
+    fake_audio.flags = flags;
+    trace(flags & AKA_AUDIO_BITPERFECT ? "open%dbp" : "open%d", rate);
     fake_audio.open = true;
     fake_audio.paused = false;
     fake_audio.opens++;
@@ -51,6 +171,14 @@ esp_err_t aka_audio_write(const int32_t *frames, size_t n, uint32_t timeout_ms)
     }
     fake_audio.buffered += n;
     fake_audio.written += n;
+    if (!fake_audio.paused) {
+        const esp_err_t err = output_starts();
+        if (err != ESP_OK) {
+            return err;
+        }
+    }
+    check_frames(frames, n);
+    trace(bitperfect() ? "dop" : "pcm", 0);
     return fake_audio.start_fails ? ESP_ERR_TIMEOUT : ESP_OK;
 }
 
@@ -58,6 +186,9 @@ esp_err_t aka_audio_flush(void)
 {
     fake_audio.flushes++;
     fake_audio.buffered = 0;
+    last_marker = -1; // what was dropped is not followed on from
+    trace("flush", 0);
+    output_stops();
     return fake_audio.open ? ESP_OK : ESP_ERR_INVALID_STATE;
 }
 
@@ -73,6 +204,10 @@ esp_err_t aka_audio_close(void)
             now_ms += fake_audio.stop_ms;
         }
     }
+    if (fake_audio.open) {
+        trace("close", 0);
+        output_stops();
+    }
     fake_audio.buffered = 0;
     fake_audio.open = false;
     fake_audio.paused = false;
@@ -85,6 +220,12 @@ esp_err_t aka_audio_pause(bool pause)
         return ESP_ERR_INVALID_STATE;
     }
     fake_audio.paused = pause;
+    trace(pause ? "pause" : "resume", 0);
+    if (pause) {
+        output_stops();
+    } else if (fake_audio.buffered > 0) {
+        return output_starts();
+    }
     return ESP_OK;
 }
 
@@ -168,10 +309,15 @@ void fake_reset(void)
     aka_player_set_transform(NULL, NULL);
     aka_player_set_gapless(true);
     aka_player_set_volume_handler(NULL, NULL);
+    fake_dac.dop_on_fails = 0;
+    fake_dac.dop_off_fails = 0;
+    fake_dac.unmute_fails = false;
     aka_player_stop();
+    (void)aka_dsd_output_release(); // what a failed switch left behind
     aka_player_queue_reset();
     aka_player_session_reset();
     fake_audio = (fake_audio_t){.capacity = DEFAULT_CAPACITY};
+    fake_dac = (fake_dac_t){.muted = true};
     fake_event_count = 0;
     aka_host_log_reset();
 }
