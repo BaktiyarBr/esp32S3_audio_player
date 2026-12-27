@@ -1,0 +1,351 @@
+// The order of every change is the point of this file: a raise of the gain comes
+// after the volume is down, a fall of the gain comes first, and whatever is in
+// doubt ends at low gain.
+#include <stdio.h>
+
+#include "aka_hp_logic.h"
+#include "aka_hp_measure.h"
+#include "aka_hp_port.h"
+#include "esp_log.h"
+
+#define TOAST_BYTES 32
+
+static const char *TAG = "hp";
+
+aka_hp_logic_t aka_hp_logic_start(void)
+{
+    return (aka_hp_logic_t){.toast_owed = true};
+}
+
+static aka_cs43131_gain_t chosen_gain(const aka_hp_logic_t *hp)
+{
+    return aka_hp_port_auto() ? hp->auto_gain : aka_hp_port_manual_gain();
+}
+
+// The gain Auto picks for the load, and whether the profiles could be read: a
+// profile that cannot be is a doubt like any other.
+static bool pick(aka_hp_logic_t *hp)
+{
+    hp->auto_gain = aka_hp_gain_for_ohm(hp->ohm);
+    if (!aka_hp_port_auto() || aka_hp_port_profile_find(hp->ohm, &hp->auto_gain)) {
+        return true;
+    }
+    ESP_LOGW(TAG, "profiles unreadable");
+    hp->auto_gain = AKA_CS43131_GAIN_LOW;
+    return false;
+}
+
+// What the DAC may be at, at most, in this state.
+static aka_cs43131_gain_t target_gain(const aka_hp_logic_t *hp)
+{
+    return hp->state == AKA_HP_IN && hp->measured ? chosen_gain(hp) : AKA_CS43131_GAIN_LOW;
+}
+
+static void set_gain(aka_cs43131_gain_t gain)
+{
+    const esp_err_t err = aka_hp_port_set_gain(gain);
+    if (err == ESP_OK) {
+        return;
+    }
+    ESP_LOGW(TAG, "gain not set rc=%s", esp_err_to_name(err));
+    if (gain != AKA_CS43131_GAIN_LOW) {
+        (void)aka_hp_port_set_gain(AKA_CS43131_GAIN_LOW); // tried again by the next poll
+    }
+}
+
+// Brings a DAC that is above the target down to it. Never raises.
+static void hold_down(const aka_hp_logic_t *hp)
+{
+    const aka_cs43131_gain_t target = target_gain(hp);
+    aka_cs43131_gain_t now = AKA_CS43131_GAIN_LOW;
+    if (aka_hp_port_gain_now(&now) && now > target) {
+        set_gain(target);
+    }
+}
+
+// false: the volume is still above the safe start level.
+static bool volume_down(void)
+{
+    const int safe = aka_hp_port_start_volume();
+    if (aka_hp_port_volume() <= safe) {
+        return true;
+    }
+    const esp_err_t err = aka_hp_port_set_volume(safe);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "volume not lowered rc=%s", esp_err_to_name(err));
+    }
+    return err == ESP_OK;
+}
+
+// New headphones: the gain for them, with the volume at the safe level.
+static void apply_new(aka_cs43131_gain_t gain)
+{
+    aka_cs43131_gain_t now = AKA_CS43131_GAIN_LOW;
+    const bool raise = !aka_hp_port_gain_now(&now) || gain > now;
+    if (!raise) {
+        set_gain(gain);
+        (void)volume_down();
+        return;
+    }
+    set_gain(volume_down() ? gain : AKA_CS43131_GAIN_LOW);
+}
+
+static void pause_if_playing(aka_hp_logic_t *hp)
+{
+    if (aka_hp_port_pause()) {
+        hp->owes_resume = true;
+    }
+}
+
+static void resume_if_owed(aka_hp_logic_t *hp)
+{
+    if (hp->owes_resume) {
+        hp->owes_resume = false;
+        aka_hp_port_resume();
+    }
+}
+
+// A plug that had been measured is gone for good: playback stays paused. One
+// pulled while it was still settling may only be bouncing, so what we paused is
+// remembered for a moment (see poll_out).
+static void removed(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    const bool was_in = hp->state == AKA_HP_IN || hp->recheck;
+    ESP_LOGI(TAG, "unplugged");
+    hp->state = AKA_HP_OUT;
+    hp->measured = false;
+    hp->ohm = 0.0f;
+    hp->recheck = false;
+    hp->unknown = false;
+    hp->toast_owed = true;
+    hp->since_ms = now_ms;
+    set_gain(AKA_CS43131_GAIN_LOW);
+    if (was_in) {
+        (void)aka_hp_port_pause();
+        hp->owes_resume = false;
+    }
+}
+
+static void settle(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    hp->state = AKA_HP_SETTLING;
+    hp->since_ms = now_ms;
+    hp->unknown = false;
+    set_gain(AKA_CS43131_GAIN_LOW);
+    if (!hp->recheck) {
+        (void)volume_down();
+    }
+    pause_if_playing(hp);
+}
+
+static void accept(aka_hp_logic_t *hp, float ohm)
+{
+    float unused = 0.0f;
+    // The same headphones measured again keep the volume they were set to.
+    const bool same = hp->recheck && hp->measured && aka_hp_readings_agree(hp->ohm, ohm, &unused);
+    hp->state = AKA_HP_IN;
+    hp->measured = true;
+    hp->ohm = ohm;
+    hp->recheck = false;
+    const bool readable = pick(hp);
+    const aka_cs43131_gain_t gain = chosen_gain(hp);
+    if (same && readable) {
+        set_gain(gain);
+    } else {
+        apply_new(readable ? gain : AKA_CS43131_GAIN_LOW);
+    }
+    ESP_LOGI(TAG, "plugged ohm=%.1f gain=%s", (double)ohm,
+             aka_hp_gain_name(readable ? gain : AKA_CS43131_GAIN_LOW));
+    if (same && readable) {
+        return;
+    }
+    static const char *const SHOWN[] = {"LOW", "MID", "HIGH"};
+    char text[TOAST_BYTES];
+    snprintf(text, sizeof(text), "%.0f ohm %s", (double)ohm,
+             SHOWN[readable ? gain : AKA_CS43131_GAIN_LOW]);
+    aka_hp_port_toast(text);
+    if (aka_hp_port_auto() && readable) {
+        aka_hp_port_profile_apply();
+    }
+}
+
+static void reject(aka_hp_logic_t *hp)
+{
+    hp->state = AKA_HP_IN;
+    hp->measured = false;
+    hp->ohm = 0.0f;
+    hp->recheck = false;
+    set_gain(AKA_CS43131_GAIN_LOW);
+    (void)volume_down();
+    ESP_LOGW(TAG, "measure failed");
+    aka_hp_port_toast("Measure failed LOW");
+}
+
+// Two readings, then gain and profile, then the playback goes on.
+static void measure(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    pause_if_playing(hp);
+    float first = 0.0f;
+    float second = 0.0f;
+    const esp_err_t first_err = aka_hp_port_measure_load(&first);
+    const esp_err_t second_err = aka_hp_port_measure_load(&second);
+    const aka_hp_read_t after = aka_hp_port_read();
+    if (after == AKA_HP_READ_ABSENT) {
+        removed(hp, now_ms);
+        return;
+    }
+    if (after != AKA_HP_READ_PRESENT) { // cannot tell: wait for it again
+        hp->state = AKA_HP_SETTLING;
+        hp->unknown = true;
+        hp->unknown_ms = now_ms;
+        set_gain(AKA_CS43131_GAIN_LOW);
+        return;
+    }
+    float ohm = 0.0f;
+    if (first_err == ESP_OK && second_err == ESP_OK &&
+        aka_hp_readings_agree(first, second, &ohm)) {
+        accept(hp, ohm);
+    } else {
+        ESP_LOGD(TAG, "readings %.1f %.1f rc=%s,%s", (double)first, (double)second,
+                 esp_err_to_name(first_err), esp_err_to_name(second_err));
+        reject(hp);
+    }
+    resume_if_owed(hp);
+}
+
+static void poll_out(aka_hp_logic_t *hp, aka_hp_read_t read, uint32_t now_ms)
+{
+    if (read == AKA_HP_READ_PRESENT) {
+        settle(hp, now_ms);
+        return;
+    }
+    // Longer out than a bounce: what was paused for this plug stays paused.
+    if (hp->owes_resume && now_ms - hp->since_ms >= AKA_HP_STABLE_MS) {
+        hp->owes_resume = false;
+    }
+    if (read != AKA_HP_READ_ABSENT) {
+        return;
+    }
+    if (!aka_hp_port_playing()) {
+        hp->toast_owed = true;
+    } else if (hp->toast_owed) {
+        hp->toast_owed = false;
+        aka_hp_port_toast("No headphones");
+    }
+}
+
+// A reading that says neither lasts only as long as the debounce; longer is
+// taken as a removal.
+static void poll_unknown(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    if (!hp->unknown) {
+        hp->unknown = true;
+        hp->unknown_ms = now_ms;
+    } else if (now_ms - hp->unknown_ms >= AKA_HP_UNKNOWN_MS) {
+        removed(hp, now_ms);
+    }
+}
+
+static void poll_plugged(aka_hp_logic_t *hp, aka_hp_read_t read, uint32_t now_ms)
+{
+    if (read == AKA_HP_READ_ABSENT) {
+        removed(hp, now_ms);
+        return;
+    }
+    if (read == AKA_HP_READ_UNKNOWN) {
+        poll_unknown(hp, now_ms);
+        return;
+    }
+    if (hp->unknown && hp->state == AKA_HP_SETTLING) {
+        hp->since_ms = now_ms; // the presence was broken
+    }
+    hp->unknown = false;
+    if (hp->state != AKA_HP_SETTLING) {
+        return;
+    }
+    pause_if_playing(hp); // no sound before the measurement is applied
+    if (now_ms - hp->since_ms >= AKA_HP_STABLE_MS) {
+        measure(hp, now_ms);
+    }
+}
+
+// The DAC lost power: the headphones may have been changed meanwhile.
+static void dac_is_back(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    hp->dac_was_off = false;
+    if (hp->state == AKA_HP_OUT) {
+        return;
+    }
+    hp->recheck = hp->recheck || hp->state == AKA_HP_IN;
+    hp->state = AKA_HP_SETTLING;
+    hp->since_ms = now_ms;
+    hp->unknown = false;
+}
+
+void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    const aka_hp_read_t read = aka_hp_port_read();
+    if (read == AKA_HP_READ_OFF) {
+        if (!hp->dac_was_off) {
+            hp->dac_was_off = true;
+            // While off this only records the gain for the next stream.
+            (void)aka_hp_port_set_gain(AKA_CS43131_GAIN_LOW);
+        }
+        return;
+    }
+    if (hp->dac_was_off) {
+        dac_is_back(hp, now_ms);
+    }
+    hold_down(hp);
+    if (hp->state == AKA_HP_OUT) {
+        poll_out(hp, read, now_ms);
+    } else {
+        poll_plugged(hp, read, now_ms);
+    }
+}
+
+bool aka_hp_logic_measure(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    if (hp->state != AKA_HP_IN || hp->dac_was_off) {
+        return false;
+    }
+    hp->recheck = true;
+    measure(hp, now_ms);
+    return true;
+}
+
+void aka_hp_logic_settings_changed(aka_hp_logic_t *hp)
+{
+    if (hp->state != AKA_HP_IN || !hp->measured) {
+        hold_down(hp);
+        return;
+    }
+    if (!aka_hp_port_auto()) {
+        set_gain(aka_hp_port_manual_gain()); // the user named this gain
+        return;
+    }
+    const bool readable = pick(hp);
+    aka_cs43131_gain_t now = AKA_CS43131_GAIN_LOW;
+    if (!aka_hp_port_gain_now(&now) || hp->auto_gain > now) {
+        apply_new(hp->auto_gain); // Auto picks it, so the volume goes down first
+    } else {
+        set_gain(hp->auto_gain);
+    }
+    if (readable) {
+        aka_hp_port_profile_apply();
+    }
+}
+
+void aka_hp_logic_profile_gain(aka_hp_logic_t *hp, bool has_gain, aka_cs43131_gain_t gain)
+{
+    if (hp->state != AKA_HP_IN || !hp->measured || !aka_hp_port_auto()) {
+        return;
+    }
+    hp->auto_gain = has_gain ? gain : aka_hp_gain_for_ohm(hp->ohm);
+    aka_cs43131_gain_t now = AKA_CS43131_GAIN_LOW;
+    if (!aka_hp_port_gain_now(&now) || hp->auto_gain > now) {
+        apply_new(hp->auto_gain);
+    } else {
+        set_gain(hp->auto_gain);
+    }
+}
