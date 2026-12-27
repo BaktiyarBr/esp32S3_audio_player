@@ -1,0 +1,55 @@
+$ ctest --test-dir $TMPDIR/host-build -V -R aka_diag.test_recover
+39: I recover: dac reinit ok
+39: firmware/aka_walkman/components/aka_diag/host_tests/test_recover.c:123:test_one_fault_is_recovered:PASS
+39: I recover: dac reinit ok
+39: E recover: second failure within 30 s, stopping
+39: firmware/aka_walkman/components/aka_diag/host_tests/test_recover.c:124:test_second_fault_within_30_s_stops:PASS
+39: E recover: dac reinit fail
+39: firmware/aka_walkman/components/aka_diag/host_tests/test_recover.c:125:test_failed_restart_is_the_second_failure:PASS
+39: I recover: dac reinit ok
+39: I recover: dac reinit ok
+39: firmware/aka_walkman/components/aka_diag/host_tests/test_recover.c:126:test_a_fault_after_30_s_is_a_new_first:PASS
+39: I recover: dac reinit ok
+39: E recover: second failure within 30 s, stopping
+39: firmware/aka_walkman/components/aka_diag/host_tests/test_recover.c:127:test_fault_raised_during_the_restart_is_the_same_glitch:PASS
+39: I recover: dac reinit ok
+39: E recover: second failure within 30 s, stopping
+39: firmware/aka_walkman/components/aka_diag/host_tests/test_recover.c:128:test_clock_that_wraps:PASS
+39: 6 Tests 0 Failures 0 Ignored 
+39: OK
+The following tests passed:
+100% tests passed out of 1
+exit=0
+
+# asserts in firmware/aka_walkman/components/aka_diag/host_tests/test_recover.c (the two eval cases):
+64:static void test_one_fault_is_recovered(void)
+65-{
+66-    fault_at(5000);
+67-    TEST_ASSERT_EQUAL_INT(1, fake.restarts);
+68-    TEST_ASSERT_TRUE(logged("recover: dac reinit ok"));
+69-    TEST_ASSERT_EQUAL_INT(0, fake.stops);
+70-    TEST_ASSERT_EQUAL_STRING("", fake.error);
+71-}
+72-
+--
+74:static void test_second_fault_within_30_s_stops(void)
+75-{
+76-    fault_at(5000);
+77-    fault_at(34999);
+78-    TEST_ASSERT_EQUAL_INT(1, fake.restarts);
+79-    TEST_ASSERT_EQUAL_INT(1, fake.stops);
+80-    TEST_ASSERT_EQUAL_STRING("E02", fake.error);
+81-}
+82-
+83:static void test_failed_restart_is_the_second_failure(void)
+84-{
+85-    fake.dac_acks = false;
+86-    fault_at(5000);
+87-    TEST_ASSERT_EQUAL_INT(1, fake.restarts);
+88-    TEST_ASSERT_TRUE(logged("recover: dac reinit fail"));
+89-    TEST_ASSERT_EQUAL_INT(1, fake.stops);
+90-    TEST_ASSERT_EQUAL_STRING("E02", fake.error);
+91-}
+
+# Audio-fault recovery (FR-5) cannot be triggered on the board: E-6 is covered by this host test only.
+RESULT: PASS - one fault logs "recover: dac reinit ok" with no stop; a second within 30 s stops with E02

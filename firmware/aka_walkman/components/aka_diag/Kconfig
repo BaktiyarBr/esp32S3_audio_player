@@ -1,0 +1,10 @@
+menu "aka_diag"
+
+    config AKA_CRASH_TEST
+        bool "Commands that crash and hang the player on purpose"
+        default n
+        help
+            Adds `crash test` (reads NULL) and `crash hang` (blocks the UI
+            task, for the task watchdog) to the console. For testing only.
+
+endmenu

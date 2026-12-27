@@ -1,0 +1,115 @@
+# crash-test build (CONFIG_AKA_CRASH_TEST=y, elf 84d6b4aeb, same as E-4)
+$ HWLOG_LOCK_TIMEOUT=1200 firmware/aka_walkman/tools/hwlog.sh -f 45 "crash hang" "@wait 25" "crash list" "cat /sdcard/.aka/crash-2.txt"   (exit 0)
+# unedited serial lines: from the first boot to the reset after the crash
+I (1727) aka_walkman: boot ok
+I (1727) main_task: Returned from app_main()
+aka> crash hang
+crash: blocking the ui task
+I (1765) ui: screen=crashhang
+OK
+aka> 
+I (2161) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> E (11727) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (11727) task_wdt:  - ui (CPU 0)
+E (11727) task_wdt: Tasks currently running:
+E (11727) task_wdt: CPU 0: IDLE0
+E (11727) task_wdt: CPU 1: IDLE1
+E wdt: task=ui
+
+wdt: task=ui
+
+
+Backtrace: 0x40381375:0x3fc9be20 0x4038133d:0x3fc9be40 0x42028af3:0x3fc9be60 0x42028cbf:0x3fc9be90 0x42084ab9:0x3fc9bee0 0x40379c56:0x3fc9bf10 0x4037d26b:0x3fcaeb50 0x42080306:0x3fcaeb70 0x420ba478:0x3fcaeb90 0x420bb682:0x3fcaebb0 0x420baafa:0x3fcaebd0
+
+
+
+
+ELF file SHA256: 84d6b4aeb
+
+I (11767) esp_core_dump_flash: Save core dump to flash...
+I (11772) esp_core_dump_common: Backing up stack @ 0x3fc9bc60 and use core dump stack @ 0x3fca9050
+I (11781) esp_core_dump_flash: Erase flash 32768 bytes @ 0x1120000
+I (12028) esp_core_dump_flash: Write end offset 0x76e0, check sum length 32
+I (12028) esp_core_dump_common: Core dump used 1520 bytes on stack. 368 bytes left free.
+I (12031) esp_core_dump_common: Restoring stack @ 0x3fc9bc60
+I (12036) esp_core_dump_flash: Core dump has been saved to flash.
+Rebooting...
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0xb (SPI_FAST_FLASH_BOOT)
+[... bootloader and module init lines left out ...]
+I (1798) aka_walkman: boot ok
+I (1798) main_task: Returned from app_main()
+aka> I (2148) esp_core_dump_flash: Core dump data checksum is correct
+
+W (2167) crash: saved /sdcard/.aka/crash-2.txt reason=wdt: task=ui
+aka> 
+I (2970) ui: screen=now
+aka> 
+W (3565) ui: slow draw ms=594
+aka> 
+I (3905) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> crash list
+crash: crash-1.txt Guru Meditation Error: LoadProhibited
+crash: crash-2.txt wdt: task=ui
+crash: files=2 dir=/sdcard/.aka
+OK
+aka> cat /sdcard/.aka/crash-2.txt
+crash: 2
+reason: wdt: task=ui
+task: ui
+pc: 0x420bbfba
+backtrace: 0x420bbfba 0x42026e5d 0x420160d8 0x420163cf 0x42016cba 0x420baafa
+uptime_s: 10
+fw: 4c7ac59
+elf: 84d6b4aeb
+OK
+aka> 
+# timing (log timestamps, ms since start): hang screen shown at 1765, task_wdt fires and "wdt: task=ui" at 11727 (10.0 s later),
+# core dump saved at 12036, then reboot; the next run logs boot ok at 1798 after its own start.
+# "wdt: task=ui" to boot ok: (12036 - 11727) + 1798 = about 2.1 s (ROM/bootloader time before the timer starts not counted). Hang to boot ok: about 12.1 s. Limit 20 s.
+
+# decode of crash-2.txt backtrace (addr2line -pfiaC -e build/aka_walkman.elf):
+0x420bbfba: vTaskDelay at ~/lib/esp-idf/components/freertos/FreeRTOS-Kernel/tasks.c:1611 (discriminator 1)
+0x42026e5d: draw_hang at firmware/aka_walkman/components/aka_diag/aka_diag_console.c:73 (discriminator 2)
+0x420160d8: render at firmware/aka_walkman/components/aka_ui/aka_ui_core.c:228 (discriminator 1)
+0x420163cf: aka_ui_core_tick at firmware/aka_walkman/components/aka_ui/aka_ui_core.c:267 (discriminator 1)
+0x42016cba: ui_task at firmware/aka_walkman/components/aka_ui/aka_ui_task.c:93
+0x420baafa: vPortTaskWrapper at ~/lib/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+# it points into the hanging screen: vTaskDelay called from draw_hang <- render <- aka_ui_core_tick <- ui_task
+# decode of the backtrace printed on serial (that one is the watchdog ISR on CPU0, not the stalled task):
+0x40381375: panic_abort at ~/lib/esp-idf/components/esp_system/panic.c:500
+0x4038133d: esp_system_abort at ~/lib/esp-idf/components/esp_system/port/esp_system_chip.c:87
+0x42028af3: stop_for at firmware/aka_walkman/components/aka_diag/aka_diag_wdt.c:251
+0x42028cbf: esp_task_wdt_isr_user_handler at firmware/aka_walkman/components/aka_diag/aka_diag_wdt.c:275
+0x42084ab9: task_wdt_isr at ~/lib/esp-idf/components/esp_system/task_wdt/task_wdt.c:504
+0x40379c56: _xt_lowint1 at ~/lib/esp-idf/components/xtensa/xtensa_vectors.S:1264
+0x4037d26b: xt_utils_wait_for_intr at ~/lib/esp-idf/components/xtensa/include/xt_utils.h:82
+ (inlined by) esp_cpu_wait_for_intr at ~/lib/esp-idf/components/esp_hw_support/cpu.c:55
+0x42080306: esp_pm_impl_waiti at ~/lib/esp-idf/components/esp_pm/pm_impl.c:1102
+0x420ba478: esp_vApplicationIdleHook at ~/lib/esp-idf/components/esp_system/freertos_hooks.c:56
+0x420bb682: prvIdleTask at ~/lib/esp-idf/components/freertos/FreeRTOS-Kernel/tasks.c:4350 (discriminator 2)
+0x420baafa: vPortTaskWrapper at ~/lib/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+# --- restore of the normal build (done right after E-4/E-5) ---
+$ cp .job/tmp/sdkconfig.normal firmware/aka_walkman/sdkconfig && grep -n CRASH_TEST firmware/aka_walkman/sdkconfig
+3906:# CONFIG_AKA_CRASH_TEST is not set
+$ idf.py build   (exit 0)
+$ HWLOG_LOCK_TIMEOUT=1200 firmware/aka_walkman/tools/hwlog.sh -f 14 "crash list" "ls /sdcard/.aka" "sysinfo" "ui show sysinfo" "@wait 3" "lcd dump" "sysinfo"   (exit 0)
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1407) app_init: Compile time:     Dec 27 2026 09:51:56
+I (1413) app_init: ELF file SHA256:  6f81a2574...
+I (1726) aka_walkman: fw=4c7ac59 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1726) aka_walkman: boot ok
+aka> crash list
+crash: crash-1.txt Guru Meditation Error: LoadProhibited
+crash: crash-2.txt wdt: task=ui
+crash: files=2 dir=/sdcard/.aka
+aka> ls /sdcard/.aka
+ls: 25 fav.txt
+ls: 251 crash-1.txt
+ls: 2866 library.idx
+ls: 171 crash-2.txt
+# the one "Guru Meditation" match in this run is the "crash list" line naming crash-1.txt; there is no panic on this boot.
+# the board now runs the normal build (CRASH_TEST off). crash-1.txt and crash-2.txt stay on the card (not deleted).
+RESULT: PASS - wdt: task=ui, reboot, boot ok about 2 s after the watchdog line (about 12 s after "crash hang")
