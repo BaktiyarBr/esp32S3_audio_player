@@ -12,8 +12,10 @@
 #include <unistd.h>
 
 #include "fake_board.h"
+#include "lyrion/messages.h"
 #include "lyrion_decode.h"
 #include "lyrion_net.h"
+#include "lyrion_source.h"
 #include "unity.h"
 
 #define SECONDS "1.5"
@@ -247,6 +249,34 @@ static void test_pause_stop_and_play_again(void)
 
 static bool never(void) { return false; }
 
+// The server's PCM stream start and a chunk of its body, as frames.
+static void test_a_pcm_chunk_becomes_frames(void)
+{
+    static uint8_t memory[64];
+    static const atomic_bool abort_reads;
+    lyrion_msg_t msg;
+    lyrion_proto_parse(FIX_STRM_PCM, sizeof(FIX_STRM_PCM), &msg);
+    lyrion_pcm_t pcm;
+    TEST_ASSERT_TRUE(lyrion_pcm_parse(&msg.start.format, &pcm));
+    lyrion_ring_t chunk;
+    lyrion_ring_init(&chunk, memory, sizeof(memory));
+    uint8_t *at = NULL;
+    TEST_ASSERT_TRUE(lyrion_ring_space(&chunk, &at) >= sizeof(FIX_PCM_CHUNK));
+    memcpy(at, FIX_PCM_CHUNK, sizeof(FIX_PCM_CHUNK));
+    lyrion_ring_commit(&chunk, sizeof(FIX_PCM_CHUNK));
+    lyrion_ring_end(&chunk, false);
+    lyrion_source_t source;
+    lyrion_source_init(&source, &chunk, &abort_reads);
+    int32_t frames[2 * 8];
+    TEST_ASSERT_EQUAL(4, lyrion_pcm_read(&source, &pcm, frames, 8));
+    static const int16_t EXPECTED[] = {0x1000, -0x1000, 0x2000, -0x2000,
+                                       0x3000, -0x3000, 0x7fff, -0x8000};
+    for (int i = 0; i < 8; i++) {
+        TEST_ASSERT_EQUAL_INT32(EXPECTED[i] * 65536, frames[i]);
+    }
+    TEST_ASSERT_EQUAL(0, lyrion_pcm_read(&source, &pcm, frames, 8));
+}
+
 static void test_a_server_that_goes_away_is_noticed(void)
 {
     start_client("flac");
@@ -263,6 +293,7 @@ int main(void)
 {
     signal(SIGPIPE, SIG_IGN);
     UNITY_BEGIN();
+    RUN_TEST(test_a_pcm_chunk_becomes_frames);
     RUN_TEST(test_flac_plays_bit_exact_and_without_a_gap);
     RUN_TEST(test_wav_plays_bit_exact_and_without_a_gap);
     RUN_TEST(test_raw_pcm_plays_bit_exact_and_without_a_gap);

@@ -249,12 +249,31 @@ static esp_err_t open_stream(const lyrion_format_t *format, aka_codec_info_t *in
     return ESP_OK;
 }
 
+// The output just opened takes the pause as it is asked for now: it may have
+// changed while the output was on its way.
+static void match_pause(void)
+{
+    for (bool applied = false;;) {
+        lyrion_decode_port_lock();
+        const bool wanted = shared.paused;
+        lyrion_decode_port_unlock();
+        if (wanted == applied) {
+            return;
+        }
+        const esp_err_t err = aka_audio_pause(wanted);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "pause rc=%s", esp_err_to_name(err));
+            return;
+        }
+        applied = wanted;
+    }
+}
+
 // The output in the track's format: left open if it is, so that there is no gap.
 static esp_err_t open_output(uint32_t rate, uint8_t bits)
 {
     lyrion_decode_port_lock();
     const bool open = shared.audio_open;
-    const bool paused = shared.paused;
     lyrion_decode_port_unlock();
     if (open && rate == work.rate && bits == work.bits) {
         return ESP_OK;
@@ -279,9 +298,6 @@ static esp_err_t open_output(uint32_t rate, uint8_t bits)
         // With another format open, what it holds is played out first.
         err = aka_audio_open((int)rate, bits, AKA_AUDIO_CHANNELS, 0);
     }
-    if (err == ESP_OK && paused) {
-        err = aka_audio_pause(true);
-    }
     if (err != ESP_OK) {
         return err;
     }
@@ -296,6 +312,7 @@ static esp_err_t open_output(uint32_t rate, uint8_t bits)
     shared.current = (mark_t){0};
     shared.before = (mark_t){0};
     lyrion_decode_port_unlock();
+    match_pause();
     return ESP_OK;
 }
 

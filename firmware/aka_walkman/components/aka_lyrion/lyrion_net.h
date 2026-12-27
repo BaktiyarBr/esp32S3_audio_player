@@ -28,8 +28,6 @@ lyrion_net_t *lyrion_net_init(void *memory, lyrion_ring_t *ring);
 
 // Asks the local network for a server, waiting up to `wait_ms`.
 bool lyrion_net_discover(uint32_t wait_ms, lyrion_server_t *out);
-// The address of a host name or a dotted address.
-bool lyrion_net_resolve(const char *host, uint32_t *ip4);
 
 // The control connection. Gives up after a few seconds.
 bool lyrion_net_connect(lyrion_net_t *net, const lyrion_server_t *server);

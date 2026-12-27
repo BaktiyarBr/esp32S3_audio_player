@@ -116,7 +116,8 @@ static esp_err_t check_server(const char *server)
     for (int waited = 0; !aka_wifi_is_up() && waited < WIFI_WAIT_MS; waited += WIFI_POLL_MS) {
         vTaskDelay(pdMS_TO_TICKS(WIFI_POLL_MS));
     }
-    if (aka_wifi_is_up() && lyrion_task_find(SEARCH_MS)) {
+    // Still joining: the network task looks once it is there.
+    if (!aka_wifi_is_up() || lyrion_task_find(SEARCH_MS)) {
         return ESP_OK;
     }
     ESP_LOGE(LYRION_TAG, "ERR no server: none answers and setting " SETTING " is empty");

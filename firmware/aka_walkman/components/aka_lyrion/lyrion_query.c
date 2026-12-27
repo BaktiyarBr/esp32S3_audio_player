@@ -72,18 +72,6 @@ bool lyrion_net_discover(uint32_t wait_ms, lyrion_server_t *out)
     return found;
 }
 
-bool lyrion_net_resolve(const char *host, uint32_t *ip4)
-{
-    const struct addrinfo hints = {.ai_family = AF_INET, .ai_socktype = SOCK_STREAM};
-    struct addrinfo *list = NULL;
-    if (getaddrinfo(host, NULL, &hints, &list) != 0 || list == NULL) {
-        return false;
-    }
-    *ip4 = ((const struct sockaddr_in *)list->ai_addr)->sin_addr.s_addr;
-    freeaddrinfo(list);
-    return true;
-}
-
 static bool request(int fd, const uint8_t mac[LYRION_MAC_BYTES])
 {
     char body[192];

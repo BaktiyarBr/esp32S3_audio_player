@@ -123,9 +123,9 @@ static void unpause(lyrion_core_t *core, uint32_t at_ms)
     const uint32_t now = lyrion_port_now_ms();
     const bool later = at_ms != 0 && at_ms - now < TIMED_PAUSE_MAX_MS;
     core->resume_at_ms = later ? at_ms : 0;
-    if (!later) {
-        pause_output(core, false);
-    }
+    // With a time to come the output is held until then, also for a track that
+    // has not started: a group of players starts together.
+    pause_output(core, later);
     lyrion_report_stat(core, "STMr", 0);
 }
 
@@ -253,7 +253,7 @@ void lyrion_core_yield(lyrion_core_t *core)
     if (!core->loaded) {
         return;
     }
-    const bool playing = !core->paused;
+    const bool playing = !core->paused && !core->told_ran_dry;
     drop(core, false);
     if (core->connected) {
         if (playing) {

@@ -197,6 +197,7 @@ static void start_playing(void)
 static void test_the_next_track_follows_without_cutting_this_one(void)
 {
     start_playing();
+    heard(1, 5000);
     fake.stream.done = true;
     fake.decode.done = true;
     tick(20);
@@ -207,6 +208,8 @@ static void test_the_next_track_follows_without_cutting_this_one(void)
     headers_and_data(5000, false);
     tick(20);
     TEST_ASSERT_EQUAL_STRING("open decode:f ", fake.asked);
+    tick(1000);
+    TEST_ASSERT_EQUAL(5000, fake.info.position_ms); // the first is still heard
     forget();
     heard(2, 0);
     tick(20);
@@ -315,6 +318,39 @@ static void test_keys_go_to_the_server_as_remote_keys(void)
     TEST_ASSERT_EQUAL_HEX32(LYRION_IR_VOLUME_DOWN, fake.ir);
 }
 
+static void test_a_timed_unpause_holds_the_output_until_then(void)
+{
+    uint8_t unpause[sizeof(FIX_STRM_UNPAUSE)];
+    memcpy(unpause, FIX_STRM_UNPAUSE, sizeof(unpause));
+    MESSAGE(FIX_STRM_PCM);
+    headers_and_data(5000, false);
+    tick(20);
+    const uint32_t at = fake.now + 500;
+    for (int i = 0; i < 4; i++) {
+        unpause[18 + i] = (uint8_t)(at >> (24 - 8 * i));
+    }
+    forget();
+    MESSAGE(unpause);
+    TEST_ASSERT_EQUAL_STRING("pause decode:p pause ", fake.asked);
+    forget();
+    tick(400);
+    TEST_ASSERT_EQUAL_STRING("", fake.asked);
+    tick(200);
+    TEST_ASSERT_EQUAL_STRING("resume ", fake.asked);
+}
+
+static void test_a_finished_playlist_is_not_paused_by_a_local_track(void)
+{
+    start_playing();
+    fake.stream.done = true;
+    fake.decode.done = true;
+    fake.decode.drained = true;
+    tick(20);
+    fake.ir = 0;
+    lyrion_core_yield(&core);
+    TEST_ASSERT_EQUAL_HEX32(0, fake.ir);
+}
+
 static void test_a_local_track_takes_over_and_a_lost_server_stops(void)
 {
     start_playing();
@@ -356,6 +392,8 @@ int main(void)
     RUN_TEST(test_an_unknown_codec_is_said_and_shown);
     RUN_TEST(test_the_volume_on_connecting_and_after);
     RUN_TEST(test_keys_go_to_the_server_as_remote_keys);
+    RUN_TEST(test_a_timed_unpause_holds_the_output_until_then);
+    RUN_TEST(test_a_finished_playlist_is_not_paused_by_a_local_track);
     RUN_TEST(test_a_local_track_takes_over_and_a_lost_server_stops);
     RUN_TEST(test_the_name_and_a_held_stream);
     return UNITY_END();

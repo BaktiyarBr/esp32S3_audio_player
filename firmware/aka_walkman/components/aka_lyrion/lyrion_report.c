@@ -37,7 +37,9 @@ void lyrion_report_stat(lyrion_core_t *core, const char *event, uint32_t server_
         .output_size = OUTPUT_BYTES,
         .output_fill = output < OUTPUT_BYTES ? (uint32_t)output : OUTPUT_BYTES,
         .jiffies = lyrion_port_now_ms(),
-        .elapsed_ms = decode.heard_serial == core->serial ? decode.elapsed_ms : 0,
+        // Of the track heard: the next one may be on its way already.
+        .elapsed_ms = core->heard && decode.heard_serial == core->heard_serial ? decode.elapsed_ms
+                                                                                : 0,
     };
     uint8_t packet[LYRION_PACKET_MAX];
     lyrion_port_send(packet, lyrion_proto_stat(packet, sizeof(packet), &stat));
@@ -58,7 +60,7 @@ void lyrion_report_publish(lyrion_core_t *core)
     info->state = !core->loaded || core->told_ran_dry ? AKA_SESSION_STOPPED
                   : core->paused                      ? AKA_SESSION_PAUSED
                                                       : AKA_SESSION_PLAYING;
-    const bool heard = core->loaded && decode.heard_serial == core->serial;
+    const bool heard = core->heard && decode.heard_serial == core->heard_serial;
     info->position_ms = heard ? decode.elapsed_ms : 0;
     lyrion_port_publish(info);
 }

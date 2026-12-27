@@ -36,3 +36,4 @@ list(APPEND AKA_TEST_INCLUDES ${lyrion_includes} "${lyrion_dir}/host_tests/test_
 list(REMOVE_DUPLICATES AKA_TEST_SOURCES)
 set_source_files_properties("${lyrion_dir}/host_tests/test_session.c" PROPERTIES
     COMPILE_DEFINITIONS "FAKE_LMS=\"${lyrion_dir}/tools/fake_lms.py\"")
+list(APPEND AKA_TEST_INCLUDES "${PROJECT_ROOT}/tests/host/fixtures")

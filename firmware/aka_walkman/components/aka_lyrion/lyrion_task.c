@@ -21,6 +21,8 @@
 #include "freertos/task.h"
 #include "lyrion_decode.h"
 #include "lyrion_net.h"
+#include "lwip/dns.h"
+#include "lwip/tcpip.h"
 #include "lyrion_text.h"
 #include "mdns.h"
 
@@ -36,6 +38,7 @@
 #define OFFLINE_MS 50
 #define RETRY_MS 10000
 #define FIND_MS 1000
+#define RESOLVE_MS 5000
 #define KEY_YIELD (-1)
 #define SHUTDOWN_PRIORITY 0 // the settings are saved at 0
 #define PSRAM (MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
@@ -186,6 +189,50 @@ bool lyrion_task_find(uint32_t wait_ms)
     return discover(wait_ms, &server);
 }
 
+static bool stopping(void)
+{
+    return atomic_load(&client->stopping);
+}
+
+// The resolver answers in lwIP's task, maybe long after it was given up on:
+// hence nothing of the client's here.
+static char asked[LYRION_HOST_MAX];
+static atomic_uint_least32_t answer; // 0: none yet
+
+static void answered(const char *name, const ip_addr_t *address, void *arg)
+{
+    (void)name;
+    (void)arg;
+    if (address != NULL && IP_IS_V4(address)) {
+        atomic_store(&answer, ip_2_ip4(address)->addr);
+    }
+}
+
+static void ask(void *arg)
+{
+    ip_addr_t known;
+    if (dns_gethostbyname_addrtype(asked, &known, answered, arg, LWIP_DNS_ADDRTYPE_IPV4)
+        == ERR_OK) {
+        answered(asked, &known, arg);
+    }
+}
+
+// An address, or a name of the network's (.local too). Gives up with the mode.
+static bool resolve(const char *host, uint32_t *ip4)
+{
+    snprintf(asked, sizeof(asked), "%s", host);
+    atomic_store(&answer, 0);
+    if (tcpip_callback(ask, NULL) != ERR_OK) {
+        return false;
+    }
+    for (uint32_t waited = 0; waited < RESOLVE_MS && atomic_load(&answer) == 0 && !stopping();
+         waited += OFFLINE_MS) {
+        vTaskDelay(pdMS_TO_TICKS(OFFLINE_MS));
+    }
+    *ip4 = atomic_load(&answer);
+    return *ip4 != 0;
+}
+
 static bool find_server(lyrion_server_t *out)
 {
     if (client->server[0] == '\0') {
@@ -194,7 +241,7 @@ static bool find_server(lyrion_server_t *out)
     char host[LYRION_HOST_MAX];
     *out = (lyrion_server_t){.http_port = LYRION_HTTP_PORT};
     return lyrion_text_address(client->server, LYRION_PORT, host, &out->port)
-           && lyrion_net_resolve(host, &out->ip4);
+           && resolve(host, &out->ip4);
 }
 
 // ---------------- the network task ----------------
@@ -212,11 +259,6 @@ static void handle_keys(uint32_t wait_ms)
             lyrion_core_key(&client->core, (lyrion_key_t)command.key, command.value);
         }
     }
-}
-
-static bool stopping(void)
-{
-    return atomic_load(&client->stopping);
 }
 
 static void offline(uint32_t ms)
