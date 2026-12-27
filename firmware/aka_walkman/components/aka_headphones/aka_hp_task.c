@@ -185,6 +185,21 @@ void aka_hp_task_wake(bool same_plug)
     wake_unaided(same_plug);
 }
 
+// What a standby may take on trust about the plug.
+static void publish_plug(const aka_hp_logic_t *hp)
+{
+    aka_hp_standby_plugged(hp->state == AKA_HP_IN && !hp->recheck && !hp->unchecked &&
+                           !hp->unproven);
+}
+
+// The jack has just been looked at. What was found first, then how old it is:
+// a power-down in between must not take old news for new.
+static void looked(const aka_hp_logic_t *hp)
+{
+    publish_plug(hp);
+    atomic_store(&polled_ms, now_ms());
+}
+
 static void serve_wake(aka_hp_logic_t *hp)
 {
     // An earlier wake that was given up on is noted first: left pending, it
@@ -199,7 +214,7 @@ static void serve_wake(aka_hp_logic_t *hp)
         ESP_LOGI(TAG, "wake: ready after %u ms, volume=%d", (unsigned)(now_ms() - from),
                  aka_hp_port_volume());
         aka_hp_dsd_report_unmute();
-        atomic_store(&polled_ms, now_ms()); // the wake was a look at the jack
+        looked(hp);
         if (atomic_exchange(&wake_step, WAKE_NONE) == WAKE_AT_WORK) {
             xSemaphoreGive(woken);
         }
@@ -297,6 +312,10 @@ static void serve(aka_hp_logic_t *hp)
     if (atomic_exchange(&request_waiting, false)) {
         request.result = aka_hp_command(hp, request.cmd, request.arg, now_ms(), request.why,
                                         sizeof(request.why));
+        // It took longer than a poll may be late, and it looked at the jack.
+        if (request.cmd == AKA_HP_CMD_MEASURE && request.result == ESP_OK) {
+            looked(hp);
+        }
         xSemaphoreGive(done);
     }
     if (atomic_exchange(&import_wanted, false)) {
@@ -328,11 +347,10 @@ static void headphones_task(void *arg)
                 aka_hp_logic_stalled(&hp); // before the poll finds a plug "still" in
             }
             aka_hp_logic_poll(&hp, now_ms());
-            atomic_store(&polled_ms, now_ms());
+            looked(&hp);
             next_poll = now_ms() + AKA_HP_POLL_MS;
         }
-        aka_hp_standby_plugged(hp.state == AKA_HP_IN && !hp.recheck && !hp.unchecked &&
-                               !hp.unproven);
+        publish_plug(&hp);
         show_gain(&hp);
         if (!stack_logged && hp.state == AKA_HP_IN) {
             stack_logged = true;

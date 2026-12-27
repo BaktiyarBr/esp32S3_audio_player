@@ -27,3 +27,5 @@ aka_hp_standby.c, aka_hp_dsd.c and aka_hp_port_idf.c also include private header
 The three wake wraps still fit the branch fix-ble-light-sleep (1bbf7f3): it changes neither the functions nor the places that call them from another file.
 
 With headphones in, the 1.8 V rail stays on while the DAC is idle (about 0.6 mW, estimated, not measured).
+
+A command that keeps the headphones task busy for more than 0.6 s while the DAC is on, other than `hp measure` (for example `Import profiles`), makes the next wake from power saving measure again and start at the safe volume, although the headphones are the same.
