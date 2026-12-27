@@ -1,0 +1,2 @@
+E-6 round 2: grep -c -E 'Filter|preamp|impedance' docs/profiles.md
+15

@@ -26,7 +26,7 @@
 | 024 | Library browse, queue and favourites screens | done | solo | waits for 015, 018, 022: needs player and session interface, library, UI framework |
 | 025 | Settings menu, persistence and resume | done | solo | waits for 016, 019, 022: needs gapless option, DSP and volume, UI framework |
 | 026 | Extra screens: splash, VU meter, source picker, warnings | done | solo | waits for 015, 022: needs player and session interface, UI framework |
-| 027 | Power saving and low-battery policy | ready | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
+| 027 | Power saving and low-battery policy | done | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
 | 028 | Boot self-test, system info, crash log and fault recovery | done | solo | waits for 026: needs event, progress and error screens |
 | 029 | OTA update, recovery app and SD card update | done | solo | waits for 026: needs event, progress and error screens |
 | 030 | BLE core, pairing manager and BLE DFU | done | solo | waits for 025, 029: needs settings registry, OTA |
@@ -49,5 +49,5 @@
 | 048 | Podcast and audiobook mode | done | solo | waits for 011, 024: needs AAC/ALAC, browse screens |
 | 049 | Lyrics display (.lrc and embedded) | done | solo | waits for 023: needs now-playing screen |
 | 050 | Alarm clock and sleep timer | ready | solo | waits for 027, 041: needs sleep states, HTTP source |
-| 051 | Headphone detect, automatic gain and per-headphone EQ profiles | ready | solo | waits for 025: needs settings registry |
+| 051 | Headphone detect, automatic gain and per-headphone EQ profiles | done | solo | waits for 025: needs settings registry |
 | 052 | Developer tooling, CI file and GPL compliance | ready | solo | waits for 001, 002, 003, 004, 005, 006, 007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018, 019, 020, 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032, 033, 035, 036, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046, 047, 048, 049, 050, 051: reformats every component, runs last |

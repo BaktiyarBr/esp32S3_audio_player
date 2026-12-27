@@ -1,0 +1,7 @@
+E-4 round 2: test_profiles.c
+54: test_profiles.c:259:test_autoeq_ten_filters:PASS
+54: test_profiles.c:260:test_autoeq_twelve_filters:PASS
+54: test_profiles.c:262:test_autoeq_rejects_nonsense:PASS
+54: test_profiles.c:263:test_json_profiles:PASS
+54: test_profiles.c:264:test_json_more_than_ten_bands:PASS
+54: test_profiles.c:265:test_json_malformed_is_rejected:PASS

@@ -1,0 +1,238 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 11:49:45
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c0e0020 size=653a8h (414632) map
+I (230) esp_image: segment 1: paddr=001853d0 vaddr=3fc97d00 size=07b0ch ( 31500) load
+I (244) esp_image: segment 2: paddr=0018cee4 vaddr=40374000 size=03134h ( 12596) load
+I (248) esp_image: segment 3: paddr=00190020 vaddr=42000020 size=d922ch (889388) map
+I (468) esp_image: segment 4: paddr=00269254 vaddr=40377134 size=10b70h ( 68464) load
+I (493) esp_image: segment 5: paddr=00279dcc vaddr=50000128 size=00024h (    36) load
+I (503) boot: Loaded app from partition at offset 0x120000
+I (503) boot: Disabling RNG early entropy source...
+I (514) MSPI Timing: Enter flash timing tuning
+I (515) octal_psram: vendor id    : 0x0d (AP)
+I (515) octal_psram: dev id       : 0x03 (generation 4)
+I (516) octal_psram: density      : 0x05 (128 Mbit)
+I (520) octal_psram: good-die     : 0x01 (Pass)
+I (524) octal_psram: Latency      : 0x01 (Fixed)
+I (529) octal_psram: VCC          : 0x00 (1.8V)
+I (533) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (538) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (543) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (547) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (553) octal_psram: DriveStrength: 0x00 (1/1)
+I (557) MSPI Timing: Enter psram timing tuning
+I (562) esp_psram: Found 16MB PSRAM device
+I (565) esp_psram: Speed: 80MHz
+I (593) mmu_psram: Read only data copied and mapped to SPIRAM
+I (648) mmu_psram: Instructions copied and mapped to SPIRAM
+I (648) cpu_start: Multicore app
+I (1430) esp_psram: SPI SRAM memory test OK
+I (1439) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1439) cpu_start: Pro cpu start user code
+I (1439) cpu_start: cpu freq: 240000000 Hz
+I (1441) app_init: Application information:
+I (1445) app_init: Project name:     aka_walkman
+I (1449) app_init: App version:      64eb093
+I (1453) app_init: Compile time:     Dec 27 2026 16:20:51
+I (1459) app_init: ELF file SHA256:  6e253dfa1...
+I (1463) app_init: ESP-IDF:          v6.1
+I (1467) efuse_init: Min chip rev:     v0.0
+I (1471) efuse_init: Max chip rev:     v0.99 
+I (1475) efuse_init: Chip rev:         v0.2
+I (1479) heap_init: Initializing. RAM available for dynamic allocation:
+I (1485) heap_init: At 3FCAF440 len 0003A2D0 (232 KiB): RAM
+I (1490) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1495) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1501) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (1506) esp_psram: Adding pool of 15040K of PSRAM memory to heap allocator
+I (1513) esp_psram: Adding pool of 43K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1524) spi_flash: detected chip: mxic (opi)
+I (1528) spi_flash: flash io: opi_dtr
+I (1533) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1538) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1544) esp_core_dump_flash: Init core dump to flash
+I (1549) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+I (1568) main_task: Started on CPU0
+I (1568) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1568) main_task: Calling app_main()
+I (1612) core: module aka_ota_boot init rc=ESP_OK
+I (1612) core: module events init rc=ESP_OK
+I (1612) core: module aka_diag_record init rc=ESP_OK
+I (1616) core: assets mounted files=1
+I (1617) core: module assets init rc=ESP_OK
+I (1621) core: module screens_early init rc=ESP_OK
+I (1626) core: module aka_sd init rc=ESP_OK
+I (1629) SD_HOST: src_freq_hz: 160000000
+W (1675) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1676) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1678) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1682) core: module aka_sd_mount init rc=ESP_OK
+I (1699) core: module lcd init rc=ESP_OK
+I (1700) core: module power init rc=ESP_OK
+I (1701) core: module input init rc=ESP_OK
+I (1744) cs43131: id=0x43131 rev=A1
+I (1760) core: module cs43131 init rc=ESP_OK
+I (1760) core: module aka_library init rc=ESP_OK
+I (1763) lib: loaded tracks=33
+I (1763) core: module aka_library_load init rc=ESP_OK
+I (1765) audio: ring_kb=4096 psram=1 feed core=1
+I (1769) core: module audio init rc=ESP_OK
+I (1773) core: module ui init rc=ESP_OK
+I (1779) ui: screen=splash
+I (1780) ui: splash shown
+I (1781) core: module screens init rc=ESP_OK
+I (1786) core: module aka_player init rc=ESP_OK
+I (1790) dsp: vol=30 db=-30.0
+I (1793) core: module aka_dsp init rc=ESP_OK
+I (1806) settings: restored volume=20
+I (1807) core: module aka_settings init rc=ESP_OK
+I (1807) hp: dac volume pcm=93 dsd=93 (half dB down)
+I (1808) core: module aka_headphones_safe init rc=ESP_OK
+I (1813) core: module aka_screen_settings init rc=ESP_OK
+I (1819) ui: screen=now
+I (1822) core: module aka_screen_now_playing init rc=ESP_OK
+I (1824) ui: screen=splash
+I (1830) core: module aka_lyrics init rc=ESP_OK
+I (1833) core: module aka_screen_library init rc=ESP_OK
+I (1839) core: module aka_ota init rc=ESP_OK
+I (1863) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (1863) play: event track changed
+I (1863) play: event started
+I (1985) play: event paused
+I (1993) play: seek ms=783
+I (2042) settings: resume file=/sdcard/test.flac pos_ms=783
+I (2042) settings: resume state=paused
+I (2042) settings: task stack free=3804
+I (2043) core: module aka_settings_resume init rc=ESP_OK
+I (2049) core: module aka_headphones init rc=ESP_OK
+I (2053) core: module power_monitor init rc=ESP_OK
+I (2061) lyrics: loaded src=lrc lines=60
+I (2061) lyrics: line=1/60 ms=0 text=Line 0
+I (2062) core: module console init rc=ESP_OK
+I (2062) core: module aka_diag init rc=ESP_OK
+I (2062) core: module aka_ota_confirm init rc=ESP_OK
+I (2062) aka_walkman: fw=64eb093 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2063) aka_walkman: boot ok
+I (2063) main_task: Returned from app_main()
+aka> vol 20
+dsp: vol=20 db=-46.7
+OK
+aka> 
+I (2551) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> 
+I (2931) ui: screen=now
+aka> sdput /sdcard/.aka/profiles/t-menu.txt new
+OK
+aka> sdput /sdcard/.aka/profiles/t-menu.txt 507265616d703a202d322e302064420a46696c74657220313a204f4e20504b2046632031303020487a204761696e20322e30206442205120312e30300a
+OK
+aka> ui show profile_import
+I (5157) ui: screen=profile_import
+OK
+aka> 
+I (5167) hp: imported=1 failed=0
+aka> lcd dump
+lcd: dump begin
+####################################################################################
+...###...####..###....###...##.#####....###..#######################################
+.##.##.##.##.##.##.#######.###.#####.#####.##.######################################
+.##.##.##.##.##.##...#####.###.#####...####.########################################
+...###...###.##.##.#######.###.#####.#######.#######################################
+.#####.##.##.##.##.#######.###.#####.#####.##.######################################
+.#####.##.###..###.######...##....##....###..#######################################
+####################################################################################
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+.###...........................#.............#..........#...........................
+..#............................#.............#.........##...........................
+..#...##.#..###....##...#.#...###....##....###..........#...........................
+..#...#.#.#.#..#..#..#..##.#...#....#.##..#..#..........#...........................
+..#...#.#.#.###...#..#..#......#.#..##....#..#..........#...........................
+.###..#.#.#.#......##...#.......#....##....###.........###..........................
+............#.......................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+####..........#....##............#..........#.......................................
+#...................#............#.........#.#......................................
+###....###...##.....#....##....###.........#.#......................................
+#.....#..#....#.....#...#.##..#..#.........#.#......................................
+#.....#..#....#.....#...##....#..#.........#.#......................................
+#......###...###...###...##....###..........#.......................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> profile list
+profile:   autoeq_sample bands=10 preamp=-6.0
+profile:   t-menu bands=1 preamp=-2.0
+profile: 2 in the list
+OK
+aka> sdput /sdcard/.aka/profiles.json new
+OK
+aka> sdput /sdcard/.aka/profiles.json 7b2270726f66696c6573223a205b0a7b226e616d65223a22742d69656d222c22696d706564616e6365223a5b382c3130305d2c22707265616d70223a2d332c2262616e6473223a5b7b2266726571223a3130302c226761696e22
+OK
+aka> sdput /sdcard/.aka/profiles.json 3a332c2271223a317d5d7d2c0a7b226e616d65223a22742d68696669222c22696d706564616e6365223a5b3135302c3630305d2c22707265616d70223a2d342c2262616e6473223a5b7b2266726571223a3130302c226761696e
+OK
+aka> sdput /sdcard/.aka/profiles.json 223a342c2271223a317d5d7d0a5d7d0a
+OK
+aka> profile list
+profile:   t-iem impedance=8-100 bands=1 preamp=-3.0
+profile:   t-hifi impedance=150-600 bands=1 preamp=-4.0
+profile: 2 in the list
+OK
+aka> ui back
+I (16140) ui: screen=now
+OK
+aka> profile off
+profile: off
+OK
+aka> 

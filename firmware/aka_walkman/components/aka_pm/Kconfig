@@ -1,0 +1,10 @@
+menu "aka_walkman power saving"
+
+    config AKA_PM_DRYRUN
+        bool "Power-off by the policy is a dry run (tests only)"
+        default n
+        help
+            Auto-off and the critical-battery power-off run the shutdown handlers
+            but do not cut the power.
+
+endmenu

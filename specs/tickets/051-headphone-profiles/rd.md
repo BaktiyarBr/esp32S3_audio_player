@@ -1,6 +1,6 @@
 # 051: Headphone detect, automatic gain and per-headphone EQ profiles
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Detect headphones and their load, pick a matching gain, and apply an EQ profile for the specific headphone (AutoEq-style parametric presets), selectable by the user.
