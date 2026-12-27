@@ -1,0 +1,4 @@
+E-2, read half only, for information (image of 87264c2, ELF 0ce563799, cable in J2): raw read of the drive into /dev/null,
+not a file copy. Writing was not tried on the board.
+host: raw read rc=0 mb=83.9 seconds=89.4 mb_per_s=0.94
+On 9717f83 the same read gave 0.94 MB/s; before the CPU clock fix (APB_FREQ_MAX lock only) 0.47 MB/s.
