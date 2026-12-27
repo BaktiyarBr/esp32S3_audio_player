@@ -9,6 +9,7 @@
 #define BOX_HEADER 8
 #define TABLE_MAX 65536  // entries of a sample table that are believed
 #define BOXES_MAX 10000  // in one parent: against a damaged file
+#define TRACKS_MAX 32    // of a movie that are looked at
 
 typedef struct {
     long at;  // of the payload
@@ -97,7 +98,7 @@ static uint32_t track_id(FILE *file, box_t trak)
 static uint32_t chapter_track(FILE *file, box_t moov)
 {
     box_t trak, tref, chap;
-    for (int i = 0; child(file, moov, "trak", i, &trak); i++) {
+    for (int i = 0; i < TRACKS_MAX && child(file, moov, "trak", i, &trak); i++) {
         uint32_t id = 0;
         if (child(file, trak, "tref", 0, &tref) && child(file, tref, "chap", 0, &chap)
             && word_at(file, chap.at, &id)) {
@@ -228,7 +229,8 @@ static size_t text_track(FILE *file, box_t moov, spk_chapter_t *out, size_t max)
 {
     const uint32_t wanted = chapter_track(file, moov);
     box_t trak;
-    for (int i = 0; wanted != 0 && child(file, moov, "trak", i, &trak); i++) {
+    for (int i = 0; i < TRACKS_MAX && wanted != 0 && child(file, moov, "trak", i, &trak);
+         i++) {
         table_t table;
         if (track_id(file, trak) == wanted && open_table(file, trak, &table)) {
             const size_t count = samples(file, &table, out, max);

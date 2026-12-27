@@ -1,4 +1,6 @@
 // The component on the board: its task and what it listens to.
+#include <stdatomic.h>
+
 #include "aka_events.h"
 #include "aka_module.h"
 #include "aka_player.h"
@@ -29,6 +31,8 @@
 #define MODULE_PRIORITY 310
 #define SHUTDOWN_PRIORITY 40 // saves before the player fades out
 
+#define SAVE_TIMEOUT_MS 2000
+
 typedef enum {
     MSG_WAKE,
     MSG_SCAN,
@@ -41,10 +45,14 @@ typedef struct {
 } msg_t;
 
 static const char *TAG = "spoken";
+static bool running; // the task is there
 
 static SemaphoreHandle_t locks[SPK_LOCK_COUNT];
 static StaticSemaphore_t lock_memory[SPK_LOCK_COUNT];
 static QueueHandle_t queue;
+static SemaphoreHandle_t saved;
+static StaticSemaphore_t saved_memory;
+static atomic_bool save_wanted; // for power-off
 
 __attribute__((constructor)) static void create_locks(void)
 {
@@ -132,8 +140,13 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 
 // ---------------- the task ----------------
 
+// Also called between the folders of a scan.
 static void tick(void)
 {
+    if (atomic_exchange(&save_wanted, false)) {
+        spk_engine_save();
+        xSemaphoreGive(saved);
+    }
     spk_engine_tick(now_ms());
 }
 
@@ -153,17 +166,22 @@ static void spoken_task(void *arg)
     }
 }
 
+// Runs on the small stack of the shutdown task: the writing is done by ours.
 static esp_err_t spoken_shutdown(void)
 {
-    if (queue != NULL) {
-        spk_engine_save();
+    if (!running) {
+        return ESP_OK;
     }
-    return ESP_OK;
+    atomic_store(&save_wanted, true);
+    post(MSG_WAKE, SPK_DO_NOTHING);
+    return xSemaphoreTake(saved, pdMS_TO_TICKS(SAVE_TIMEOUT_MS)) == pdTRUE ? ESP_OK
+                                                                          : ESP_ERR_TIMEOUT;
 }
 
 static esp_err_t spoken_init(void)
 {
     spk_engine_init(AKA_SD_MOUNT_POINT);
+    saved = xSemaphoreCreateBinaryStatic(&saved_memory);
     queue = xQueueCreate(QUEUE_LENGTH, sizeof(msg_t));
     if (queue == NULL) {
         return ESP_ERR_NO_MEM;
@@ -174,6 +192,7 @@ static esp_err_t spoken_init(void)
         != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
+    running = true;
     return esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
 }
 

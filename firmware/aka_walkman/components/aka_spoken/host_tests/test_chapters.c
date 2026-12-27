@@ -311,6 +311,23 @@ static void test_chap_frames_in_an_unsynchronised_tag(void)
     TEST_ASSERT_EQUAL_STRING("x", found[0].title);
 }
 
+// Sizes over 2 GB: a signed 32-bit offset would go backwards, for ever on one.
+static void test_a_frame_of_an_impossible_size_ends_the_tag(void)
+{
+    static const uint32_t sizes[] = {0x80000000u, 0xfffffff6u, UINT32_MAX};
+    for (int i = 0; i < 3; i++) {
+        used = 0;
+        tag(3, 0);
+        bytes("XXXX", 4);
+        u32(sizes[i]);
+        u16(0);
+        chap(3, "c1", 0, 0, "x", 1);
+        end_tag();
+        save("big.mp3");
+        TEST_ASSERT_EQUAL_UINT32(0, spk_chapters_read("big.mp3", found, 16));
+    }
+}
+
 static void test_a_file_without_chapters(void)
 {
     u32(0x12345678);
@@ -380,6 +397,7 @@ int main(void)
     RUN_TEST(test_chap_frames_of_id3v2_3);
     RUN_TEST(test_chap_frames_of_id3v2_4);
     RUN_TEST(test_chap_frames_in_an_unsynchronised_tag);
+    RUN_TEST(test_a_frame_of_an_impossible_size_ends_the_tag);
     RUN_TEST(test_a_file_without_chapters);
     RUN_TEST(test_a_cue_sheet_beside_the_file);
     RUN_TEST(test_a_sheet_of_several_files_gives_those_of_this_one);

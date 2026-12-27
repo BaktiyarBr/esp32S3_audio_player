@@ -49,6 +49,7 @@ static struct {
     uint32_t saved_ms;
     uint32_t saved_at;
     uint32_t now_ms;
+    bool placed;     // the next track has been put where it is wanted
 } engine;
 
 // Behind SPK_LOCK_VIEW.
@@ -192,11 +193,18 @@ static void close_track(void)
 
 static esp_err_t seek_to(uint32_t ms)
 {
+    spk_chain_reset(); // what the stretcher holds is from the old place
     const esp_err_t err = aka_player_seek(ms);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "seek ms=%" PRIu32 " rc=%s", ms, esp_err_to_name(err));
     }
     return err;
+}
+
+// Whether `ms` of the file lies within the entry, past its start.
+static bool within(const told_t *entry, uint32_t ms)
+{
+    return ms > entry->start_ms && (entry->end_ms == 0 || ms < entry->end_ms);
 }
 
 // Puts the right transform in for the loaded track. true: the speed stage is
@@ -215,44 +223,60 @@ static bool set_stage(bool spoken)
     return want;
 }
 
+// Where the loaded file was left, in the file; 0: at the start.
+static uint32_t left_at(const char *path)
+{
+    spk_pos_t stored;
+    return spk_store_get(engine.root, path, engine.size, &stored) == ESP_OK
+               ? spk_pos_resume_ms(&stored)
+               : 0;
+}
+
+// Resumes a spoken file and puts its transform in.
+static void place(const told_t *next, bool spoken, uint32_t resume_ms)
+{
+    const bool restage = set_stage(spoken);
+    aka_session_info_t info;
+    if (!local(&info)) {
+        return;
+    }
+    // Not if the track is further in than it can have come by itself, twice as
+    // fast as the clock: then somebody else has put it there.
+    const uint32_t since = (uint32_t)(spk_port_now_us() / 1000) - next->at_ms;
+    const bool fresh = info.position_ms < STARTED_MS + 2 * since;
+    const bool resume = !engine.placed && fresh && within(next, resume_ms)
+                        && resume_ms - next->start_ms > info.position_ms;
+    if (resume && seek_to(resume_ms - next->start_ms) == ESP_OK) {
+        ESP_LOGI("play", "start resume file=%s pos_ms=%" PRIu32, next->path, resume_ms);
+    } else if (restage) {
+        (void)seek_to(info.position_ms);
+    }
+}
+
 // A new track is heard.
 static void open_track(const told_t *next)
 {
     close_track();
     engine.track = *next;
+    set_chapters(NULL, 0);
     const bool spoken = spk_path_spoken(engine.root, next->path);
-    if (spoken) {
-        load_chapters(next->path);
-    } else {
-        set_chapters(NULL, 0);
-    }
     aka_session_info_t info;
     if (!local(&info)) {
+        engine.placed = false;
         return;
     }
-    uint32_t resume_ms = 0;
     engine.size = spoken ? size_of(next->path) : 0;
-    spk_pos_t stored;
-    if (spoken && next->start_ms == 0
-        && spk_store_get(engine.root, next->path, engine.size, &stored) == ESP_OK) {
-        resume_ms = spk_pos_resume_ms(&stored);
-    }
-    const bool restage = set_stage(spoken);
-    if (!local(&info)) {
-        return;
-    }
-    engine.open = spoken;
-    // Not if the track is well under way: then somebody else has put it there.
-    const bool resume = resume_ms > info.position_ms && info.position_ms < STARTED_MS;
-    if (resume && seek_to(resume_ms) == ESP_OK) {
-        ESP_LOGI("play", "start resume file=%s pos_ms=%" PRIu32, next->path, resume_ms);
-    } else if (restage) {
-        (void)seek_to(info.position_ms);
-    }
+    place(next, spoken, spoken ? left_at(next->path) : 0);
+    engine.placed = false;
+    engine.open = spoken && local(&info);
     aka_session_state_t state;
     if (engine.open && sample(&state)) {
         engine.saved_ms = engine.position_ms;
         engine.saved_at = engine.now_ms;
+    }
+    // Last: a long list takes a while to read.
+    if (spoken) {
+        load_chapters(next->path);
     }
 }
 
@@ -431,11 +455,20 @@ int aka_spoken_chapter_now(void)
     return at;
 }
 
-// To `start_ms` of the file, within the entry that plays.
+// To `start_ms` of the file. A CUE entry that does not reach there gives way to
+// the whole file.
 static esp_err_t go_locked(uint32_t start_ms)
 {
-    const uint32_t first = engine.track.start_ms;
-    return seek_to(start_ms > first ? start_ms - first : 0);
+    const told_t *entry = &engine.track;
+    if (start_ms >= entry->start_ms && (entry->end_ms == 0 || start_ms < entry->end_ms)) {
+        return seek_to(start_ms - entry->start_ms);
+    }
+    const esp_err_t err = aka_player_play(entry->path);
+    if (err != ESP_OK) {
+        return err;
+    }
+    engine.placed = true; // not to where it was left
+    return seek_to(start_ms);
 }
 
 esp_err_t aka_spoken_chapter_go(size_t index)

@@ -483,6 +483,68 @@ static void test_nothing_to_skip_when_stopped(void)
     TEST_ASSERT_FALSE(aka_spoken_active());
 }
 
+// ---------------- a CUE sheet played entry by entry ----------------
+
+static void queue_entry(const char *path, uint32_t start_ms, uint32_t end_ms)
+{
+    aka_queue_entry_t entry = {.start_ms = start_ms, .end_ms = end_ms};
+    snprintf(entry.path, sizeof(entry.path), "%s", path);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_queue_append(&entry));
+}
+
+static void test_an_entry_resumes_only_within_itself(void)
+{
+    char book[320];
+    snprintf(book, sizeof(book), "%s", wav("Podcasts/book.wav", RATE, 90, true));
+    remember(book, 50000, 90000);
+    queue_entry(book, 0, 30000);
+    queue_entry(book, 30000, 0);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play_queue());
+    run(500);
+    TEST_ASSERT_EQUAL_INT(0, aka_queue_current()); // not skipped on
+    TEST_ASSERT_UINT32_WITHIN(400, 500, position());
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_stop());
+    run(300);
+    remember(book, 50000, 90000);
+    aka_queue_clear();
+    queue_entry(book, 30000, 0); // the one it lies in
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play_queue());
+    run(300);
+    TEST_ASSERT_UINT32_WITHIN(400, 15300, position()); // 45 s of the file
+}
+
+static void test_a_chapter_outside_the_entry_is_reached(void)
+{
+    char book[320];
+    snprintf(book, sizeof(book), "%s", wav("Podcasts/book.wav", RATE, 90, true));
+    text("Podcasts/book.cue", "FILE \"book.wav\" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n"
+                              "TRACK 02 AUDIO\nINDEX 01 00:30:00\n"
+                              "TRACK 03 AUDIO\nINDEX 01 01:00:00\n");
+    queue_entry(book, 30000, 60000);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play_queue());
+    run(300);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_spoken_chapter_go(0));
+    run(300);
+    TEST_ASSERT_UINT32_WITHIN(400, 300, position());
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_spoken_chapter_go(2));
+    run(300);
+    TEST_ASSERT_UINT32_WITHIN(400, 60300, position());
+}
+
+// A task that was held up must not take the file for one that was moved.
+static void test_a_late_task_still_resumes(void)
+{
+    char book[320];
+    snprintf(book, sizeof(book), "%s", wav("Podcasts/book.wav", RATE, 60, true));
+    remember(book, 20000, 60000);
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_play(book));
+    fake_run(6000);
+    now_ms += 6000;
+    spk_engine_tick(now_ms);
+    run(200);
+    TEST_ASSERT_UINT32_WITHIN(400, 15200, position());
+}
+
 // ---------------- the list ----------------
 
 static void test_the_list_shows_progress_and_what_is_new(void)
@@ -539,6 +601,9 @@ int main(void)
     RUN_TEST(test_chapters_of_the_file_that_plays);
     RUN_TEST(test_without_chapters_the_long_press_skips);
     RUN_TEST(test_nothing_to_skip_when_stopped);
+    RUN_TEST(test_an_entry_resumes_only_within_itself);
+    RUN_TEST(test_a_chapter_outside_the_entry_is_reached);
+    RUN_TEST(test_a_late_task_still_resumes);
     RUN_TEST(test_the_list_shows_progress_and_what_is_new);
     return UNITY_END();
 }

@@ -51,9 +51,12 @@ static size_t resync(uint8_t *data, size_t n)
 // `n` bytes of the tag into `out` (NULL: skip them).
 static bool take(tag_t *tag, uint8_t *out, size_t n)
 {
+    // Unsigned: a size from a damaged file may be anything, and `long` has 32 bits.
+    if (n > (size_t)(tag->end - tag->at)) {
+        return false;
+    }
     if (!tag->unsync) {
-        if ((long)n > tag->end - tag->at
-            || (out != NULL
+        if ((out != NULL
                 && (fseek(tag->file, tag->at, SEEK_SET) != 0 || fread(out, 1, n, tag->file) != n))) {
             return false;
         }
