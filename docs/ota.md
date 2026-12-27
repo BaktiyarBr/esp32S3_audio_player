@@ -215,10 +215,6 @@ script remembers what it sent (`--state`, by default under `.job/`) and refuses
 to touch any other file of those names or their `.done` names. A 1.3 MB image
 takes about two minutes.
 
-Such a test build also logs an `ota: diag` line when it refuses a signature. It
-helps to tell a bad file from a fault on the board
-(`components/aka_ota/aka_ota_diag.c`) and changes nothing about what is refused.
-
 ## Secure boot and flash encryption
 
 **Secure boot and flash encryption are not enabled.** The signature check above

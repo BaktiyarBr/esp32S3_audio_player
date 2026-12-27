@@ -4,13 +4,11 @@ idf_build_get_property(recovery AKA_OTA_RECOVERY)
 
 set(srcs "")
 if(CONFIG_AKA_OTA)
-    set(srcs aka_ota_files.c aka_ota_flash.c aka_ota_image.c aka_ota_run.c
+    set(srcs aka_ota_dma.c aka_ota_files.c aka_ota_flash.c aka_ota_image.c aka_ota_run.c
              aka_ota_slots.c aka_ota_target.c)
 endif()
-if(CONFIG_AKA_OTA_SERIAL_PUT)
-    list(APPEND srcs aka_ota_diag.c)
-endif()
-set(priv_requires app_update aka_sd bootloader_support esp_app_format esp_rom mbedtls)
+set(priv_requires app_update aka_sd bootloader_support esp_app_format esp_driver_dma esp_hal_dma
+                  mbedtls)
 
 if(NOT recovery)
     if(CONFIG_AKA_OTA)
@@ -40,6 +38,10 @@ if(CONFIG_AKA_OTA)
             message(FATAL_ERROR "No ${public_key} and tools/make_test_key.sh failed.")
         endif()
     endif()
+
+    # The DMA reset that hashing needs (aka_ota_dma.c).
+    target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=gdma_connect"
+                          "-u __wrap_gdma_connect")
 
     idf_build_get_property(python PYTHON)
     set(header "${CMAKE_CURRENT_BINARY_DIR}/aka_ota_pubkey.h")
