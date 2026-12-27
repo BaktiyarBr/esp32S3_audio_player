@@ -23,7 +23,3 @@ test_bus_reset_or_pulled_cable_in_the_second_piece:PASS
 test_a_short_packet_in_the_second_piece_writes_nothing:PASS
 test_a_computer_that_stops_between_pieces_writes_nothing:PASS
 11 Tests 0 Failures 0 Ignored 
-/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a47354f10c34af02b/firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_writers.c:61:test_quiet_card_waits_the_quiet_time:PASS
-/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a47354f10c34af02b/firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_writers.c:62:test_writer_that_starts_late_is_waited_for:PASS
-/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a47354f10c34af02b/firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_writers.c:63:test_writer_that_never_ends_times_out:PASS
-3 Tests 0 Failures 0 Ignored 
