@@ -82,9 +82,11 @@ esp_err_t aka_mpd_open(void);
 bool aka_mpd_connected(void);
 
 // Asks for the page of `query`; `ticket` names the request. Only the last one
-// asked for is answered. ESP_ERR_INVALID_STATE: not in the mode.
+// asked for is answered. Switches to the mode if needed, and wakes a connection
+// that was let go for another source. ESP_ERR_NO_MEM, ESP_ERR_TIMEOUT: could
+// not ask.
 esp_err_t aka_mpd_browse(const aka_mpd_query_t *query, uint32_t *ticket);
-// ESP_ERR_NOT_FINISHED: not there yet. ESP_ERR_NOT_FOUND: another request has
+// ESP_ERR_TIMEOUT: not there yet. ESP_ERR_NOT_FOUND: another request has
 // taken its place. ESP_FAIL: the server did not give it. ESP_OK: copied to
 // `page`.
 esp_err_t aka_mpd_page(uint32_t ticket, aka_mpd_page_t *page);

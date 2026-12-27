@@ -458,7 +458,7 @@ esp_err_t aka_mpd_page(uint32_t ticket, aka_mpd_page_t *page)
     if (page == NULL) {
         return ESP_ERR_INVALID_ARG;
     }
-    esp_err_t err = ESP_ERR_NOT_FINISHED;
+    esp_err_t err = ESP_ERR_TIMEOUT;
     lock();
     if (ticket != atomic_load(&latest_ticket)) {
         err = ESP_ERR_NOT_FOUND;

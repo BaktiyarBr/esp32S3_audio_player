@@ -100,7 +100,7 @@ static void take_answer(void)
     if (err == ESP_OK) {
         shown->state = SHOWN;
         build_rows();
-    } else if (err != ESP_ERR_NOT_FINISHED) {
+    } else if (err != ESP_ERR_TIMEOUT) {
         shown->state = FAILED;
     }
 }
