@@ -13,4 +13,4 @@ list(APPEND AKA_TEST_INCLUDES "${spoken_dir}/include" "${spoken_dir}/../aka_dsp"
      "${spoken_dir}/../aka_dsp/include" "${spoken_dir}/../aka_player/include"
      "${spoken_dir}/../aka_player")
 list(APPEND AKA_TEST_LIBS "-Wl,--wrap=aka_audio_open"
-     "-Wl,--wrap=aka_player_report_describe" "-Wl,--wrap=aka_session_cmd")
+     "-Wl,--wrap=aka_player_track_duration_ms" "-Wl,--wrap=aka_session_cmd")

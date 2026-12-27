@@ -22,12 +22,12 @@ idf_component_register(SRCS
 target_compile_options(${COMPONENT_LIB} PRIVATE -O2)
 
 # TEMPORARY (ticket 048): private headers of aka_dsp (the transform that the
-# speed stage chains in front of the stretcher) and of aka_player (the report of
-# the track that is heard). Added here because idf_component_register warns
+# speed stage chains in front of the stretcher) and of aka_player (the track
+# that is heard). Added here because idf_component_register warns
 # about another component's folder.
 target_include_directories(${COMPONENT_LIB} PRIVATE "${COMPONENT_DIR}/../aka_dsp"
                                                     "${COMPONENT_DIR}/../aka_player")
 
 # spk_hooks.c sees every track that starts to be heard, and every next/previous.
-target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=aka_player_report_describe"
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=aka_player_track_duration_ms"
                       "-Wl,--wrap=aka_session_cmd")

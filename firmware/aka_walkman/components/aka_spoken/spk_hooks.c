@@ -3,7 +3,7 @@
 
 #include <string.h>
 
-#include "aka_player_report.h" // TEMPORARY, see spk_hooks.h
+#include "aka_player_track.h" // TEMPORARY, see spk_hooks.h
 #include "aka_session.h"
 #include "aka_spoken.h"
 #include "esp_log.h"
@@ -22,24 +22,20 @@ static uint32_t now_ms(void)
 
 // ---------------- the player's track changes ----------------
 
-void __real_aka_player_report_describe(aka_session_info_t *info, const aka_queue_entry_t *entry,
-                                       const aka_session_info_t *given, const char *hint,
-                                       const aka_codec_info_t *codec);
-void __wrap_aka_player_report_describe(aka_session_info_t *info, const aka_queue_entry_t *entry,
-                                       const aka_session_info_t *given, const char *hint,
-                                       const aka_codec_info_t *codec);
+// The player asks for the length of the track that is heard, when it announces
+// it and often after that; the first time with a new number is the change.
+__typeof__(aka_player_track_duration_ms) __real_aka_player_track_duration_ms;
+__typeof__(aka_player_track_duration_ms) __wrap_aka_player_track_duration_ms;
 
 // Runs in the player task.
-void __wrap_aka_player_report_describe(aka_session_info_t *info, const aka_queue_entry_t *entry,
-                                       const aka_session_info_t *given, const char *hint,
-                                       const aka_codec_info_t *codec)
+uint32_t __wrap_aka_player_track_duration_ms(const aka_player_track_t *track)
 {
-    __real_aka_player_report_describe(info, entry, given, hint, codec);
-    if (given == NULL) {
-        spk_engine_told(entry->path, entry->start_ms, entry->end_ms);
-    } else {
-        spk_engine_told("", 0, 0); // a stream: no file
+    static uint32_t noted; // the player task's
+    if (track->serial != noted) {
+        noted = track->serial;
+        spk_engine_told(track->path); // "" for a stream: no file
     }
+    return __real_aka_player_track_duration_ms(track);
 }
 
 // ---------------- the keys ----------------

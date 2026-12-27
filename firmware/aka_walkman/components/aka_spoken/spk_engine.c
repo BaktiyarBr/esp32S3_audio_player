@@ -86,12 +86,10 @@ const char *spk_engine_root(void)
     return engine.root;
 }
 
-void spk_engine_told(const char *path, uint32_t start_ms, uint32_t end_ms)
+void spk_engine_told(const char *path)
 {
     spk_port_lock(SPK_LOCK_TOLD);
     snprintf(told.path, sizeof(told.path), "%s", path);
-    told.start_ms = start_ms;
-    told.end_ms = end_ms;
     told.serial++;
     told.at_ms = (uint32_t)(spk_port_now_us() / 1000);
     spk_port_unlock(SPK_LOCK_TOLD);
@@ -103,6 +101,19 @@ static told_t told_now(void)
     const told_t copy = told;
     spk_port_unlock(SPK_LOCK_TOLD);
     return copy;
+}
+
+// Where the entry that plays lies in its file: the part of a CUE sheet that the
+// queue holds, else all of it.
+static void find_entry(told_t *track)
+{
+    const int at = aka_queue_current();
+    aka_queue_entry_t entry;
+    if (at >= 0 && aka_queue_get((size_t)at, &entry) == ESP_OK
+        && strcmp(entry.path, track->path) == 0) {
+        track->start_ms = entry.start_ms;
+        track->end_ms = entry.end_ms;
+    }
 }
 
 // The local player's now-playing information, if it has a file loaded.
@@ -262,6 +273,7 @@ static void open_track(const told_t *next)
 {
     close_track();
     engine.track = *next;
+    find_entry(&engine.track);
     set_chapters(NULL, 0);
     const bool spoken = spk_path_spoken(engine.root, next->path);
     aka_session_info_t info;
@@ -270,7 +282,7 @@ static void open_track(const told_t *next)
         return;
     }
     engine.size = spoken ? size_of(next->path) : 0;
-    place(next, spoken, spoken ? left_at(next->path) : 0);
+    place(&engine.track, spoken, spoken ? left_at(next->path) : 0);
     engine.placed = false;
     engine.open = spoken && local(&info);
     aka_session_state_t state;

@@ -11,9 +11,9 @@
 // `root` is the card's mount point and must stay valid.
 void spk_engine_init(const char *root);
 const char *spk_engine_root(void);
-// Called in the player task for every track that starts to be heard. Does
-// nothing but note it.
-void spk_engine_told(const char *path, uint32_t start_ms, uint32_t end_ms);
+// Called in the player task for every track that starts to be heard, with the
+// path of its file, "" for a stream. Does nothing but note it.
+void spk_engine_told(const char *path);
 // Acts on what is new; call it a few times a second.
 void spk_engine_tick(uint32_t now_ms);
 // Saves the position now, for power-off.
