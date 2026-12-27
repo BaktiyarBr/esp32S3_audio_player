@@ -47,7 +47,7 @@ void aka_wifi_ip_text(uint32_t ip4, char *out, size_t size);
 
 #define AKA_WIFI_REASON_MAX 15
 #define AKA_WIFI_HOLDS_MAX 8
-#define AKA_WIFI_SEEN_MAX 24
+#define AKA_WIFI_SEEN_MAX 64 // the strongest; a weak one of ours must be in it
 #define AKA_WIFI_AP_SSID_BYTES 17 // "aka_walkman-XXXX"
 
 #define AKA_WIFI_RETRY_MS 30000

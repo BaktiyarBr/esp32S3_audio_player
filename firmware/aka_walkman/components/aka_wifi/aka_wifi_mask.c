@@ -19,20 +19,17 @@ static bool is_space(char c)
     return c == ' ' || c == '\t';
 }
 
-// Reads the word at `*at` as aka_console_split() would: quotes keep spaces and
-// are not part of it. `*at` is left behind the word.
+// The next word, its quotes dropped. It ends at a space even inside quotes: a
+// forgotten quote must not hide the command from the masking.
 static void read_word(const char *line, size_t *at, char *word, size_t size)
 {
     size_t length = 0;
-    bool quoted = false;
     size_t i = *at;
     while (is_space(line[i])) {
         i++;
     }
-    for (; line[i] != '\0' && (quoted || !is_space(line[i])); i++) {
-        if (line[i] == '"') {
-            quoted = !quoted;
-        } else if (length + 1 < size) {
+    for (; line[i] != '\0' && !is_space(line[i]); i++) {
+        if (line[i] != '"' && length + 1 < size) {
             word[length++] = line[i];
         }
     }
@@ -40,7 +37,21 @@ static void read_word(const char *line, size_t *at, char *word, size_t size)
     *at = i;
 }
 
-// Where the password of a `wifi add <ssid> ...` line starts, else NOWHERE.
+// The verbs that take no password. Any other one may be `add` mistyped.
+static bool harmless(const char *verb)
+{
+    static const char *const VERBS[] = {"list", "forget", "connect", "off", "status"};
+    for (size_t i = 0; i < sizeof(VERBS) / sizeof(VERBS[0]); i++) {
+        if (strcmp(verb, VERBS[i]) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Where the secret part of a `wifi add <ssid> ...` line starts, else NOWHERE. A
+// name in quotes is hidden too: where it ends is not known until the quote is
+// closed, and if it never is, the password would be read as part of the name.
 static int password_at(const char *line)
 {
     char word[8];
@@ -50,10 +61,17 @@ static int password_at(const char *line)
         return NOWHERE;
     }
     read_word(line, &at, word, sizeof(word));
-    if (strcmp(word, "add") != 0) {
+    if (word[0] == '\0' || harmless(word)) {
         return NOWHERE;
     }
-    read_word(line, &at, word, sizeof(word)); // the name
+    while (is_space(line[at])) {
+        at++;
+    }
+    for (; line[at] != '\0' && !is_space(line[at]); at++) {
+        if (line[at] == '"') {
+            return (int)at;
+        }
+    }
     if (!is_space(line[at])) {
         return NOWHERE;
     }

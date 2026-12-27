@@ -261,6 +261,15 @@ static void test_setup_leaves_the_network_it_was_on(void)
     TEST_ASSERT_TRUE(fake.ap);
 }
 
+static void test_wifi_off_during_setup_ends_the_setup_mode(void)
+{
+    fake_send(AKA_WIFI_MSG_SETUP_ON);
+    fake_send(AKA_WIFI_MSG_OFF);
+    TEST_ASSERT_FALSE(fake.ap);
+    TEST_ASSERT_FALSE(fake.radio);
+    TEST_ASSERT_EQUAL_INT(1, fake.leave_setup);
+}
+
 static void test_a_network_mode_with_nothing_saved_opens_the_portal(void)
 {
     fake_reason(AKA_WIFI_MSG_ACQUIRE, "radio");
@@ -312,6 +321,7 @@ int main(void)
     RUN_TEST(test_the_portals_choice_is_saved_once_joined_and_setup_ends);
     RUN_TEST(test_a_wrong_password_in_the_portal_keeps_it_open_and_saves_nothing);
     RUN_TEST(test_setup_leaves_the_network_it_was_on);
+    RUN_TEST(test_wifi_off_during_setup_ends_the_setup_mode);
     RUN_TEST(test_a_network_mode_with_nothing_saved_opens_the_portal);
     RUN_TEST(test_connect_with_nothing_saved_says_so);
     RUN_TEST(test_a_radio_that_does_not_start_is_tried_again_later);

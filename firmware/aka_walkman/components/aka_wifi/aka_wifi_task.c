@@ -27,7 +27,7 @@
 #define TASK_PRIORITY 3
 #define TASK_CORE 0
 // In PSRAM: flash writes leave the cache on (see the console's task).
-#define TASK_STACK_BYTES 6144
+#define TASK_STACK_BYTES 8192
 #define QUEUE_LENGTH 16
 #define SEND_WAIT_MS 50
 #define POST_WAIT_MS 20
@@ -225,6 +225,19 @@ AKA_MODE_STACK("setup", setup_start, setup_stop,
 
 // ---------------- what happens elsewhere (event loop task) ----------------
 
+// Whether a network is what that mode is for: only there may the portal open by
+// itself. A background job in the local or a USB mode opens nothing.
+static bool network_mode(const char *mode)
+{
+    static const char *const OTHERS[] = {AKA_MODE_LOCAL, "setup", "usb_dac", "usb_storage"};
+    for (size_t i = 0; i < sizeof(OTHERS) / sizeof(OTHERS[0]); i++) {
+        if (strcmp(mode, OTHERS[i]) == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static void on_mode(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     (void)arg;
@@ -233,7 +246,7 @@ static void on_mode(void *arg, esp_event_base_t base, int32_t id, void *data)
     const char *mode = ((const aka_event_mode_t *)data)->new_mode;
     const aka_wifi_msg_t msg = {
         .type = AKA_WIFI_MSG_MODE,
-        .flag = strcmp(mode, AKA_MODE_LOCAL) != 0 && strcmp(mode, "setup") != 0,
+        .flag = network_mode(mode),
     };
     if (aka_wifi_send(&msg) != ESP_OK) {
         ESP_LOGE(TAG, "mode change lost");

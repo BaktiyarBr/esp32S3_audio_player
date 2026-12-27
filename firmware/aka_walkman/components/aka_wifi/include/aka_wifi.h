@@ -7,7 +7,7 @@
 // and gives it back in stop_fn; a background job does the same around its work.
 // AKA_EVENT_WIFI_UP, AKA_EVENT_WIFI_DOWN and AKA_EVENT_TIME_SYNCED
 // (aka_events.h) tell what happens. All calls may come from any task and return
-// at once.
+// at once. A build without CONFIG_AKA_WIFI has none of this.
 #pragma once
 
 #include <stdbool.h>

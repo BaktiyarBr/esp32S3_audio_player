@@ -72,8 +72,9 @@ static void setup_leave(void)
     setup_shown = false;
 }
 
-// Back ends the setup mode, so that the password is never left unseen with the
-// access point up. Elsewhere it only leaves the screen.
+// Back closes the access point, so that it is never left up with its password
+// unseen: it ends the setup mode, or, where the portal opened by itself in a
+// network mode, switches Wi-Fi off.
 static bool setup_event(const aka_event_key_t *key)
 {
     if (key->key != AKA_KEY_MX4) {
@@ -83,10 +84,16 @@ static bool setup_event(const aka_event_key_t *key)
         mx4_held = key->action == AKA_KEY_LONG; // the button lock
         return false;
     }
-    if (mx4_held || strcmp(aka_mode_current(), "setup") != 0) {
+    if (mx4_held) {
         return false;
     }
-    const esp_err_t err = aka_mode_request(AKA_MODE_LOCAL);
+    esp_err_t err;
+    if (strcmp(aka_mode_current(), "setup") == 0) {
+        err = aka_mode_request(AKA_MODE_LOCAL);
+    } else {
+        const aka_wifi_msg_t msg = {.type = AKA_WIFI_MSG_OFF};
+        err = aka_wifi_send(&msg);
+    }
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "cancel setup rc=%s", esp_err_to_name(err));
     }

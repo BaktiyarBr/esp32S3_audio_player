@@ -115,7 +115,12 @@ static void masked(const char *line, const char *want)
 static void test_a_line_with_a_password_shows_stars(void)
 {
     masked("wifi add home secretpw", "wifi add home ***");
-    masked("  wifi  add \"my net\" \"two words\"", "  wifi  add \"my net\" ***");
+    masked("  wifi  add \"my net\" \"two words\"", "  wifi  add ***");
+    // A forgotten quote, or a mistyped verb, gives nothing away either.
+    masked("wifi add \"my net secretpw", "wifi add ***");
+    masked("wifi add my\"net secretpw", "wifi add my***");
+    masked("wifi \"add home secretpw", "wifi \"add home ***");
+    masked("wifi ad home secretpw", "wifi ad home ***");
     masked("\"wifi\" \"add\" home secretpw", "\"wifi\" \"add\" home ***");
     masked("wifi add home", "wifi add home");
     masked("wifi add home ", "wifi add home ");
@@ -157,6 +162,13 @@ static void test_erasing_keeps_the_stars_until_the_password_is_gone(void)
     TEST_ASSERT_EQUAL_STRING("\b \b", echoed);
 }
 
+static void test_a_forgotten_quote_echoes_no_password(void)
+{
+    type("wifi add \"my net secretpw");
+    TEST_ASSERT_EQUAL_STRING("wifi add ***", echoed);
+    TEST_ASSERT_EQUAL_STRING("wifi add ***", redrawn);
+}
+
 static void test_other_lines_are_echoed_as_typed(void)
 {
     type("wifi status");
@@ -181,6 +193,7 @@ int main(void)
     RUN_TEST(test_a_line_with_a_password_shows_stars);
     RUN_TEST(test_the_echo_never_holds_the_password);
     RUN_TEST(test_erasing_keeps_the_stars_until_the_password_is_gone);
+    RUN_TEST(test_a_forgotten_quote_echoes_no_password);
     RUN_TEST(test_other_lines_are_echoed_as_typed);
     RUN_TEST(test_writes_an_address);
     return UNITY_END();

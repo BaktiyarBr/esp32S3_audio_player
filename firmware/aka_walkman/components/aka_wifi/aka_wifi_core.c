@@ -224,6 +224,10 @@ static void apply(const aka_wifi_msg_t *msg)
     case AKA_WIFI_MSG_OFF:
         aka_wifi_core.manual = false;
         aka_wifi_core.off = true;
+        if (aka_wifi_core.setup) {
+            // Or the player would stay in a setup mode with no portal.
+            aka_wifi_port_leave_setup();
+        }
         break;
     case AKA_WIFI_MSG_ACQUIRE:
         hold(msg->text);
