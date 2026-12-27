@@ -1,0 +1,20 @@
+E-6, build and size part only (commit c82489c, round 3); 'mode list' BLOCKED: board not available
+$ sed -> $TMPDIR/sdkconfig.off; idf.py -B $TMPDIR/build-off -D SDKCONFIG=$TMPDIR/sdkconfig.off reconfigure && ninja -C $TMPDIR/build-off -j4
+exit 0
+off: # CONFIG_AKA_NET_LYRION is not set
+worktree sdkconfig: CONFIG_AKA_NET_LYRION=y (unchanged, sha256 checked)
+
+$ idf.py size   (flag on, build/)            exit 0
+│ Flash Code          │      1832606 │          │                │               │
+│ Flash Data          │       545500 │          │                │               │
+│ DIRAM               │       202067 │    59.13 │         139693 │        341760 │
+Total image size: 2515025 bytes (.bin may be padded larger)
+$ idf.py -B $TMPDIR/build-off -D SDKCONFIG=$TMPDIR/sdkconfig.off size   exit 0
+│ Flash Code          │      1811270 │          │                │               │
+│ Flash Data          │       543644 │          │                │               │
+│ DIRAM               │       201523 │    58.97 │         140237 │        341760 │
+Total image size: 2491737 bytes (.bin may be padded larger)
+
+aka_walkman.bin bytes: on=2515152 off=2491856
+Total image size is 23288 bytes smaller with the flag off.
+aka_lyrion lines in the .map: on=958 off=0; 'lyrion' strings in the .bin: on=10 off=0
