@@ -1,0 +1,15 @@
+R-2 | PASS | board-boot.log: boot ok, no panic
+E-8 | PASS | board-boot.log: state=off at boot, free/largest=['129471/55296']; the Wi-Fi row is in the lcd dump (look)
+X-echo | PASS | board-nonet.log: the echo of wifi add shows ***, the password nowhere
+X-nonet | FAIL | board-nonet.log: free/largest off, after search, off, off = ['129471/55296', '91323/31744', '124595/31744', '124595/31744']
+NFR-1-ap | PASS | board-setup.log: AP up 201 ms after the mode switch
+X-cycles | PASS | board-setup.log: free/largest start,(on,off)x3 = ['129407/55296', '76311/31744', '123295/31744', '76139/31744', '123163/31744', '76135/31744', '123163/31744']
+X-play-flac-off | PASS | board-play-flac-off.log: underruns=[0, 0, 0], free/largest idle, playing, after = ['129407/55296', '65171/31744', '129243/55296']
+X-play-dsd128-off | PASS | board-play-dsd128-off.log: underruns=[1, 1, 1], free/largest idle, playing, after = ['96451/31744', '72491/31744', '129371/32768']
+X-play-flac-ap | PASS | board-play-flac-ap.log: underruns=[0, 0, 0], free/largest idle, playing, after = ['43403/31744', '12207/8704', '123255/32768']
+X-play-dsd128-ap | PASS | board-play-dsd128-ap.log: underruns=[1, 10, 10, 10], free/largest idle, playing, after = ['43371/31744', '19383/16384', '123251/32768']
+X-play-flac-ap-ble | PASS | board-play-flac-ap-ble.log: underruns=[0], free/largest idle, playing, after = ['18351/17408', '51251/32768', '122755/32768']
+X-play-dsd128-ap-ble | PASS | board-play-dsd128-ap-ble.log: underruns=[0], free/largest idle, playing, after = ['18351/17408', '51251/32768', '122747/32768']
+X-ble | FAIL | board-ble.log: free/largest off, ble, ble+ap, ble+search, off = ['96475/31744', '71139/31744', '18351/17408', '31931/18432', '89847/18432']
+X-queue | PASS | board-restore.log: the queue has 0 entries, had 0
+X-restore | FAIL | board-restore.log: put back ['path', 'pos_ms', 'volume']; still different: ['path']; new keys: []

@@ -1,0 +1,17 @@
+R-2 | PASS | board-boot.log: boot ok, no panic
+E-8 | PASS | board-boot.log: state=off at boot, free/largest=['129407/55296']; the Wi-Fi row is in the lcd dump (look)
+X-echo | PASS | board-nonet.log: the echo of wifi add shows ***, the password nowhere
+X-nonet | PASS | board-nonet.log: free/largest off, after search, off, off = ['129407/55296', '91331/31744', '124607/31744', '124607/31744']
+X-play-flac-off | PASS | board-play-flac-off.log: played=True, underruns=[0, 0, 0], free/largest idle, playing, after = ['129407/55296', '65303/31744', '129375/55296']
+X-play-dsd128-off | PASS | board-play-dsd128-off.log: played=True, underruns=[0, 0], free/largest idle, playing, after = ['129399/55296', '72495/31744', '129371/55296']
+X-play-flac-ap | PASS | board-play-flac-ap.log: played=True, underruns=[0, 0, 0], free/largest idle, playing, after = ['76299/31744', '44975/31744', '123259/31744']
+X-play-dsd128-ap | PASS | board-play-dsd128-ap.log: played=True, underruns=[7, 48, 91, 134, 180, 223, 269, 311, 353, 393, 398, 420, 439, 454], free/largest idle, playing, after = ['76303/31744', '52163/31744', '123251/31744']
+X-play-flac-used | PASS | board-play-flac-used.log: played=True, underruns=[0, 0, 0], free/largest idle, playing, after = ['123283/31744', '91951/31744', '123259/31744']
+X-play-dsd128-used | PASS | board-play-dsd128-used.log: played=True, underruns=[4, 44, 89, 130, 176, 218, 262, 303, 347, 379, 387, 409, 432, 440], free/largest idle, playing, after = ['123283/31744', '90955/31744', '123255/31744']
+X-play-flac-ble | PASS | board-play-flac-ble.log: played=True, underruns=[0, 0, 0], free/largest idle, playing, after = ['104043/38912', '39947/31744', '128671/53248']
+X-play-dsd128-ble | PASS | board-play-dsd128-ble.log: played=True, underruns=[1, 8, 19, 30, 34, 35, 35], free/largest idle, playing, after = ['104047/38912', '47143/31744', '128671/55296']
+X-play-flac-ap-ble | PASS | board-play-flac-ap-ble.log: played=True, underruns=[0, 0, 0], free/largest idle, playing, after = ['51251/31744', '19927/16384', '122731/31744']
+X-play-dsd128-ap-ble | PASS | board-play-dsd128-ap-ble.log: played=True, underruns=[4, 48, 94, 139, 183, 226, 271, 313, 359, 394, 402, 420, 444, 459], free/largest idle, playing, after = ['51267/31744', '27135/25600', '122723/31744']
+X-ble | PASS | board-ble.log: free/largest off, ble, ble+ap, ble+search, off = ['129395/55296', '104043/38912', '51267/31744', '64887/31744', '122759/31744']
+X-queue | PASS | board-restore.log: the queue has 0 entries, had 0
+X-restore | PASS | board-restore.log: put back ['path', 'pos_ms', 'volume']; still different: []; new keys: ['ams', 'ntf_calls', 'ntf_mail', 'ntf_msgs', 'ntf_other', 'wifi_net0', 'wifi_net1', 'wifi_net2', 'wifi_net3', 'wifi_net4', 'wifi_net5', 'wifi_net6', 'wifi_net7', 'wifi_on']

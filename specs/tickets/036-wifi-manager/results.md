@@ -1,43 +1,77 @@
 # 036-wifi-manager results
 
-A-1 | PASS | specs/tickets/036-wifi-manager/evidence/A-1-build.log (clean build from defaults of 3311dea exit 0, no compiler warnings)
+A-1 | PASS | specs/tickets/036-wifi-manager/evidence/A-1-build.log (clean build from defaults of 59f4889 exit 0, no compiler warnings)
 A-2 | PASS | specs/tickets/036-wifi-manager/evidence/A-2-host-tests.log (144/144 host tests)
-E-1 | BLOCKED | waits for the board turn and a Wi-Fi network
+E-1 | BLOCKED | waits for the user with a phone
 E-2 | HUMAN | failover needs two networks, one of which is switched off
 E-3 | HUMAN | the setup portal needs a phone
-E-4 | BLOCKED | waits for the board turn and a Wi-Fi network
+E-4 | BLOCKED | waits for the user with a phone
 E-5 | PASS | specs/tickets/036-wifi-manager/evidence/E-5-E-9-wifi-tests.log (password shows as ***, ninth network replaces the longest unused, 64 characters rejected)
-E-6 | BLOCKED | waits for the board turn and a Wi-Fi network
-E-8 | BLOCKED | waits for the board turn
+E-6 | BLOCKED | waits for the user with a phone
+E-8 | PASS | specs/tickets/036-wifi-manager/evidence/board-boot-lcd1.png (the Wi-Fi row; state=off at boot in board-boot.log)
 E-9 | PASS | specs/tickets/036-wifi-manager/evidence/E-5-E-9-wifi-tests.log (the tests send the messages that aka_wifi_acquire/release post, not the two calls themselves)
-E-7 | BLOCKED | waits for the board turn and a Wi-Fi network
+E-7 | BLOCKED | waits for the user with a phone
 R-1 | PASS | specs/tickets/036-wifi-manager/evidence/A-2-host-tests.log (144/144; see the note below)
-R-2 | BLOCKED | waits for the board turn
+R-2 | PASS | specs/tickets/036-wifi-manager/evidence/board-boot.log (boot ok, no panic)
 
-Nothing has run on the board yet.
+R-1: two `aka_screen_library` tests fail when `TMPDIR` contains `..` (they use it
+for card paths, which may not contain it); with a plain path they pass.
 
-R-1: the command passes 144/144. Two `aka_screen_library` tests fail when
-`TMPDIR` contains `..` (they use it for card paths, which may not contain it);
-with a plain path they pass. `aka_tags.test_corrupt` ran into its 30 s limit
-once on a heavily loaded computer.
+E-5 and E-9 were checked by the tester at b78d18a. After that, main was merged up
+to 046 and two changes made (no light sleep while Wi-Fi is wanted; the reason
+reported for an absent network). A-1, A-2 and R-1 were run again.
 
-E-5 and E-9 were checked by the tester at b78d18a. After that, main was merged
-up to 046 (with 027 power saving and 051 headphone profiles) and the player no
-longer light-sleeps while Wi-Fi is wanted. A-1, A-2 and R-1 were run again.
+## Board turn (image 59f4889)
 
-## Internal RAM
+The verdicts are in `evidence/board-verdicts.txt`, all pass after one fix.
 
-Static (link map), against a build of main at fd7745e:
+- Found on the board and fixed: with a hidden network nearby, an absent saved
+  network was reported as `not connected` instead of `no saved network in reach`.
+- The access point is up 201 ms after the mode switch (NFR-1: 3 s).
+- Three setup on/off cycles leave the same free RAM (`board-setup.log`, measured
+  on the image before the fix, which does not touch that path).
+- The password of `wifi add` is echoed as `***`.
+- Settings, queue and volume were put back. The image stays on the board.
 
-| Build | Internal RAM used (DIRAM) |
-|---|---|
-| main | 182559 |
-| with Wi-Fi, switched off | 193267 (+10708) |
+The first run is kept as `evidence/run1-*`. Its boots resumed a paused track.
 
-With Wi-Fi on the use is not measured yet. The estimate is another 40 to 55 KB:
-the driver's receive and transmit buffers and its internal tasks. Its data, the
-lwIP buffers, mDNS, and the stacks of this component's tasks and of the portal
-are in PSRAM. The board turn measures it.
+## Internal RAM (bytes, free / largest free block)
+
+Static, against a build of main at fd7745e: 193267 used with Wi-Fi, 182559
+without (+10708).
+
+Boot with nothing to resume, underruns of one run in brackets:
+
+| State | Idle | Playing FLAC | Playing DSD128 |
+|---|---|---|---|
+| Wi-Fi never used | 129407 / 55296 | 65303 / 31744 (0) | 72495 / 31744 (0) |
+| Access point on | 76299 / 31744 | 44975 / 31744 (0) | 52163 / 31744 (454) |
+| Wi-Fi used, then off | 123283 / 31744 | 91951 / 31744 (0) | 90955 / 31744 (440) |
+| Bluetooth on, Wi-Fi never used | 104043 / 38912 | 39947 / 31744 (0) | 47143 / 31744 (35) |
+| Bluetooth and access point | 51251 / 31744 | 19927 / 16384 (0) | 27135 / 25600 (459) |
+
+Boot that resumed a paused track:
+
+| State | Idle | Playing FLAC | Playing DSD128 |
+|---|---|---|---|
+| Wi-Fi never used | 96451 / 31744 | not run | 72491 / 31744 (1) |
+| Access point on | 43403 / 31744 | 12207 / 8704 (0) | 19383 / 16384 (10) |
+| Bluetooth and access point | 18351 / 17408 | does not start | does not start |
+
+Looking for a network (station, none in reach): 91331 / 31744, with Bluetooth
+64887 / 31744. Connected to a network is not measured yet.
+
+## Open problems
+
+1. **Playback fails with Bluetooth and the access point on after a boot that
+   resumed a paused track**: `i2s ... allocate DMA buffer failed`,
+   `ESP_ERR_NO_MEM` (`run1-board-play-*-ap-ble.log`).
+2. **DSD128 underruns heavily once Wi-Fi has run**, also after it is off again,
+   until the next boot. The player reads the card through a 32768 byte internal
+   buffer (`components/aka_codec/aka_src_file.c`) and takes PSRAM without a word
+   when there is no such block. After Wi-Fi the largest block is 31744. The
+   player then takes about 32 KB less internal RAM, which fits this. The file is
+   another ticket's, so it is unchanged.
 
 ## Network checks without a password on the computer
 
