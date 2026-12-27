@@ -1,6 +1,6 @@
 # 030: BLE core, pairing manager and BLE DFU
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 NimBLE stack on demand, device name, bonding with a passkey shown on the LCD, a paired-devices list, auto-reconnect advertising, and a BLE firmware update service.
