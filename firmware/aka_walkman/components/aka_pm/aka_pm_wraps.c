@@ -6,6 +6,7 @@
 #include "../aka_console/aka_console_priv.h"
 #include "../aka_cs43131/aka_cs43131_port.h"
 #include "../aka_cs43131/aka_cs43131_priv.h"
+#include "../aka_input/aka_input_priv.h"
 #include "../aka_power/aka_power_priv.h"
 #include "aka_dsp.h"
 #include "aka_pm_board.h"
@@ -57,6 +58,30 @@ aka_pm_dac_snapshot_t aka_pm_port_dac_snapshot(void)
                                             .dop = cs43131_state.dop};
     aka_cs43131_port_unlock();
     return snapshot;
+}
+
+// ---------------- one reader of the key ladders at a time ----------------
+
+// The input task samples the ladders, and this component reads them between two
+// sleeps. The ADC driver refuses a second reader instead of making it wait, and
+// the input task can preempt a read before it has let go of the ADC.
+esp_err_t __real_aka_input_port_ladder_read(int ladder, int *permille);
+esp_err_t __wrap_aka_input_port_ladder_read(int ladder, int *permille);
+
+static StaticSemaphore_t ladder_storage;
+static SemaphoreHandle_t ladder_lock;
+
+__attribute__((constructor)) static void create_ladder_lock(void)
+{
+    ladder_lock = xSemaphoreCreateMutexStatic(&ladder_storage);
+}
+
+esp_err_t __wrap_aka_input_port_ladder_read(int ladder, int *permille)
+{
+    xSemaphoreTake(ladder_lock, portMAX_DELAY);
+    const esp_err_t err = __real_aka_input_port_ladder_read(ladder, permille);
+    xSemaphoreGive(ladder_lock);
+    return err;
 }
 
 // ---------------- the DAC comes back before it is used ----------------

@@ -13,8 +13,9 @@ idf_component_register(SRCS
 
 # aka_pm_wraps.c: the DAC comes back before it is used, the frequency is set
 # before the audio engine locks it, every volume goes through the battery limit,
-# every gauge reading is seen, the console holds off sleep, and the setting
-# bl_timeout also answers to backlight_timeout.
+# every gauge reading is seen, the console holds off sleep, the setting
+# bl_timeout also answers to backlight_timeout, and the key ladders have one
+# reader at a time.
 target_link_libraries(${COMPONENT_LIB} INTERFACE
     "-Wl,--wrap=aka_cs43131_mute"
     "-Wl,--wrap=aka_cs43131_set_volume_db"
@@ -25,4 +26,5 @@ target_link_libraries(${COMPONENT_LIB} INTERFACE
     "-Wl,--wrap=aka_settings_show"
     "-Wl,--wrap=aka_dsp_set_volume"
     "-Wl,--wrap=aka_player_set_volume_handler"
-    "-Wl,--wrap=aka_power_monitor_poll")
+    "-Wl,--wrap=aka_power_monitor_poll"
+    "-Wl,--wrap=aka_input_port_ladder_read")
