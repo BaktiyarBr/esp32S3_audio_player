@@ -15,6 +15,7 @@
 #include "aka_screen_extra.h"
 #include "aka_shutdown.h"
 #include "aka_ui.h"
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -46,6 +47,7 @@ static const char *TAG = "ota";
 typedef enum {
     REQUEST_BOOT,
     REQUEST_CONSOLE,
+    REQUEST_CONSOLE_FORCE, // any version
     REQUEST_MENU,
     REQUEST_CONFIRM,
     REQUEST_RECOVERY,
@@ -113,14 +115,14 @@ static void show_failure(aka_ota_from_t from, aka_ota_result_t result)
     }
 }
 
-static aka_ota_result_t update(aka_ota_from_t from)
+static aka_ota_result_t update(aka_ota_from_t from, bool check_version)
 {
     if (aka_ota_files_present(AKA_OTA_UPDATE_DIR) && !aka_ota_flash_on_trial()) {
         // Fades out. An error only says that nothing was playing.
         (void)aka_player_stop();
     }
     int shown = -1;
-    const aka_ota_result_t result = aka_ota_run(true, show_progress, &shown);
+    const aka_ota_result_t result = aka_ota_run(check_version, show_progress, &shown);
     atomic_store(&last_result, result);
     if (result != AKA_OTA_OK) {
         show_failure(from, result);
@@ -143,14 +145,21 @@ static void confirm(void)
 }
 
 // Looks for an update at start. Not right after a rollback: if the files of
-// the image that failed could not be renamed, it would be installed again.
+// the image that failed could not be renamed, it would be installed again. Not
+// over a development build either: its version cannot be compared, so a file
+// left on the card would replace what was just flashed.
 static aka_ota_result_t boot_check(void)
 {
     vTaskDelay(pdMS_TO_TICKS(BOOT_CHECK_DELAY_MS)); // behind the splash
     if (aka_ota_app_rolled_back() || !aka_ota_files_present(AKA_OTA_UPDATE_DIR)) {
         return AKA_OTA_NO_FILE;
     }
-    return update(AKA_OTA_FROM_BOOT);
+    const char *version = esp_app_get_description()->version;
+    if (!aka_ota_version_is_release(version)) {
+        ESP_LOGW(TAG, "development build %s: not installing at start, use `ota sd`", version);
+        return AKA_OTA_NO_FILE;
+    }
+    return update(AKA_OTA_FROM_BOOT, true);
 }
 
 // Here, so that otadata is never changed by two requests at once, and no
@@ -169,11 +178,12 @@ static void handle(request_t request)
         result = boot_check();
         break;
     case REQUEST_CONSOLE:
-        result = update(AKA_OTA_FROM_CONSOLE);
+    case REQUEST_CONSOLE_FORCE:
+        result = update(AKA_OTA_FROM_CONSOLE, request == REQUEST_CONSOLE);
         xSemaphoreGive(console_done);
         break;
     case REQUEST_MENU:
-        result = update(AKA_OTA_FROM_MENU);
+        result = update(AKA_OTA_FROM_MENU, true);
         break;
     case REQUEST_CONFIRM:
         confirm();
@@ -234,9 +244,9 @@ static esp_err_t run_for_console(request_t request)
     return err;
 }
 
-aka_ota_result_t aka_ota_app_install(void)
+aka_ota_result_t aka_ota_app_install(bool force)
 {
-    const esp_err_t err = run_for_console(REQUEST_CONSOLE);
+    const esp_err_t err = run_for_console(force ? REQUEST_CONSOLE_FORCE : REQUEST_CONSOLE);
     if (err != ESP_OK) {
         return err == ESP_ERR_NO_MEM ? AKA_OTA_NO_MEMORY : AKA_OTA_BUSY;
     }

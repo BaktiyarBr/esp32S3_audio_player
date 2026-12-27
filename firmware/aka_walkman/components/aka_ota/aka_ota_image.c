@@ -97,6 +97,12 @@ static version_t parse_version(const char *text)
     return version;
 }
 
+bool aka_ota_version_is_release(const char *text)
+{
+    // Exactly x.y or x.y.z: git adds "-3-g1234" or "-dirty" to anything else.
+    return parse_version(text).valid && strpbrk(text, "-+") == NULL;
+}
+
 bool aka_ota_version_newer(const char *candidate, const char *running)
 {
     const version_t next = parse_version(candidate);

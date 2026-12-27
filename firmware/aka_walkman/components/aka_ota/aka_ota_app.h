@@ -13,8 +13,8 @@ typedef enum {
 } aka_ota_from_t;
 
 // Installs in the update task and returns the result; after AKA_OTA_OK the
-// player restarts shortly. For the console task.
-aka_ota_result_t aka_ota_app_install(void);
+// player restarts shortly. `force` takes any version. For the console task.
+aka_ota_result_t aka_ota_app_install(bool force);
 // The same without waiting. For the menu.
 void aka_ota_app_start_from_menu(void);
 // Whether the update task is at work.

@@ -306,6 +306,18 @@ static void version_order(void)
     TEST_ASSERT_FALSE(aka_ota_version_newer("1.2.3.4", "0.0.1"));
 }
 
+static void only_a_plain_version_is_a_release(void)
+{
+    TEST_ASSERT_TRUE(aka_ota_version_is_release("0.0.1"));
+    TEST_ASSERT_TRUE(aka_ota_version_is_release("v1.2"));
+    TEST_ASSERT_FALSE(aka_ota_version_is_release("343c78f"));
+    TEST_ASSERT_FALSE(aka_ota_version_is_release("db3cdd5-dirty"));
+    TEST_ASSERT_FALSE(aka_ota_version_is_release("v1.0-3-gabc1234"));
+    TEST_ASSERT_FALSE(aka_ota_version_is_release("1.0.0-dirty"));
+    TEST_ASSERT_FALSE(aka_ota_version_is_release("1"));
+    TEST_ASSERT_FALSE(aka_ota_version_is_release(""));
+}
+
 static void card_removed_while_copying(void)
 {
     sign("0.0.2", "");
@@ -358,6 +370,7 @@ int main(void)
     RUN_TEST(board_mismatch);
     RUN_TEST(version_must_be_newer_unless_forced);
     RUN_TEST(version_order);
+    RUN_TEST(only_a_plain_version_is_a_release);
     RUN_TEST(card_removed_while_copying);
     RUN_TEST(nothing_boots_after_a_broken_write);
     RUN_TEST(no_file_and_wrong_size);

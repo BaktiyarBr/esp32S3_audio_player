@@ -88,7 +88,8 @@ Copy both files to the folder `update` on the card:
 
 Then do one of these:
 
-- switch the player on (it looks at every start),
+- switch the player on (it looks at every start; see below for development
+  builds),
 - choose `Update` in the main menu and push the knob,
 - type `ota sd` on the serial console.
 
@@ -116,8 +117,14 @@ The menu and the console show the same errors; the screen shows `E03 UPDATE
 FAILED`. At start-up an old file that is still on the card (`version not newer`)
 is only logged.
 
-To go back to an older version, flash it over serial or use the recovery app,
-which accepts any version.
+A **development build** (one built without `AKA_VERSION`, so that its version
+comes from git) installs nothing at start by itself: its version cannot be
+compared, and a file left on the card would replace what you just flashed.
+`Update` and `ota sd` work, and accept any version there.
+
+To install the same or an older version over a release, type `ota sd force` on
+the serial console (the signature and board are still checked), use the recovery
+app, which accepts any version, or flash over serial.
 
 ## Rollback
 

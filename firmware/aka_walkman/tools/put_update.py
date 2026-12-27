@@ -50,8 +50,13 @@ def ours(found: CardFile, name: str, state: dict) -> bool:
     """Whether the file on the card is one this tool sent, or the start of one."""
     if found.crc in state["sent"]:
         return True
-    pending = state["pending"].get(name)
-    return pending is not None and found.bytes < pending
+    return state["pending"].get(name, {}).get(str(found.bytes)) == found.crc
+
+
+def starts(data: bytes) -> dict[str, str]:
+    """CRC by length of every whole-piece start of `data`: what a send that the
+    board never finished can have left."""
+    return {str(end): f"{zlib.crc32(data[:end]):08x}" for end in range(0, len(data), PIECE)}
 
 
 def load_state(path: str) -> dict:
@@ -154,7 +159,7 @@ def put(console: Console, image_path: str, state_path: str) -> None:
     require_ours(found, state)
     for name, data in files.items():
         state = {"sent": sorted(set(state["sent"]) | {f"{zlib.crc32(data):08x}"}),
-                 "pending": {**state["pending"], name: len(data)}}
+                 "pending": {**state["pending"], name: starts(data)}}
         save_state(state_path, state)
         send_file(console, name, data, found.get(name))
         # Whole on the card: from here on only its CRC makes a file ours.

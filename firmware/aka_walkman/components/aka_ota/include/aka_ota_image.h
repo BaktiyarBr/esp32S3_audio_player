@@ -56,6 +56,10 @@ typedef struct {
 // is not ours.
 aka_ota_result_t aka_ota_sig_parse(const uint8_t *bytes, size_t len, aka_ota_sig_t *out);
 
+// Whether the version is a plain x.y or x.y.z, set for a release. A build whose
+// version comes from git is a development build.
+bool aka_ota_version_is_release(const char *text);
+
 // True if `candidate` is an x.y or x.y.z version above `running`. A running
 // version of another form (a development build) counts as older than any.
 bool aka_ota_version_newer(const char *candidate, const char *running);
