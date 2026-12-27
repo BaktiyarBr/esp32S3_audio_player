@@ -7,14 +7,24 @@
 #include "aka_shutdown.h"
 #include "driver/uart.h"
 #include "driver/uart_vfs.h"
+#include "esp_heap_caps.h"
 #include "esp_intr_alloc.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/idf_additions.h"
 #include "freertos/task.h"
 #include "sdkconfig.h"
 
 static const char *TAG = "console";
+
+// Commands write flash (`settings set`), and the task's stack is in PSRAM. That
+// is safe only while a flash write leaves the cache on, which it does when code
+// runs from PSRAM and nothing holds a flash mapping without
+// SPI_FLASH_MMAP_FLAG_BLOCKS_WRITE.
+#if !CONFIG_SPIRAM_XIP_FROM_PSRAM
+#error "the console stack in PSRAM needs CONFIG_SPIRAM_XIP_FROM_PSRAM"
+#endif
 
 // Keeps receiving while a command writes flash (sdkconfig.defaults).
 #if CONFIG_UART_ISR_IN_IRAM
@@ -119,9 +129,11 @@ static esp_err_t console_init(void)
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "restart handler rc=%s", esp_err_to_name(err));
     }
-    BaseType_t created = xTaskCreatePinnedToCore(
+    // No command may call esp_light_sleep_start() on this stack.
+    BaseType_t created = xTaskCreatePinnedToCoreWithCaps(
         console_task, "console", AKA_CONSOLE_TASK_STACK_BYTES, NULL,
-        AKA_CONSOLE_TASK_PRIORITY, NULL, AKA_CONSOLE_TASK_CORE);
+        AKA_CONSOLE_TASK_PRIORITY, NULL, AKA_CONSOLE_TASK_CORE,
+        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }
 
