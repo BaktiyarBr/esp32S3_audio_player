@@ -12,7 +12,8 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 
-#define CHUNK_BYTES (32 * 1024)
+// One per open file, two around a gapless join, in internal RAM.
+#define CHUNK_BYTES (16 * 1024)
 
 typedef struct {
     aka_src_t base;
