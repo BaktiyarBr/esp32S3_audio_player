@@ -56,6 +56,7 @@ the login, and a factory reset removes it as well.
   player's keys.
 - Title, artist, album and cover on the display.
 - A file that you start on the player takes over, and the app is told.
+  Pressing play in the app stops that file and takes the sound back.
 - Ogg Vorbis at up to 320 kbit/s.
 
 Not there: shuffle and repeat, gapless playback, offline listening, Spotify Free.

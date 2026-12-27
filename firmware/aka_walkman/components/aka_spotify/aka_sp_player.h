@@ -21,7 +21,8 @@ bool aka_sp_player_current(uint32_t generation);
 // The port's functions of the same names.
 aka_sp_play_result_t aka_sp_player_play(void *ctx, const char *url,
                                         const uint8_t key[AKA_SP_KEY_BYTES],
-                                        const aka_session_info_t *info, uint32_t position_ms);
+                                        const aka_session_info_t *info, uint32_t position_ms,
+                                        aka_sp_may_start_fn may_start, void *arg);
 bool aka_sp_player_pause(void *ctx, bool pause);
 // Pause or resume from the calling task, without waiting for the session task.
 // false if the player does not have our track.

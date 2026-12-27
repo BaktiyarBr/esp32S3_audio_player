@@ -198,7 +198,8 @@ void aka_sp_player_stop(void *ctx)
 
 aka_sp_play_result_t aka_sp_player_play(void *ctx, const char *url,
                                         const uint8_t key[AKA_SP_KEY_BYTES],
-                                        const aka_session_info_t *info, uint32_t position_ms)
+                                        const aka_session_info_t *info, uint32_t position_ms,
+                                        aka_sp_may_start_fn may_start, void *arg)
 {
     aka_sp_player_stop(ctx);
     track_t *track = track_new(url, key);
@@ -211,6 +212,10 @@ aka_sp_play_result_t aka_sp_player_play(void *ctx, const char *url,
     if (ready != ESP_OK) {
         abandon(track);
         return ready == ESP_ERR_INVALID_RESPONSE ? AKA_SP_PLAY_REFUSED : AKA_SP_PLAY_FAILED;
+    }
+    if (!may_start(arg)) {
+        abandon(track);
+        return AKA_SP_PLAY_TAKEN;
     }
     track->generation = atomic_load(&generation);
     base_ms = 0;

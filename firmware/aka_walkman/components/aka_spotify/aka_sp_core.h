@@ -30,7 +30,12 @@ typedef enum {
     AKA_SP_PLAY_REFUSED, // the file does not decrypt: the key is of no use
     AKA_SP_PLAY_FAILED,
     AKA_SP_PLAY_BLOCKED, // Bluetooth is on: there is no memory for both
+    AKA_SP_PLAY_TAKEN,   // not started: the user has picked something else
 } aka_sp_play_result_t;
+
+// Asked by play() at the last moment before the player gets the track, however
+// long its start took. false: the player is not to be touched.
+typedef bool (*aka_sp_may_start_fn)(void *arg);
 
 typedef struct {
     void *ctx;
@@ -46,9 +51,12 @@ typedef struct {
     // Starts the file at `position_ms`.
     aka_sp_play_result_t (*play)(void *ctx, const char *url,
                                  const uint8_t key[AKA_SP_KEY_BYTES],
-                                 const aka_session_info_t *info, uint32_t position_ms);
-    // Pauses a file of the player's own, if it has one: the app wants the sound.
+                                 const aka_session_info_t *info, uint32_t position_ms,
+                                 aka_sp_may_start_fn may_start, void *arg);
+    // Stops a file of the player's own, if it has one: the app wants the sound.
     void (*hush)(void *ctx);
+    // Whether the player has a file of its own loaded, paused or not.
+    bool (*local_file)(void *ctx);
     bool (*pause)(void *ctx, bool pause);
     bool (*seek)(void *ctx, uint32_t ms);
     // Lets go of what play() started; its end is then not reported.

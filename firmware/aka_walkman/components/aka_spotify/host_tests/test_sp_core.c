@@ -39,6 +39,8 @@ static struct {
     int loudest;
     int limit; // of a low battery; 0: none
     unsigned hushes;
+    bool local;             // the player has a file of its own
+    bool pick_during_fetch; // the user picks one while a track is being started
 } fake;
 
 static aka_sp_core_t *core;
@@ -97,13 +99,21 @@ static bool port_https(void *ctx, const aka_sp_https_t *request, int *status, ui
 
 static aka_sp_play_result_t port_play(void *ctx, const char *url,
                                       const uint8_t key[AKA_SP_KEY_BYTES],
-                                      const aka_session_info_t *info, uint32_t position_ms)
+                                      const aka_session_info_t *info, uint32_t position_ms,
+                                      aka_sp_may_start_fn may_start, void *arg)
 {
     (void)ctx;
     (void)info;
     fake.plays++;
     TEST_ASSERT_EQUAL_STRING("https://cdn.test/file", url);
     TEST_ASSERT_EQUAL_UINT8(0x4b, key[0]);
+    if (fake.pick_during_fetch) {
+        fake.pick_during_fetch = false;
+        fake.local = true;
+    }
+    if (!may_start(arg)) {
+        return AKA_SP_PLAY_TAKEN;
+    }
     if (fake.play_result == AKA_SP_PLAY_OK) {
         fake.loaded = true;
         fake.paused = false;
@@ -113,7 +123,8 @@ static aka_sp_play_result_t port_play(void *ctx, const char *url,
     return fake.play_result;
 }
 
-static void port_hush(void *ctx) { (void)ctx; fake.hushes++; }
+static void port_hush(void *ctx) { (void)ctx; fake.hushes++; fake.local = false; }
+static bool port_local_file(void *ctx) { (void)ctx; return fake.local; }
 
 static bool port_pause(void *ctx, bool pause)
 {
@@ -189,7 +200,7 @@ static bool port_cover(void *ctx, const uint8_t *jpeg, size_t len,
 static const aka_sp_port_t PORT = {
     .now_ms = port_now, .unix_ms = port_unix, .connect = port_connect,
     .disconnect = port_disconnect, .https = port_https, .play = port_play,
-    .hush = port_hush, .pause = port_pause, .seek = port_seek, .stop = port_stop, .position_ms = port_position,
+    .hush = port_hush, .local_file = port_local_file, .pause = port_pause, .seek = port_seek, .stop = port_stop, .position_ms = port_position,
     .publish = port_publish, .toast = port_toast, .save = port_save, .app_key = port_app_key,
     .volume = port_volume, .set_volume = port_set_volume, .cover = port_cover,
 };
@@ -305,7 +316,7 @@ static void test_a_load_ends_in_sound(void)
     sp_server.product = "premium";
     log_in();
     load(3);
-    TEST_ASSERT_EQUAL(1, fake.hushes); // a file that played is paused
+    TEST_ASSERT_EQUAL(1, fake.hushes); // a file that played is stopped
     TEST_ASSERT_EQUAL(1, sp_server.meta_requests);
     TEST_ASSERT_EQUAL(1, sp_server.key_requests);
     TEST_ASSERT_EQUAL(1, fake.plays);
@@ -708,6 +719,63 @@ static void test_a_limit_that_comes_while_loud_is_not_the_users_level(void)
     TEST_ASSERT_EQUAL(30, aka_sp_core_user_volume(core));
 }
 
+// The pick is made while the address, the cover and the first piece are fetched,
+// when the session task hears of nothing.
+static void test_a_file_picked_while_a_track_starts_wins(void)
+{
+    log_in();
+    fake.pick_during_fetch = true;
+    load(3);
+    TEST_ASSERT_FALSE(fake.loaded);
+    TEST_ASSERT_TRUE(fake.local);
+    TEST_ASSERT_FALSE(fake.shown);
+    TEST_ASSERT_FALSE(sp_server.active);
+    // The app going on to the next track does not break into the user's file.
+    send(AKA_SP_FRAME_NEXT, 0, 0, 0, 0);
+    TEST_ASSERT_FALSE(fake.loaded);
+    TEST_ASSERT_TRUE(fake.local);
+}
+
+// A file took over, then Play in the app: that file stops and the track plays.
+static void test_play_in_the_app_takes_the_sound_back(void)
+{
+    log_in();
+    load(3);
+    fake.local = true; // picked while the track played
+    fake.loaded = false;
+    aka_sp_core_event(core, AKA_SP_EVENT_TAKEN, 0);
+    send(AKA_SP_FRAME_PLAY, 0, 0, 0, 0);
+    TEST_ASSERT_FALSE(fake.local);
+    TEST_ASSERT_TRUE(fake.loaded);
+}
+
+static void test_a_file_picked_while_the_track_is_loaded_again_wins(void)
+{
+    log_in();
+    load(3);
+    fake.local = true;
+    fake.loaded = false;
+    aka_sp_core_event(core, AKA_SP_EVENT_TAKEN, 0);
+    fake.pick_during_fetch = true; // another file, after Play in the app
+    send(AKA_SP_FRAME_PLAY, 0, 0, 0, 0);
+    TEST_ASSERT_TRUE(fake.local);
+    TEST_ASSERT_FALSE(fake.loaded);
+    TEST_ASSERT_FALSE(fake.shown);
+}
+
+// Also when the next track follows by itself.
+static void test_a_file_picked_at_the_end_of_a_track_wins(void)
+{
+    log_in();
+    load(3);
+    fake.loaded = false;
+    fake.local = true; // between the end and the next track's start
+    aka_sp_core_event(core, AKA_SP_EVENT_ENDED, 0);
+    run(8);
+    TEST_ASSERT_TRUE(fake.local);
+    TEST_ASSERT_FALSE(fake.loaded);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -731,6 +799,10 @@ int main(void)
     RUN_TEST(test_another_device_takes_over);
     RUN_TEST(test_a_ping_is_answered_and_a_lost_connection_is_made_again);
     RUN_TEST(test_forget_logs_out);
+    RUN_TEST(test_a_file_picked_while_a_track_starts_wins);
+    RUN_TEST(test_play_in_the_app_takes_the_sound_back);
+    RUN_TEST(test_a_file_picked_while_the_track_is_loaded_again_wins);
+    RUN_TEST(test_a_file_picked_at_the_end_of_a_track_wins);
     RUN_TEST(test_a_local_file_takes_a_paused_track_over);
     RUN_TEST(test_a_local_file_cancels_the_load_after_a_lost_connection);
     RUN_TEST(test_a_load_is_not_made_again_long_after);

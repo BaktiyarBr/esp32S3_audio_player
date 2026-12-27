@@ -305,6 +305,16 @@ static void fetch_cover(aka_sp_core_t *core)
     }
 }
 
+static void hand_over(aka_sp_core_t *core);
+
+// A file of the player's own that is there now was picked by the user after the
+// app's last command, which stopped what played before: the pick wins.
+static bool may_start(void *arg)
+{
+    const aka_sp_core_t *core = arg;
+    return !core->port.local_file(core->port.ctx);
+}
+
 // The key and the names are there: the address, the cover and then sound.
 static void begin(aka_sp_core_t *core)
 {
@@ -326,8 +336,13 @@ static void begin(aka_sp_core_t *core)
         return;
     }
     const aka_sp_play_result_t result =
-        core->port.play(core->port.ctx, core->url, core->key, &core->info, core->position_ms);
+        core->port.play(core->port.ctx, core->url, core->key, &core->info, core->position_ms,
+                        may_start, core);
     memset(core->url, 0, sizeof(core->url));
+    if (result == AKA_SP_PLAY_TAKEN) {
+        hand_over(core);
+        return;
+    }
     if (result == AKA_SP_PLAY_REFUSED) {
         refused(core, -1);
         return;
@@ -448,6 +463,9 @@ static bool paused_now(const aka_sp_core_t *core)
 
 static void set_paused(aka_sp_core_t *core, bool pause)
 {
+    if (!pause && !core->loaded) {
+        core->port.hush(core->port.ctx); // the user or the app wants this track now
+    }
     if (core->load != AKA_SP_LOAD_NONE || core->reload) {
         core->start_paused = pause;
         return;
@@ -538,8 +556,8 @@ static void load(aka_sp_core_t *core, const aka_sp_frame_t *frame)
 {
     become_active(core);
     drop(core);
-    // A file left playing would take the next pick without a sound of it: only a
-    // start from pause or stop is told.
+    // The app wants the sound here. What the user picks from now on is told apart
+    // by being there at all.
     core->port.hush(core->port.ctx);
     take_list(core, frame);
     if (core->tracks.count == 0) {

@@ -159,10 +159,11 @@ static bool port_https(void *ctx, const aka_sp_https_t *request, int *status, ui
 
 static aka_sp_play_result_t port_play(void *ctx, const char *url,
                                       const uint8_t key[AKA_SP_KEY_BYTES],
-                                      const aka_session_info_t *info, uint32_t position_ms)
+                                      const aka_session_info_t *info, uint32_t position_ms,
+                                      aka_sp_may_start_fn may_start, void *arg)
 {
     return bluetooth_on() ? AKA_SP_PLAY_BLOCKED
-                          : aka_sp_player_play(ctx, url, key, info, position_ms);
+                          : aka_sp_player_play(ctx, url, key, info, position_ms, may_start, arg);
 }
 
 static esp_err_t session_toggle(void *ctx)
@@ -282,11 +283,17 @@ static void port_hush(void *ctx)
 {
     (void)ctx;
     if (local_file()) {
-        const esp_err_t err = aka_player_pause();
+        const esp_err_t err = aka_player_stop();
         if (err != ESP_OK) {
-            ESP_LOGW(TAG, "pause rc=%s", esp_err_to_name(err));
+            ESP_LOGW(TAG, "stop rc=%s", esp_err_to_name(err));
         }
     }
+}
+
+static bool port_local_file(void *ctx)
+{
+    (void)ctx;
+    return local_file();
 }
 
 static const aka_sp_port_t PORT_FNS = {
@@ -297,6 +304,7 @@ static const aka_sp_port_t PORT_FNS = {
     .https = port_https,
     .play = port_play,
     .hush = port_hush,
+    .local_file = port_local_file,
     .pause = aka_sp_player_pause,
     .seek = aka_sp_player_seek,
     .stop = aka_sp_player_stop,
