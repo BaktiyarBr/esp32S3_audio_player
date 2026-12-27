@@ -250,8 +250,20 @@ static void test_a_direct_join_with_no_answer_is_followed_by_a_search(void)
     fake_after(AKA_WIFI_JOIN_TIMEOUT_MS);
     TEST_ASSERT_EQUAL_INT(2, fake.scans);
     fake_in_reach("home", "backup");
+    fake.seen[0].channel = 11; // where it just did not answer
     fake_scanned();
     TEST_ASSERT_EQUAL_STRING("backup", fake.ssid); // not the silent one again
+}
+
+// Another access point of the same name, stronger and on another channel.
+static void test_after_a_silence_another_channel_of_that_name_is_tried(void)
+{
+    join_home_and_come_back();
+    fake_after(AKA_WIFI_JOIN_TIMEOUT_MS);
+    fake_in_reach("home", NULL); // on channel 6, not 11
+    fake_scanned();
+    TEST_ASSERT_EQUAL_INT(3, fake.joins);
+    TEST_ASSERT_EQUAL_INT(6, fake.channel_asked);
 }
 
 static void test_a_password_refused_directly_is_not_tried_again_in_that_round(void)
@@ -455,6 +467,7 @@ int main(void)
     RUN_TEST(test_the_last_network_is_joined_again_without_a_search);
     RUN_TEST(test_a_direct_join_that_fails_is_followed_by_a_search);
     RUN_TEST(test_a_direct_join_with_no_answer_is_followed_by_a_search);
+    RUN_TEST(test_after_a_silence_another_channel_of_that_name_is_tried);
     RUN_TEST(test_a_password_refused_directly_is_not_tried_again_in_that_round);
     RUN_TEST(test_the_portals_join_is_tried_twice);
     RUN_TEST(test_a_join_that_does_not_answer_is_given_up);

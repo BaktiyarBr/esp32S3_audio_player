@@ -88,6 +88,7 @@ void aka_wifi_join_round(void)
     }
     const int channel = aka_wifi_store_channel(list[0].ssid);
     if (channel != 0) {
+        aka_wifi_core.direct_channel = channel;
         aka_wifi_core.direct = start_join(&list[0], channel);
         if (aka_wifi_core.direct) {
             return;
@@ -122,7 +123,8 @@ static const aka_wifi_seen_t *seen_as(const aka_wifi_seen_t *seen, int count, co
 
 static void add_to_order(const aka_wifi_network_t *network, int channel)
 {
-    if (strcmp(network->ssid, aka_wifi_core.skip) == 0) {
+    if (strcmp(network->ssid, aka_wifi_core.skip) == 0
+        && (aka_wifi_core.skip_channel == 0 || channel == aka_wifi_core.skip_channel)) {
         return; // it just refused, or did not answer
     }
     const int at = aka_wifi_core.order_count++;
@@ -328,8 +330,10 @@ void aka_wifi_join_down(int reason, bool refused)
     }
     if (aka_wifi_core.direct) { // whatever it was, the scan decides what now
         aka_wifi_core.direct = false;
-        // Refused, or given up after the full time: not again in this round.
+        // Refused, or given up after the full time: not again in this round. After
+        // a silence another access point of that name, on another channel, is.
         if (refused || reason == 0) {
+            aka_wifi_core.skip_channel = refused ? 0 : aka_wifi_core.direct_channel;
             aka_wifi_core.round_failure = failure;
             snprintf(aka_wifi_core.skip, sizeof(aka_wifi_core.skip), "%s",
                      aka_wifi_core.status.ssid);
