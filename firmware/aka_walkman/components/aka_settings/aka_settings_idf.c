@@ -215,8 +215,19 @@ static void load_language(void)
     }
 }
 
+// Every setting is read now, so that no screen reads storage while it draws.
+static void load_all(void)
+{
+    char value[8];
+    for (const char *key = aka_settings_next_key(NULL); key != NULL;
+         key = aka_settings_next_key(key)) {
+        (void)aka_settings_show(key, value, sizeof(value)); // only to load it
+    }
+}
+
 static esp_err_t apply_init(void)
 {
+    load_all();
     load_language();
     aka_settings_builtin_apply(); // a part that fails is logged and tried again
     return ESP_OK;

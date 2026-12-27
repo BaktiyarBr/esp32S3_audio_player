@@ -170,6 +170,7 @@ void aka_settings_builtin_apply(void)
     for (size_t i = 0; i < LIVE_COUNT; i++) {
         apply(i);
     }
+    ESP_LOGI(TAG, "restored volume=%d", aka_dsp_volume());
     aka_settings_port_unlock(AKA_SETTINGS_LOCK_CONTROL);
 }
 
