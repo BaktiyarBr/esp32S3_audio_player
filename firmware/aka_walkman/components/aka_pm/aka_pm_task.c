@@ -9,7 +9,6 @@
 #include "../aka_audio/aka_audio_port.h"
 #include "../aka_audio/aka_audio_priv.h"
 #include "../aka_ota/aka_ota_app.h"
-#include "../aka_wifi/aka_wifi_priv.h"
 #include "aka_audio.h"
 #include "aka_ble.h"
 #include "aka_dsp.h"
@@ -473,17 +472,6 @@ static bool may_sleep(void)
     return !held && !run.playing && !run.working && !aka_pm_controls_held();
 }
 
-// The Wi-Fi setup network is open: its name and password are on the display,
-// to be typed on a phone.
-static bool setup_network_open(void)
-{
-#if CONFIG_AKA_WIFI
-    return aka_wifi_core_status().ap;
-#else
-    return false;
-#endif
-}
-
 static aka_pm_view_t step_machine(uint32_t now)
 {
     const aka_pm_conditions_t conditions = {
@@ -491,7 +479,7 @@ static aka_pm_view_t step_machine(uint32_t now)
         .busy_ms = run.busy_ms,
         .backlight_timeout_s = (uint32_t)setting("bl_timeout", DEFAULT_BL_TIMEOUT_S),
         .may_sleep = may_sleep(),
-        .waiting_for_user = setup_network_open(),
+        .waiting_for_user = aka_pm_waiting_for_user(),
     };
     const aka_pm_view_t view = aka_pm_machine_step(run.machine, conditions);
     run.machine = view.machine;

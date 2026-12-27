@@ -6,6 +6,7 @@ idf_component_register(SRCS
         aka_pm_policy.c
         aka_pm_sleep.c
         aka_pm_task.c
+        aka_pm_waiting.c
         aka_pm_wraps.c
     PRIV_REQUIRES aka_audio aka_ble aka_console aka_core aka_cs43131 aka_dsp aka_input
         aka_lcd aka_ota aka_player aka_power aka_settings aka_ui aka_wifi

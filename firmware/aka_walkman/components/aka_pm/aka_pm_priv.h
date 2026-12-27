@@ -1,5 +1,5 @@
-// Internal pieces of aka_pm. aka_pm_policy.c, aka_pm_battery.c and aka_pm_dac.c
-// are plain C, tested on the host.
+// Internal pieces of aka_pm. aka_pm_policy.c, aka_pm_battery.c, aka_pm_dac.c
+// and aka_pm_waiting.c are plain C, tested on the host.
 #pragma once
 
 #include <stdbool.h>
@@ -67,6 +67,11 @@ aka_pm_view_t aka_pm_machine_step(aka_pm_machine_t machine, aka_pm_conditions_t 
 // counted. An input since then cancels it.
 aka_pm_machine_t aka_pm_machine_sleep(aka_pm_machine_t machine, uint32_t inputs);
 const char *aka_pm_state_name(aka_pm_state_t state);
+
+// ---------------- something to read (aka_pm_waiting.c) ----------------
+
+// The `waiting_for_user` of now.
+bool aka_pm_waiting_for_user(void);
 
 // ---------------- CPU frequency (aka_pm_policy.c) ----------------
 
