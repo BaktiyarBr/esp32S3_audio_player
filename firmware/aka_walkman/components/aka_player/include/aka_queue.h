@@ -8,7 +8,7 @@
 
 #include "esp_err.h"
 
-#define AKA_QUEUE_PATH_MAX 256 // with the terminator
+#define AKA_QUEUE_PATH_MAX 512 // with the terminator; as long as the library indexes
 #define AKA_QUEUE_MAX 5000
 
 typedef struct {

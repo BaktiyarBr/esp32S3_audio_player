@@ -1,6 +1,6 @@
 # 025: Settings menu, persistence and resume
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 A settings store in NVS, the Settings menu screen, resume of the last track and position after power-off, and factory reset.
