@@ -1,7 +1,10 @@
-round 4, head a7b55d7
-idf.py build (firmware/aka_walkman, flag off): exit 0; incremental, log .job/tmp/r4-idf-off.log
-flag-on: ninja -C .job/build-on -j4 exit 0; incremental, log .job/tmp/r4-ninja-on.log
-compiler warning lines in either log: 0 (CMake configure warnings from ESP-IDF component validation only)
-all 22 aka_spotify objects recompiled to /dev/null from .job/build-on/compile_commands.json: 0 warnings, 0 errors
-no clean full build this round (last one: round 3, head 60caf14)
-image flag off: 2777776 bytes; flag on: 2818544 bytes
+tester run, head 92f59f8
+idf.py build (firmware/aka_walkman, flag off): exit 0 (incremental)
+flag-on: ninja -C .job/build-on -j4: exit 0 (incremental)
+compiler warning lines in either log: 0
+  (the only "warning" lines are the OTA test-key echo and check_sizes on the 1M recovery partition)
+all main/ and components/aka_* units recompiled to /dev/null from compile_commands.json:
+  flag off: 513 units, 0 with warnings or errors
+  flag on:  535 units (22 aka_spotify), 0 with warnings or errors
+no clean full build in this run
+image flag off: 2777776 bytes; flag on: 2818992 bytes

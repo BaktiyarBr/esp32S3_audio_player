@@ -1,9 +1,10 @@
-round 4, head a7b55d7
+tester run, head 92f59f8
+idf.py build with defaults: exit 0
 $ grep -c SPOTIFY firmware/aka_walkman/sdkconfig
 1
 4514:# CONFIG_AKA_SPOTIFY is not set
 image size flag off: 2777776 bytes
-image size flag on:  2818544 bytes
+image size flag on:  2818992 bytes (+41216)
 aka_sp_/aka_spotify/cspot symbols in elf: off=0 on=119
 'spotify' strings in image: off=0 on=39
 aka_sp_*.obj in flag-off build.ninja: 0

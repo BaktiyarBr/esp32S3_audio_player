@@ -1,6 +1,5 @@
-round 4, head a7b55d7
-R-1 rerun of the eval.md host test command: exit 8; full log .job/tmp/r4-host-r1.log
-99% tests passed, 1 tests failed out of 175
-120 - aka_spoken.test_spoken (Timeout, 30.31 sec)
-Total Test time (real) = 120.64 sec (another build, ninja -C build -j4, was running on the machine)
-timed-out test rerun alone: ctest -R 'aka_spoken.test_spoken$' exit 0, Passed 7.18 sec; log .job/tmp/r4-host-r1-rerun.log
+tester run, head 92f59f8
+R-1 second run of the eval.md host test command: exit 0
+100% tests passed out of 175
+Total Test time (real) =  84.15 sec
+no timeouts, no reruns needed
