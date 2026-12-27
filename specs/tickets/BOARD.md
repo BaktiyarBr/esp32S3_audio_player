@@ -32,7 +32,7 @@
 | 030 | BLE core, pairing manager and BLE DFU | done | solo | waits for 025, 029: needs settings registry, OTA |
 | 031 | USB OTG wiring feasibility report | done | solo | waits for 001: needs the skeleton for its build and test checks |
 | 032 | USB mass storage of the SD card | ready | solo | waits for 018, 031, 035: needs library, USB verdict, mode manager |
-| 033 | USB audio device (DAC mode) for iPhone 15+ and computers | ready | solo | waits for 031, 035: needs USB verdict, mode manager |
+| 033 | USB audio device (DAC mode) for iPhone 15+ and computers | done | solo | waits for 031, 035: needs USB verdict, mode manager |
 | 035 | Runtime mode manager | done | solo | waits for 025, 026: needs settings registry, event, progress and error screens |
 | 036 | Wi-Fi manager, setup portal, mDNS and time | done | solo | waits for 035: needs mode manager |
 | 037 | Web UI, file upload, OTA over Wi-Fi and WebDAV share | ready | solo | waits for 029, 036: needs OTA, Wi-Fi |

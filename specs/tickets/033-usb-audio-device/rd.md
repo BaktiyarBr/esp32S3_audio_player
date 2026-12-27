@@ -1,6 +1,6 @@
 # 033: USB audio device (DAC mode) for iPhone 15+ and computers
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 The player appears as a USB Audio Class 2 sound card; audio sent by a computer or an iPhone 15 or later (USB-C) is played through the CS43131. This also serves as the line-in/DAC passthrough mode.
