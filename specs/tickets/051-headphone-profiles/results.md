@@ -42,4 +42,4 @@ The gate itself had no way round it. Read from the code, not reproduced:
 - As before the gate: a plug measured again after `dac off` or a fault keeps its volume if the impedance agrees, so headphones of the same impedance swapped while the DAC was off pass as the same.
 - Under a wake that was given up on, a profile change can remove preamp attenuation from running sound; it stays under the gate.
 - While the gate holds, `hp status` and the menu report the gain asked for, not the low gain on the chip.
-- host_tests/test_gate.c checks that nothing gets too loud, not that a measured plug gets its level back.
+- An audio restart during playback now pauses it for a few seconds while the headphones are measured again.
