@@ -77,17 +77,20 @@ static bool volume_down(void)
     return err == ESP_OK;
 }
 
-// New headphones: the gain for them, with the volume at the safe level.
-static void apply_new(aka_cs43131_gain_t gain)
+// New headphones: the gain for them, with the volume at the safe level. Returns
+// the gain asked for, which stays low if the volume would not go down.
+static aka_cs43131_gain_t apply_new(aka_cs43131_gain_t gain)
 {
     aka_cs43131_gain_t now = AKA_CS43131_GAIN_LOW;
     const bool raise = !aka_hp_port_gain_now(&now) || gain > now;
     if (!raise) {
         set_gain(gain);
         (void)volume_down();
-        return;
+        return gain;
     }
-    set_gain(volume_down() ? gain : AKA_CS43131_GAIN_LOW);
+    const aka_cs43131_gain_t raised = volume_down() ? gain : AKA_CS43131_GAIN_LOW;
+    set_gain(raised);
+    return raised;
 }
 
 static void pause_if_playing(aka_hp_logic_t *hp)
@@ -143,18 +146,19 @@ static void accept(aka_hp_logic_t *hp, float ohm)
     float unused = 0.0f;
     // The same headphones measured again keep the volume they were set to.
     bool same = hp->recheck && hp->measured && aka_hp_readings_agree(hp->ohm, ohm, &unused);
-    const aka_cs43131_gain_t before = same ? chosen_gain(hp) : AKA_CS43131_GAIN_LOW;
     hp->state = AKA_HP_IN;
     hp->measured = true;
     hp->ohm = ohm;
     hp->recheck = false;
     const bool readable = pick(hp);
     const aka_cs43131_gain_t gain = readable ? chosen_gain(hp) : AKA_CS43131_GAIN_LOW;
-    same = same && readable && gain <= before; // a higher gain is new again
+    // A gain above the one the volume was set for is new again.
+    same = same && readable && gain <= hp->given;
     if (same) {
         set_gain(gain);
+        hp->given = gain;
     } else {
-        apply_new(gain);
+        hp->given = apply_new(gain);
     }
     ESP_LOGI(TAG, "plugged ohm=%.1f gain=%s", (double)ohm, aka_hp_gain_name(gain));
     if (same) {
@@ -332,7 +336,8 @@ void aka_hp_logic_settings_changed(aka_hp_logic_t *hp)
         return;
     }
     if (!aka_hp_port_auto()) {
-        set_gain(aka_hp_port_manual_gain()); // the user named this gain
+        hp->given = aka_hp_port_manual_gain(); // the user named this gain
+        set_gain(hp->given);
         return;
     }
     const bool readable = pick(hp);
@@ -342,13 +347,14 @@ void aka_hp_logic_settings_changed(aka_hp_logic_t *hp)
     const bool raise = !aka_hp_port_gain_now(&now) || hp->auto_gain > now;
     if (!raise) {
         set_gain(hp->auto_gain);
+        hp->given = hp->auto_gain;
     }
     // A profile that goes takes its preamp with it: the volume comes down first.
     if (readable && (!aka_hp_port_profile_louder() || volume_down())) {
         aka_hp_port_profile_apply();
     }
     if (raise) {
-        apply_new(hp->auto_gain); // Auto picks it, so the volume goes down first
+        hp->given = apply_new(hp->auto_gain); // Auto picks it: volume down first
     }
     if (paused) {
         aka_hp_port_resume();
@@ -363,8 +369,9 @@ void aka_hp_logic_profile_gain(aka_hp_logic_t *hp, bool has_gain, aka_cs43131_ga
     hp->auto_gain = has_gain ? gain : aka_hp_gain_for_ohm(hp->ohm);
     aka_cs43131_gain_t now = AKA_CS43131_GAIN_LOW;
     if (!aka_hp_port_gain_now(&now) || hp->auto_gain > now) {
-        apply_new(hp->auto_gain);
+        hp->given = apply_new(hp->auto_gain);
     } else {
         set_gain(hp->auto_gain);
+        hp->given = hp->auto_gain;
     }
 }

@@ -469,6 +469,35 @@ static void test_dac_power_cycle_keeps_the_same_headphones(void)
     TEST_ASSERT_TRUE(fake.playing);
 }
 
+// Auto switched on while the same headphones are checked again: the volume was
+// set for the gain picked by hand, so a higher one brings it down.
+static void test_auto_on_during_a_recheck_lowers_the_volume(void)
+{
+    for (int by_command = 0; by_command < 2; by_command++) {
+        setUp();
+        fake.auto_gain = false;
+        fake.manual = AKA_CS43131_GAIN_LOW;
+        plug();
+        run(2000);
+        fake.volume = VOL_MINUS_10_DB;
+        fake.same_headphones = true;
+        if (by_command) { // switched on while `hp measure` runs
+            fake.auto_gain = true;
+            TEST_ASSERT_TRUE(aka_hp_logic_measure(&hp, fake.now));
+        } else { // switched on while the DAC is back and the plug settles
+            fake.dac_on = false;
+            run(1000);
+            fake.dac_on = true;
+            run(250);
+            fake.auto_gain = true;
+            aka_hp_logic_settings_changed(&hp);
+            run(3000);
+        }
+        TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+        TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+    }
+}
+
 static void test_auto_switched_on_lowers_the_volume_to_raise(void)
 {
     fake.auto_gain = false;
@@ -585,6 +614,7 @@ int main(void)
     RUN_TEST(test_a_gain_set_too_high_is_taken_back);
     RUN_TEST(test_dac_power_cycle_measures_again);
     RUN_TEST(test_dac_power_cycle_keeps_the_same_headphones);
+    RUN_TEST(test_auto_on_during_a_recheck_lowers_the_volume);
     RUN_TEST(test_auto_switched_on_lowers_the_volume_to_raise);
     RUN_TEST(test_auto_switched_on_while_playing_raises_last);
     RUN_TEST(test_auto_switched_on_lowers_the_volume_before_a_louder_profile);
