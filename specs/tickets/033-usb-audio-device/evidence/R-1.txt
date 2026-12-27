@@ -1,0 +1,6 @@
+R-1: same run as A-2 (host test command, exit=0)
+119/119 Test #119: check_pins.alias_pins ................   Passed    0.03 sec
+
+100% tests passed out of 119
+
+Total Test time (real) =  50.38 sec

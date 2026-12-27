@@ -1,0 +1,10 @@
+cmd: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
+TMPDIR=/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a208e810400ea63a4/.job/tmp
+exit=0
+1762:105/119 Test #105: aka_usb_audio.test_uac_desc ..........   Passed    0.00 sec
+1764:106/119 Test #106: aka_usb_audio.test_uac_stream ........   Passed    0.00 sec
+119/119 Test #119: check_pins.alias_pins ................   Passed    0.03 sec
+
+100% tests passed out of 119
+
+Total Test time (real) =  50.38 sec
