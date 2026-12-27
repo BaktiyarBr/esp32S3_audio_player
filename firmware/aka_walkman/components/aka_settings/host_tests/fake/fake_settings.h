@@ -15,6 +15,8 @@ typedef struct {
     esp_err_t open_error; // ESP_OK: works
     esp_err_t read_error;
     esp_err_t write_error;
+    const char *fail_key; // writes of this key fail, after `fail_after` of them
+    int fail_after;
     bool card_ready;
     char queue_dir[200];
     int events;                // AKA_EVENT_SETTING_CHANGED posted
@@ -61,7 +63,7 @@ typedef struct {
     bool silent;        // the sink is the one that drops everything
     bool heard;         // something played while it was not
     esp_err_t play_error;
-    char loaded[256];   // the path of the loaded track
+    char loaded[512];   // the path of the loaded track
     int seeks;
 } fake_play_t;
 

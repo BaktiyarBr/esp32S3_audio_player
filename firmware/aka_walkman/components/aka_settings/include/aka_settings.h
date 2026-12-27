@@ -20,7 +20,7 @@
 #include "aka_events.h"
 #include "esp_err.h"
 
-#define AKA_SETTING_STRING_MAX 255 // bytes, without the terminator
+#define AKA_SETTING_STRING_MAX 511 // bytes without the terminator: a path of a track
 #define AKA_SETTING_TEXT_MAX (AKA_SETTING_STRING_MAX + 1)
 
 // Write-only for the user: aka_settings_show() gives "***".

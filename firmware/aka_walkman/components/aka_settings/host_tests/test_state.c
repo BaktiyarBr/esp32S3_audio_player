@@ -269,6 +269,86 @@ static void test_an_empty_queue_at_boot_does_not_replace_the_saved_one(void)
     TEST_ASSERT_EQUAL(0, aka_queue_length());
 }
 
+// What the next boot would find: the path and the position that go together.
+static void assert_saved(const char *path, int32_t position)
+{
+    static char found[AKA_SETTING_TEXT_MAX];
+    aka_settings_store_reset(); // read from NVS again
+    TEST_ASSERT_EQUAL(ESP_OK, aka_settings_get_str("path", found, sizeof(found)));
+    TEST_ASSERT_EQUAL_STRING(path, found);
+    TEST_ASSERT_EQUAL(position, stored("pos_ms"));
+}
+
+static void long_path(char *out, size_t length)
+{
+    memset(out, 'x', length);
+    out[0] = '/';
+    out[length] = '\0';
+}
+
+static void test_the_longest_path_the_queue_takes_is_saved_whole(void)
+{
+    aka_queue_entry_t entry = {0};
+    long_path(entry.path, AKA_QUEUE_PATH_MAX - 1);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_queue_append(&entry));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_player_play_queue());
+    fake_play.session.position_ms = 7000;
+
+    aka_settings_state_save();
+
+    assert_saved(entry.path, 7000);
+}
+
+static void test_a_path_too_long_leaves_the_last_save_whole(void)
+{
+    TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));
+    fake_play.session.position_ms = 8000;
+    aka_settings_state_save();
+
+    static char too_long[AKA_QUEUE_PATH_MAX + 1];
+    long_path(too_long, AKA_QUEUE_PATH_MAX);
+    aka_settings_file_started(too_long);
+    fake_play.session.position_ms = 1000;
+    aka_settings_state_save();
+
+    assert_saved(files[0], 8000);
+}
+
+// Whichever write fails, what is left is the old pair or no path at all.
+static void test_a_failed_save_never_pairs_an_old_path_with_a_new_position(void)
+{
+    static const struct {
+        const char *key;
+        int after; // writes of it that still work
+    } faults[] = {{"path", 0}, {"path", 1}, {"cue", 0}, {"start_ms", 0},
+                  {"end_ms", 0}, {"track", 0}, {"pos_ms", 0}};
+    for (size_t i = 0; i < sizeof(faults) / sizeof(faults[0]); i++) {
+        TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));
+        fake_play.session.position_ms = 8000;
+        aka_settings_state_save();
+
+        TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[1]));
+        fake_play.session.position_ms = 1000;
+        fake_store.fail_key = faults[i].key;
+        fake_store.fail_after = faults[i].after;
+        aka_settings_state_save();
+        fake_store.fail_key = NULL;
+
+        // Only the very first write failing leaves the old pair.
+        if (i == 0) {
+            assert_saved(files[0], 8000);
+        } else {
+            static char found[AKA_SETTING_TEXT_MAX];
+            aka_settings_store_reset();
+            TEST_ASSERT_EQUAL(ESP_OK, aka_settings_get_str("path", found, sizeof(found)));
+            TEST_ASSERT_EQUAL_STRING_MESSAGE("", found, faults[i].key);
+        }
+
+        aka_settings_state_save(); // the next save puts it right
+        assert_saved(files[1], 1000);
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -285,5 +365,8 @@ int main(void)
     RUN_TEST(test_the_queue_file_keeps_cue_entries_and_at_most_200);
     RUN_TEST(test_a_damaged_queue_file_gives_the_lines_that_are_whole);
     RUN_TEST(test_an_empty_queue_at_boot_does_not_replace_the_saved_one);
+    RUN_TEST(test_the_longest_path_the_queue_takes_is_saved_whole);
+    RUN_TEST(test_a_path_too_long_leaves_the_last_save_whole);
+    RUN_TEST(test_a_failed_save_never_pairs_an_old_path_with_a_new_position);
     return UNITY_END();
 }

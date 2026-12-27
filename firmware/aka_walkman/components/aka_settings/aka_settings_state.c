@@ -13,7 +13,8 @@
 #define LOCAL_SOURCE "local"
 #define NO_TRACK (-2)
 
-AKA_SETTING(path, STRING, "", 0, AKA_SETTING_STRING_MAX, 0); // of the track
+_Static_assert(AKA_QUEUE_PATH_MAX - 1 <= AKA_SETTING_STRING_MAX, "a path does not fit");
+AKA_SETTING(path, STRING, "", 0, AKA_QUEUE_PATH_MAX - 1, 0); // of the track
 AKA_SETTING(track, INT, -1, -1, AKA_SETTINGS_QUEUE_SAVED_MAX - 1, 0); // in queue.txt
 AKA_SETTING(pos_ms, INT, 0, 0, INT32_MAX, 0);
 AKA_SETTING(cue, INT, 0, 0, UINT16_MAX, 0); // of a CUE entry: number, start, end
@@ -35,6 +36,7 @@ static char file_path[AKA_QUEUE_PATH_MAX];
 static struct {
     identity_t saved; // the track that was saved last,
     identity_t seen;  // and the one at the last tick
+    bool complete;    // NVS holds all of `saved`
     aka_session_state_t last_state;
     bool queue_seen;    // the queue had entries since boot
     bool queue_written; // and `queue_hash` is what the file holds
@@ -72,17 +74,19 @@ static int read_playing(void)
     return playing.path[0] != '\0' ? -1 : NO_TRACK;
 }
 
-static identity_t identity_of(const aka_queue_entry_t *entry)
+// An identity holds a whole path: filled and compared where it is, not on the
+// stack.
+static void keep_identity(identity_t *identity, const aka_queue_entry_t *entry)
 {
-    identity_t identity = {.cue_track = entry->cue_track, .start_ms = entry->start_ms};
-    memcpy(identity.path, entry->path, sizeof(identity.path));
-    return identity;
+    identity->cue_track = entry->cue_track;
+    identity->start_ms = entry->start_ms;
+    memcpy(identity->path, entry->path, sizeof(identity->path));
 }
 
-static bool same(const identity_t *a, const identity_t *b)
+static bool same(const identity_t *identity, const aka_queue_entry_t *entry)
 {
-    return a->cue_track == b->cue_track && a->start_ms == b->start_ms
-           && strncmp(a->path, b->path, sizeof(a->path)) == 0;
+    return identity->cue_track == entry->cue_track && identity->start_ms == entry->start_ms
+           && strncmp(identity->path, entry->path, sizeof(identity->path)) == 0;
 }
 
 // Writes queue.txt if what belongs in it has changed. An empty queue replaces
@@ -104,6 +108,34 @@ static void save_queue(void)
     state.queue_hash = hash;
 }
 
+// The path, the entry and the position go to NVS together or not at all: for
+// another track the path is emptied first and written last, so that a save that
+// stops half way leaves no path, and never one with a position that is not its
+// own. A failure is logged by the store; the next save tries again.
+static esp_err_t record_position(bool another, int index, uint32_t position)
+{
+    esp_err_t err = another ? aka_settings_record_str("path", "") : ESP_OK;
+    if (err == ESP_OK && another) {
+        err = aka_settings_record_int("cue", playing.cue_track);
+    }
+    if (err == ESP_OK && another) {
+        err = aka_settings_record_int("start_ms", (int32_t)playing.start_ms);
+    }
+    if (err == ESP_OK && another) {
+        err = aka_settings_record_int("end_ms", (int32_t)playing.end_ms);
+    }
+    if (err == ESP_OK) {
+        err = aka_settings_record_int("track", index);
+    }
+    if (err == ESP_OK) {
+        err = aka_settings_record_int("pos_ms", (int32_t)position);
+    }
+    if (err == ESP_OK && another) {
+        err = aka_settings_record_str("path", playing.path);
+    }
+    return err;
+}
+
 // The loaded track and the position in it. A stopped player, a source without a
 // file and another session leave what was saved before.
 static void save_position(void)
@@ -119,14 +151,9 @@ static void save_position(void)
     const int index = saved_in_queue ? current - (int)state.queue_first : -1;
     const uint32_t position =
         session.position_ms < INT32_MAX ? session.position_ms : (uint32_t)INT32_MAX;
-    state.saved = identity_of(&playing);
-    // A failure is logged by the store; the next save tries again.
-    (void)aka_settings_record_str("path", playing.path);
-    (void)aka_settings_record_int("cue", playing.cue_track);
-    (void)aka_settings_record_int("start_ms", (int32_t)playing.start_ms);
-    (void)aka_settings_record_int("end_ms", (int32_t)playing.end_ms);
-    (void)aka_settings_record_int("track", index);
-    (void)aka_settings_record_int("pos_ms", (int32_t)position);
+    const bool another = !state.complete || !same(&state.saved, &playing);
+    keep_identity(&state.saved, &playing);
+    state.complete = record_position(another, index, position) == ESP_OK;
 }
 
 // State lock held.
@@ -152,10 +179,9 @@ static bool new_track(void)
     if (read_playing() == NO_TRACK) {
         return false;
     }
-    const identity_t now = identity_of(&playing);
-    const bool stable = same(&now, &state.seen);
-    state.seen = now;
-    return stable && !same(&now, &state.saved);
+    const bool stable = same(&state.seen, &playing);
+    keep_identity(&state.seen, &playing);
+    return stable && !same(&state.saved, &playing);
 }
 
 void aka_settings_state_tick(uint32_t now_ms)
@@ -185,6 +211,7 @@ void aka_settings_state_allow(void)
 {
     aka_settings_port_lock(AKA_SETTINGS_LOCK_STATE);
     state.stopped = false;
+    state.complete = false; // the reset may have taken a part
     aka_settings_port_unlock(AKA_SETTINGS_LOCK_STATE);
 }
 

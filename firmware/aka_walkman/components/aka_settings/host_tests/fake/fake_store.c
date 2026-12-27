@@ -13,7 +13,7 @@ typedef struct {
     char key[16];
     bool is_str;
     int32_t number;
-    char text[256];
+    char text[512];
 } entry_t;
 
 fake_store_t fake_store;
@@ -123,20 +123,31 @@ esp_err_t aka_settings_port_read_str(const char *key, char *out, size_t size)
     return err;
 }
 
-esp_err_t aka_settings_port_write_int(const char *key, int32_t value)
+static esp_err_t write_result(const char *key)
 {
-    if (fake_store.write_error == ESP_OK) {
-        fake_nvs_put_int(key, value);
+    if (fake_store.fail_key != NULL && strcmp(key, fake_store.fail_key) == 0
+        && fake_store.fail_after-- <= 0) {
+        return ESP_FAIL;
     }
     return fake_store.write_error;
 }
 
+esp_err_t aka_settings_port_write_int(const char *key, int32_t value)
+{
+    const esp_err_t err = write_result(key);
+    if (err == ESP_OK) {
+        fake_nvs_put_int(key, value);
+    }
+    return err;
+}
+
 esp_err_t aka_settings_port_write_str(const char *key, const char *value)
 {
-    if (fake_store.write_error == ESP_OK) {
+    const esp_err_t err = write_result(key);
+    if (err == ESP_OK) {
         fake_nvs_put_str(key, value);
     }
-    return fake_store.write_error;
+    return err;
 }
 
 esp_err_t aka_settings_port_erase_all(void)
