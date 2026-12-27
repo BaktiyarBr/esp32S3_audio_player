@@ -332,6 +332,7 @@ static void usb_task(void *arg)
             ESP_LOGE(TAG, "tinyusb deinit failed");
         }
     }
+    ESP_LOGI(TAG, "msc task stack free=%u", (unsigned)uxTaskGetStackHighWaterMark(NULL));
     xSemaphoreGive(ended);
     vTaskDelete(NULL);
 }
