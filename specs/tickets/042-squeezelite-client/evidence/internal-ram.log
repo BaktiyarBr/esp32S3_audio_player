@@ -1,0 +1,16 @@
+streaming flac: internal free 41811, largest block 31744, psram free 8676432, tasks 31
+streaming flac: internal free 41787, largest block 31744, psram free 8672912, tasks 31
+streaming flac: internal free 41767, largest block 31744, psram free 8674924, tasks 31
+streaming flac: internal free 41887, largest block 31744, psram free 8680288, tasks 31
+streaming flac: internal free 41767, largest block 31744, psram free 8671180, tasks 31
+streaming flac: internal free 41887, largest block 31744, psram free 8680288, tasks 31
+idle in the mode: playlist over: internal free 73207, largest block 31744, psram free 8718748, tasks 31
+idle in the mode: playlist over: internal free 73207, largest block 31744, psram free 8718748, tasks 31
+streaming mp3: internal free 41923, largest block 31744, psram free 8690004, tasks 31
+streaming aac: internal free 41631, largest block 31744, psram free 8463724, tasks 32
+streaming ogg: internal free 41915, largest block 31744, psram free 8381076, tasks 31
+streaming opus: internal free 41923, largest block 31744, psram free 8471196, tasks 31
+streaming wav: internal free 41751, largest block 31744, psram free 8707316, tasks 31
+idle in the mode: stopped: internal free 73207, largest block 31744, psram free 8718748, tasks 31
+local mode, wifi off: internal free 114019, largest block 31744, psram free 9902384, tasks 26
+lowest sampled internal free: streaming 41631, idle in the mode 73207 (samples, not the heap's own low-water mark: no console command reads that)

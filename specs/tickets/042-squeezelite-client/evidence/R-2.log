@@ -1,0 +1,4 @@
+R-2: the ticket's image (c82489c) after a reset by hwlog.sh, from evidence/E-7.log
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (2194) aka_walkman: boot ok
+reset lines: 1 (the one hwlog.sh causes); panic lines: 0

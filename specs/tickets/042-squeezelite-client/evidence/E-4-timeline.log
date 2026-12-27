@@ -1,0 +1,30 @@
+    12.1 s board: lyrion: connected server=<ip>:3483
+   665.0 s board: lyrion: server lost
+   665.0 s computer: server stopped
+   681.4 s computer: server ready (flac)
+   685.4 s board: lyrion: connected server=<ip>:3483
+   712.3 s board: lyrion: unsupported codec
+   730.0 s board: lyrion: server lost
+   730.0 s computer: server stopped
+   733.6 s computer: server ready (mp3)
+   740.1 s board: lyrion: connected server=<ip>:3483
+   764.0 s board: lyrion: server lost
+   764.0 s computer: server stopped
+   768.2 s computer: server ready (aac)
+   774.3 s board: lyrion: connected server=<ip>:3483
+   798.0 s board: lyrion: server lost
+   798.0 s computer: server stopped
+   802.2 s computer: server ready (ogg)
+   808.3 s board: lyrion: connected server=<ip>:3483
+   832.0 s board: lyrion: server lost
+   832.0 s computer: server stopped
+   836.0 s computer: server ready (opus)
+   842.3 s board: lyrion: connected server=<ip>:3483
+   866.0 s board: lyrion: server lost
+   866.0 s computer: server stopped
+   869.2 s computer: server ready (wav)
+   876.3 s board: lyrion: connected server=<ip>:3483
+   900.0 s board: lyrion: server lost
+   900.0 s computer: server stopped
+   903.4 s computer: server ready (flac)
+   910.3 s board: lyrion: connected server=<ip>:3483
