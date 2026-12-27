@@ -3,8 +3,8 @@
 A-1 | PASS | specs/tickets/051-headphone-profiles/evidence/A-1.log
 A-2 | PASS | specs/tickets/051-headphone-profiles/evidence/A-2.log
 E-1 | PASS | specs/tickets/051-headphone-profiles/evidence/E-1.log
-E-2 | BLOCKED | waiting for board turn
-E-3 | BLOCKED | waiting for board turn
+E-2 | HUMAN | left to the user: measurement with low-impedance earphones and 250 ohm headphones on the board
+E-3 | HUMAN | left to the user: unplug and plug while music plays
 E-4 | PASS | specs/tickets/051-headphone-profiles/evidence/E-4.log
 E-5 | BLOCKED | waiting for board turn
 E-6 | PASS | specs/tickets/051-headphone-profiles/evidence/E-6.log
