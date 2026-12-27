@@ -1,6 +1,6 @@
 # 041: Internet radio and HTTP stream player
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 A network stream player for HTTP/ICY radio (MP3, AAC, Ogg Vorbis/Opus), a station list on the SD card, ICY metadata, buffering and automatic reconnect. Other network clients reuse the same stream player.

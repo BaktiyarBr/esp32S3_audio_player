@@ -39,7 +39,7 @@
 | 038 | AirPlay receiver (iPhone audio sink over Wi-Fi) | ready | solo | waits for 023, 036: needs now-playing screen, Wi-Fi |
 | 039 | Multi-room playback (AirPlay 2 groups with PTP timing) | ready | solo | waits for 038: needs AirPlay |
 | 040 | DLNA/UPnP media renderer | ready | solo | waits for 041: needs HTTP source |
-| 041 | Internet radio and HTTP stream player | ready | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
+| 041 | Internet radio and HTTP stream player | done | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
 | 042 | Squeezelite / Lyrion Music Server client | ready | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
 | 043 | Snapcast client | ready | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
 | 044 | MPD client mode | ready | solo | waits for 023, 041: needs now-playing screen, HTTP source |
