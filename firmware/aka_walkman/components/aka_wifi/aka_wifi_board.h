@@ -1,0 +1,13 @@
+// What the board's own files of aka_wifi share. Nothing here is built on the
+// host.
+#pragma once
+
+#include "esp_err.h"
+#include "esp_netif.h"
+
+// Takes over the results of a finished scan (aka_wifi_driver.c).
+void aka_wifi_driver_collect(void);
+
+// The portal of the access point: web page and name server (aka_wifi_portal_server.c).
+esp_err_t aka_wifi_portal_start(esp_netif_t *ap);
+void aka_wifi_portal_stop(void);
