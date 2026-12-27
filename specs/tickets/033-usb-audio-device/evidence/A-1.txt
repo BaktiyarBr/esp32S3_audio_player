@@ -3,4 +3,4 @@ cmd: cd firmware/aka_walkman && idf.py reconfigure && idf.py build
 exit: 0
 compiler warnings (grep 'warning:' in the build log): 0
 Project build complete. To flash, run:
-A clean build of every source (the narrow board image, same commit) is checked with the images.
+Clean build of every source, same code (cb0c2cb), USB audio with narrow formats: exit 0, 0 compiler warnings.
