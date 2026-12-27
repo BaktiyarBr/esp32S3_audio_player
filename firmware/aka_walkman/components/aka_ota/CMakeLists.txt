@@ -7,7 +7,10 @@ if(CONFIG_AKA_OTA)
     set(srcs aka_ota_files.c aka_ota_flash.c aka_ota_image.c aka_ota_run.c
              aka_ota_slots.c aka_ota_target.c)
 endif()
-set(priv_requires app_update aka_sd bootloader_support esp_app_format mbedtls)
+if(CONFIG_AKA_OTA_SERIAL_PUT)
+    list(APPEND srcs aka_ota_diag.c)
+endif()
+set(priv_requires app_update aka_sd bootloader_support esp_app_format esp_rom mbedtls)
 
 if(NOT recovery)
     if(CONFIG_AKA_OTA)

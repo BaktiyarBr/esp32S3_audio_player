@@ -2,6 +2,7 @@
 // ECDSA P-256 through PSA with the key compiled into the firmware.
 #include "aka_ota_flash.h"
 #include "aka_ota_pubkey.h" // generated from keys/update_pub.pem
+#include "aka_ota_verify.h"
 #include "esp_image_format.h"
 #include "esp_log.h"
 #include "psa/crypto.h"
@@ -38,6 +39,9 @@ static esp_err_t hash_start(void *ctx)
     (void)ctx;
     (void)psa_hash_abort(&hash); // left over from a pass that failed
     hash = psa_hash_operation_init();
+#if CONFIG_AKA_OTA_SERIAL_PUT
+    aka_ota_diag_hash_start();
+#endif
     esp_err_t err = from_psa(psa_crypto_init(), "crypto init");
     return err != ESP_OK ? err : from_psa(psa_hash_setup(&hash, PSA_ALG_SHA_256), "sha256");
 }
@@ -45,6 +49,9 @@ static esp_err_t hash_start(void *ctx)
 static esp_err_t hash_update(void *ctx, const void *data, size_t len)
 {
     (void)ctx;
+#if CONFIG_AKA_OTA_SERIAL_PUT
+    aka_ota_diag_hash_update(data, len);
+#endif
     return from_psa(psa_hash_update(&hash, data, len), "sha256");
 }
 
@@ -55,26 +62,32 @@ static esp_err_t hash_finish(void *ctx, uint8_t digest[AKA_OTA_DIGEST_BYTES])
     return from_psa(psa_hash_finish(&hash, digest, AKA_OTA_DIGEST_BYTES, &len), "sha256");
 }
 
-static esp_err_t verify(void *ctx, const uint8_t digest[AKA_OTA_DIGEST_BYTES],
-                        const uint8_t signature[AKA_OTA_RAW_SIG_BYTES])
+psa_status_t aka_ota_verify_digest(const uint8_t *point, size_t point_len,
+                                   const uint8_t digest[AKA_OTA_DIGEST_BYTES],
+                                   const uint8_t signature[AKA_OTA_RAW_SIG_BYTES])
 {
-    (void)ctx;
     psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
     psa_set_key_type(&attributes, PSA_KEY_TYPE_ECC_PUBLIC_KEY(PSA_ECC_FAMILY_SECP_R1));
     psa_set_key_bits(&attributes, KEY_BITS);
     psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_VERIFY_HASH);
     psa_set_key_algorithm(&attributes, PSA_ALG_ECDSA(PSA_ALG_SHA_256));
     psa_key_id_t key = PSA_KEY_ID_NULL;
-    esp_err_t err = from_psa(
-        psa_import_key(&attributes, AKA_OTA_PUBKEY, sizeof(AKA_OTA_PUBKEY), &key),
-        "public key");
-    if (err != ESP_OK) {
-        return err;
+    psa_status_t status = psa_import_key(&attributes, point, point_len, &key);
+    if (status != PSA_SUCCESS) {
+        return status;
     }
-    const psa_status_t status =
-        psa_verify_hash(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), digest, AKA_OTA_DIGEST_BYTES,
-                        signature, AKA_OTA_RAW_SIG_BYTES);
+    status = psa_verify_hash(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), digest, AKA_OTA_DIGEST_BYTES,
+                             signature, AKA_OTA_RAW_SIG_BYTES);
     (void)psa_destroy_key(key);
+    return status;
+}
+
+static esp_err_t verify(void *ctx, const uint8_t digest[AKA_OTA_DIGEST_BYTES],
+                        const uint8_t signature[AKA_OTA_RAW_SIG_BYTES])
+{
+    (void)ctx;
+    const psa_status_t status =
+        aka_ota_verify_digest(AKA_OTA_PUBKEY, sizeof(AKA_OTA_PUBKEY), digest, signature);
     if (status == PSA_SUCCESS) {
         return ESP_OK;
     }
@@ -83,6 +96,9 @@ static esp_err_t verify(void *ctx, const uint8_t digest[AKA_OTA_DIGEST_BYTES],
     ESP_LOGE(TAG, "verify psa=%d digest=%02x%02x%02x%02x%02x%02x%02x%02x", (int)status,
              digest[0], digest[1], digest[2], digest[3], digest[4], digest[5], digest[6],
              digest[7]);
+#if CONFIG_AKA_OTA_SERIAL_PUT
+    aka_ota_diag_refused(AKA_OTA_PUBKEY, sizeof(AKA_OTA_PUBKEY), digest, signature);
+#endif
     return ESP_ERR_INVALID_CRC;
 }
 
