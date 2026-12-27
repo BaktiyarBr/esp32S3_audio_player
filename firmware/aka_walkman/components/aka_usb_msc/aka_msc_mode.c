@@ -36,9 +36,10 @@
 #define TOAST_NOT_EJECTED "Card not ejected"
 #define RETRY_MS 1000
 #define RETRY_PRIORITY 2
-// Longer than the 200 ms tick of aka_spoken, which saves a position after the
-// player has stopped.
-#define WRITERS_QUIET_MS 500
+// Well over the 200 ms tick of aka_spoken, which saves a position after the
+// player has stopped, and over the time it takes to read one folder of a scan
+// that delays that tick.
+#define WRITERS_QUIET_MS 1000
 #define WRITERS_TIMEOUT_MS 5000
 
 static atomic_bool rescan_wanted;
@@ -139,24 +140,24 @@ static const aka_msc_port_t PORT = {
 // against the task that tries a failed stop again.
 static StaticSemaphore_t turn_memory;
 static SemaphoreHandle_t turn;
-static unsigned sessions; // under `turn`: counts the starts
-static atomic_bool retrying;
+static bool stop_owed; // under `turn`: a stop timed out, no start has worked since
+static bool retrying;  // under `turn`: retry_task is there
 
 // A USB task that did not end in time ends later, but the mode manager is in
 // "local" by then and will not call stop again: without this the player would
 // stay without its card until a reboot.
 static void retry_task(void *arg)
 {
-    const unsigned stuck = (unsigned)(uintptr_t)arg;
+    (void)arg;
     bool done = false;
     while (!done) {
         vTaskDelay(pdMS_TO_TICKS(RETRY_MS));
         (void)xSemaphoreTake(turn, portMAX_DELAY);
-        // Another start has dealt with the old one itself.
-        done = sessions != stuck || aka_msc_session_stop(&PORT) == ESP_OK;
+        stop_owed = stop_owed && aka_msc_session_stop(&PORT) != ESP_OK;
+        done = !stop_owed;
+        retrying = !done;
         (void)xSemaphoreGive(turn);
     }
-    atomic_store(&retrying, false);
     vTaskDelete(NULL);
 }
 
@@ -166,8 +167,9 @@ static esp_err_t storage_start(void)
         turn = xSemaphoreCreateMutexStatic(&turn_memory);
     }
     (void)xSemaphoreTake(turn, portMAX_DELAY);
-    sessions++;
     const esp_err_t err = aka_msc_session_start(&PORT);
+    // A start that failed leaves what is stuck to the retry.
+    stop_owed = stop_owed && err != ESP_OK;
     (void)xSemaphoreGive(turn);
     return err;
 }
@@ -179,14 +181,15 @@ static esp_err_t storage_stop(void)
     }
     (void)xSemaphoreTake(turn, portMAX_DELAY);
     const esp_err_t err = aka_msc_session_stop(&PORT);
-    const unsigned now = sessions;
-    (void)xSemaphoreGive(turn);
-    if (err == ESP_ERR_TIMEOUT && !atomic_exchange(&retrying, true)
-        && xTaskCreate(retry_task, "usb_retry", AKA_MODE_STACK_BYTES, (void *)(uintptr_t)now,
-                       RETRY_PRIORITY, NULL) != pdPASS) {
-        atomic_store(&retrying, false);
-        ESP_LOGE(TAG, "no retry: enter USB storage again, or restart");
+    stop_owed = err == ESP_ERR_TIMEOUT;
+    if (stop_owed && !retrying) {
+        retrying = xTaskCreate(retry_task, "usb_retry", AKA_MODE_STACK_BYTES, NULL,
+                               RETRY_PRIORITY, NULL) == pdPASS;
+        if (!retrying) {
+            ESP_LOGE(TAG, "no retry: enter USB storage again, or restart");
+        }
     }
+    (void)xSemaphoreGive(turn);
     return err;
 }
 

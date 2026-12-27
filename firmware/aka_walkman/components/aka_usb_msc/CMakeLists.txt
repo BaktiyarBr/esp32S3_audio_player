@@ -29,6 +29,15 @@ if(CONFIG_AKA_USB_MSC)
     # aka_sd_port.h: the mount is wrapped (aka_msc_guard.c). Added here because
     # idf_component_register warns about another component's folder.
     target_include_directories(${COMPONENT_LIB} PRIVATE "${COMPONENT_DIR}/../aka_sd")
+    # The source picker offers a sound card only if there is one
+    # (aka_msc_screen.c).
+    target_include_directories(${COMPONENT_LIB} PRIVATE
+        "${COMPONENT_DIR}/../screens/aka_screen_extra"
+        "${COMPONENT_DIR}/../screens/aka_screen_extra/include")
+    if(NOT CONFIG_AKA_USB_AUDIO)
+        target_link_libraries(${COMPONENT_LIB} INTERFACE
+            "-Wl,--wrap=aka_extra_port_sources" "-u __wrap_aka_extra_port_sources")
+    endif()
     # The descriptor callbacks are wrapped so that another USB role can define
     # them too (aka_msc_usb.c).
     foreach(symbol aka_sd_mount aka_sd_is_mounted aka_sd_port_fs_mount

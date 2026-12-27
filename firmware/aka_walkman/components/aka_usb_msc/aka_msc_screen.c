@@ -2,6 +2,7 @@
 // that starts it. Every key is taken while the card is away: there is nothing
 // to browse or to play. The button of the source picker still works, which is
 // how one gets back without the computer.
+#include "aka_extra_priv.h"
 #include "aka_mode.h"
 #include "aka_msc_screen.h"
 #include "aka_msc_session.h"
@@ -9,6 +10,7 @@
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
 #include "esp_log.h"
+#include "sdkconfig.h"
 
 #define SCREEN "usb_storage"
 #define MODE_NAME "usb_storage"
@@ -92,6 +94,22 @@ static const aka_screen_ops_t SHARE_OPS = {.on_event = share_event, .draw = draw
 
 AKA_SCREEN(usbshare, SHARE_OPS);
 AKA_MENU_ITEM(MENU_TITLE, usbshare, MENU_ORDER);
+
+// ---------------- the source picker ----------------
+
+#if !CONFIG_AKA_USB_AUDIO
+// The picker's "USB" is the sound card (mode "usb_dac", ticket 033), and it is
+// switched on by CONFIG_AKA_USB_AVAILABLE, which is also this component's "the
+// wiring allows it". Without the sound card the entry stays greyed out, as it
+// was before (CMakeLists.txt wraps the call).
+unsigned __real_aka_extra_port_sources(void);
+unsigned __wrap_aka_extra_port_sources(void);
+
+unsigned __wrap_aka_extra_port_sources(void)
+{
+    return __real_aka_extra_port_sources() & ~(1u << AKA_EXTRA_SOURCE_USB);
+}
+#endif
 
 // ---------------- from other tasks ----------------
 
