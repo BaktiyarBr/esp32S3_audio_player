@@ -1,0 +1,108 @@
+   3.596 server ready port=3483 http=9000
+02:28:36 --- started format=flac
+  11.702 discovery from <ip>
+  11.914 discovery from <ip>
+  11.990 discovery from <ip>
+  12.121 discovery from <ip>
+  12.326 player connected from <ip>
+  12.326 player HELO again=False capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+  12.327 server volume=30
+  12.331 player name=aka_walkman
+  13.764 player STMt received=0 stream=0/1048576 output=0 elapsed_ms=0
+  15.327 server play track=1 format=flac
+  15.396 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  15.402 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  15.403 server streaming tone1.flac
+  15.420 player RESP bytes=45
+  15.602 player STMs received=103635 stream=91145/1048576 output=71264 elapsed_ms=21
+  15.627 player asked what is playing
+  16.407 player STMt received=653715 stream=571593/1048576 output=1842320 elapsed_ms=827
+  16.504 player b'DSCO' bytes=1
+  17.418 player STMt received=717312 stream=545078/1048576 output=4185264 elapsed_ms=1839
+  18.422 player STMt received=717312 stream=532790/1048576 output=4191616 elapsed_ms=2840
+  18.675 player STMt received=717312 stream=528694/1048576 output=4190904 elapsed_ms=3025
+  19.493 player STMt received=717312 stream=520502/1048576 output=4190200 elapsed_ms=3863
+  20.517 player STMt received=717312 stream=508214/1048576 output=4192320 elapsed_ms=4876
+  21.541 player STMt received=717312 stream=495926/1048576 output=4185264 elapsed_ms=5888
+  22.565 player STMt received=717312 stream=483638/1048576 output=4191616 elapsed_ms=6889
+  23.589 player STMt received=717312 stream=471350/1048576 output=4193728 elapsed_ms=7902
+  23.612 player STMt received=717312 stream=471350/1048576 output=4193728 elapsed_ms=8032
+  24.613 player STMt received=717312 stream=459062/1048576 output=4187024 elapsed_ms=8914
+  25.637 player STMt received=717312 stream=446774/1048576 output=4189144 elapsed_ms=9926
+  26.662 player STMt received=717312 stream=434486/1048576 output=4191616 elapsed_ms=10938
+  27.685 player STMt received=717312 stream=426294/1048576 output=4193728 elapsed_ms=11951
+  28.710 player STMt received=717312 stream=414006/1048576 output=4187024 elapsed_ms=12963
+  28.714 player STMt received=717312 stream=409910/1048576 output=4191616 elapsed_ms=13028
+  29.733 player STMt received=717312 stream=401718/1048576 output=4189144 elapsed_ms=13975
+  30.757 player STMt received=717312 stream=389430/1048576 output=4186320 elapsed_ms=14976
+  31.783 player STMt received=717312 stream=377142/1048576 output=4188440 elapsed_ms=15989
+  32.600 player STMt received=717312 stream=364854/1048576 output=4190904 elapsed_ms=17001
+  33.624 player STMt received=717312 stream=352566/1048576 output=4183848 elapsed_ms=18013
+  33.626 player STMt received=717312 stream=352566/1048576 output=4189144 elapsed_ms=18024
+  34.648 player STMt received=717312 stream=340278/1048576 output=4190200 elapsed_ms=19014
+  35.672 player STMt received=717312 stream=327990/1048576 output=4192320 elapsed_ms=20027
+  36.698 player STMt received=717312 stream=315702/1048576 output=4185264 elapsed_ms=21039
+  37.722 player STMt received=717312 stream=303414/1048576 output=4191616 elapsed_ms=22040
+  38.749 player STMt received=717312 stream=295222/1048576 output=4183144 elapsed_ms=23031
+  38.761 player STMt received=717312 stream=295222/1048576 output=4193728 elapsed_ms=23053
+  39.768 player STMt received=717312 stream=282934/1048576 output=4190904 elapsed_ms=24054
+  40.792 player STMt received=717312 stream=270646/1048576 output=4193024 elapsed_ms=25066
+  41.818 player STMt received=717312 stream=258358/1048576 output=4186320 elapsed_ms=26078
+  42.843 player STMt received=717312 stream=246070/1048576 output=4188440 elapsed_ms=27091
+  43.662 player STMt received=717312 stream=233782/1048576 output=4190200 elapsed_ms=28027
+  43.666 player STMt received=717312 stream=233782/1048576 output=4185264 elapsed_ms=28092
+  44.479 player disconnected
+  84.295 discovery from <ip>
+  84.302 discovery from <ip>
+  84.417 discovery from <ip>
+  84.417 discovery from <ip>
+  84.422 player connected from <ip>
+  84.435 player HELO again=False capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+  84.435 server volume=30
+  84.441 player name=aka_walkman
+  87.436 server play track=1 format=flac
+  87.487 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  87.493 server streaming tone1.flac
+  87.534 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  87.534 player RESP bytes=45
+  87.744 player STMs received=189811 stream=177321/1048576 output=38096 elapsed_ms=10
+  87.754 player asked what is playing
+  88.499 player STMt received=699571 stream=621545/1048576 output=1668032 elapsed_ms=772
+  88.538 player b'DSCO' bytes=1
+  88.605 player STMt received=717312 stream=631094/1048576 output=1955920 elapsed_ms=870
+  89.535 player STMt received=717312 stream=545078/1048576 output=4186320 elapsed_ms=1785
+  90.560 player STMt received=717312 stream=532790/1048576 output=4188440 elapsed_ms=2797
+  91.584 player STMt received=717312 stream=520502/1048576 output=4181736 elapsed_ms=3809
+  92.607 player STMt received=717312 stream=508214/1048576 output=4187736 elapsed_ms=4810
+  93.635 player STMt received=717312 stream=495926/1048576 output=4190200 elapsed_ms=5823
+  93.638 player STMt received=717312 stream=495926/1048576 output=4189144 elapsed_ms=5877
+  94.655 player STMt received=717312 stream=483638/1048576 output=4188440 elapsed_ms=6846
+  95.679 player STMt received=717312 stream=471350/1048576 output=4185264 elapsed_ms=7847
+  96.705 player STMt received=717312 stream=463158/1048576 output=4187736 elapsed_ms=8859
+  97.731 player STMt received=717312 stream=450870/1048576 output=4190200 elapsed_ms=9872
+  98.753 player STMt received=717312 stream=438582/1048576 output=4187024 elapsed_ms=10873
+  98.756 player STMt received=717312 stream=438582/1048576 output=4187024 elapsed_ms=10873
+  99.776 player STMt received=717312 stream=426294/1048576 output=4189144 elapsed_ms=11885
+ 100.800 player STMt received=717312 stream=414006/1048576 output=4191616 elapsed_ms=12897
+ 101.841 player STMt received=717312 stream=401718/1048576 output=4193728 elapsed_ms=13910
+ 102.849 player STMt received=717312 stream=389430/1048576 output=4190904 elapsed_ms=14911
+ 103.668 player STMt received=717312 stream=377142/1048576 output=4190200 elapsed_ms=15880
+ 103.672 player STMt received=717312 stream=377142/1048576 output=4193024 elapsed_ms=15923
+ 104.691 player STMt received=717312 stream=364854/1048576 output=4190200 elapsed_ms=16925
+ 105.717 player STMt received=717312 stream=352566/1048576 output=4192320 elapsed_ms=17937
+ 106.740 player STMt received=717312 stream=340278/1048576 output=4185264 elapsed_ms=18949
+ 107.763 player STMt received=717312 stream=327990/1048576 output=4187736 elapsed_ms=19961
+ 108.788 player STMt received=717312 stream=319798/1048576 output=4187736 elapsed_ms=20876
+ 108.792 player STMt received=717312 stream=319798/1048576 output=4193728 elapsed_ms=20963
+ 109.811 player STMt received=717312 stream=307510/1048576 output=4187024 elapsed_ms=21975
+ 110.836 player STMt received=717312 stream=295222/1048576 output=4193024 elapsed_ms=22976
+ 111.860 player STMt received=717312 stream=282934/1048576 output=4186320 elapsed_ms=23989
+ 112.883 player STMt received=717312 stream=270646/1048576 output=4188440 elapsed_ms=25001
+ 113.704 player STMt received=717312 stream=258358/1048576 output=4190904 elapsed_ms=25882
+ 113.735 player STMt received=717312 stream=258358/1048576 output=4185264 elapsed_ms=26002
+ 114.931 player STMt received=717312 stream=246070/1048576 output=4187736 elapsed_ms=27014
+ 115.955 player STMt received=717312 stream=233782/1048576 output=4190200 elapsed_ms=28027
+ 116.979 player STMt received=717312 stream=221494/1048576 output=4192320 elapsed_ms=29039
+ 117.798 player STMt received=717312 stream=209206/1048576 output=4189144 elapsed_ms=30040
+ 118.413 player disconnected
+02:31:12 --- stopped

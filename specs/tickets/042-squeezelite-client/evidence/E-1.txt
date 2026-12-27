@@ -1,0 +1,51 @@
+E-1 (commit c82489c, round 3)
+$ ctest --test-dir $TMPDIR/host-build -R "^aka_lyrion\." -V
+exit 0
+85: test_core.c:394:test_hello_goes_out_on_connecting:PASS
+85: test_core.c:395:test_a_stream_is_fetched_decoded_and_reported:PASS
+85: test_core.c:396:test_the_next_track_follows_without_cutting_this_one:PASS
+85: test_core.c:397:test_the_end_of_the_last_track_is_reported_once:PASS
+85: test_core.c:398:test_pause_unpause_and_stop:PASS
+85: test_core.c:399:test_a_status_request_is_answered_with_the_server_s_stamp:PASS
+85: test_core.c:400:test_a_synchronised_start_waits_for_the_unpause:PASS
+85: test_core.c:401:test_an_unknown_codec_is_said_and_shown:PASS
+85: test_core.c:402:test_the_volume_on_connecting_and_after:PASS
+85: test_core.c:403:test_keys_go_to_the_server_as_remote_keys:PASS
+85: test_core.c:404:test_a_timed_unpause_holds_the_output_until_then:PASS
+85: test_core.c:405:test_a_finished_playlist_is_not_paused_by_a_local_track:PASS
+85: test_core.c:406:test_a_local_track_during_a_timed_wait_pauses_the_server:PASS
+85: test_core.c:407:test_a_local_track_takes_over_and_a_lost_server_stops:PASS
+85: test_core.c:408:test_the_name_and_a_held_stream:PASS
+85: 15 Tests 0 Failures 0 Ignored 
+86: test_proto.c:261:test_stream_start_is_decoded:PASS
+86: test_proto.c:262:test_commands_are_decoded:PASS
+86: test_proto.c:263:test_short_and_unknown_frames_are_told_apart:PASS
+86: test_proto.c:264:test_hello_and_status_have_the_server_s_layout:PASS
+86: test_proto.c:265:test_the_gain_never_asks_for_more_than_the_server_did:PASS
+86: test_proto.c:266:test_a_server_cannot_raise_the_volume_on_connecting:PASS
+86: test_proto.c:267:test_a_raise_on_the_server_comes_step_by_step:PASS
+86: test_proto.c:268:test_a_lowering_never_ends_louder:PASS
+86: test_proto.c:269:test_keys_and_the_settings_menu_win:PASS
+86: test_proto.c:270:test_leaving_takes_back_what_the_server_raised:PASS
+86: test_proto.c:271:test_a_reconnection_keeps_the_user_s_volume:PASS
+86: test_proto.c:272:test_addresses:PASS
+86: test_proto.c:273:test_json_fields:PASS
+86: test_proto.c:274:test_radio_titles_are_taken_out_of_the_stream:PASS
+86: test_proto.c:275:test_the_ring_wraps:PASS
+86: 15 Tests 0 Failures 0 Ignored 
+87: test_session.c:296:test_a_pcm_chunk_becomes_frames:PASS
+87: test_session.c:297:test_flac_plays_bit_exact_and_without_a_gap:PASS
+87: test_session.c:298:test_wav_plays_bit_exact_and_without_a_gap:PASS
+87: test_session.c:299:test_raw_pcm_plays_bit_exact_and_without_a_gap:PASS
+87: test_session.c:300:test_mp3_keeps_its_length_across_the_join:PASS
+87: test_session.c:301:test_vorbis_plays:PASS
+87: test_session.c:302:test_opus_plays:PASS
+87: test_session.c:303:test_aac_plays:PASS
+87: test_session.c:304:test_pause_stop_and_play_again:PASS
+87: test_session.c:305:test_a_server_that_goes_away_is_noticed:PASS
+87: 10 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 3
+
+Note: tests/host/fixtures/lyrion/messages.h says the server messages are written from
+squeezelite's slimproto.h layout; no capture of a real server was available.

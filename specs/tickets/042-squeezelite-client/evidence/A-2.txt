@@ -1,0 +1,9 @@
+A-2 (commit c82489c, round 3), CMAKE_BUILD_PARALLEL_LEVEL=4 CTEST_PARALLEL_LEVEL=4
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
+exit 0
+100% tests passed out of 148
+Total Test time (real) =  32.77 sec
+host tests this ticket adds:
+144/148 Test  #85: aka_lyrion.test_core ..................   Passed    0.00 sec
+145/148 Test  #86: aka_lyrion.test_proto .................   Passed    0.00 sec
+147/148 Test  #87: aka_lyrion.test_session ...............   Passed   15.10 sec

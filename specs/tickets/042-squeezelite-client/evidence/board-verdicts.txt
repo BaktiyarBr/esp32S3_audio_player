@@ -1,0 +1,26 @@
+# What the board scripts printed, in order. results.md is what counts.
+# - All playback was against tools/fake_lms.py on the build computer, not Lyrion.
+# - E-5 line: "not returned" for "Wi-Fi already up" means nothing: going back to
+#   local mode also switches Wi-Fi off.
+# - The first restore line compared nothing (the script could not read the
+#   settings) and is removed; the last line is the real comparison, after `path`
+#   and `pos_ms`, which still named the played test file, were set back.
+E-6-board | PASS | evidence/E-6-mode-list.log: built without Lyrion, the mode is not listed
+E-7 | PASS | evidence/E-7.log
+boot | PASS | evidence/E-7.log: boot ok, no panic
+discovery | PASS | evidence/E-5.log, E-5-server.log: with no server set the player found this computer 2 times (2 greetings)
+E-5 | PASS | evidence/E-5.log: as written: internal/psram drop 78740/1222372, not returned 6348/208; Wi-Fi already up: drop 38452/1151044, not returned -33992/-71128
+internal-ram | PASS | evidence/internal-ram.log: 15 samples
+E-2 | PASS | evidence/E-2.log (fake server): stats lines 10, underruns 0, all [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+gapless-log | PASS | evidence/E-2-server.log: every next track asked for before the output ran dry
+volume | PASS | evidence/E-2.log: after connect, server up, server down, knob: [15, 29, 24, 24]
+keys | PASS | evidence/E-2-server.log: knob and push reach the server
+E-4-log | PASS | evidence/E-2.log: server lost, then 7 reconnections
+unsupported | PASS | evidence/E-2.log
+formats | PASS | evidence/E-2.log: 9 playing sessions
+local-takes-over | PASS | evidence/E-2.log: after a stop on the server a card file plays
+sound | PASS | evidence/E-2-meters.log: level on both channels in 8/8 playing readings, none in 2/2 silent controls, loudest spectrum band 4 (4 holds the 441 Hz tone)
+E-4-time | PASS | evidence/E-4-timeline.log: 7 stops; seconds to 'server lost' / to reconnect after the server is back: [(0.0, 4.0), (0.0, 6.5), (0.0, 6.1), (0.0, 6.1), (0.0, 6.3), (0.0, 7.1), (0.0, 6.9)]
+restore | FAIL | 40 settings compared, different: ['path', 'pos_ms']; queue 0, had 0; saved networks 1; volume 30; wifi off True
+restore | PASS | 40 settings compared, different: []; queue 0, had 0; saved networks 1; volume 30; wifi off True
+final (036 image back, read only) | PASS | fw 45d55b7-dirty boots, 40 settings as before the turn, queue 0, saved networks 1, volume 30, autooff 0, bluetooth 0, Wi-Fi off, mode local

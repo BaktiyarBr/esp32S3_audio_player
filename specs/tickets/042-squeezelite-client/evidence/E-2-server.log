@@ -1,0 +1,1153 @@
+  22.783 server ready port=3483 http=9000
+02:37:17 --- started format=flac
+  37.570 player connected from <ip>
+  37.570 player HELO again=False capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+  37.570 server volume=30
+  37.575 player name=aka_walkman
+  37.864 player STMt received=0 stream=0/1048576 output=0 elapsed_ms=0
+  40.571 server play track=1 format=flac
+  40.713 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  40.729 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  40.729 server streaming tone1.flac
+  40.746 player RESP bytes=45
+  40.901 player STMs received=120691 stream=107949/1048576 output=38096 elapsed_ms=10
+  40.913 player asked what is playing
+  41.721 player STMt received=696915 stream=614541/1048576 output=1805272 elapsed_ms=827
+  42.725 player STMt received=1221062 stream=1048576/1048576 output=4176088 elapsed_ms=1839
+  42.794 player STMt received=1221062 stream=1048576/1048576 output=4190200 elapsed_ms=1904
+  43.785 player STMt received=1233350 stream=1048576/1048576 output=4186320 elapsed_ms=2829
+  44.810 player STMt received=1245638 stream=1048576/1048576 output=4193728 elapsed_ms=3853
+  45.757 player STMt received=1257926 stream=1048576/1048576 output=4187024 elapsed_ms=4865
+  46.857 player STMt received=1270214 stream=1048576/1048576 output=4185264 elapsed_ms=5888
+  47.881 player STMt received=1282502 stream=1048576/1048576 output=4193024 elapsed_ms=6911
+  47.883 player STMt received=1282502 stream=1048576/1048576 output=4193024 elapsed_ms=6911
+  48.905 player STMt received=1294790 stream=1048576/1048576 output=4186320 elapsed_ms=7923
+  49.929 player STMt received=1307078 stream=1048576/1048576 output=4193728 elapsed_ms=8946
+  50.953 player STMt received=1319366 stream=1048576/1048576 output=4187024 elapsed_ms=9959
+  51.978 player STMt received=1331654 stream=1048576/1048576 output=4185264 elapsed_ms=10982
+  53.002 player STMt received=1339846 stream=1048576/1048576 output=4185264 elapsed_ms=11896
+  53.005 player STMt received=1343942 stream=1048576/1048576 output=4191616 elapsed_ms=11983
+  54.009 player STMt received=1356230 stream=1048576/1048576 output=4190200 elapsed_ms=13006
+  54.915 player STMt received=1364422 stream=1048576/1048576 output=4188440 elapsed_ms=14029
+  56.073 player STMt received=1376710 stream=1048576/1048576 output=4190904 elapsed_ms=15042
+  56.952 player STMt received=1388998 stream=1048576/1048576 output=4189144 elapsed_ms=16065
+  57.790 player STMt received=1401286 stream=1048576/1048576 output=4188440 elapsed_ms=16903
+  58.121 player STMt received=1401286 stream=1048576/1048576 output=4186320 elapsed_ms=17077
+  58.980 player STMt received=1413574 stream=1048576/1048576 output=4193728 elapsed_ms=18089
+  60.000 player STMt received=1425862 stream=1048576/1048576 output=4192320 elapsed_ms=19112
+  61.020 player STMt received=1438150 stream=1048576/1048576 output=4185264 elapsed_ms=20125
+  62.033 player STMt received=1450438 stream=1048576/1048576 output=4193024 elapsed_ms=21148
+  62.832 player STMt received=1458630 stream=1048576/1048576 output=4186320 elapsed_ms=21899
+  63.050 player STMt received=1462726 stream=1048576/1048576 output=4186320 elapsed_ms=22160
+  64.061 player STMt received=1475014 stream=1048576/1048576 output=4188440 elapsed_ms=23172
+  65.086 player STMt received=1487302 stream=1048576/1048576 output=4187024 elapsed_ms=24195
+02:37:59 --- command vol 38
+  65.446 server volume=38
+  66.110 player STMt received=1499590 stream=1048576/1048576 output=4189144 elapsed_ms=25208
+  67.133 player STMt received=1511878 stream=1048576/1048576 output=4191616 elapsed_ms=26220
+  67.956 player STMt received=1515974 stream=1048576/1048576 output=4189144 elapsed_ms=26906
+  68.156 player STMt received=1524166 stream=1048576/1048576 output=4188440 elapsed_ms=27221
+  69.129 player STMt received=1532358 stream=1048576/1048576 output=4187024 elapsed_ms=28244
+  70.147 player STMt received=1544646 stream=1048576/1048576 output=4189144 elapsed_ms=29257
+  71.228 player STMt received=1556934 stream=1048576/1048576 output=4187736 elapsed_ms=30280
+  72.252 player STMt received=1569222 stream=1048576/1048576 output=4186320 elapsed_ms=31303
+  72.867 player STMt received=1577414 stream=1048576/1048576 output=4187024 elapsed_ms=31902
+  73.276 player STMt received=1581510 stream=1048576/1048576 output=4192320 elapsed_ms=32304
+  74.301 player STMt received=1593798 stream=1048576/1048576 output=4190904 elapsed_ms=33327
+  75.324 player STMt received=1606086 stream=1048576/1048576 output=4193024 elapsed_ms=34340
+  76.352 player STMt received=1618374 stream=1048576/1048576 output=4191616 elapsed_ms=35363
+  77.265 player STMt received=1630662 stream=1048576/1048576 output=4193728 elapsed_ms=36375
+  77.988 player STMt received=1634758 stream=1048576/1048576 output=4193728 elapsed_ms=36897
+  78.397 player STMt received=1642950 stream=1048576/1048576 output=4187024 elapsed_ms=37387
+  79.421 player STMt received=1655238 stream=1048576/1048576 output=4185264 elapsed_ms=38410
+  80.445 player STMt received=1667526 stream=1048576/1048576 output=4193024 elapsed_ms=39434
+02:38:14 --- command vol 20
+  80.446 server volume=20
+  81.469 player STMt received=1679814 stream=1048576/1048576 output=4190200 elapsed_ms=40435
+  82.494 player STMt received=1692102 stream=1048576/1048576 output=4188440 elapsed_ms=41458
+  82.902 player STMt received=1696198 stream=1048576/1048576 output=4187736 elapsed_ms=41904
+  83.517 player STMt received=1700294 stream=1048576/1048576 output=4185264 elapsed_ms=42459
+  84.544 player STMt received=1712582 stream=1048576/1048576 output=4187736 elapsed_ms=43472
+  85.527 player STMt received=1724870 stream=1048576/1048576 output=4186320 elapsed_ms=44495
+  86.589 player STMt received=1737158 stream=1048576/1048576 output=4188440 elapsed_ms=45507
+  87.424 player STMt received=1749446 stream=1048576/1048576 output=4187024 elapsed_ms=46530
+  87.817 player STMt received=1753542 stream=1048576/1048576 output=4185264 elapsed_ms=46900
+  88.433 player STMt received=1761734 stream=1048576/1048576 output=4189144 elapsed_ms=47542
+  89.456 player STMt received=1774022 stream=1048576/1048576 output=4191616 elapsed_ms=48555
+  90.483 player STMt received=1786310 stream=1048576/1048576 output=4190200 elapsed_ms=49578
+  91.504 player STMt received=1798598 stream=1048576/1048576 output=4192320 elapsed_ms=50590
+  92.530 player STMt received=1810886 stream=1048576/1048576 output=4190904 elapsed_ms=51613
+  92.792 player STMt received=1814982 stream=1048576/1048576 output=4188440 elapsed_ms=51907
+  93.552 player STMt received=1823174 stream=1048576/1048576 output=4193024 elapsed_ms=52625
+  94.576 player STMt received=1835462 stream=1048576/1048576 output=4186320 elapsed_ms=53638
+  95.602 player key=volup
+  95.602 server volume=22
+  95.616 player STMt received=1847750 stream=1048576/1048576 output=4193728 elapsed_ms=54661
+  96.563 player STMt received=1860038 stream=1048576/1048576 output=4187024 elapsed_ms=55673
+  97.579 player STMt received=1868230 stream=1048576/1048576 output=4185264 elapsed_ms=56696
+  97.790 player STMt received=1872326 stream=1048576/1048576 output=4186320 elapsed_ms=56903
+  98.596 player STMt received=1880518 stream=1048576/1048576 output=4187736 elapsed_ms=57708
+  99.507 player key=voldown
+  99.507 server volume=20
+  99.596 player STMt received=1892806 stream=1048576/1048576 output=4193728 elapsed_ms=58710
+ 100.614 player STMt received=1905094 stream=1048576/1048576 output=4187024 elapsed_ms=59722
+ 101.632 player STMt received=1917382 stream=1048576/1048576 output=4185264 elapsed_ms=60745
+ 102.768 player STMt received=1929670 stream=1048576/1048576 output=4187736 elapsed_ms=61757
+ 102.790 player STMt received=1933766 stream=1048576/1048576 output=4193024 elapsed_ms=61899
+ 103.662 player STMt received=1941958 stream=1048576/1048576 output=4190200 elapsed_ms=62770
+ 104.676 player STMt received=1954246 stream=1048576/1048576 output=4188440 elapsed_ms=63793
+ 105.693 player STMt received=1966534 stream=1048576/1048576 output=4190904 elapsed_ms=64805
+ 106.707 player STMt received=1978822 stream=1048576/1048576 output=4193024 elapsed_ms=65817
+ 107.726 player STMt received=1991110 stream=1048576/1048576 output=4191616 elapsed_ms=66840
+ 107.793 player STMt received=1991110 stream=1048576/1048576 output=4187024 elapsed_ms=66906
+ 108.727 player STMt received=2003398 stream=1048576/1048576 output=4188440 elapsed_ms=67842
+ 109.745 player STMt received=2015686 stream=1048576/1048576 output=4190904 elapsed_ms=68854
+ 110.760 player STMt received=2027974 stream=1048576/1048576 output=4189144 elapsed_ms=69877
+ 111.985 player STMt received=2036166 stream=1048576/1048576 output=4191616 elapsed_ms=70889
+ 112.804 player STMt received=2048454 stream=1048576/1048576 output=4193728 elapsed_ms=71902
+ 112.807 player STMt received=2048454 stream=1048576/1048576 output=4193728 elapsed_ms=71902
+ 113.828 player STMt received=2060742 stream=1048576/1048576 output=4192320 elapsed_ms=72925
+ 114.852 player STMt received=2073030 stream=1048576/1048576 output=4185264 elapsed_ms=73937
+ 115.671 player key=pause
+ 115.876 player STMp received=2085318 stream=1048576/1048576 output=4192320 elapsed_ms=74817
+ 117.924 player STMt received=2085318 stream=1048576/1048576 output=4192320 elapsed_ms=74817
+ 122.839 player STMt received=2085318 stream=1048576/1048576 output=4192320 elapsed_ms=74817
+ 125.504 player key=play
+ 125.524 player STMr received=2085318 stream=1048576/1048576 output=4192320 elapsed_ms=74817
+ 125.947 player STMt received=2089414 stream=1048576/1048576 output=4185968 elapsed_ms=75241
+ 126.966 player STMt received=2101702 stream=1048576/1048576 output=4193728 elapsed_ms=76264
+ 127.959 player STMt received=2109894 stream=1048576/1048576 output=4187736 elapsed_ms=77092
+ 127.985 player STMt received=2113990 stream=1048576/1048576 output=4192320 elapsed_ms=77288
+ 129.004 player STMt received=2126278 stream=1048576/1048576 output=4185264 elapsed_ms=78300
+ 130.022 player STMt received=2138566 stream=1048576/1048576 output=4193024 elapsed_ms=79323
+ 131.045 player STMt received=2150854 stream=1048576/1048576 output=4185968 elapsed_ms=80335
+ 132.056 player STMt received=2163142 stream=1048576/1048576 output=4193728 elapsed_ms=81358
+ 132.874 player STMt received=2171334 stream=1048576/1048576 output=4185264 elapsed_ms=82088
+ 133.079 player STMt received=2171334 stream=1044480/1048576 output=4186672 elapsed_ms=82371
+ 134.103 player STMt received=2183622 stream=1048576/1048576 output=4189144 elapsed_ms=83383
+ 135.127 player STMt received=2195910 stream=1048576/1048576 output=4191264 elapsed_ms=84395
+ 136.151 player STMt received=2208198 stream=1048576/1048576 output=4189848 elapsed_ms=85418
+ 137.175 player STMt received=2220486 stream=1048576/1048576 output=4188440 elapsed_ms=86441
+ 137.996 player STMt received=2228678 stream=1048576/1048576 output=4188440 elapsed_ms=87094
+ 138.199 player STMt received=2232774 stream=1048576/1048576 output=4190552 elapsed_ms=87454
+ 139.223 player STMt received=2245062 stream=1048576/1048576 output=4193024 elapsed_ms=88466
+ 140.188 player STMt received=2257350 stream=1048576/1048576 output=4191264 elapsed_ms=89489
+ 141.207 player STMt received=2269638 stream=1048576/1048576 output=4193728 elapsed_ms=90512
+ 142.295 player STMt received=2281926 stream=1048576/1048576 output=4192320 elapsed_ms=91524
+ 142.910 player STMt received=2290118 stream=1048576/1048576 output=4185968 elapsed_ms=92090
+ 143.319 player STMt received=2294214 stream=1048576/1048576 output=4185264 elapsed_ms=92537
+ 144.257 player STMt received=2306502 stream=1048576/1048576 output=4187736 elapsed_ms=93549
+ 145.368 player STMt received=2318790 stream=1048576/1048576 output=4185968 elapsed_ms=94572
+ 146.391 player STMt received=2331078 stream=1048576/1048576 output=4188440 elapsed_ms=95584
+ 147.416 player STMt received=2343366 stream=1048576/1048576 output=4186672 elapsed_ms=96607
+ 147.825 player STMt received=2347462 stream=1048576/1048576 output=4189144 elapsed_ms=97097
+ 148.440 player STMt received=2351558 stream=1044480/1048576 output=4189144 elapsed_ms=97620
+ 149.464 player STMt received=2363846 stream=1044480/1048576 output=4187736 elapsed_ms=98643
+ 150.078 player b'DSCO' bytes=1
+ 150.489 player STMt received=2372126 stream=1040472/1048576 output=4189848 elapsed_ms=99655
+ 151.514 player STMt received=2372126 stream=1028184/1048576 output=4192320 elapsed_ms=100667
+ 152.537 player STMt received=2372126 stream=1019992/1048576 output=4185264 elapsed_ms=101679
+ 152.945 player STMt received=2372126 stream=1011800/1048576 output=4186672 elapsed_ms=102093
+ 153.560 player STMt received=2372126 stream=1007704/1048576 output=4191264 elapsed_ms=102681
+ 154.584 player STMt received=2372126 stream=995416/1048576 output=4193728 elapsed_ms=103693
+ 155.611 player STMt received=2372126 stream=983128/1048576 output=4186672 elapsed_ms=104705
+ 156.632 player STMt received=2372126 stream=970840/1048576 output=4189144 elapsed_ms=105717
+ 157.451 player STMt received=2372126 stream=958552/1048576 output=4185968 elapsed_ms=106719
+ 157.861 player STMt received=2372126 stream=954456/1048576 output=4193728 elapsed_ms=107089
+ 158.475 player STMt received=2372126 stream=946264/1048576 output=4192320 elapsed_ms=107720
+ 159.499 player STMt received=2372126 stream=933976/1048576 output=4185264 elapsed_ms=108732
+ 160.524 player STMt received=2372126 stream=921688/1048576 output=4187736 elapsed_ms=109745
+ 161.547 player STMt received=2372126 stream=913496/1048576 output=4189848 elapsed_ms=110757
+ 162.572 player STMt received=2372126 stream=901208/1048576 output=4192320 elapsed_ms=111769
+ 162.980 player STMt received=2372126 stream=897112/1048576 output=4187736 elapsed_ms=112096
+ 163.595 player STMt received=2372126 stream=888920/1048576 output=4189144 elapsed_ms=112771
+ 164.619 player STMt received=2372126 stream=876632/1048576 output=4191264 elapsed_ms=113783
+ 165.644 player STMt received=2372126 stream=864344/1048576 output=4188440 elapsed_ms=114784
+ 166.667 player STMt received=2372126 stream=852056/1048576 output=4190552 elapsed_ms=115796
+ 167.691 player STMt received=2372126 stream=839768/1048576 output=4193024 elapsed_ms=116809
+ 167.895 player STMt received=2372126 stream=835672/1048576 output=4185264 elapsed_ms=117092
+ 168.715 player STMt received=2372126 stream=827480/1048576 output=4189848 elapsed_ms=117810
+ 169.534 player STMt received=2372126 stream=815192/1048576 output=4192320 elapsed_ms=118822
+ 170.558 player STMt received=2372126 stream=802904/1048576 output=4189144 elapsed_ms=119824
+ 171.584 player STMt received=2372126 stream=790616/1048576 output=4191264 elapsed_ms=120836
+ 172.606 player STMt received=2372126 stream=778328/1048576 output=4193728 elapsed_ms=121848
+ 172.811 player STMt received=2372126 stream=778328/1048576 output=4188440 elapsed_ms=122098
+ 173.630 player STMt received=2372126 stream=770136/1048576 output=4190552 elapsed_ms=122849
+ 174.654 player STMt received=2372126 stream=757848/1048576 output=4193024 elapsed_ms=123862
+ 175.678 player STMt received=2372126 stream=745560/1048576 output=4185968 elapsed_ms=124874
+ 176.702 player STMt received=2372126 stream=733272/1048576 output=4192320 elapsed_ms=125875
+ 177.726 player STMt received=2372126 stream=720984/1048576 output=4185264 elapsed_ms=126888
+ 177.795 player STMt received=2372126 stream=716888/1048576 output=4185968 elapsed_ms=127094
+ 178.750 player STMt received=2372126 stream=708696/1048576 output=4191264 elapsed_ms=127889
+ 179.774 player STMt received=2372126 stream=696408/1048576 output=4193728 elapsed_ms=128901
+ 180.799 player STMt received=2372126 stream=684120/1048576 output=4186672 elapsed_ms=129913
+ 181.832 player STMt received=2372126 stream=671832/1048576 output=4189144 elapsed_ms=130926
+ 182.846 player STMt received=2372126 stream=659544/1048576 output=4191264 elapsed_ms=131938
+ 182.849 player STMt received=2372126 stream=659544/1048576 output=4193024 elapsed_ms=132090
+ 183.665 player STMt received=2372126 stream=651352/1048576 output=4188440 elapsed_ms=132939
+ 184.690 player STMt received=2372126 stream=639064/1048576 output=4185264 elapsed_ms=133951
+ 185.714 player STMt received=2372126 stream=626776/1048576 output=4193024 elapsed_ms=134964
+ 186.738 player STMt received=2372126 stream=614488/1048576 output=4189848 elapsed_ms=135965
+ 187.762 player STMt received=2372126 stream=602200/1048576 output=4192320 elapsed_ms=136977
+ 187.795 player STMt received=2372126 stream=598104/1048576 output=4186672 elapsed_ms=137097
+ 188.786 player STMt received=2372126 stream=589912/1048576 output=4190552 elapsed_ms=138000
+ 189.810 player STMt received=2372126 stream=577624/1048576 output=4193024 elapsed_ms=139013
+ 190.834 player STMt received=2372126 stream=565336/1048576 output=4185968 elapsed_ms=140025
+ 191.858 player STMt received=2372126 stream=553048/1048576 output=4192320 elapsed_ms=141026
+ 192.882 player STMt received=2372126 stream=540760/1048576 output=4185264 elapsed_ms=142039
+ 192.884 player STMt received=2372126 stream=540760/1048576 output=4193728 elapsed_ms=142093
+ 193.906 player STMt received=2372126 stream=528472/1048576 output=4191264 elapsed_ms=143040
+ 194.930 player STMt received=2372126 stream=516184/1048576 output=4193728 elapsed_ms=144052
+ 195.954 player STMt received=2372126 stream=503896/1048576 output=4186672 elapsed_ms=145064
+ 196.979 player STMt received=2372126 stream=495704/1048576 output=4189144 elapsed_ms=146077
+ 198.002 player STMt received=2372126 stream=483416/1048576 output=4191264 elapsed_ms=147089
+ 198.004 player STMt received=2372126 stream=483416/1048576 output=4187736 elapsed_ms=147100
+ 198.821 player STMt received=2372126 stream=471128/1048576 output=4188440 elapsed_ms=148090
+ 199.845 player STMt received=2372126 stream=458840/1048576 output=4185264 elapsed_ms=149092
+ 200.876 player STMt received=2372126 stream=446552/1048576 output=4187736 elapsed_ms=150104
+ 201.893 player STMt received=2372126 stream=434264/1048576 output=4189848 elapsed_ms=151116
+ 202.917 player STMt received=2372126 stream=421976/1048576 output=4185264 elapsed_ms=152096
+ 202.920 player STMt received=2372126 stream=421976/1048576 output=4186672 elapsed_ms=152117
+ 203.945 player STMt received=2372126 stream=409688/1048576 output=4189144 elapsed_ms=153130
+ 204.965 player STMt received=2372126 stream=397400/1048576 output=4191264 elapsed_ms=154142
+ 205.862 player STMt received=2372126 stream=385112/1048576 output=4188440 elapsed_ms=155143
+ 207.013 player STMt received=2372126 stream=376920/1048576 output=4190552 elapsed_ms=156156
+ 207.832 player STMt received=2372126 stream=364632/1048576 output=4192320 elapsed_ms=157102
+ 207.860 player STMt received=2372126 stream=364632/1048576 output=4187736 elapsed_ms=157157
+ 209.061 player STMt received=2372126 stream=352344/1048576 output=4189848 elapsed_ms=158169
+ 210.085 player STMt received=2372126 stream=340056/1048576 output=4192320 elapsed_ms=159181
+ 210.904 player STMt received=2372126 stream=327768/1048576 output=4185264 elapsed_ms=160194
+ 211.928 player STMt received=2372126 stream=315480/1048576 output=4187736 elapsed_ms=161206
+ 212.952 player STMt received=2372126 stream=303192/1048576 output=4185968 elapsed_ms=162098
+ 212.956 player STMt received=2372126 stream=303192/1048576 output=4193728 elapsed_ms=162207
+ 213.976 player STMt received=2372126 stream=290904/1048576 output=4190552 elapsed_ms=163209
+ 215.000 player STMt received=2372126 stream=278616/1048576 output=4193024 elapsed_ms=164221
+ 216.024 player STMt received=2372126 stream=266328/1048576 output=4185968 elapsed_ms=165233
+ 217.253 player STMt received=2372126 stream=254040/1048576 output=4188440 elapsed_ms=166245
+ 217.868 player STMt received=2372126 stream=245848/1048576 output=4193024 elapsed_ms=167094
+ 217.945 player STMt received=2372126 stream=245848/1048576 output=4185264 elapsed_ms=167247
+ 219.096 player STMt received=2372126 stream=233560/1048576 output=4187736 elapsed_ms=168259
+ 220.121 player STMt received=2372126 stream=221272/1048576 output=4189848 elapsed_ms=169271
+ 221.146 player STMt received=2372126 stream=208984/1048576 output=4186672 elapsed_ms=170273
+ 222.168 player STMt received=2372126 stream=196696/1048576 output=4189144 elapsed_ms=171285
+ 222.988 player STMt received=2372126 stream=184408/1048576 output=4186672 elapsed_ms=172101
+ 223.000 player STMt received=2372126 stream=184408/1048576 output=4191264 elapsed_ms=172297
+ 224.148 player STMt received=2372126 stream=172120/1048576 output=4188440 elapsed_ms=173298
+ 225.036 player STMt received=2372126 stream=159832/1048576 output=4190552 elapsed_ms=174311
+ 226.060 player STMt received=2372126 stream=147544/1048576 output=4193024 elapsed_ms=175323
+ 227.084 player STMt received=2372126 stream=135256/1048576 output=4185968 elapsed_ms=176335
+ 227.903 player STMt received=2372126 stream=127064/1048576 output=4193728 elapsed_ms=177097
+ 228.107 player STMt received=2372126 stream=122968/1048576 output=4192320 elapsed_ms=177337
+ 229.132 player STMt received=2372126 stream=110680/1048576 output=4189144 elapsed_ms=178338
+ 230.156 player STMt received=2372126 stream=102488/1048576 output=4191264 elapsed_ms=179350
+ 231.180 player STMt received=2372126 stream=90200/1048576 output=4193728 elapsed_ms=180362
+ 232.204 player STMt received=2372126 stream=77912/1048576 output=4186672 elapsed_ms=181375
+ 232.818 player STMt received=2372126 stream=69720/1048576 output=4187736 elapsed_ms=182104
+ 233.228 player STMt received=2372126 stream=65624/1048576 output=4193024 elapsed_ms=182376
+ 234.213 player STMt received=2372126 stream=53336/1048576 output=4185968 elapsed_ms=183388
+ 235.214 player STMt received=2372126 stream=41048/1048576 output=4192320 elapsed_ms=184390
+ 236.215 player STMt received=2372126 stream=28760/1048576 output=4185264 elapsed_ms=185402
+ 237.216 player STMt received=2372126 stream=16472/1048576 output=4187736 elapsed_ms=186414
+ 237.938 player STMt received=2372126 stream=8280/1048576 output=4185264 elapsed_ms=187100
+ 238.143 player STMt received=2372126 stream=4184/1048576 output=4193728 elapsed_ms=187415
+ 238.963 player STMd received=2372126 stream=0/1048576 output=4189848 elapsed_ms=188112
+ 238.963 server play track=2 format=flac
+ 238.978 player STMf received=2372126 stream=0/1048576 output=4136224 elapsed_ms=188264
+ 238.981 server streaming tone2.flac
+ 239.022 player STMc received=0 stream=0/1048576 output=4128464 elapsed_ms=188286
+ 239.022 player RESP bytes=45
+ 239.127 player STMt received=109395 stream=92557/1048576 output=4193024 elapsed_ms=188417
+ 240.122 player STMt received=892755 stream=863629/1048576 output=4185968 elapsed_ms=189429
+ 241.215 player STMt received=1085894 stream=1048576/1048576 output=4192320 elapsed_ms=190430
+ 242.239 player STMt received=1098182 stream=1048576/1048576 output=4190552 elapsed_ms=191454
+ 242.854 player STMt received=1106374 stream=1048576/1048576 output=4185264 elapsed_ms=192096
+ 243.264 player STMt received=1110470 stream=1048576/1048576 output=4187736 elapsed_ms=192455
+ 244.177 player STMt received=1122758 stream=1048576/1048576 output=4185968 elapsed_ms=193478
+ 245.193 player STMt received=1135046 stream=1048576/1048576 output=4188440 elapsed_ms=194490
+ 246.211 player STMt received=1147334 stream=1048576/1048576 output=4186672 elapsed_ms=195513
+ 247.229 player STMt received=1159622 stream=1048576/1048576 output=4185264 elapsed_ms=196537
+ 247.974 player STMt received=1167814 stream=1048576/1048576 output=4188440 elapsed_ms=197102
+ 248.383 player STMt received=1171910 stream=1048576/1048576 output=4187736 elapsed_ms=197549
+ 249.408 player STMt received=1184198 stream=1048576/1048576 output=4185968 elapsed_ms=198572
+ 250.431 player STMt received=1196486 stream=1048576/1048576 output=4188440 elapsed_ms=199584
+ 250.841 player STMs received=1200582 stream=1048576/1048576 output=4185968 elapsed_ms=9
+ 250.859 player asked what is playing
+ 251.456 player STMt received=1208774 stream=1048576/1048576 output=4190552 elapsed_ms=596
+ 252.481 player STMt received=1221062 stream=1048576/1048576 output=4193024 elapsed_ms=1609
+ 252.889 player STMt received=1225158 stream=1048576/1048576 output=4185968 elapsed_ms=2098
+ 253.504 player STMt received=1233350 stream=1048576/1048576 output=4185968 elapsed_ms=2621
+ 254.528 player STMt received=1241542 stream=1048576/1048576 output=4188440 elapsed_ms=3633
+ 255.553 player STMt received=1253830 stream=1048576/1048576 output=4190552 elapsed_ms=4645
+ 256.373 player STMt received=1266118 stream=1048576/1048576 output=4189144 elapsed_ms=5668
+ 257.395 player STMt received=1278406 stream=1048576/1048576 output=4191264 elapsed_ms=6681
+ 258.009 player STMt received=1282502 stream=1048576/1048576 output=4189144 elapsed_ms=7105
+ 258.420 player STMt received=1290694 stream=1048576/1048576 output=4193728 elapsed_ms=7693
+ 259.443 player STMt received=1302982 stream=1048576/1048576 output=4190552 elapsed_ms=8694
+ 260.467 player STMt received=1315270 stream=1048576/1048576 output=4189144 elapsed_ms=9717
+ 261.491 player STMt received=1327558 stream=1048576/1048576 output=4191264 elapsed_ms=10730
+ 262.516 player STMt received=1339846 stream=1048576/1048576 output=4188440 elapsed_ms=11731
+ 262.799 player STMt received=1343942 stream=1048576/1048576 output=4186672 elapsed_ms=12101
+ 263.744 player STMt received=1352134 stream=1048576/1048576 output=4190552 elapsed_ms=12743
+ 264.563 player STMt received=1360326 stream=1044480/1048576 output=4187736 elapsed_ms=13745
+ 265.588 player STMt received=1376710 stream=1048576/1048576 output=4185968 elapsed_ms=14768
+ 266.483 player STMt received=1384902 stream=1044480/1048576 output=4188440 elapsed_ms=15780
+ 267.507 player STMt received=1397190 stream=1044480/1048576 output=4186672 elapsed_ms=16803
+ 267.839 player STMt received=1401286 stream=1048576/1048576 output=4193728 elapsed_ms=17097
+ 268.519 player STMt received=1409478 stream=1048576/1048576 output=4189144 elapsed_ms=17815
+ 269.536 player STMt received=1421766 stream=1048576/1048576 output=4187736 elapsed_ms=18839
+ 270.707 player STMt received=1434054 stream=1048576/1048576 output=4185968 elapsed_ms=19862
+ 271.731 player STMt received=1446342 stream=1048576/1048576 output=4188440 elapsed_ms=20874
+ 272.755 player STMt received=1458630 stream=1048576/1048576 output=4186672 elapsed_ms=21897
+ 272.798 player STMt received=1462726 stream=1048576/1048576 output=4187736 elapsed_ms=22104
+ 273.779 player STMt received=1470918 stream=1048576/1048576 output=4189144 elapsed_ms=22909
+ 274.624 player STMt received=1483206 stream=1048576/1048576 output=4187736 elapsed_ms=23932
+ 275.639 player STMt received=1495494 stream=1048576/1048576 output=4189848 elapsed_ms=24945
+ 276.660 player STMt received=1507782 stream=1048576/1048576 output=4192320 elapsed_ms=25968
+ 277.685 player STMt received=1520070 stream=1048576/1048576 output=4190552 elapsed_ms=26980
+ 277.875 player STMt received=1520070 stream=1048576/1048576 output=4185264 elapsed_ms=27100
+ 278.694 player STMt received=1532358 stream=1048576/1048576 output=4193024 elapsed_ms=27992
+ 279.718 player STMt received=1544646 stream=1048576/1048576 output=4191264 elapsed_ms=29015
+ 280.742 player STMt received=1556934 stream=1048576/1048576 output=4193728 elapsed_ms=30028
+ 281.746 player STMt received=1569222 stream=1048576/1048576 output=4192320 elapsed_ms=31051
+ 282.766 player STMt received=1577414 stream=1048576/1048576 output=4185264 elapsed_ms=32063
+ 282.802 player STMt received=1577414 stream=1048576/1048576 output=4188440 elapsed_ms=32107
+ 283.814 player STMt received=1589702 stream=1048576/1048576 output=4187736 elapsed_ms=33075
+ 284.838 player STMt received=1601990 stream=1048576/1048576 output=4185968 elapsed_ms=34098
+ 285.862 player STMt received=1614278 stream=1048576/1048576 output=4193728 elapsed_ms=35122
+ 286.886 player STMt received=1626566 stream=1048576/1048576 output=4186672 elapsed_ms=36134
+ 287.910 player STMt received=1638854 stream=1048576/1048576 output=4185968 elapsed_ms=37102
+ 287.913 player STMt received=1638854 stream=1048576/1048576 output=4189144 elapsed_ms=37146
+ 288.934 player STMt received=1651142 stream=1048576/1048576 output=4187736 elapsed_ms=38169
+ 289.878 player STMt received=1663430 stream=1048576/1048576 output=4189848 elapsed_ms=39181
+ 290.896 player STMt received=1675718 stream=1048576/1048576 output=4188440 elapsed_ms=40205
+ 292.006 player STMt received=1688006 stream=1048576/1048576 output=4190552 elapsed_ms=41217
+ 292.826 player STMt received=1696198 stream=1048576/1048576 output=4193024 elapsed_ms=42098
+ 292.931 player STMt received=1700294 stream=1048576/1048576 output=4193024 elapsed_ms=42229
+ 293.946 player STMt received=1712582 stream=1048576/1048576 output=4191264 elapsed_ms=43252
+ 294.964 player STMt received=1724870 stream=1048576/1048576 output=4193728 elapsed_ms=44264
+ 296.102 player STMt received=1737158 stream=1048576/1048576 output=4192320 elapsed_ms=45288
+ 297.127 player STMt received=1745350 stream=1048576/1048576 output=4185264 elapsed_ms=46300
+ 297.799 player STMt received=1757638 stream=1048576/1048576 output=4186672 elapsed_ms=47105
+ 298.151 player STMt received=1757638 stream=1048576/1048576 output=4187736 elapsed_ms=47312
+ 299.174 player STMt received=1769926 stream=1048576/1048576 output=4185968 elapsed_ms=48335
+ 300.199 player STMt received=1782214 stream=1048576/1048576 output=4188440 elapsed_ms=49347
+ 301.067 player STMt received=1794502 stream=1048576/1048576 output=4186672 elapsed_ms=50371
+ 302.082 player STMt received=1806790 stream=1048576/1048576 output=4189144 elapsed_ms=51383
+ 302.861 player STMt received=1814982 stream=1048576/1048576 output=4193728 elapsed_ms=52101
+ 303.271 player STMt received=1819078 stream=1048576/1048576 output=4187736 elapsed_ms=52406
+ 304.295 player STMt received=1831366 stream=1048576/1048576 output=4189848 elapsed_ms=53418
+ 305.129 player STMt received=1843654 stream=1048576/1048576 output=4192320 elapsed_ms=54430
+ 306.149 player STMt received=1855942 stream=1048576/1048576 output=4181384 elapsed_ms=55454
+ 307.163 player STMt received=1868230 stream=1048576/1048576 output=4193024 elapsed_ms=56466
+ 307.804 player STMt received=1876422 stream=1048576/1048576 output=4187736 elapsed_ms=57108
+ 308.186 player STMt received=1880518 stream=1048576/1048576 output=4191264 elapsed_ms=57489
+ 309.210 player STMt received=1892806 stream=1048576/1048576 output=4193728 elapsed_ms=58501
+ 310.234 player STMt received=1905094 stream=1048576/1048576 output=4192320 elapsed_ms=59524
+ 311.258 player STMt received=1913286 stream=1048576/1048576 output=4185264 elapsed_ms=60537
+ 312.282 player STMt received=1925574 stream=1044480/1048576 output=4193024 elapsed_ms=61560
+ 312.896 player STMt received=1933766 stream=1048576/1048576 output=4185264 elapsed_ms=62104
+ 313.307 player STMt received=1937862 stream=1048576/1048576 output=4185968 elapsed_ms=62572
+ 314.330 player STMt received=1950150 stream=1048576/1048576 output=4192320 elapsed_ms=63573
+ 315.354 player STMt received=1962438 stream=1048576/1048576 output=4185264 elapsed_ms=64585
+ 316.295 player STMt received=1974726 stream=1048576/1048576 output=4191264 elapsed_ms=65587
+ 317.402 player STMt received=1987014 stream=1048576/1048576 output=4189848 elapsed_ms=66610
+ 317.813 player STMt received=1995206 stream=1048576/1048576 output=4192320 elapsed_ms=67100
+ 318.311 player STMt received=1999302 stream=1048576/1048576 output=4186672 elapsed_ms=67611
+ 319.329 player STMt received=2011590 stream=1048576/1048576 output=4185264 elapsed_ms=68634
+ 320.474 player STMt received=2023878 stream=1048576/1048576 output=4193024 elapsed_ms=69658
+ 321.367 player STMt received=2036166 stream=1048576/1048576 output=4185968 elapsed_ms=70670
+ 322.385 player STMt received=2048454 stream=1048576/1048576 output=4193728 elapsed_ms=71693
+ 322.800 player STMt received=2052550 stream=1048576/1048576 output=4185968 elapsed_ms=72107
+ 323.396 player STMt received=2060742 stream=1048576/1048576 output=4186672 elapsed_ms=72705
+ 324.416 player STMt received=2073030 stream=1048576/1048576 output=4189144 elapsed_ms=73717
+ 325.596 player STMt received=2081222 stream=1048576/1048576 output=4191264 elapsed_ms=74730
+ 326.532 player STMt received=2093510 stream=1048576/1048576 output=4189848 elapsed_ms=75753
+ 327.644 player STMt received=2105798 stream=1048576/1048576 output=4186672 elapsed_ms=76754
+ 327.847 player STMt received=2109894 stream=1048576/1048576 output=4193024 elapsed_ms=77102
+ 328.666 player STMt received=2118086 stream=1048576/1048576 output=4189144 elapsed_ms=77766
+ 329.690 player STMt received=2130374 stream=1048576/1048576 output=4187736 elapsed_ms=78790
+ 330.714 player STMt received=2142662 stream=1048576/1048576 output=4189848 elapsed_ms=79802
+ 331.738 player STMt received=2154950 stream=1048576/1048576 output=4188440 elapsed_ms=80825
+ 332.559 player STMt received=2167238 stream=1048576/1048576 output=4190552 elapsed_ms=81837
+ 332.801 player STMt received=2171334 stream=1048576/1048576 output=4186672 elapsed_ms=82109
+ 333.581 player STMt received=2179526 stream=1048576/1048576 output=4193024 elapsed_ms=82849
+ 334.544 player STMt received=2191814 stream=1048576/1048576 output=4189848 elapsed_ms=83851
+ 335.631 player STMt received=2204102 stream=1048576/1048576 output=4186672 elapsed_ms=84852
+ 336.567 player STMt received=2216390 stream=1048576/1048576 output=4189144 elapsed_ms=85864
+ 337.679 player STMt received=2228678 stream=1048576/1048576 output=4187736 elapsed_ms=86888
+ 337.882 player STMt received=2228678 stream=1048576/1048576 output=4193728 elapsed_ms=87105
+ 338.702 player STMt received=2240966 stream=1048576/1048576 output=4193728 elapsed_ms=87889
+ 339.605 player STMt received=2249158 stream=1048576/1048576 output=4192320 elapsed_ms=88912
+ 340.627 player STMt received=2261446 stream=1048576/1048576 output=4190552 elapsed_ms=89935
+ 341.774 player STMt received=2273734 stream=1048576/1048576 output=4193024 elapsed_ms=90947
+ 342.798 player STMt received=2286022 stream=1048576/1048576 output=4185968 elapsed_ms=91960
+ 342.802 player STMt received=2290118 stream=1048576/1048576 output=4187736 elapsed_ms=92112
+ 343.670 player STMt received=2298310 stream=1048576/1048576 output=4188440 elapsed_ms=92972
+ 344.692 player STMt received=2310598 stream=1048576/1048576 output=4186672 elapsed_ms=93995
+ 345.693 player STMt received=2322886 stream=1048576/1048576 output=4193024 elapsed_ms=94996
+ 346.894 player STMt received=2335174 stream=1048576/1048576 output=4185968 elapsed_ms=96009
+ 347.726 player STMt received=2347462 stream=1048576/1048576 output=4193728 elapsed_ms=97032
+ 347.801 player STMt received=2347462 stream=1048576/1048576 output=4185264 elapsed_ms=97108
+ 348.737 player STMt received=2359750 stream=1048576/1048576 output=4186672 elapsed_ms=98044
+ 349.761 player STMt received=2372038 stream=1048576/1048576 output=4193024 elapsed_ms=99045
+ 350.171 player b'DSCO' bytes=1
+ 350.785 player STMt received=2372126 stream=1036376/1048576 output=4185968 elapsed_ms=100058
+ 351.809 player STMt received=2372126 stream=1024088/1048576 output=4188440 elapsed_ms=101070
+ 352.833 player STMt received=2372126 stream=1011800/1048576 output=4185264 elapsed_ms=102071
+ 352.846 player STMt received=2372126 stream=1011800/1048576 output=4192320 elapsed_ms=102104
+ 353.857 player STMt received=2372126 stream=1003608/1048576 output=4193024 elapsed_ms=103094
+ 354.881 player STMt received=2372126 stream=991320/1048576 output=4185968 elapsed_ms=104107
+ 355.905 player STMt received=2372126 stream=979032/1048576 output=4188440 elapsed_ms=105119
+ 356.929 player STMt received=2372126 stream=966744/1048576 output=4185264 elapsed_ms=106120
+ 357.953 player STMt received=2372126 stream=954456/1048576 output=4185968 elapsed_ms=107111
+ 357.956 player STMt received=2372126 stream=954456/1048576 output=4187736 elapsed_ms=107132
+ 358.977 player STMt received=2372126 stream=942168/1048576 output=4189848 elapsed_ms=108145
+ 360.001 player STMt received=2372126 stream=929880/1048576 output=4186672 elapsed_ms=109146
+ 361.025 player STMt received=2372126 stream=917592/1048576 output=4189144 elapsed_ms=110158
+ 362.049 player STMt received=2372126 stream=905304/1048576 output=4191264 elapsed_ms=111171
+ 362.868 player STMt received=2372126 stream=897112/1048576 output=4193024 elapsed_ms=112107
+ 362.871 player STMt received=2372126 stream=897112/1048576 output=4188440 elapsed_ms=112172
+ 363.892 player STMt received=2372126 stream=884824/1048576 output=4190552 elapsed_ms=113184
+ 364.916 player STMt received=2372126 stream=872536/1048576 output=4193024 elapsed_ms=114196
+ 365.940 player STMt received=2372126 stream=860248/1048576 output=4189848 elapsed_ms=115198
+ 366.964 player STMt received=2372126 stream=847960/1048576 output=4192320 elapsed_ms=116210
+ 368.193 player STMt received=2372126 stream=835672/1048576 output=4186672 elapsed_ms=117113
+ 368.196 player STMt received=2372126 stream=835672/1048576 output=4189144 elapsed_ms=117211
+ 369.012 player STMt received=2372126 stream=823384/1048576 output=4191264 elapsed_ms=118224
+ 370.036 player STMt received=2372126 stream=811096/1048576 output=4193728 elapsed_ms=119236
+ 371.060 player STMt received=2372126 stream=798808/1048576 output=4186672 elapsed_ms=120248
+ 372.084 player STMt received=2372126 stream=786520/1048576 output=4189144 elapsed_ms=121260
+ 372.904 player STMt received=2372126 stream=778328/1048576 output=4193728 elapsed_ms=122109
+ 372.952 player STMt received=2372126 stream=774232/1048576 output=4185968 elapsed_ms=122262
+ 374.132 player STMt received=2372126 stream=761944/1048576 output=4192320 elapsed_ms=123263
+ 375.157 player STMt received=2372126 stream=749656/1048576 output=4185264 elapsed_ms=124275
+ 376.180 player STMt received=2372126 stream=737368/1048576 output=4187736 elapsed_ms=125288
+ 377.206 player STMt received=2372126 stream=729176/1048576 output=4189848 elapsed_ms=126300
+ 377.821 player STMt received=2372126 stream=716888/1048576 output=4191264 elapsed_ms=127105
+ 378.023 player STMt received=2372126 stream=716888/1048576 output=4186672 elapsed_ms=127301
+ 379.048 player STMt received=2372126 stream=704600/1048576 output=4189144 elapsed_ms=128313
+ 380.072 player STMt received=2372126 stream=692312/1048576 output=4191264 elapsed_ms=129326
+ 381.096 player STMt received=2372126 stream=680024/1048576 output=4188440 elapsed_ms=130327
+ 382.120 player STMt received=2372126 stream=667736/1048576 output=4190552 elapsed_ms=131339
+ 382.939 player STMt received=2372126 stream=659544/1048576 output=4185264 elapsed_ms=132112
+ 383.037 player STMt received=2372126 stream=655448/1048576 output=4187736 elapsed_ms=132341
+ 384.170 player STMt received=2372126 stream=643160/1048576 output=4189848 elapsed_ms=133353
+ 385.192 player STMt received=2372126 stream=630872/1048576 output=4192320 elapsed_ms=134365
+ 386.201 player STMt received=2372126 stream=622680/1048576 output=4185264 elapsed_ms=135377
+ 387.240 player STMt received=2372126 stream=610392/1048576 output=4191264 elapsed_ms=136379
+ 387.854 player STMt received=2372126 stream=598104/1048576 output=4192320 elapsed_ms=137108
+ 388.264 player STMt received=2372126 stream=598104/1048576 output=4188440 elapsed_ms=137380
+ 389.288 player STMt received=2372126 stream=585816/1048576 output=4190552 elapsed_ms=138392
+ 390.312 player STMt received=2372126 stream=573528/1048576 output=4193024 elapsed_ms=139405
+ 391.131 player STMt received=2372126 stream=561240/1048576 output=4185968 elapsed_ms=140417
+ 392.155 player STMt received=2372126 stream=548952/1048576 output=4192320 elapsed_ms=141418
+ 392.974 player STMt received=2372126 stream=540760/1048576 output=4185968 elapsed_ms=142115
+ 393.179 player STMt received=2372126 stream=536664/1048576 output=4185264 elapsed_ms=142430
+ 394.203 player STMt received=2372126 stream=524376/1048576 output=4187736 elapsed_ms=143443
+ 395.227 player STMt received=2372126 stream=512088/1048576 output=4193728 elapsed_ms=144444
+ 396.251 player STMt received=2372126 stream=499800/1048576 output=4186672 elapsed_ms=145456
+ 397.275 player STMt received=2372126 stream=487512/1048576 output=4189144 elapsed_ms=146468
+ 397.889 player STMt received=2372126 stream=483416/1048576 output=4193024 elapsed_ms=147111
+ 398.300 player STMt received=2372126 stream=479320/1048576 output=4185968 elapsed_ms=147470
+ 399.323 player STMt received=2372126 stream=467032/1048576 output=4188440 elapsed_ms=148482
+ 400.347 player STMt received=2372126 stream=454744/1048576 output=4190552 elapsed_ms=149494
+ 401.372 player STMt received=2372126 stream=442456/1048576 output=4187736 elapsed_ms=150496
+ 402.395 player STMt received=2372126 stream=430168/1048576 output=4189848 elapsed_ms=151508
+ 402.805 player STMt received=2372126 stream=421976/1048576 output=4190552 elapsed_ms=152107
+ 403.419 player STMt received=2372126 stream=417880/1048576 output=4186672 elapsed_ms=152509
+ 404.239 player STMt received=2372126 stream=405592/1048576 output=4189144 elapsed_ms=153522
+ 405.262 player STMt received=2372126 stream=393304/1048576 output=4191264 elapsed_ms=154534
+ 406.287 player STMt received=2372126 stream=381016/1048576 output=4193728 elapsed_ms=155546
+ 407.311 player STMt received=2372126 stream=368728/1048576 output=4186672 elapsed_ms=156558
+ 407.925 player STMt received=2372126 stream=364632/1048576 output=4193728 elapsed_ms=157113
+ 408.335 player STMt received=2372126 stream=356440/1048576 output=4193024 elapsed_ms=157560
+ 409.358 player STMt received=2372126 stream=348248/1048576 output=4189848 elapsed_ms=158561
+ 410.268 player STMt received=2372126 stream=335960/1048576 output=4192320 elapsed_ms=159573
+ 411.407 player STMt received=2372126 stream=323672/1048576 output=4185264 elapsed_ms=160585
+ 412.431 player STMt received=2372126 stream=311384/1048576 output=4187736 elapsed_ms=161598
+ 412.841 player STMt received=2372126 stream=303192/1048576 output=4191264 elapsed_ms=162109
+ 413.455 player STMt received=2372126 stream=299096/1048576 output=4193728 elapsed_ms=162599
+ 414.480 player STMt received=2372126 stream=286808/1048576 output=4186672 elapsed_ms=163611
+ 415.504 player STMt received=2372126 stream=274520/1048576 output=4189144 elapsed_ms=164624
+ 416.527 player STMt received=2372126 stream=262232/1048576 output=4185968 elapsed_ms=165625
+ 417.346 player STMt received=2372126 stream=249944/1048576 output=4188440 elapsed_ms=166637
+ 417.960 player STMt received=2372126 stream=245848/1048576 output=4185264 elapsed_ms=167116
+ 418.370 player STMt received=2372126 stream=237656/1048576 output=4185264 elapsed_ms=167639
+ 419.394 player STMt received=2372126 stream=229464/1048576 output=4187736 elapsed_ms=168651
+ 420.418 player STMt received=2372126 stream=217176/1048576 output=4189848 elapsed_ms=169663
+ 421.442 player STMt received=2372126 stream=204888/1048576 output=4192320 elapsed_ms=170675
+ 422.466 player STMt received=2372126 stream=192600/1048576 output=4185264 elapsed_ms=171688
+ 422.875 player STMt received=2372126 stream=184408/1048576 output=4192320 elapsed_ms=172112
+ 423.490 player STMt received=2372126 stream=180312/1048576 output=4187736 elapsed_ms=172700
+ 424.514 player STMt received=2372126 stream=168024/1048576 output=4189848 elapsed_ms=173712
+ 425.538 player STMt received=2372126 stream=155736/1048576 output=4192320 elapsed_ms=174724
+ 426.564 player STMt received=2372126 stream=143448/1048576 output=4185264 elapsed_ms=175737
+ 427.586 player STMt received=2372126 stream=131160/1048576 output=4187736 elapsed_ms=176749
+ 428.200 player STMt received=2372126 stream=127064/1048576 output=4185968 elapsed_ms=177119
+ 428.610 player STMt received=2372126 stream=118872/1048576 output=4193728 elapsed_ms=177750
+ 429.634 player STMt received=2372126 stream=106584/1048576 output=4186672 elapsed_ms=178762
+ 430.658 player STMt received=2372126 stream=94296/1048576 output=4193024 elapsed_ms=179764
+ 431.682 player STMt received=2372126 stream=82008/1048576 output=4185968 elapsed_ms=180776
+ 432.502 player STMt received=2372126 stream=73816/1048576 output=4188440 elapsed_ms=181788
+ 432.911 player STMt received=2372126 stream=65624/1048576 output=4193024 elapsed_ms=182115
+ 433.526 player STMt received=2372126 stream=61528/1048576 output=4185264 elapsed_ms=182790
+ 434.549 player STMt received=2372126 stream=49240/1048576 output=4187736 elapsed_ms=183802
+ 435.574 player STMt received=2372126 stream=36952/1048576 output=4189848 elapsed_ms=184814
+ 436.597 player STMt received=2372126 stream=24664/1048576 output=4186672 elapsed_ms=185815
+ 437.622 player STMt received=2372126 stream=12376/1048576 output=4189144 elapsed_ms=186828
+ 437.826 player STMt received=2372126 stream=8280/1048576 output=4190552 elapsed_ms=187111
+ 438.647 player STMt received=2372126 stream=88/1048576 output=4185968 elapsed_ms=187829
+ 438.850 player STMd received=2372126 stream=0/1048576 output=4193728 elapsed_ms=188101
+ 438.850 server play track=3 format=flac
+ 438.854 player STMf received=2372126 stream=0/1048576 output=4170800 elapsed_ms=188166
+ 438.864 server streaming tone3.flac
+ 438.901 player STMc received=0 stream=0/1048576 output=4166920 elapsed_ms=188177
+ 438.901 player RESP bytes=45
+ 439.526 player STMt received=574291 stream=553357/1048576 output=4185264 elapsed_ms=188830
+ 440.537 player STMt received=1081798 stream=1048576/1048576 output=4187736 elapsed_ms=189843
+ 441.717 player STMt received=1094086 stream=1048576/1048576 output=4185968 elapsed_ms=190866
+ 442.742 player STMt received=1102278 stream=1048576/1048576 output=4188440 elapsed_ms=191878
+ 442.807 player STMt received=1106374 stream=1048576/1048576 output=4186672 elapsed_ms=192117
+ 443.766 player STMt received=1114566 stream=1048576/1048576 output=4185264 elapsed_ms=192879
+ 444.790 player STMt received=1126854 stream=1048576/1048576 output=4193024 elapsed_ms=193902
+ 445.609 player STMt received=1139142 stream=1048576/1048576 output=4189848 elapsed_ms=194904
+ 446.633 player STMt received=1151430 stream=1048576/1048576 output=4188440 elapsed_ms=195927
+ 447.657 player STMt received=1163718 stream=1048576/1048576 output=4190552 elapsed_ms=196939
+ 447.861 player STMt received=1167814 stream=1048576/1048576 output=4193728 elapsed_ms=197113
+ 448.681 player STMt received=1176006 stream=1048576/1048576 output=4187736 elapsed_ms=197941
+ 449.705 player STMt received=1188294 stream=1048576/1048576 output=4185968 elapsed_ms=198964
+ 450.729 player STMt received=1200582 stream=1048576/1048576 output=4188440 elapsed_ms=199976
+ 450.744 player STMs received=1200582 stream=1048576/1048576 output=4191264 elapsed_ms=20
+ 450.747 player asked what is playing
+ 451.753 player STMt received=1212870 stream=1048576/1048576 output=4186672 elapsed_ms=999
+ 452.777 player STMt received=1225158 stream=1048576/1048576 output=4189144 elapsed_ms=2011
+ 452.807 player STMt received=1225158 stream=1048576/1048576 output=4187736 elapsed_ms=2120
+ 453.726 player STMt received=1237446 stream=1048576/1048576 output=4187736 elapsed_ms=3034
+ 454.825 player STMt received=1249734 stream=1048576/1048576 output=4189848 elapsed_ms=4047
+ 455.849 player STMt received=1262022 stream=1048576/1048576 output=4192320 elapsed_ms=5059
+ 456.873 player STMt received=1270214 stream=1048576/1048576 output=4190552 elapsed_ms=6082
+ 457.897 player STMt received=1282502 stream=1048576/1048576 output=4193024 elapsed_ms=7105
+ 457.910 player STMt received=1282502 stream=1048576/1048576 output=4185264 elapsed_ms=7116
+ 458.921 player STMt received=1294790 stream=1048576/1048576 output=4191264 elapsed_ms=8117
+ 459.822 player STMt received=1307078 stream=1048576/1048576 output=4193728 elapsed_ms=9130
+ 460.840 player STMt received=1319366 stream=1048576/1048576 output=4192320 elapsed_ms=10153
+ 461.864 player STMt received=1331654 stream=1048576/1048576 output=4185264 elapsed_ms=11165
+ 463.017 player STMt received=1343942 stream=1048576/1048576 output=4192320 elapsed_ms=12112
+ 463.031 player STMt received=1343942 stream=1048576/1048576 output=4187736 elapsed_ms=12177
+ 463.890 player STMt received=1356230 stream=1048576/1048576 output=4185968 elapsed_ms=13200
+ 464.909 player STMt received=1368518 stream=1048576/1048576 output=4188440 elapsed_ms=14224
+ 465.930 player STMt received=1380806 stream=1048576/1048576 output=4186672 elapsed_ms=15236
+ 466.944 player STMt received=1393094 stream=1048576/1048576 output=4189144 elapsed_ms=16248
+ 467.932 player STMt received=1401286 stream=1048576/1048576 output=4185968 elapsed_ms=17119
+ 467.960 player STMt received=1405382 stream=1048576/1048576 output=4187736 elapsed_ms=17271
+ 468.978 player STMt received=1417670 stream=1048576/1048576 output=4189848 elapsed_ms=18283
+ 470.000 player STMt received=1429958 stream=1048576/1048576 output=4188440 elapsed_ms=19307
+ 471.209 player STMt received=1438150 stream=1044480/1048576 output=4190552 elapsed_ms=20330
+ 472.233 player STMt received=1450438 stream=1044480/1048576 output=4189144 elapsed_ms=21342
+ 472.847 player STMt received=1462726 stream=1048576/1048576 output=4193024 elapsed_ms=22115
+ 473.257 player STMt received=1462726 stream=1048576/1048576 output=4191264 elapsed_ms=22354
+ 474.078 player STMt received=1475014 stream=1048576/1048576 output=4193728 elapsed_ms=23366
+ 475.100 player STMt received=1487302 stream=1048576/1048576 output=4186672 elapsed_ms=24379
+ 476.124 player STMt received=1499590 stream=1048576/1048576 output=4185264 elapsed_ms=25402
+ 477.148 player STMt received=1511878 stream=1048576/1048576 output=4193024 elapsed_ms=26425
+ 477.808 player STMt received=1520070 stream=1048576/1048576 output=4186672 elapsed_ms=27122
+ 478.172 player STMt received=1524166 stream=1048576/1048576 output=4185968 elapsed_ms=27437
+ 479.197 player STMt received=1536454 stream=1048576/1048576 output=4188440 elapsed_ms=28449
+ 480.221 player STMt received=1548742 stream=1048576/1048576 output=4186672 elapsed_ms=29473
+ 481.245 player STMt received=1561030 stream=1048576/1048576 output=4189144 elapsed_ms=30485
+ 482.269 player STMt received=1573318 stream=1048576/1048576 output=4187736 elapsed_ms=31508
+ 482.883 player STMt received=1581510 stream=1048576/1048576 output=4193728 elapsed_ms=32117
+ 483.293 player STMt received=1585606 stream=1048576/1048576 output=4189848 elapsed_ms=32520
+ 484.317 player STMt received=1597894 stream=1048576/1048576 output=4186672 elapsed_ms=33522
+ 485.342 player STMt received=1606086 stream=1044480/1048576 output=4185264 elapsed_ms=34545
+ 486.364 player STMt received=1618374 stream=1044480/1048576 output=4187736 elapsed_ms=35557
+ 487.389 player STMt received=1630662 stream=1048576/1048576 output=4185968 elapsed_ms=36580
+ 487.814 player STMt received=1638854 stream=1048576/1048576 output=4187736 elapsed_ms=37124
+ 488.283 player STMt received=1642950 stream=1048576/1048576 output=4188440 elapsed_ms=37592
+ 489.304 player STMt received=1655238 stream=1048576/1048576 output=4186672 elapsed_ms=38615
+ 490.320 player STMt received=1667526 stream=1048576/1048576 output=4189144 elapsed_ms=39628
+ 491.339 player STMt received=1679814 stream=1048576/1048576 output=4187736 elapsed_ms=40651
+ 492.511 player STMt received=1692102 stream=1048576/1048576 output=4189848 elapsed_ms=41663
+ 492.918 player STMt received=1696198 stream=1048576/1048576 output=4185264 elapsed_ms=42120
+ 493.362 player STMt received=1704390 stream=1048576/1048576 output=4192320 elapsed_ms=42675
+ 494.380 player STMt received=1716678 stream=1048576/1048576 output=4185264 elapsed_ms=43688
+ 495.404 player STMt received=1728966 stream=1048576/1048576 output=4193024 elapsed_ms=44711
+ 496.415 player STMt received=1741254 stream=1048576/1048576 output=4185968 elapsed_ms=45723
+ 497.438 player STMt received=1753542 stream=1048576/1048576 output=4193728 elapsed_ms=46746
+ 497.834 player STMt received=1757638 stream=1048576/1048576 output=4192320 elapsed_ms=47116
+ 498.653 player STMt received=1765830 stream=1048576/1048576 output=4186672 elapsed_ms=47758
+ 499.471 player STMt received=1778118 stream=1048576/1048576 output=4189144 elapsed_ms=48771
+ 500.498 player STMt received=1790406 stream=1048576/1048576 output=4187736 elapsed_ms=49794
+ 501.520 player STMt received=1798598 stream=1044480/1048576 output=4189848 elapsed_ms=50806
+ 502.546 player STMt received=1810886 stream=1044480/1048576 output=4188440 elapsed_ms=51829
+ 502.954 player STMt received=1814982 stream=1048576/1048576 output=4185968 elapsed_ms=52123
+ 503.568 player STMt received=1823174 stream=1044480/1048576 output=4190552 elapsed_ms=52841
+ 504.592 player STMt received=1835462 stream=1048576/1048576 output=4189144 elapsed_ms=53864
+ 505.616 player STMt received=1847750 stream=1048576/1048576 output=4191264 elapsed_ms=54877
+ 506.588 player STMt received=1860038 stream=1048576/1048576 output=4189848 elapsed_ms=55900
+ 507.665 player STMt received=1872326 stream=1048576/1048576 output=4186672 elapsed_ms=56901
+ 507.811 player STMt received=1876422 stream=1048576/1048576 output=4193024 elapsed_ms=57119
+ 508.688 player STMt received=1884614 stream=1048576/1048576 output=4193024 elapsed_ms=57902
+ 509.712 player STMt received=1896902 stream=1048576/1048576 output=4191264 elapsed_ms=58926
+ 510.612 player STMt received=1909190 stream=1048576/1048576 output=4188440 elapsed_ms=59927
+ 511.633 player STMt received=1921478 stream=1048576/1048576 output=4190552 elapsed_ms=60939
+ 512.656 player STMt received=1933766 stream=1048576/1048576 output=4189144 elapsed_ms=61962
+ 512.989 player STMt received=1933766 stream=1048576/1048576 output=4186672 elapsed_ms=62126
+ 513.663 player STMt received=1946054 stream=1048576/1048576 output=4191264 elapsed_ms=62975
+ 514.832 player STMt received=1958342 stream=1048576/1048576 output=4193728 elapsed_ms=63987
+ 515.700 player STMt received=1966534 stream=1048576/1048576 output=4192320 elapsed_ms=65010
+ 516.722 player STMt received=1978822 stream=1048576/1048576 output=4185264 elapsed_ms=66022
+ 517.864 player STMt received=1991110 stream=1044480/1048576 output=4193024 elapsed_ms=67045
+ 517.868 player STMt received=1995206 stream=1048576/1048576 output=4193728 elapsed_ms=67122
+ 518.929 player STMt received=2003398 stream=1048576/1048576 output=4185968 elapsed_ms=68058
+ 519.952 player STMt received=2015686 stream=1048576/1048576 output=4188440 elapsed_ms=69070
+ 520.976 player STMt received=2027974 stream=1048576/1048576 output=4186672 elapsed_ms=70093
+ 521.810 player STMt received=2040262 stream=1048576/1048576 output=4185264 elapsed_ms=71116
+ 522.819 player STMt received=2052550 stream=1048576/1048576 output=4191264 elapsed_ms=72117
+ 522.822 player STMt received=2052550 stream=1048576/1048576 output=4191264 elapsed_ms=72117
+ 523.843 player STMt received=2064838 stream=1048576/1048576 output=4189848 elapsed_ms=73141
+ 524.867 player STMt received=2077126 stream=1048576/1048576 output=4192320 elapsed_ms=74153
+ 526.096 player STMt received=2089414 stream=1048576/1048576 output=4190552 elapsed_ms=75176
+ 526.865 player STMt received=2101702 stream=1048576/1048576 output=4187736 elapsed_ms=76177
+ 527.940 player STMt received=2109894 stream=1048576/1048576 output=4185264 elapsed_ms=77124
+ 527.953 player STMt received=2113990 stream=1048576/1048576 output=4189848 elapsed_ms=77190
+ 528.964 player STMt received=2126278 stream=1048576/1048576 output=4192320 elapsed_ms=78202
+ 529.989 player STMt received=2134470 stream=1044480/1048576 output=4190552 elapsed_ms=79225
+ 531.012 player STMt received=2146758 stream=1048576/1048576 output=4187736 elapsed_ms=80226
+ 531.931 player STMt received=2159046 stream=1048576/1048576 output=4189848 elapsed_ms=81239
+ 532.855 player STMt received=2171334 stream=1048576/1048576 output=4192320 elapsed_ms=82120
+ 532.938 player STMt received=2171334 stream=1048576/1048576 output=4192320 elapsed_ms=82251
+ 534.009 player STMt received=2183622 stream=1048576/1048576 output=4185264 elapsed_ms=83263
+ 534.975 player STMt received=2195910 stream=1048576/1048576 output=4193024 elapsed_ms=84286
+ 535.991 player STMt received=2208198 stream=1048576/1048576 output=4185968 elapsed_ms=85298
+ 537.011 player STMt received=2220486 stream=1048576/1048576 output=4193728 elapsed_ms=86322
+ 537.815 player STMt received=2228678 stream=1048576/1048576 output=4185968 elapsed_ms=87127
+ 538.179 player STMt received=2232774 stream=1048576/1048576 output=4186672 elapsed_ms=87334
+ 539.042 player STMt received=2245062 stream=1048576/1048576 output=4185264 elapsed_ms=88357
+ 540.060 player STMt received=2257350 stream=1048576/1048576 output=4187736 elapsed_ms=89369
+ 541.252 player STMt received=2269638 stream=1048576/1048576 output=4185968 elapsed_ms=90392
+ 542.276 player STMt received=2281926 stream=1048576/1048576 output=4188440 elapsed_ms=91405
+ 542.812 player STMt received=2290118 stream=1048576/1048576 output=4193024 elapsed_ms=92123
+ 543.300 player STMt received=2294214 stream=1048576/1048576 output=4190552 elapsed_ms=92417
+ 544.324 player STMt received=2302406 stream=1044480/1048576 output=4189144 elapsed_ms=93440
+ 545.220 player STMt received=2314694 stream=1044480/1048576 output=4187736 elapsed_ms=94463
+ 546.372 player STMt received=2326982 stream=1044480/1048576 output=4189848 elapsed_ms=95475
+ 547.613 player STMt received=2339270 stream=1048576/1048576 output=4192320 elapsed_ms=96488
+ 548.010 player STMt received=2347462 stream=1048576/1048576 output=4190552 elapsed_ms=97119
+ 548.215 player STMt received=2351558 stream=1048576/1048576 output=4190552 elapsed_ms=97511
+ 549.239 player STMt received=2363846 stream=1048576/1048576 output=4193024 elapsed_ms=98523
+ 550.263 player b'DSCO' bytes=1
+ 550.276 player STMt received=2372126 stream=1044568/1048576 output=4191264 elapsed_ms=99546
+ 551.299 player STMt received=2372126 stream=1032280/1048576 output=4188440 elapsed_ms=100547
+ 552.251 player STMt received=2372126 stream=1019992/1048576 output=4190552 elapsed_ms=101560
+ 552.926 player STMt received=2372126 stream=1011800/1048576 output=4193728 elapsed_ms=102126
+ 553.335 player STMt received=2372126 stream=1007704/1048576 output=4187736 elapsed_ms=102561
+ 554.359 player STMt received=2372126 stream=995416/1048576 output=4189848 elapsed_ms=103573
+ 555.383 player STMt received=2372126 stream=983128/1048576 output=4192320 elapsed_ms=104585
+ 556.407 player STMt received=2372126 stream=970840/1048576 output=4185264 elapsed_ms=105598
+ 557.292 player STMt received=2372126 stream=958552/1048576 output=4191264 elapsed_ms=106599
+ 557.841 player STMt received=2372126 stream=954456/1048576 output=4191264 elapsed_ms=107122
+ 558.298 player STMt received=2372126 stream=950360/1048576 output=4193728 elapsed_ms=107611
+ 559.479 player STMt received=2372126 stream=938072/1048576 output=4186672 elapsed_ms=108624
+ 560.505 player STMt received=2372126 stream=925784/1048576 output=4193024 elapsed_ms=109625
+ 561.528 player STMt received=2372126 stream=913496/1048576 output=4185968 elapsed_ms=110637
+ 562.558 player STMt received=2372126 stream=901208/1048576 output=4188440 elapsed_ms=111649
+ 562.961 player STMt received=2372126 stream=897112/1048576 output=4185264 elapsed_ms=112128
+ 563.370 player STMt received=2372126 stream=888920/1048576 output=4185264 elapsed_ms=112651
+ 564.396 player STMt received=2372126 stream=876632/1048576 output=4187736 elapsed_ms=113663
+ 565.418 player STMt received=2372126 stream=864344/1048576 output=4189848 elapsed_ms=114675
+ 566.442 player STMt received=2372126 stream=852056/1048576 output=4192320 elapsed_ms=115688
+ 567.478 player STMt received=2372126 stream=839768/1048576 output=4189144 elapsed_ms=116689
+ 567.876 player STMt received=2372126 stream=835672/1048576 output=4192320 elapsed_ms=117124
+ 568.491 player STMt received=2372126 stream=827480/1048576 output=4185968 elapsed_ms=117690
+ 569.515 player STMt received=2372126 stream=815192/1048576 output=4188440 elapsed_ms=118702
+ 570.540 player STMt received=2372126 stream=807000/1048576 output=4190552 elapsed_ms=119715
+ 571.563 player STMt received=2372126 stream=794712/1048576 output=4193024 elapsed_ms=120727
+ 572.588 player STMt received=2372126 stream=782424/1048576 output=4185968 elapsed_ms=121739
+ 572.996 player STMt received=2372126 stream=778328/1048576 output=4189848 elapsed_ms=122120
+ 573.611 player STMt received=2372126 stream=770136/1048576 output=4192320 elapsed_ms=122741
+ 574.635 player STMt received=2372126 stream=757848/1048576 output=4189144 elapsed_ms=123742
+ 575.660 player STMt received=2372126 stream=745560/1048576 output=4191264 elapsed_ms=124754
+ 576.478 player STMt received=2372126 stream=733272/1048576 output=4193728 elapsed_ms=125766
+ 577.466 player STMt received=2372126 stream=720984/1048576 output=4186672 elapsed_ms=126779
+ 577.912 player STMt received=2372126 stream=716888/1048576 output=4193024 elapsed_ms=127127
+ 578.526 player STMt received=2372126 stream=708696/1048576 output=4193024 elapsed_ms=127780
+ 579.550 player STMt received=2372126 stream=700504/1048576 output=4185968 elapsed_ms=128792
+ 580.576 player STMt received=2372126 stream=688216/1048576 output=4188440 elapsed_ms=129805
+ 581.598 player STMt received=2372126 stream=675928/1048576 output=4185264 elapsed_ms=130806
+ 582.626 player STMt received=2372126 stream=663640/1048576 output=4187736 elapsed_ms=131818
+ 582.826 player STMt received=2372126 stream=659544/1048576 output=4190552 elapsed_ms=132123
+ 583.509 player STMt received=2372126 stream=651352/1048576 output=4193728 elapsed_ms=132820
+ 584.517 player STMt received=2372126 stream=639064/1048576 output=4186672 elapsed_ms=133832
+ 585.528 player STMt received=2372126 stream=626776/1048576 output=4189144 elapsed_ms=134844
+ 586.718 player STMt received=2372126 stream=614488/1048576 output=4185968 elapsed_ms=135845
+ 587.547 player STMt received=2372126 stream=602200/1048576 output=4188440 elapsed_ms=136858
+ 587.848 player STMt received=2372126 stream=598104/1048576 output=4193728 elapsed_ms=137130
+ 588.766 player STMt received=2372126 stream=589912/1048576 output=4185264 elapsed_ms=137859
+ 589.586 player STMt received=2372126 stream=577624/1048576 output=4187736 elapsed_ms=138871
+ 590.814 player STMt received=2372126 stream=565336/1048576 output=4189848 elapsed_ms=139883
+ 591.633 player STMt received=2372126 stream=553048/1048576 output=4192320 elapsed_ms=140896
+ 592.862 player STMt received=2372126 stream=544856/1048576 output=4189144 elapsed_ms=141897
+ 592.865 player STMt received=2372126 stream=540760/1048576 output=4191264 elapsed_ms=142126
+ 593.682 player STMt received=2372126 stream=532568/1048576 output=4191264 elapsed_ms=142909
+ 594.705 player STMt received=2372126 stream=520280/1048576 output=4188440 elapsed_ms=143911
+ 595.729 player STMt received=2372126 stream=507992/1048576 output=4190552 elapsed_ms=144923
+ 596.624 player STMt received=2372126 stream=495704/1048576 output=4193024 elapsed_ms=145935
+ 597.778 player STMt received=2372126 stream=483416/1048576 output=4185968 elapsed_ms=146947
+ 597.815 player STMt received=2372126 stream=483416/1048576 output=4189144 elapsed_ms=147122
+ 598.801 player STMt received=2372126 stream=471128/1048576 output=4192320 elapsed_ms=147949
+ 599.825 player STMt received=2372126 stream=458840/1048576 output=4185264 elapsed_ms=148961
+ 600.850 player STMt received=2372126 stream=446552/1048576 output=4191264 elapsed_ms=149962
+ 601.873 player STMt received=2372126 stream=438360/1048576 output=4193728 elapsed_ms=150975
+ 602.897 player STMt received=2372126 stream=426072/1048576 output=4186672 elapsed_ms=151987
+ 602.910 player STMt received=2372126 stream=421976/1048576 output=4192320 elapsed_ms=152128
+ 603.717 player STMt received=2372126 stream=413784/1048576 output=4193024 elapsed_ms=152988
+ 604.741 player STMt received=2372126 stream=401496/1048576 output=4185968 elapsed_ms=154000
+ 605.765 player STMt received=2372126 stream=389208/1048576 output=4188440 elapsed_ms=155013
+ 606.789 player STMt received=2372126 stream=376920/1048576 output=4185264 elapsed_ms=156014
+ 607.813 player STMt received=2372126 stream=364632/1048576 output=4187736 elapsed_ms=157026
+ 607.825 player STMt received=2372126 stream=364632/1048576 output=4189848 elapsed_ms=157124
+ 608.837 player STMt received=2372126 stream=352344/1048576 output=4193728 elapsed_ms=158028
+ 609.861 player STMt received=2372126 stream=340056/1048576 output=4186672 elapsed_ms=159040
+ 610.885 player STMt received=2372126 stream=327768/1048576 output=4189144 elapsed_ms=160052
+ 611.909 player STMt received=2372126 stream=315480/1048576 output=4191264 elapsed_ms=161064
+ 612.933 player STMt received=2372126 stream=303192/1048576 output=4184560 elapsed_ms=162077
+ 612.946 player STMt received=2372126 stream=303192/1048576 output=4193024 elapsed_ms=162131
+ 613.957 player STMt received=2372126 stream=295000/1048576 output=4190552 elapsed_ms=163078
+ 614.981 player STMt received=2372126 stream=282712/1048576 output=4193024 elapsed_ms=164090
+ 615.800 player STMt received=2372126 stream=270424/1048576 output=4189848 elapsed_ms=165092
+ 616.825 player STMt received=2372126 stream=258136/1048576 output=4192320 elapsed_ms=166104
+ 617.807 player STMt received=2372126 stream=245848/1048576 output=4185264 elapsed_ms=167116
+ 617.821 player STMt received=2372126 stream=245848/1048576 output=4190552 elapsed_ms=167127
+ 618.873 player STMt received=2372126 stream=233560/1048576 output=4191264 elapsed_ms=168117
+ 619.896 player STMt received=2372126 stream=221272/1048576 output=4193728 elapsed_ms=169130
+ 620.920 player STMt received=2372126 stream=208984/1048576 output=4190552 elapsed_ms=170131
+ 621.944 player STMt received=2372126 stream=196696/1048576 output=4193024 elapsed_ms=171143
+ 622.968 player STMt received=2372126 stream=184408/1048576 output=4193728 elapsed_ms=172134
+ 622.983 player STMt received=2372126 stream=184408/1048576 output=4185968 elapsed_ms=172156
+ 623.993 player STMt received=2372126 stream=172120/1048576 output=4188440 elapsed_ms=173168
+ 625.016 player STMt received=2372126 stream=163928/1048576 output=4181384 elapsed_ms=174180
+ 626.040 player STMt received=2372126 stream=151640/1048576 output=4187736 elapsed_ms=175181
+ 627.064 player STMt received=2372126 stream=139352/1048576 output=4189848 elapsed_ms=176194
+ 627.883 player STMt received=2372126 stream=127064/1048576 output=4191264 elapsed_ms=177130
+ 627.900 player STMt received=2372126 stream=127064/1048576 output=4188440 elapsed_ms=177217
+ 629.112 player STMt received=2372126 stream=114776/1048576 output=4185264 elapsed_ms=178218
+ 630.136 player STMt received=2372126 stream=102488/1048576 output=4187736 elapsed_ms=179230
+ 630.955 player STMt received=2372126 stream=90200/1048576 output=4189848 elapsed_ms=180243
+ 631.979 player STMt received=2372126 stream=77912/1048576 output=4192320 elapsed_ms=181255
+ 633.003 player STMt received=2372126 stream=65624/1048576 output=4189144 elapsed_ms=182126
+ 633.006 player STMt received=2372126 stream=65624/1048576 output=4189144 elapsed_ms=182256
+ 634.027 player STMt received=2372126 stream=53336/1048576 output=4191264 elapsed_ms=183268
+ 635.051 player STMt received=2372126 stream=41048/1048576 output=4193728 elapsed_ms=184281
+ 636.076 player STMt received=2372126 stream=28760/1048576 output=4190552 elapsed_ms=185282
+ 637.099 player STMt received=2372126 stream=16472/1048576 output=4193024 elapsed_ms=186294
+ 637.919 player STMt received=2372126 stream=8280/1048576 output=4192320 elapsed_ms=187132
+ 637.985 player STMt received=2372126 stream=8280/1048576 output=4189848 elapsed_ms=187296
+ 638.943 player STMd received=2372126 stream=0/1048576 output=4193728 elapsed_ms=188101
+ 638.997 player STMt received=2372126 stream=0/1048576 output=4120704 elapsed_ms=188308
+ 640.172 player STMt received=2372126 stream=0/1048576 output=3763664 elapsed_ms=189320
+ 641.196 player STMt received=2372126 stream=0/1048576 output=3406632 elapsed_ms=190332
+ 642.220 player STMt received=2372126 stream=0/1048576 output=3049248 elapsed_ms=191345
+ 642.834 player STMt received=2372126 stream=0/1048576 output=2773008 elapsed_ms=192128
+ 643.244 player STMt received=2372126 stream=0/1048576 output=2696096 elapsed_ms=192346
+ 644.064 player STMt received=2372126 stream=0/1048576 output=2342944 elapsed_ms=193347
+ 645.087 player STMt received=2372126 stream=0/1048576 output=1985552 elapsed_ms=194360
+ 646.111 player STMt received=2372126 stream=0/1048576 output=1628520 elapsed_ms=195372
+ 647.135 player STMt received=2372126 stream=0/1048576 output=1271488 elapsed_ms=196384
+ 647.954 player STMt received=2372126 stream=0/1048576 output=1006536 elapsed_ms=197135
+ 648.159 player STMt received=2372126 stream=0/1048576 output=918336 elapsed_ms=197385
+ 649.093 player STMt received=2372126 stream=0/1048576 output=560952 elapsed_ms=198398
+ 650.207 player STMt received=2372126 stream=0/1048576 output=207792 elapsed_ms=199399
+ 650.821 player STMu received=2372126 stream=0/1048576 output=0 elapsed_ms=200000
+ 650.821 server playlist over
+ 652.815 player STMt received=2372126 stream=0/1048576 output=0 elapsed_ms=200000
+ 657.989 player STMt received=2372126 stream=0/1048576 output=0 elapsed_ms=200000
+ 662.905 player STMt received=2372126 stream=0/1048576 output=0 elapsed_ms=200000
+ 667.899 player STMt received=2372126 stream=0/1048576 output=0 elapsed_ms=200000
+02:48:02 --- command status
+ 668.446 server connected=True track=3 volume=20 playing=False paused=False
+ 672.940 player STMt received=2372126 stream=0/1048576 output=0 elapsed_ms=200000
+02:48:09 --- command play 1
+ 675.446 server play track=1 format=flac
+ 675.807 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+ 675.813 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+ 675.824 server streaming tone1.flac
+ 675.857 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+ 675.857 player RESP bytes=45
+ 675.992 player STMs received=97875 stream=85133/1048576 output=38096 elapsed_ms=10
+ 676.002 player asked what is playing
+ 676.400 player STMt received=339795 stream=290189/1048576 output=952200 elapsed_ms=424
+ 677.402 player STMt received=1033875 stream=898253/1048576 output=3161088 elapsed_ms=1425
+ 677.818 player STMt received=1221062 stream=1048576/1048576 output=4185264 elapsed_ms=1839
+ 678.412 player STMt received=1229254 stream=1048576/1048576 output=4186320 elapsed_ms=2438
+ 679.494 player STMt received=1241542 stream=1048576/1048576 output=4188440 elapsed_ms=3450
+ 680.517 player STMt received=1253830 stream=1048576/1048576 output=4187024 elapsed_ms=4473
+ 681.544 player STMt received=1266118 stream=1048576/1048576 output=4189144 elapsed_ms=5485
+ 682.566 player STMt received=1278406 stream=1048576/1048576 output=4187736 elapsed_ms=6508
+ 682.816 player STMt received=1282502 stream=1048576/1048576 output=4192320 elapsed_ms=6835
+ 683.590 player STMt received=1286598 stream=1044480/1048576 output=4193728 elapsed_ms=7521
+ 684.614 player STMt received=1298886 stream=1044480/1048576 output=4192320 elapsed_ms=8533
+ 685.638 player STMt received=1311174 stream=1048576/1048576 output=4190904 elapsed_ms=9556
+ 686.598 player STMt received=1323462 stream=1044480/1048576 output=4193024 elapsed_ms=10568
+ 687.564 player STMt received=1335750 stream=1048576/1048576 output=4186320 elapsed_ms=11580
+ 687.891 player STMt received=1339846 stream=1048576/1048576 output=4186320 elapsed_ms=11842
+ 688.582 player STMt received=1348038 stream=1048576/1048576 output=4193728 elapsed_ms=12604
+ 689.582 player STMt received=1360326 stream=1048576/1048576 output=4190904 elapsed_ms=13605
+02:48:24 --- stopped
+   1.353 server ready port=3483 http=9000
+02:48:41 --- started format=flac
+   5.354 player connected from <ip>
+   5.354 player HELO again=True capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+   5.354 server volume=30
+   5.363 player name=aka_walkman
+   6.577 player STMt received=0 stream=0/1048576 output=0 elapsed_ms=0
+   8.355 server play track=1 format=flac
+   8.411 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+   8.416 server streaming tone1.flac
+   8.417 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+   8.430 player RESP bytes=45
+   8.568 player STMs received=101971 stream=89553/1048576 output=71264 elapsed_ms=21
+   8.588 player asked what is playing
+   8.808 player b'DSCO' bytes=1
+   9.639 player STMt received=244558 stream=142028/1048576 output=2376104 elapsed_ms=881
+  10.458 player STMt received=244558 stream=72396/1048576 output=4193728 elapsed_ms=1893
+  11.483 player STMt received=244558 stream=60108/1048576 output=4193728 elapsed_ms=2808
+  11.495 player STMt received=244558 stream=60108/1048576 output=4190904 elapsed_ms=2895
+  12.517 player STMt received=244558 stream=47820/1048576 output=4193024 elapsed_ms=3907
+  13.531 player STMt received=244558 stream=35532/1048576 output=4186320 elapsed_ms=4919
+  14.554 player STMt received=244558 stream=23244/1048576 output=4188440 elapsed_ms=5931
+  15.589 player STMt received=244558 stream=10956/1048576 output=4190904 elapsed_ms=6944
+  16.408 player STMt received=244558 stream=0/1048576 output=4187736 elapsed_ms=7814
+  16.603 player STMt received=244558 stream=0/1048576 output=4193024 elapsed_ms=7956
+  16.655 player STMd received=244558 stream=0/1048576 output=4191264 elapsed_ms=8108
+  16.655 server play track=2 format=flac
+  16.660 player STMf received=244558 stream=0/1048576 output=4187376 elapsed_ms=8119
+  16.663 server streaming tone2.flac
+  16.704 player STMc received=0 stream=0/1048576 output=4187376 elapsed_ms=8119
+  16.704 player RESP bytes=45
+  16.998 player b'DSCO' bytes=1
+  17.631 player STMt received=244558 stream=223948/1048576 output=4188088 elapsed_ms=8979
+  18.651 player STMt received=244558 stream=211660/1048576 output=4190552 elapsed_ms=9991
+  19.675 player STMt received=244558 stream=199372/1048576 output=4192672 elapsed_ms=11004
+  20.706 player STMt received=244558 stream=187084/1048576 output=4189496 elapsed_ms=12005
+  21.518 player STMt received=244558 stream=178892/1048576 output=4191264 elapsed_ms=12810
+  21.569 player STMt received=244558 stream=174796/1048576 output=4188088 elapsed_ms=13028
+  22.746 player STMt received=244558 stream=162508/1048576 output=4181032 elapsed_ms=14040
+  23.770 player STMt received=244558 stream=150220/1048576 output=4187376 elapsed_ms=15042
+  24.603 player STMt received=244558 stream=137932/1048576 output=4189496 elapsed_ms=16054
+  25.819 player STMt received=244558 stream=129740/1048576 output=4191968 elapsed_ms=17066
+  26.433 player STMt received=244558 stream=117452/1048576 output=4184912 elapsed_ms=17817
+  26.637 player STMt received=244558 stream=117452/1048576 output=4188792 elapsed_ms=18068
+  27.662 player STMt received=244558 stream=105164/1048576 output=4191264 elapsed_ms=19080
+  28.686 player STMs received=244558 stream=92876/1048576 output=4187376 elapsed_ms=5
+  28.694 player asked what is playing
+  28.729 player STMt received=244558 stream=88780/1048576 output=4190552 elapsed_ms=179
+  29.915 player STMt received=244558 stream=80588/1048576 output=4192672 elapsed_ms=1191
+  30.939 player STMt received=244558 stream=68300/1048576 output=4185968 elapsed_ms=2204
+  31.599 player STMt received=244558 stream=60108/1048576 output=4191968 elapsed_ms=2813
+02:49:11 --- command unknown
+  31.963 player STMt received=244558 stream=56012/1048576 output=4188088 elapsed_ms=3216
+  32.167 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  32.181 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  32.186 server streaming tone1.flac
+  32.191 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  32.205 player RESP bytes=45
+  32.289 player STMn received=74611 stream=74611/1048576 output=0 elapsed_ms=0
+  32.507 player b'DSCO' bytes=1
+02:49:15 --- command status
+  35.955 server connected=True track=2 volume=30 playing=True paused=False
+  36.468 player STMt received=244558 stream=244558/1048576 output=0 elapsed_ms=0
+  41.384 player STMt received=244558 stream=244558/1048576 output=0 elapsed_ms=0
+  46.512 player STMt received=244558 stream=244558/1048576 output=0 elapsed_ms=0
+02:49:29 --- stopped
+   1.509 server ready port=3483 http=9000
+02:49:33 --- started format=mp3
+   8.033 player connected from <ip>
+   8.036 player HELO again=True capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+   8.036 server volume=30
+   8.045 player name=aka_walkman
+  11.037 server play track=1 format=mp3
+  11.094 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.106 server streaming tone1.mp3
+  11.137 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.138 player RESP bytes=45
+  11.393 player STMs received=200115 stream=183731/1048576 output=29280 elapsed_ms=10
+  11.417 player asked what is playing
+  11.522 player STMt received=269235 stream=252851/1048576 output=103016 elapsed_ms=141
+  11.841 player b'DSCO' bytes=1
+  12.321 player STMt received=481488 stream=414950/1048576 output=564832 elapsed_ms=740
+  13.150 player STMt received=481488 stream=314640/1048576 output=1575248 elapsed_ms=1741
+  14.165 player STMt received=481488 stream=226869/1048576 output=2582136 elapsed_ms=2753
+  15.193 player STMt received=481488 stream=139097/1048576 output=3594320 elapsed_ms=3776
+  16.212 player STMt received=481488 stream=63865/1048576 output=4186672 elapsed_ms=4789
+  16.520 player STMt received=481488 stream=63865/1048576 output=4192672 elapsed_ms=5137
+  17.237 player STMt received=481488 stream=51326/1048576 output=4192672 elapsed_ms=5790
+  18.261 player STMt received=481488 stream=26248/1048576 output=4189496 elapsed_ms=6791
+  19.284 player STMt received=481488 stream=1171/1048576 output=4191968 elapsed_ms=7804
+  19.695 player STMd received=481488 stream=0/1048576 output=4191264 elapsed_ms=8108
+  19.695 server play track=2 format=mp3
+  19.705 player STMf received=481488 stream=0/1048576 output=4118232 elapsed_ms=8315
+  19.708 server streaming tone2.mp3
+  19.752 player STMc received=0 stream=0/1048576 output=4114352 elapsed_ms=8326
+  19.752 player RESP bytes=45
+  20.190 player STMt received=375571 stream=346650/1048576 output=4185264 elapsed_ms=8805
+  20.318 player b'DSCO' bytes=1
+  21.343 player STMt received=481488 stream=427489/1048576 output=4187736 elapsed_ms=9817
+  21.537 player STMt received=481488 stream=427489/1048576 output=4187024 elapsed_ms=10133
+  22.357 player STMt received=481488 stream=402412/1048576 output=4189848 elapsed_ms=10829
+  23.390 player STMt received=481488 stream=377334/1048576 output=4192320 elapsed_ms=11842
+  24.419 player STMt received=481488 stream=352256/1048576 output=4185264 elapsed_ms=12854
+  25.350 player STMt received=481488 stream=327179/1048576 output=4187736 elapsed_ms=13866
+  26.453 player STMt received=481488 stream=302101/1048576 output=4193728 elapsed_ms=14868
+  26.514 player STMt received=481488 stream=302101/1048576 output=4193728 elapsed_ms=15129
+  27.477 player STMt received=481488 stream=277024/1048576 output=4192320 elapsed_ms=15891
+  28.501 player STMt received=481488 stream=264485/1048576 output=4185264 elapsed_ms=16903
+  29.320 player STMt received=481488 stream=239407/1048576 output=4187736 elapsed_ms=17915
+  30.344 player STMt received=481488 stream=214330/1048576 output=4189848 elapsed_ms=18927
+  31.368 player STMt received=481488 stream=189252/1048576 output=4187024 elapsed_ms=19929
+  31.399 player STMs received=481488 stream=189252/1048576 output=4193024 elapsed_ms=16
+  31.411 player asked what is playing
+  31.514 player STMt received=481488 stream=176714/1048576 output=4187736 elapsed_ms=136
+02:50:03 --- stopped
+   1.976 server ready port=3483 http=9000
+02:50:08 --- started format=aac
+   8.234 player connected from <ip>
+   8.238 player HELO again=True capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+   8.239 server volume=30
+   8.248 player name=aka_walkman
+  11.239 server play track=1 format=aac
+  11.304 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.309 server streaming tone1.aac
+  11.347 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.348 player RESP bytes=44
+  11.588 player STMs received=150932 stream=149784/1048576 output=28928 elapsed_ms=10
+  11.600 player asked what is playing
+  11.947 player b'DSCO' bytes=1
+  11.983 player STMt received=395808 stream=385958/1048576 output=176400 elapsed_ms=402
+  12.523 player STMt received=395808 stream=362652/1048576 output=463576 elapsed_ms=816
+  13.557 player STMt received=395808 stream=301192/1048576 output=1184696 elapsed_ms=1828
+  14.572 player STMt received=395808 stream=239880/1048576 output=1882184 elapsed_ms=2829
+  15.809 player STMt received=395808 stream=177634/1048576 output=2608600 elapsed_ms=3853
+  16.620 player STMt received=395808 stream=116358/1048576 output=3315256 elapsed_ms=4854
+  17.029 player STMt received=395808 stream=82891/1048576 output=3700160 elapsed_ms=5409
+  17.848 player STMt received=395808 stream=53713/1048576 output=4041672 elapsed_ms=5877
+  18.668 player STMt received=395808 stream=25395/1048576 output=4186320 elapsed_ms=6878
+  19.487 player STMt received=395808 stream=4686/1048576 output=4188440 elapsed_ms=7891
+  19.897 player STMd received=395808 stream=0/1048576 output=4189144 elapsed_ms=8130
+  19.897 server play track=2 format=aac
+  19.908 player STMf received=395808 stream=0/1048576 output=4116112 elapsed_ms=8337
+  19.915 server streaming tone2.aac
+  19.958 player STMc received=0 stream=0/1048576 output=4116112 elapsed_ms=8337
+  19.959 player RESP bytes=44
+  20.471 player STMt received=395732 stream=387951/1048576 output=4187376 elapsed_ms=8892
+  20.482 player b'DSCO' bytes=1
+  21.544 player STMt received=395808 stream=370336/1048576 output=4189848 elapsed_ms=9904
+  22.150 player STMt received=395808 stream=360212/1048576 output=4188088 elapsed_ms=10405
+  22.559 player STMt received=395808 stream=349231/1048576 output=4191968 elapsed_ms=10917
+  23.587 player STMt received=395808 stream=328940/1048576 output=4189144 elapsed_ms=11918
+  24.616 player STMt received=395808 stream=308210/1048576 output=4187376 elapsed_ms=12941
+  25.631 player STMt received=395808 stream=287960/1048576 output=4189848 elapsed_ms=13953
+  26.655 player STMt received=395808 stream=267156/1048576 output=4188088 elapsed_ms=14976
+  27.065 player STMt received=395808 stream=258709/1048576 output=4185968 elapsed_ms=15401
+  27.681 player STMt received=395808 stream=246939/1048576 output=4185264 elapsed_ms=15978
+  28.703 player STMt received=395808 stream=226202/1048576 output=4183496 elapsed_ms=17001
+  29.727 player STMt received=395808 stream=205459/1048576 output=4193728 elapsed_ms=17991
+  30.751 player STMt received=395808 stream=184668/1048576 output=4191968 elapsed_ms=19014
+  31.775 player STMs received=395808 stream=164906/1048576 output=4189144 elapsed_ms=0
+  31.791 player asked what is playing
+  31.820 player STMt received=395808 stream=160185/1048576 output=4191264 elapsed_ms=229
+02:50:37 --- stopped
+   2.041 server ready port=3483 http=9000
+02:50:42 --- started format=ogg
+   8.224 player connected from <ip>
+   8.226 player HELO again=True capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+   8.226 server volume=30
+   8.233 player name=aka_walkman
+  11.227 server play track=1 format=ogg
+  11.291 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.297 server streaming tone1.ogg
+  11.336 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.336 player RESP bytes=44
+  11.406 player b'DSCO' bytes=1
+  11.701 player STMs received=74777 stream=66709/1048576 output=34216 elapsed_ms=21
+  11.715 player asked what is playing
+  12.119 player STMt received=74777 stream=63122/1048576 output=436760 elapsed_ms=370
+  12.122 player STMt received=74777 stream=59538/1048576 output=604344 elapsed_ms=522
+  12.930 player STMt received=74777 stream=48800/1048576 output=1591128 elapsed_ms=1382
+  13.954 player STMt received=74777 stream=34469/1048576 output=2740192 elapsed_ms=2383
+  14.986 player STMt received=74777 stream=16553/1048576 output=3907256 elapsed_ms=3385
+  16.011 player STMt received=74777 stream=12967/1048576 output=4186320 elapsed_ms=4397
+  17.028 player STMt received=74777 stream=9400/1048576 output=4188440 elapsed_ms=5409
+  17.048 player STMt received=74777 stream=5815/1048576 output=4192320 elapsed_ms=5529
+  18.050 player STMt received=74777 stream=5815/1048576 output=4185264 elapsed_ms=6410
+  19.077 player STMt received=74777 stream=2227/1048576 output=4187736 elapsed_ms=7423
+  19.689 player STMd received=74777 stream=0/1048576 output=4187376 elapsed_ms=8119
+  19.689 server play track=2 format=ogg
+  19.700 player STMf received=74777 stream=0/1048576 output=4167976 elapsed_ms=8174
+  19.704 server streaming tone2.ogg
+  19.746 player STMc received=0 stream=0/1048576 output=4164448 elapsed_ms=8185
+  19.746 player RESP bytes=44
+  19.817 player b'DSCO' bytes=1
+  20.508 player STMt received=74777 stream=66709/1048576 output=4190552 elapsed_ms=8424
+  21.122 player STMt received=74777 stream=63122/1048576 output=4192672 elapsed_ms=9436
+  22.150 player STMt received=74777 stream=59538/1048576 output=4185968 elapsed_ms=10448
+  22.152 player STMt received=74777 stream=59538/1048576 output=4186672 elapsed_ms=10525
+  23.174 player STMt received=74777 stream=55961/1048576 output=4191968 elapsed_ms=11450
+  24.195 player STMt received=74777 stream=52384/1048576 output=4184912 elapsed_ms=12462
+  25.013 player STMt received=74777 stream=48800/1048576 output=4187376 elapsed_ms=13474
+  26.242 player STMt received=74777 stream=45213/1048576 output=4193376 elapsed_ms=14476
+  27.071 player STMt received=74777 stream=41627/1048576 output=4186672 elapsed_ms=15488
+  27.074 player STMt received=74777 stream=41627/1048576 output=4193376 elapsed_ms=15521
+  28.290 player STMt received=74777 stream=38056/1048576 output=4192672 elapsed_ms=16489
+  29.110 player STMt received=74777 stream=34469/1048576 output=4185968 elapsed_ms=17502
+  30.043 player STMt received=74777 stream=30881/1048576 output=4188088 elapsed_ms=18514
+  31.158 player STMt received=74777 stream=27297/1048576 output=4190552 elapsed_ms=19526
+  31.568 player STMs received=74777 stream=27297/1048576 output=4187376 elapsed_ms=5
+  31.578 player asked what is playing
+02:51:11 --- stopped
+   1.833 server ready port=3483 http=9000
+02:51:15 --- started format=opus
+   8.231 player connected from <ip>
+   8.234 player HELO again=True capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+   8.234 server volume=30
+   8.241 player name=aka_walkman
+  11.235 server play track=1 format=opus
+  11.289 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.301 server streaming tone1.opus
+  11.335 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.335 player RESP bytes=44
+  11.592 player STMs received=204436 stream=183006/1048576 output=31872 elapsed_ms=20
+  11.610 player asked what is playing
+  11.848 player STMt received=374356 stream=352926/1048576 output=83328 elapsed_ms=270
+  11.924 player b'DSCO' bytes=1
+  12.517 player STMt received=423599 stream=381038/1048576 output=275328 elapsed_ms=730
+  13.337 player STMt received=423599 stream=338776/1048576 output=768384 elapsed_ms=1750
+  14.361 player STMt received=423599 stream=275383/1048576 output=1261440 elapsed_ms=2770
+  15.393 player STMt received=423599 stream=233121/1048576 output=1758336 elapsed_ms=3780
+  16.409 player STMt received=423599 stream=190859/1048576 output=2255232 elapsed_ms=4790
+  17.024 player STMt received=423599 stream=169728/1048576 output=2489472 elapsed_ms=5260
+  17.433 player STMt received=423599 stream=148597/1048576 output=2739072 elapsed_ms=5810
+  18.457 player STMt received=423599 stream=85204/1048576 output=3226752 elapsed_ms=6820
+  19.483 player STMt received=423599 stream=42942/1048576 output=3714432 elapsed_ms=7830
+  20.505 player STMt received=423599 stream=680/1048576 output=4192896 elapsed_ms=8840
+  20.705 player STMd received=423599 stream=0/1048576 output=4189440 elapsed_ms=9080
+  20.705 server play track=2 format=opus
+  20.710 player STMf received=423599 stream=0/1048576 output=4170240 elapsed_ms=9130
+  20.719 server streaming tone2.opus
+  20.753 player STMc received=0 stream=0/1048576 output=4166400 elapsed_ms=9140
+  20.753 player RESP bytes=44
+  21.278 player b'DSCO' bytes=1
+  21.529 player STMt received=423599 stream=402169/1048576 output=4185984 elapsed_ms=9850
+  21.841 player STMt received=423599 stream=381038/1048576 output=4185216 elapsed_ms=10260
+  22.553 player STMt received=423599 stream=381038/1048576 output=4189056 elapsed_ms=10850
+  23.578 player STMt received=423599 stream=359907/1048576 output=4188288 elapsed_ms=11860
+  24.609 player STMt received=423599 stream=338776/1048576 output=4183680 elapsed_ms=12880
+  25.625 player STMt received=423599 stream=317645/1048576 output=4182912 elapsed_ms=13890
+  26.649 player STMt received=423599 stream=296514/1048576 output=4191360 elapsed_ms=14900
+  26.854 player STMt received=423599 stream=275383/1048576 output=4191360 elapsed_ms=15260
+  27.682 player STMt received=423599 stream=275383/1048576 output=4186752 elapsed_ms=15920
+  28.699 player STMt received=423599 stream=254252/1048576 output=4185984 elapsed_ms=16930
+  29.926 player STMt received=423599 stream=233121/1048576 output=4185216 elapsed_ms=17940
+  30.540 player STMt received=423599 stream=211990/1048576 output=4193664 elapsed_ms=18950
+  31.574 player STMt received=423599 stream=190859/1048576 output=4192896 elapsed_ms=19960
+  31.600 player STMs received=423599 stream=190859/1048576 output=4188288 elapsed_ms=20
+  31.616 player asked what is playing
+02:51:45 --- stopped
+   1.105 server ready port=3483 http=9000
+02:51:49 --- started format=wav
+   8.223 player connected from <ip>
+   8.226 player HELO again=True capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+   8.226 server volume=30
+   8.238 player name=aka_walkman
+  11.226 server play track=1 format=wav
+  11.284 player STMt received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.295 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.299 server streaming tone1.wav
+  11.341 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.341 player RESP bytes=46
+  11.469 player STMs received=119250 stream=91558/1048576 output=38096 elapsed_ms=10
+  11.480 player asked what is playing
+  11.583 player STMt received=182610 stream=5760/1048576 output=304112 elapsed_ms=119
+  12.594 player STMt received=911250 stream=5760/1048576 output=1399200 elapsed_ms=1142
+  13.599 player STMt received=1659136 stream=5760/1048576 output=2538744 elapsed_ms=2144
+  14.601 player STMt received=2421152 stream=5760/1048576 output=3715336 elapsed_ms=3145
+  15.602 player STMt received=3211968 stream=378004/1048576 output=4191616 elapsed_ms=4146
+  15.961 player b'DSCO' bytes=1
+  16.110 player STMt received=3528044 stream=606528/1048576 output=4186320 elapsed_ms=4658
+  16.814 player STMt received=3528044 stream=514368/1048576 output=4193728 elapsed_ms=5159
+  17.838 player STMt received=3528044 stream=339264/1048576 output=4187024 elapsed_ms=6171
+  18.657 player STMt received=3528044 stream=159552/1048576 output=4189144 elapsed_ms=7183
+  19.681 player STMd received=3528044 stream=0/1048576 output=4191264 elapsed_ms=8108
+  19.681 server play track=2 format=wav
+  19.693 player STMt received=3528044 stream=0/1048576 output=4164448 elapsed_ms=8185
+  19.696 server streaming tone2.wav
+  19.739 player STMf received=3528044 stream=0/1048576 output=4145040 elapsed_ms=8239
+  19.739 player STMc received=0 stream=0/1048576 output=4145040 elapsed_ms=8239
+  19.739 player RESP bytes=46
+  20.649 player STMt received=749970 stream=556390/1048576 output=4184912 elapsed_ms=9197
+  21.125 player STMt received=1128690 stream=852166/1048576 output=4189496 elapsed_ms=9654
+  21.667 player STMt received=1417260 stream=1043968/1048576 output=4187376 elapsed_ms=10209
+  22.669 player STMt received=1596972 stream=1043968/1048576 output=4193376 elapsed_ms=11210
+  23.686 player STMt received=1772076 stream=1043968/1048576 output=4186672 elapsed_ms=12223
+  24.694 player STMt received=1951788 stream=1043968/1048576 output=4188792 elapsed_ms=13235
+  25.694 player STMt received=2131500 stream=1048576/1048576 output=4185968 elapsed_ms=14236
+  26.111 player STMt received=2205228 stream=1048576/1048576 output=4187376 elapsed_ms=14650
+  26.695 player STMt received=2306604 stream=1043968/1048576 output=4191968 elapsed_ms=15238
+  27.710 player STMt received=2486316 stream=1048576/1048576 output=4184912 elapsed_ms=16250
+  28.724 player STMt received=2661420 stream=1043968/1048576 output=4183496 elapsed_ms=17273
+  29.743 player STMt received=2845740 stream=1048576/1048576 output=4185968 elapsed_ms=18285
+  30.763 player STMt received=3020844 stream=1043968/1048576 output=4184208 elapsed_ms=19308
+  31.113 player STMt received=3089964 stream=1048576/1048576 output=4190552 elapsed_ms=19657
+  31.467 player STMs received=3145260 stream=1043968/1048576 output=4187376 elapsed_ms=5
+  31.473 player asked what is playing
+  31.769 player STMt received=3200556 stream=1043968/1048576 output=4190552 elapsed_ms=310
+02:52:19 --- stopped
+   1.214 server ready port=3483 http=9000
+02:52:23 --- started format=flac
+   8.222 player connected from <ip>
+   8.224 player HELO again=True capabilities=Model=squeezelite,ModelName=aka_walkman,AccuratePlayPoints=0,HasDigitalOut=0,HasPolarityInversion=0,Balance=0,Firmware=aka,MaxSampleRate=192000,flc,mp3,aac,ogg,ops,pcm,aif,wav
+   8.224 server volume=30
+   8.235 player name=aka_walkman
+  11.225 server play track=1 format=flac
+  11.283 player STMt received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.295 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.307 server streaming tone1.flac
+  11.341 player STMc received=0 stream=0/1048576 output=0 elapsed_ms=0
+  11.341 player RESP bytes=45
+  11.467 player STMs received=96211 stream=83793/1048576 output=52920 elapsed_ms=21
+  11.478 player asked what is playing
+  11.710 player b'DSCO' bytes=1
+  11.897 player STMt received=244558 stream=195276/1048576 output=992776 elapsed_ms=413
+  12.922 player STMt received=244558 stream=84684/1048576 output=3907256 elapsed_ms=1425
+  13.947 player STMt received=244558 stream=64204/1048576 output=4186320 elapsed_ms=2438
+  14.977 player STMt received=244558 stream=51916/1048576 output=4188440 elapsed_ms=3450
+  16.001 player STMt received=244558 stream=39628/1048576 output=4190904 elapsed_ms=4462
+  16.403 player STMt received=244558 stream=35532/1048576 output=4193728 elapsed_ms=4767
+  17.018 player STMt received=244558 stream=27340/1048576 output=4187736 elapsed_ms=5463
+  18.042 player STMt received=244558 stream=15052/1048576 output=4190200 elapsed_ms=6476
+  19.067 player STMt received=244558 stream=6860/1048576 output=4192320 elapsed_ms=7488
+  19.680 player STMd received=244558 stream=0/1048576 output=4187376 elapsed_ms=8119
+  19.680 server play track=2 format=flac
+  19.691 player STMf received=244558 stream=0/1048576 output=4145040 elapsed_ms=8239
+  19.695 server streaming tone2.flac
+  19.735 player STMc received=0 stream=0/1048576 output=4141160 elapsed_ms=8250
+  19.735 player RESP bytes=45
+  19.932 player STMt received=189811 stream=173297/1048576 output=4185968 elapsed_ms=8489
+  20.003 player b'DSCO' bytes=1
+  21.113 player STMt received=244558 stream=215756/1048576 output=4188088 elapsed_ms=9502
+  21.318 player STMt received=244558 stream=211660/1048576 output=4189496 elapsed_ms=9785
+  22.137 player STMt received=244558 stream=203468/1048576 output=4190552 elapsed_ms=10514
+  23.161 player STMt received=244558 stream=191180/1048576 output=4192672 elapsed_ms=11526
+  24.186 player STMt received=244558 stream=182988/1048576 output=4185968 elapsed_ms=12538
+  25.219 player STMt received=244558 stream=170700/1048576 output=4188088 elapsed_ms=13551
+  26.029 player STMt received=244558 stream=158412/1048576 output=4181032 elapsed_ms=14563
+  26.233 player STMt received=244558 stream=154316/1048576 output=4191264 elapsed_ms=14770
+  27.053 player STMt received=244558 stream=146124/1048576 output=4192672 elapsed_ms=15575
+02:52:49 --- command stop
+  28.238 player STMf received=0 stream=0/1048576 output=0 elapsed_ms=0
+  31.354 player STMt received=0 stream=0/1048576 output=0 elapsed_ms=0
+  36.269 player STMt received=0 stream=0/1048576 output=0 elapsed_ms=0
+  41.390 player STMt received=0 stream=0/1048576 output=0 elapsed_ms=0
+  46.305 player STMt received=0 stream=0/1048576 output=0 elapsed_ms=0
+  48.155 player disconnected
+02:53:35 --- stopped
