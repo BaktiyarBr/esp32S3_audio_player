@@ -1,4 +1,5 @@
-E-3 (image of this branch, cable in J2). Run without -f, so that only the app is flashed, and
+Run on the code of 9717f83. The USB transfer code changed after it (e09e21b).
+E-3 (image of 9717f83, cable in J2). Run without -f, so that only the app is flashed, and
 with 15 s between the two mode commands, so that the computer had finished with the drive.
 hwlog.sh 75 'settings set volume 20' 'mode set usb_storage' '@wait 15' 'mode set local' '@wait 8'
   'lib stats' 'status' 'play /sdcard/test.flac' '@wait 32' 'status' 'stop' 'queue clear' 'lib stats'

@@ -1,4 +1,5 @@
-R-2 (image of this branch). The one rst:0x line is the power-on reset that hwlog.sh itself makes.
+Run on the code of 9717f83. The USB transfer code changed after it (e09e21b).
+R-2 (image of 9717f83). The one rst:0x line is the power-on reset that hwlog.sh itself makes.
 panic, abort() or Guru Meditation lines: 0
 rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
 I (1740) app_init: App version:      9b3015d-dirty

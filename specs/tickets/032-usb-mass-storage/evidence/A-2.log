@@ -1,10 +1,29 @@
-A-2: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure (final code, -j 4, TMPDIR=<worktree>/.job/tmp)
+A-2: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure (e09e21b, -j 4, TMPDIR=<worktree>/.job/tmp)
 exit=0
- 25/151 Test #127: aka_usb_msc.test_msc_dirty ............   Passed    0.43 sec
- 75/151 Test #126: aka_usb_msc.test_msc_bot ..............   Passed    0.00 sec
-108/151 Test #128: aka_usb_msc.test_msc_session ..........   Passed    0.00 sec
-116/151 Test #129: aka_usb_msc.test_msc_split ............   Passed    0.00 sec
-117/151 Test #130: aka_usb_msc.test_msc_unavailable ......   Passed    0.00 sec
-139/151 Test #131: aka_usb_msc.test_msc_writers ..........   Passed    0.00 sec
-100% tests passed out of 151
-Total Test time (real) =  33.93 sec
+ 54/152 Test #131: aka_usb_msc.test_msc_write ............   Passed    0.01 sec
+ 61/152 Test #127: aka_usb_msc.test_msc_dirty ............   Passed    0.10 sec
+ 67/152 Test #126: aka_usb_msc.test_msc_bot ..............   Passed    0.00 sec
+102/152 Test #128: aka_usb_msc.test_msc_session ..........   Passed    0.00 sec
+149/152 Test #130: aka_usb_msc.test_msc_unavailable ......   Passed    0.00 sec
+150/152 Test #129: aka_usb_msc.test_msc_split ............   Passed    0.00 sec
+151/152 Test #132: aka_usb_msc.test_msc_writers ..........   Passed    0.00 sec
+100% tests passed out of 152
+Total Test time (real) =  33.69 sec
+
+The write test case by case (transfers as the board runs them, the card compared byte by byte):
+test_a_write_of_many_pieces_lands_byte_for_byte:PASS
+test_a_read_of_many_pieces_returns_the_card:PASS
+test_class_reset_in_the_second_piece:PASS
+test_class_reset_in_the_third_piece:PASS
+test_class_reset_before_the_first_byte_of_the_second_piece:PASS
+test_class_reset_while_a_command_is_awaited:PASS
+test_class_reset_without_clear_halt_in_the_second_piece:PASS
+test_class_reset_without_clear_halt_in_the_third_piece:PASS
+test_bus_reset_or_pulled_cable_in_the_second_piece:PASS
+test_a_short_packet_in_the_second_piece_writes_nothing:PASS
+test_a_computer_that_stops_between_pieces_writes_nothing:PASS
+11 Tests 0 Failures 0 Ignored 
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a47354f10c34af02b/firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_writers.c:61:test_quiet_card_waits_the_quiet_time:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a47354f10c34af02b/firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_writers.c:62:test_writer_that_starts_late_is_waited_for:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a47354f10c34af02b/firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_writers.c:63:test_writer_that_never_ends_times_out:PASS
+3 Tests 0 Failures 0 Ignored 

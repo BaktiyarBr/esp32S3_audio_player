@@ -1,3 +1,4 @@
+Run on the code of 9717f83. The USB transfer code changed after it (e09e21b).
 E-2, read half only, for information: raw read of the drive into /dev/null, not a file copy.
 Writing was not tried.
 host: raw read rc=0 mb=99.6 seconds=105.9 mb_per_s=0.94

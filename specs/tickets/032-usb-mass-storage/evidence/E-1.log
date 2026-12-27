@@ -1,4 +1,5 @@
-E-1, the part a computer can prove (image of this branch, cable in J2). The display is not checked.
+Run on the code of 9717f83. The USB transfer code changed after it (e09e21b).
+E-1, the part a computer can prove (image of 9717f83, cable in J2). The display is not checked.
 Board:
 I (1974) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
 I (2057) lib: loaded tracks=33
