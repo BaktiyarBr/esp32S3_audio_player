@@ -160,20 +160,26 @@ static void test_off_brings_back_the_latest_own_equaliser(void)
     TEST_ASSERT_EQUAL(AKA_DSP_PRESET_BASS, fake.preset);
 }
 
-static void test_what_the_user_did_over_a_profile_survives_off(void)
+static void test_eq_switched_off_over_a_profile_stays_off(void)
 {
     aka_hp_sound_use(&QUIET);
     fake.on = false; // eq off
     aka_hp_sound_off();
     TEST_ASSERT_FALSE(fake.on);
 
-    fake.on = true;
+}
+
+static void test_bands_moved_over_a_profile_never_become_the_users(void)
+{
+    fake.preset = AKA_DSP_PRESET_CUSTOM;
+    (void)aka_settings_set_str("eq_bands", "mine");
     aka_hp_sound_use(&QUIET);
     fake.custom[3].gain_db = 2; // a band moved
-    (void)aka_settings_set_str("eq_bands", "moved"); // as aka_settings records it
+    (void)aka_settings_set_str("eq_bands", "profile's"); // as aka_settings records it
+    aka_hp_sound_use(&QUIETER);
     aka_hp_sound_off();
-    TEST_ASSERT_EQUAL(AKA_DSP_PRESET_CUSTOM, fake.preset);
-    TEST_ASSERT_EQUAL_STRING("moved", fake.eq_bands);
+    TEST_ASSERT_EQUAL_STRING("mine", fake.eq_bands);
+    TEST_ASSERT_FALSE(fake.on);
 }
 
 static void test_a_boost_preamp_is_not_applied(void)
@@ -214,7 +220,8 @@ int main(void)
     RUN_TEST(test_the_lower_preamp_covers_a_switch);
     RUN_TEST(test_a_preset_picked_over_a_profile_is_kept);
     RUN_TEST(test_off_brings_back_the_latest_own_equaliser);
-    RUN_TEST(test_what_the_user_did_over_a_profile_survives_off);
+    RUN_TEST(test_eq_switched_off_over_a_profile_stays_off);
+    RUN_TEST(test_bands_moved_over_a_profile_never_become_the_users);
     RUN_TEST(test_a_boost_preamp_is_not_applied);
     RUN_TEST(test_restart_puts_the_preamp_back);
     RUN_TEST(test_preamp_samples);

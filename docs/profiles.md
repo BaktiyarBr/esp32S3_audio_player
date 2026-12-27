@@ -61,9 +61,10 @@ its range are plugged in is preferred the next time. If none matches, a profile
 that has a range is taken out; one without a range stays.
 
 The profile's bands become the `Custom` preset of the equaliser, and the user's
-own equaliser comes back with `profile off`. A preset picked, a band moved or
-the equaliser switched off while a profile is on is kept as the user's own. The
-profile's preamp stays until `profile off` or another profile, so that changing
+own equaliser comes back with `profile off`. A preset picked or the equaliser
+switched off while a profile is on is kept as the user's own. Bands moved while
+a profile is on are not: they belong with the profile's preamp and are dropped
+with it. The profile's preamp stays until `profile off` or another profile, so that changing
 the equaliser never makes the sound louder.
 
 ## Importing AutoEq files
