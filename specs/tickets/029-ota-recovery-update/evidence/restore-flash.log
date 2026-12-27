@@ -1,0 +1,10 @@
+Flash will be erased from 0x00009000 to 0x0000efff...
+Wrote 24576 bytes (1757 compressed) at 0x00009000 in 0.2 seconds (1119.7 kbit/s).
+Hash of data verified.
+Flash will be erased from 0x0000f000 to 0x00010fff...
+Wrote 8192 bytes (43 compressed) at 0x0000f000 in 0.1 seconds (1237.0 kbit/s).
+Hash of data verified.
+Flash will be erased from 0x00120000 to 0x00275fff...
+Wrote 1397280 bytes (943031 compressed) at 0x00120000 in 13.9 seconds (801.8 kbit/s).
+Hash of data verified.
+Flash memory region erased successfully in 19.4 seconds.

@@ -1,0 +1,6 @@
+bootloader: identical to before
+partitions: identical to before
+coredump: identical to before
+recovery: identical to before
+ota_1 first 0x180000: erased
+ota_0: the normal build a4579f2

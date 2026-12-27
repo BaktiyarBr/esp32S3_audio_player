@@ -61,3 +61,11 @@ Closing this takes `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y` and a serial flash
 of the new bootloader. docs/ota.md says the same.
 
 ## Left on the board
+
+A normal build of `a4579f2` (the code of this ticket, no test options) on ota_0,
+`boot ok`. The update files were removed from the card (the empty `/update`
+folder remains), ota_1 is erased, and the settings (NVS) and `otadata` were
+written back from the copy taken before the first board command; `settings list`
+matches it. The bootloader, partition table, coredump and recovery partitions
+read back identical to that copy (evidence/restore-*.log). The recovery app is
+still the earlier build, with this ticket's test key.
