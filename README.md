@@ -59,3 +59,10 @@ Fabrication files in `production/` are generated with the KiCad *Fabrication Too
 ## Status
 
 Work in progress — hardware design stage.
+
+## Licence
+
+The firmware in `firmware/aka_walkman/` is **GPL-3.0** (see [`LICENSE`](LICENSE)),
+because its AirPlay receiver is built on the GPL project airplay-esp32. That
+project also carries an Apple RSA key and FairPlay tables that no licence covers;
+read [`docs/airplay.md`](docs/airplay.md) before you give the firmware to others.

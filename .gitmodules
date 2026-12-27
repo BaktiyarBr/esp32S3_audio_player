@@ -1,0 +1,3 @@
+[submodule "airplay-esp32"]
+	path = firmware/aka_walkman/third_party/airplay-esp32
+	url = https://github.com/rbouteiller/airplay-esp32.git
