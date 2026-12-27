@@ -9,7 +9,7 @@
 #include "aka_wifi_priv.h"
 
 #define WIFI_USAGE "usage: wifi add <ssid> [pass]|list|forget <n|all>|connect|off|status"
-#define CONNECT_WAIT_MS 20000
+#define CONNECT_WAIT_MS 30000
 #define SYNC_WAIT_MS 3000
 #define POLL_MS 100
 #define IP_TEXT_BYTES 16

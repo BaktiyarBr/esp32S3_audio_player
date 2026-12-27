@@ -41,7 +41,7 @@ typedef struct {
     bool direct;       // joining the last network again, before any scan
     bool looked_again; // the round's second scan
     bool retried;      // this join is its second
-    char refused[AKA_WIFI_SSID_MAX + 1]; // by a direct join: not again
+    char skip[AKA_WIFI_SSID_MAX + 1]; // failed a direct join: not again
     // The portal's choice, saved once it has been joined.
     bool chosen;
     aka_wifi_network_t choice;

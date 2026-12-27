@@ -222,8 +222,9 @@ int aka_wifi_store_channel(const char *ssid)
 void aka_wifi_store_set_channel(const char *ssid, int channel)
 {
     aka_wifi_port_store_lock();
-    // No flash write at every connection.
-    if (channel > 0 && channel <= CHANNEL_MAX && channel != channel_of(ssid)) {
+    // No flash write at every connection, and no name that was just forgotten.
+    if (channel > 0 && channel <= CHANNEL_MAX && channel != channel_of(ssid)
+        && look(ssid).slot_of_ssid >= 0) {
         char entry[LAST_BYTES];
         snprintf(entry, sizeof(entry), "%d\n%s", channel, ssid);
         (void)write_last(entry); // logged there

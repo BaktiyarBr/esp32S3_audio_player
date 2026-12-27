@@ -79,7 +79,7 @@ void aka_wifi_join_round(void)
     aka_wifi_core.round_failure = AKA_WIFI_FAIL_NOT_FOUND;
     aka_wifi_core.direct = false;
     aka_wifi_core.looked_again = false;
-    aka_wifi_core.refused[0] = '\0';
+    aka_wifi_core.skip[0] = '\0';
     ESP_LOGI(TAG, "connecting");
     aka_wifi_network_t list[AKA_WIFI_NETWORKS_MAX];
     if (aka_wifi_store_list(list) == 0) {
@@ -122,8 +122,8 @@ static const aka_wifi_seen_t *seen_as(const aka_wifi_seen_t *seen, int count, co
 
 static void add_to_order(const aka_wifi_network_t *network, int channel)
 {
-    if (strcmp(network->ssid, aka_wifi_core.refused) == 0) {
-        return; // its password was refused a moment ago
+    if (strcmp(network->ssid, aka_wifi_core.skip) == 0) {
+        return; // it just refused, or did not answer
     }
     const int at = aka_wifi_core.order_count++;
     aka_wifi_core.order[at] = *network;
@@ -328,9 +328,10 @@ void aka_wifi_join_down(int reason, bool refused)
     }
     if (aka_wifi_core.direct) { // whatever it was, the scan decides what now
         aka_wifi_core.direct = false;
-        if (refused) {
-            aka_wifi_core.round_failure = AKA_WIFI_FAIL_AUTH;
-            snprintf(aka_wifi_core.refused, sizeof(aka_wifi_core.refused), "%s",
+        // Refused, or given up after the full time: not again in this round.
+        if (refused || reason == 0) {
+            aka_wifi_core.round_failure = failure;
+            snprintf(aka_wifi_core.skip, sizeof(aka_wifi_core.skip), "%s",
                      aka_wifi_core.status.ssid);
         }
         start_scan(false);

@@ -96,6 +96,8 @@ static void test_keeps_the_channel_of_one_network_until_it_is_forgotten(void)
     aka_wifi_store_set_channel("one", 11);
     TEST_ASSERT_EQUAL_INT(11, aka_wifi_store_channel("one"));
     TEST_ASSERT_EQUAL_INT(0, aka_wifi_store_channel("two"));
+    aka_wifi_store_set_channel("unsaved", 5);
+    TEST_ASSERT_EQUAL_INT(0, aka_wifi_store_channel("unsaved"));
     const int writes = fake.settings_writes;
     aka_wifi_store_set_channel("one", 11); // no flash write for the same
     aka_wifi_store_set_channel("one", 0);

@@ -245,9 +245,13 @@ static void test_a_direct_join_that_fails_is_followed_by_a_search(void)
 
 static void test_a_direct_join_with_no_answer_is_followed_by_a_search(void)
 {
+    save("backup");
     join_home_and_come_back();
     fake_after(AKA_WIFI_JOIN_TIMEOUT_MS);
     TEST_ASSERT_EQUAL_INT(2, fake.scans);
+    fake_in_reach("home", "backup");
+    fake_scanned();
+    TEST_ASSERT_EQUAL_STRING("backup", fake.ssid); // not the silent one again
 }
 
 static void test_a_password_refused_directly_is_not_tried_again_in_that_round(void)
