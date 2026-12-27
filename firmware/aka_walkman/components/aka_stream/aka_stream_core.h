@@ -18,7 +18,14 @@
 #define AKA_STREAM_PREBUFFER_BYTES (48 * 1024)
 #define AKA_STREAM_PREBUFFER_MIN (8 * 1024)
 #define AKA_STREAM_PREBUFFER_MS 1500
-#define AKA_STREAM_UNDERRUN_MS 700 // a read waits this long for data
+// A read waits this long for data before the source ends; longer for a stream
+// whose decoder cannot go on where it stopped.
+#define AKA_STREAM_UNDERRUN_MS 2000
+#define AKA_STREAM_STARVE_MS 5000
+// Nor may the reads of a source wait this long in all for these many bytes: the
+// decoder asks until its window is full, and a trickle would hold the player.
+#define AKA_STREAM_BLOCK_MS 5000
+#define AKA_STREAM_BLOCK_BYTES (12 * 1024)
 #define AKA_STREAM_STALL_MS 8000   // silent for this long, the connection is gone
 #define AKA_STREAM_BACKOFF_MAX_MS 8000
 
@@ -40,7 +47,6 @@ struct aka_stream {
     bool closing;     // aka_stream_close() has been called
     bool start_over;  // the decoder cannot resume: drop and connect anew
     bool source_open; // a source holds this stream
-    bool task_done;   // the producer has ended
     int refs;         // the opener, the task and an open source
     bool live;        // no end: a reconnect starts anywhere
     bool resumable;   // a new decoder can start in the middle

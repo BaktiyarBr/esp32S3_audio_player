@@ -21,6 +21,8 @@ typedef struct {
     char request[512];
     char host[AKA_STREAM_HOST_MAX];
     size_t sent;
+    size_t trickle; // at most this many bytes per 100 ms; 0: all at once
+    uint32_t next_at;
     uint32_t opened_at;
 } connection_t;
 
@@ -132,6 +134,14 @@ int aka_stream_net_read(aka_net_t *net, void *data, size_t len, uint32_t timeout
     }
     there = there < len ? there : len;
     there = there < 1000 ? there : 1000;
+    if (connection->trickle > 0) {
+        if (fake.now < connection->next_at) {
+            fake.now += timeout_ms;
+            return AKA_NET_WAIT;
+        }
+        connection->next_at = fake.now + 100;
+        there = there < connection->trickle ? there : connection->trickle;
+    }
     memcpy(data, connection->data + connection->sent, there);
     connection->sent += there;
     return (int)there;
@@ -182,6 +192,10 @@ void setUp(void)
 
 void tearDown(void)
 {
+    // A closed stream's task ends by itself, at its next step.
+    for (int i = 0; i < 10; i++) {
+        aka_stream_port_sleep(100);
+    }
     TEST_ASSERT_EQUAL(0, fake.open_now);
     TEST_ASSERT_EQUAL(0, fake.allocations);
     TEST_ASSERT_NULL(fake.task);
@@ -488,6 +502,82 @@ static void test_the_simple_call_fails_cleanly(void)
     TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG, aka_src_http_open("nonsense", &src, NULL));
 }
 
+// A decoder asks until its window is full: a trickle may not keep it for long.
+static void test_a_trickle_does_not_hold_the_reader(void)
+{
+    connection_t *connection = reply(0, LIVE, 400, false);
+    connection->len = strlen(LIVE) + 9000; // enough to start
+    aka_stream_t *stream = open_stream("http://h/s");
+    TEST_ASSERT_EQUAL(ESP_OK, aka_stream_wait(stream, 5000));
+    aka_src_t *src = NULL;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_stream_source(stream, on_closed, NULL, &src));
+    TEST_ASSERT_TRUE(src->read(src, got, sizeof(got)) > 0);
+    connection->trickle = 100; // 1 kB/s: never silent long enough
+    connection->len = strlen(LIVE) + 400 * MP3;
+    const uint32_t before = fake.now;
+    int count = 0;
+    size_t total = 0;
+    while ((count = src->read(src, got, 16 * 1024 - total % (16 * 1024))) > 0) {
+        total += (size_t)count;
+        TEST_ASSERT_TRUE(fake.now - before < 4 * AKA_STREAM_BLOCK_MS);
+    }
+    TEST_ASSERT_TRUE(fake.now - before >= AKA_STREAM_BLOCK_MS);
+    TEST_ASSERT_TRUE(fake.now - before < 2 * AKA_STREAM_BLOCK_MS);
+    src->close(src);
+    TEST_ASSERT_TRUE(fake.ran_out);
+    aka_stream_close(stream);
+}
+
+// A FLAC file cannot be taken up in the middle by a new decoder: after an
+// underrun it comes again from its top, also when it had all arrived meanwhile.
+static void test_a_flac_file_starts_over_after_an_underrun(void)
+{
+    static char head[160];
+    static uint8_t whole[20000];
+    memset(whole, 'a', sizeof(whole));
+    memcpy(whole, "fLaC", 4);
+    snprintf(head, sizeof(head),
+             "HTTP/1.1 200 OK\r\nContent-Type: audio/flac\r\nContent-Length: %u\r\n\r\n",
+             (unsigned)sizeof(whole));
+    for (int n = 0; n < 2; n++) {
+        const size_t at = strlen(head);
+        memcpy(replies[n], head, at);
+        memcpy(replies[n] + at, whole, sizeof(whole));
+        fake.connections[n].data = replies[n];
+        fake.connections[n].len = at + sizeof(whole);
+        fake.connections[n].closes = true;
+    }
+    fake.connections[0].len -= 8000; // the rest is late
+    fake.connections[0].closes = false;
+    aka_stream_t *stream = open_stream("http://h/file.flac");
+    TEST_ASSERT_EQUAL(ESP_OK, aka_stream_wait(stream, 5000));
+    aka_src_t *src = NULL;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_stream_source(stream, NULL, NULL, &src));
+    const uint32_t before = fake.now;
+    TEST_ASSERT_EQUAL(12000, drain(src, got, sizeof(got)));
+    TEST_ASSERT_TRUE(fake.now - before >= AKA_STREAM_STARVE_MS);
+    fake.connections[0].len += 8000; // all there while the player plays it out
+    run_for(500);
+    src->close(src);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_stream_wait(stream, 5000));
+    TEST_ASSERT_EQUAL(2, fake.opened);
+    TEST_ASSERT_NULL(strstr(fake.connections[1].request, "Range:"));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_stream_source(stream, NULL, NULL, &src));
+    TEST_ASSERT_EQUAL(sizeof(whole), drain(src, got, sizeof(got)));
+    TEST_ASSERT_EQUAL_MEMORY(whole, got, sizeof(whole));
+    src->close(src);
+    aka_stream_close(stream);
+}
+
+static void test_close_does_not_wait_for_the_task(void)
+{
+    reply(0, LIVE, 20, false);
+    aka_stream_t *stream = open_stream("http://h/s");
+    const uint32_t before = fake.now;
+    aka_stream_close(stream);
+    TEST_ASSERT_EQUAL(before, fake.now);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -504,5 +594,8 @@ int main(void)
     RUN_TEST(test_close_under_an_open_source);
     RUN_TEST(test_the_simple_call);
     RUN_TEST(test_the_simple_call_fails_cleanly);
+    RUN_TEST(test_a_trickle_does_not_hold_the_reader);
+    RUN_TEST(test_a_flac_file_starts_over_after_an_underrun);
+    RUN_TEST(test_close_does_not_wait_for_the_task);
     return UNITY_END();
 }

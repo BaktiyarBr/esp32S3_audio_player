@@ -9,6 +9,7 @@
 #include "aka_radio_core.h"
 #include "aka_ui.h"
 #include "aka_wifi.h"
+#include "esp_event.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -22,7 +23,9 @@
 #define TASK_PRIORITY 3
 #define TASK_STACK_BYTES (8 * 1024) // the card, and the player's calls
 #define STEP_MS 100
-#define QUEUE_LENGTH 4
+#define PAUSED_STEP_MS 500 // to notice another source
+#define PLAY_STALE_MS 10000 // the mode did not come: forget the wish
+#define QUEUE_LENGTH 8
 #define QUIT_WAIT_MS 4500 // within the mode manager's patience
 #define SEND_WAIT_MS 50
 #define US_PER_MS 1000
@@ -92,6 +95,14 @@ void aka_radio_port_stop_player(void)
     const esp_err_t err = aka_player_stop();
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "stop rc=%s", esp_err_to_name(err));
+    }
+}
+
+void aka_radio_port_resume_player(void)
+{
+    const esp_err_t err = aka_player_resume();
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "resume rc=%s", esp_err_to_name(err));
     }
 }
 
@@ -170,19 +181,60 @@ void aka_radio_port_toast(const char *text)
 
 // ---------------- the task and the mode ----------------
 
-static bool quiet(aka_radio_phase_t phase)
+static TickType_t step_wait(aka_radio_phase_t phase)
 {
-    return phase == AKA_RADIO_IDLE || phase == AKA_RADIO_PAUSED;
+    if (phase == AKA_RADIO_IDLE) {
+        return portMAX_DELAY;
+    }
+    return pdMS_TO_TICKS(phase == AKA_RADIO_PAUSED ? PAUSED_STEP_MS : STEP_MS);
+}
+
+static bool stale(const aka_radio_cmd_t *command)
+{
+    return command->op == AKA_RADIO_PLAY
+           && aka_radio_port_now_ms() - command->asked_ms > PLAY_STALE_MS;
+}
+
+// Runs in the event task: only passes it on.
+static void on_player_event(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    (void)base;
+    (void)data;
+    if (!atomic_load(&running)) {
+        return;
+    }
+    const aka_radio_cmd_t command = {
+        .op = id == AKA_EVENT_PLAY_PAUSED    ? AKA_RADIO_PLAYER_PAUSED
+              : id == AKA_EVENT_PLAY_STARTED ? AKA_RADIO_PLAYER_RESUMED
+                                             : AKA_RADIO_PLAYER_FAILED};
+    if (xQueueSend(queue, &command, 0) != pdTRUE) {
+        ESP_LOGW(TAG, "event lost");
+    }
+}
+
+static void watch_player(void)
+{
+    static const int32_t IDS[] = {AKA_EVENT_PLAY_STARTED, AKA_EVENT_PLAY_PAUSED,
+                                  AKA_EVENT_PLAY_ERROR};
+    static bool watching; // the mode manager's task only
+    for (size_t i = 0; !watching && i < sizeof(IDS) / sizeof(IDS[0]); i++) {
+        const esp_err_t err =
+            esp_event_handler_register(AKA_EVENT, IDS[i], on_player_event, NULL);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "event handler rc=%s", esp_err_to_name(err));
+        }
+    }
+    watching = true;
 }
 
 static void radio_task(void *arg)
 {
     (void)arg;
     for (;;) {
-        const TickType_t wait =
-            quiet(aka_radio_core_phase()) ? portMAX_DELAY : pdMS_TO_TICKS(STEP_MS);
+        const TickType_t wait = step_wait(aka_radio_core_phase());
         aka_radio_cmd_t command;
-        if (xQueueReceive(queue, &command, wait) == pdTRUE) {
+        if (xQueueReceive(queue, &command, wait) == pdTRUE && !stale(&command)) {
             aka_radio_core_command(&command);
             if (command.op == AKA_RADIO_QUIT) {
                 break;
@@ -204,9 +256,11 @@ static esp_err_t radio_start(void)
     }
     // Held before the mode is announced, so that a Wi-Fi that is up stays up.
     aka_radio_cmd_t waiting;
-    if (xQueuePeek(queue, &waiting, 0) == pdTRUE && waiting.op == AKA_RADIO_PLAY) {
+    if (xQueuePeek(queue, &waiting, 0) == pdTRUE && waiting.op == AKA_RADIO_PLAY
+        && !stale(&waiting)) {
         aka_radio_port_wifi(true);
     }
+    watch_player();
     atomic_store(&running, true);
     if (xTaskCreatePinnedToCoreWithCaps(radio_task, "radio", TASK_STACK_BYTES, NULL,
                                         TASK_PRIORITY, NULL, TASK_CORE,
@@ -244,7 +298,8 @@ esp_err_t aka_radio_play(size_t index)
     if (!there) {
         xQueueReset(queue); // only the latest wish is kept for the mode
     }
-    const aka_radio_cmd_t command = {.op = AKA_RADIO_PLAY, .index = index};
+    const aka_radio_cmd_t command = {
+        .op = AKA_RADIO_PLAY, .index = index, .asked_ms = aka_radio_port_now_ms()};
     if (xQueueSend(queue, &command, pdMS_TO_TICKS(SEND_WAIT_MS)) != pdTRUE) {
         return ESP_ERR_TIMEOUT;
     }

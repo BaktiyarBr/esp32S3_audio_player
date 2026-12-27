@@ -39,6 +39,10 @@ static void on_data(void *ctx, const uint8_t *data, size_t len)
 {
     aka_stream_t *stream = ctx;
     lock(stream);
+    if (stream->closing) { // the buffer is gone
+        unlock(stream);
+        return;
+    }
     if (aka_buffer_used(&stream->buffer) == 0) {
         stream->filling_since = aka_stream_port_now_ms();
     }
@@ -253,11 +257,16 @@ static void read_step(aka_stream_t *stream)
 bool aka_stream_core_step(aka_stream_t *stream)
 {
     lock(stream);
-    const bool stop = stream->closing || stream->finished || stream->failed;
     const bool anew = stream->start_over;
     stream->start_over = false;
+    // A finished file that can only be decoded from its start may be wanted
+    // again, until the stream is closed.
+    const bool stop =
+        stream->closing || stream->failed || (stream->finished && stream->resumable);
+    const bool resting = stream->finished && !anew;
     if (anew) {
         aka_buffer_clear(&stream->buffer);
+        stream->finished = false;
     }
     unlock(stream);
     if (stop) {
@@ -266,7 +275,10 @@ bool aka_stream_core_step(aka_stream_t *stream)
     }
     if (anew) {
         disconnect(stream);
+        stream->received = 0; // from the top
         stream->retry_at = aka_stream_port_now_ms();
+    } else if (resting) {
+        aka_stream_port_sleep(IDLE_MS);
     } else if (stream->connected) {
         read_step(stream);
     } else {
@@ -300,9 +312,6 @@ void aka_stream_core_unref(aka_stream_t *stream)
 void aka_stream_core_task_done(aka_stream_t *stream)
 {
     disconnect(stream);
-    lock(stream);
-    stream->task_done = true;
-    unlock(stream);
     aka_stream_core_unref(stream);
 }
 
@@ -339,13 +348,10 @@ void aka_stream_close(aka_stream_t *stream)
     }
     lock(stream);
     stream->closing = true;
-    bool done = stream->task_done;
+    // The big part goes now; a connect that is still under way keeps the rest
+    // for a few seconds. Nothing reads or writes the buffer once closing is set.
+    aka_stream_port_free(stream->buffer.data);
+    stream->buffer.data = NULL;
     unlock(stream);
-    while (!done) {
-        aka_stream_port_sleep(IDLE_MS);
-        lock(stream);
-        done = stream->task_done;
-        unlock(stream);
-    }
     aka_stream_core_unref(stream);
 }

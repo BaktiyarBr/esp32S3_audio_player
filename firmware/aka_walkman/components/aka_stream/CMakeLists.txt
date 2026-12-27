@@ -12,4 +12,5 @@ idf_component_register(SRCS ${srcs}
     PRIV_INCLUDE_DIRS .
     REQUIRES aka_codec esp_common
     PRIV_REQUIRES aka_console aka_core aka_dsp aka_mode aka_player aka_ui aka_wifi esp-tls
+                  esp_event
                   esp_hw_support esp_timer lwip mbedtls)

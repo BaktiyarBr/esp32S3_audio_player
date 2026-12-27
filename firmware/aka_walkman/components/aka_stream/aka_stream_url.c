@@ -89,7 +89,9 @@ bool aka_url_resolve(const char *base, const char *reference, char *out, size_t 
     if (reference == NULL || reference[0] == '\0' || !aka_url_parse(base, &from)) {
         return false;
     }
-    if (strstr(reference, "://") != NULL) {
+    // A scheme: "://" before any path or query, not one inside them.
+    const char *scheme_end = strstr(reference, "://");
+    if (scheme_end != NULL && scheme_end < reference + strcspn(reference, "/?#")) {
         return put(out, size, snprintf(out, size, "%s", reference));
     }
     const char *scheme = from.tls ? "https" : "http";

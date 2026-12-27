@@ -17,6 +17,8 @@ typedef struct {
     bool ran_out; // ended by itself
     bool by_end;  // at a boundary or the end, not for want of data
     bool owns;    // closing it closes the stream
+    uint32_t waited_ms; // for the bytes counted in `given`
+    size_t given;
 } view_t;
 
 static void lock(aka_stream_t *stream)
@@ -32,8 +34,8 @@ static void unlock(aka_stream_t *stream)
 bool aka_stream_core_ready(const aka_stream_t *stream)
 {
     const size_t used = aka_buffer_used(&stream->buffer);
-    if (used == 0) {
-        return false;
+    if (used == 0 || stream->start_over) {
+        return false; // what is there is about to be dropped
     }
     const aka_buffer_t *buffer = &stream->buffer;
     const bool whole_link = buffer->bound_count > 0 && buffer->bounds[0] > buffer->tail;
@@ -93,27 +95,43 @@ esp_err_t aka_stream_wait(aka_stream_t *stream, uint32_t timeout_ms)
     }
 }
 
-// Waits a little for data; then this source has ended.
+// Counts what was waited for and what came of it.
+static void count(view_t *view, uint32_t waited, size_t got)
+{
+    view->waited_ms += waited;
+    view->given += got;
+    if (view->given >= AKA_STREAM_BLOCK_BYTES) {
+        view->waited_ms = 0;
+        view->given = 0;
+    }
+}
+
+// Waits for data; then this source has ended.
 static int view_read(aka_src_t *src, void *buffer, size_t len)
 {
     view_t *view = (view_t *)src;
     aka_stream_t *stream = view->stream;
     const uint32_t since = aka_stream_port_now_ms();
     while (!view->ran_out && len > 0) {
+        const uint32_t waited = aka_stream_port_now_ms() - since;
         lock(stream);
         if (stream->closing) {
             unlock(stream);
             return 0;
         }
+        const bool slow = view->waited_ms + waited >= AKA_STREAM_BLOCK_MS;
         const size_t got = aka_buffer_read(&stream->buffer, buffer, len);
         const bool over = aka_buffer_at_bound(&stream->buffer) || stream->finished
                           || stream->failed;
+        const uint32_t patience =
+            stream->resumable ? AKA_STREAM_UNDERRUN_MS : AKA_STREAM_STARVE_MS;
         unlock(stream);
         if (got > 0) {
             view->offset += got;
+            count(view, waited, got);
             return (int)got;
         }
-        if (over || aka_stream_port_now_ms() - since >= AKA_STREAM_UNDERRUN_MS) {
+        if (over || slow || waited >= patience) {
             view->ran_out = true;
             view->by_end = over;
             break;
@@ -148,9 +166,11 @@ static void view_close(aka_src_t *src)
     lock(stream);
     stream->source_open = false;
     // Without its header this stream cannot go on: only a new connection gives
-    // it again. A file would start from the top, so it is left as it is.
-    if (view->ran_out && !view->by_end && !stream->resumable && stream->live) {
+    // it again, a file from its top.
+    if (view->ran_out && !view->by_end && !stream->resumable) {
         stream->start_over = true;
+        stream->finished = false;
+        aka_buffer_clear(&stream->buffer);
     }
     if (view->owns) {
         stream->closing = true; // the task ends by itself; this may not wait

@@ -64,6 +64,28 @@ static void copy_name(char *out, size_t size, const char *name)
     out[len] = '\0';
 }
 
+// The rest of a line longer than the buffer (it is never an entry): copied to
+// `out` byte for byte, or dropped.
+static void pass_rest(FILE *in, FILE *out)
+{
+    int c = 0;
+    while (c != '\n' && (c = fgetc(in)) != EOF) {
+        if (out != NULL) {
+            fputc(c, out);
+        }
+    }
+}
+
+// The next line, or its start with `*cut` set.
+static bool next_line(FILE *in, char *line, size_t size, bool *cut)
+{
+    if (fgets(line, (int)size, in) == NULL) {
+        return false;
+    }
+    *cut = strchr(line, '\n') == NULL && strlen(line) + 1 == size;
+    return true;
+}
+
 // What reading needs, off the caller's stack: the UI task's is small.
 typedef struct {
     char line[LINE_BYTES];
@@ -97,8 +119,13 @@ size_t aka_stations_load(const char *path, aka_station_t *stations, size_t max)
     reading_t *reading = calloc(1, sizeof(*reading));
     FILE *file = reading != NULL ? fopen(path, "r") : NULL;
     size_t count = 0;
+    bool cut = false;
     while (file != NULL && count < max
-           && fgets(reading->line, sizeof(reading->line), file) != NULL) {
+           && next_line(file, reading->line, sizeof(reading->line), &cut)) {
+        if (cut) {
+            pass_rest(file, NULL);
+            continue;
+        }
         take_line(reading, stations, &count);
     }
     if (file != NULL) {
@@ -128,7 +155,12 @@ static size_t count_of(const char *path)
     }
     char line[LINE_BYTES];
     size_t count = 0;
-    while (fgets(line, sizeof(line), file) != NULL) {
+    bool cut = false;
+    while (next_line(file, line, sizeof(line), &cut)) {
+        if (cut) {
+            pass_rest(file, NULL);
+            continue;
+        }
         trim(line);
         count += address_of(unmarked(line)) != NULL ? 1 : 0;
     }
@@ -260,7 +292,14 @@ static void unmark(holder_t *holder)
 static size_t copy(FILE *in, holder_t *holder, const change_t *change)
 {
     size_t count = 0;
-    while (fgets(holder->line, sizeof(holder->line), in) != NULL) {
+    bool cut = false;
+    while (next_line(in, holder->line, sizeof(holder->line), &cut)) {
+        if (cut) {
+            flush(holder);
+            fputs(holder->line, holder->out);
+            pass_rest(in, holder->out);
+            continue;
+        }
         trim(holder->line);
         if (address_of(unmarked(holder->line)) == NULL) {
             hold(holder, holder->line);

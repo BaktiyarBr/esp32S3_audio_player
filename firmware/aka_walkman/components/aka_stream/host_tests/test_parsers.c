@@ -64,6 +64,8 @@ static void test_url_resolve(void)
     resolves(base, "//other/s", "http://other/s");
     resolves(base, "/s", "http://host:8000/s");
     resolves(base, "s.mp3", "http://host:8000/dir/s.mp3");
+    resolves(base, "/live?u=http://x/y", "http://host:8000/live?u=http://x/y");
+    resolves(base, "s?u=http://x", "http://host:8000/dir/s?u=http://x");
     char out[AKA_STREAM_URL_MAX];
     TEST_ASSERT_FALSE(aka_url_resolve(base, "mms://other/s", out, sizeof(out)));
 }
@@ -333,6 +335,29 @@ static void test_favourite_keeps_other_lines(void)
     TEST_ASSERT_EQUAL(ESP_ERR_NOT_FOUND, aka_stations_set_favourite(LIST, 2, true));
 }
 
+static void test_a_long_line_is_left_as_it_is(void)
+{
+    static char list[1600];
+    static char expected[1600];
+    char note[700];
+    memset(note, 'n', sizeof(note) - 1);
+    note[0] = '#';
+    note[sizeof(note) - 1] = '\0';
+    snprintf(list, sizeof(list), "#EXTINF:-1,a\nhttp://a/\n%s\n#EXTINF:-1,b\nhttp://b/\n",
+             note);
+    write_list(list);
+    TEST_ASSERT_EQUAL(2, load());
+    TEST_ASSERT_EQUAL(ESP_OK, aka_stations_set_favourite(LIST, 1, true));
+    snprintf(expected, sizeof(expected),
+             "#EXTINF:-1,a\nhttp://a/\n%s\n#EXTINF:-1,b\n#AKA:FAV\nhttp://b/\n", note);
+    char text[1600] = "";
+    FILE *file = fopen(LIST, "r");
+    TEST_ASSERT_NOT_NULL(file);
+    text[fread(text, 1, sizeof(text) - 1, file)] = '\0';
+    fclose(file);
+    TEST_ASSERT_EQUAL_STRING(expected, text);
+}
+
 static void test_remove(void)
 {
     write_list("#EXTM3U\n#EXTINF:-1,a\nhttp://a/\n#EXTINF:-1,b\nhttp://b/\n");
@@ -362,5 +387,6 @@ int main(void)
     RUN_TEST(test_add_after_an_open_line);
     RUN_TEST(test_favourite_keeps_other_lines);
     RUN_TEST(test_remove);
+    RUN_TEST(test_a_long_line_is_left_as_it_is);
     return UNITY_END();
 }

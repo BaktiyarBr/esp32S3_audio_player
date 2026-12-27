@@ -15,11 +15,12 @@
 // A stream (aka_stream_t) is the connection, its task and a buffer in PSRAM. It
 // follows redirects and playlists (m3u, pls), takes chunked and ICY replies,
 // and reconnects after a drop (1, 2, 4, then 8 s apart). A source is a view on
-// it. A read of a source waits for data for less than a second; when the buffer
-// stays empty the source ends (returns 0), so that the player never hangs. The
+// it. A read of a source waits for data, a few seconds at the most; when the
+// buffer stays empty, or fills far too slowly, the source ends (returns 0), so
+// that the player never hangs. The
 // stream then fills again, and a new source goes on where the old one stopped.
 //
-// Formats: MP3, AAC (ADTS), Ogg Vorbis and Opus, FLAC, WAV. MP3 and AAC start
+// Formats: MP3, AAC (ADTS), Ogg Vorbis and Opus, FLAC. MP3 and AAC start
 // at a frame and give only whole frames; a chained Ogg stream ends the source
 // at every link.
 //
@@ -92,8 +93,9 @@ typedef void (*aka_stream_closed_fn)(void *ctx, bool ran_out);
 esp_err_t aka_stream_source(aka_stream_t *stream, aka_stream_closed_fn closed, void *ctx,
                             aka_src_t **out);
 
-// Ends the connection and its task; an open source then reads 0 and stays safe
-// to close. NULL is allowed.
+// Lets the stream go: an open source then reads 0 at once and stays safe to
+// close. Returns without waiting; the connection and its task end by themselves
+// within seconds. NULL is allowed.
 void aka_stream_close(aka_stream_t *stream);
 
 // Opens a stream, waits until it is ready and gives one source that closes the

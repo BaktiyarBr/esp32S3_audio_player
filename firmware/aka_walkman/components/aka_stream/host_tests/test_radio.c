@@ -28,6 +28,7 @@ static struct {
     bool busy;
     int plays;
     int stops;
+    int resumes;
     esp_err_t play_result;
     char hint[8];
     // what is shown
@@ -122,6 +123,8 @@ void aka_radio_port_stop_player(void)
     fake.stops++;
     close_source(false);
 }
+
+void aka_radio_port_resume_player(void) { fake.resumes++; }
 
 void aka_radio_port_session(const aka_session_info_t *info)
 {
@@ -280,6 +283,7 @@ static void test_another_source_takes_the_player(void)
     playing(0);
     const int stops = fake.stops;
     close_source(false); // a file was chosen
+    fake.busy = true;
     step_after(100);
     TEST_ASSERT_EQUAL(AKA_RADIO_IDLE, aka_radio_core_phase());
     TEST_ASSERT_EQUAL(stops, fake.stops); // its sound is left alone
@@ -296,6 +300,67 @@ static void test_the_player_is_busy_when_the_data_is_there(void)
     step_after(100);
     TEST_ASSERT_EQUAL(0, fake.plays);
     TEST_ASSERT_EQUAL(AKA_RADIO_IDLE, aka_radio_core_phase());
+}
+
+static void test_a_paused_radio_gives_way_too(void)
+{
+    playing(0);
+    command(AKA_RADIO_TOGGLE, 0);
+    fake.busy = true; // a file was chosen meanwhile
+    step_after(500);
+    TEST_ASSERT_EQUAL(AKA_RADIO_IDLE, aka_radio_core_phase());
+    TEST_ASSERT_FALSE(fake.session_on);
+    TEST_ASSERT_FALSE(fake.wifi_wanted);
+}
+
+static void test_a_buffering_radio_gives_way_too(void)
+{
+    playing(0);
+    fake.info.state = AKA_STREAM_WAITING;
+    close_source(true);
+    step_after(100);
+    fake.busy = true;
+    step_after(100);
+    TEST_ASSERT_EQUAL(AKA_RADIO_IDLE, aka_radio_core_phase());
+    TEST_ASSERT_EQUAL(0, fake.streams_open);
+}
+
+static void test_a_pause_from_outside_is_shown_and_undone(void)
+{
+    playing(0);
+    command(AKA_RADIO_PLAYER_PAUSED, 0);
+    TEST_ASSERT_EQUAL(AKA_SESSION_PAUSED, fake.session.state);
+    step_after(3000);
+    TEST_ASSERT_EQUAL(AKA_SESSION_PAUSED, fake.session.state);
+    TEST_ASSERT_EQUAL(0, fake.session.position_ms);
+    TEST_ASSERT_EQUAL(1, fake.streams_open); // kept, to go on with
+    command(AKA_RADIO_TOGGLE, 0);
+    TEST_ASSERT_EQUAL(1, fake.resumes);
+    TEST_ASSERT_EQUAL(AKA_RADIO_PLAYING, aka_radio_core_phase());
+    TEST_ASSERT_EQUAL(AKA_SESSION_PLAYING, fake.session.state);
+    command(AKA_RADIO_PLAYER_PAUSED, 0);
+    command(AKA_RADIO_PLAYER_RESUMED, 0); // by whoever paused it
+    TEST_ASSERT_EQUAL(AKA_SESSION_PLAYING, fake.session.state);
+}
+
+static void test_a_stop_from_outside_ends_the_radio_quietly(void)
+{
+    playing(0);
+    close_source(false); // nothing else took the player
+    step_after(100);
+    TEST_ASSERT_EQUAL(AKA_RADIO_IDLE, aka_radio_core_phase());
+    TEST_ASSERT_EQUAL_STRING("", fake.toast);
+    TEST_ASSERT_NOT_NULL(strstr(aka_host_log_text(), "radio: stopped: player"));
+}
+
+static void test_a_player_error_is_said(void)
+{
+    playing(0);
+    command(AKA_RADIO_PLAYER_FAILED, 0);
+    close_source(false);
+    step_after(100);
+    TEST_ASSERT_EQUAL(AKA_RADIO_IDLE, aka_radio_core_phase());
+    TEST_ASSERT_EQUAL_STRING("Radio: playback failed", fake.toast);
 }
 
 static void fails_with(aka_stream_error_t error, const char *log, const char *toast)
@@ -370,5 +435,10 @@ int main(void)
     RUN_TEST(test_the_player_cannot_play_it);
     RUN_TEST(test_timeouts);
     RUN_TEST(test_no_such_station);
+    RUN_TEST(test_a_paused_radio_gives_way_too);
+    RUN_TEST(test_a_buffering_radio_gives_way_too);
+    RUN_TEST(test_a_pause_from_outside_is_shown_and_undone);
+    RUN_TEST(test_a_stop_from_outside_ends_the_radio_quietly);
+    RUN_TEST(test_a_player_error_is_said);
     return UNITY_END();
 }

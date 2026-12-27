@@ -20,6 +20,8 @@ static struct {
     uint32_t heard_ms; // of listening, up to the last step
     uint32_t last_ms;
     bool sounded; // this station has played
+    bool held;    // the player was paused under the radio; the stream stays
+    bool errored; // the player met an error
     unsigned open_failures;
     unsigned generation; // of the source that counts
     char title[AKA_STREAM_TEXT_MAX]; // the last one logged
@@ -85,11 +87,13 @@ static void publish(aka_session_state_t state, const char *note)
 static void drop_stream(void)
 {
     radio.generation++; // what that source still says does not count
+    // First the stream: a player waiting for its data is let go at once.
+    aka_stream_close(radio.stream);
+    radio.stream = NULL;
     if (radio.phase == AKA_RADIO_PLAYING) {
         aka_radio_port_stop_player();
     }
-    aka_stream_close(radio.stream);
-    radio.stream = NULL;
+    radio.held = false;
     radio.info = (aka_stream_info_t){0};
 }
 
@@ -188,6 +192,13 @@ static void pause_station(void)
 
 static void toggle(void)
 {
+    if (radio.phase == AKA_RADIO_PLAYING && radio.held) {
+        radio.held = false;
+        radio.last_ms = aka_radio_port_now_ms();
+        aka_radio_port_resume_player();
+        publish(AKA_SESSION_PLAYING, NULL);
+        return;
+    }
     if (radio.phase == AKA_RADIO_PAUSED || radio.phase == AKA_RADIO_IDLE) {
         if (radio.station >= 0) {
             play((size_t)radio.station);
@@ -224,6 +235,17 @@ void aka_radio_core_command(const aka_radio_cmd_t *command)
     case AKA_RADIO_NEXT: step_station(1); break;
     case AKA_RADIO_PREV: step_station(-1); break;
     case AKA_RADIO_QUIT: aka_radio_core_end(); break;
+    case AKA_RADIO_PLAYER_PAUSED:
+    case AKA_RADIO_PLAYER_RESUMED:
+        if (radio.phase == AKA_RADIO_PLAYING) {
+            radio.held = command->op == AKA_RADIO_PLAYER_PAUSED;
+            radio.last_ms = aka_radio_port_now_ms();
+            publish(radio.held ? AKA_SESSION_PAUSED : AKA_SESSION_PLAYING, NULL);
+        }
+        break;
+    case AKA_RADIO_PLAYER_FAILED:
+        radio.errored = radio.phase == AKA_RADIO_PLAYING;
+        break;
     }
 }
 
@@ -270,6 +292,8 @@ static void start_sound(void)
                      (unsigned)(aka_radio_port_now_ms() - radio.asked_at));
         }
         radio.sounded = true;
+        radio.held = false;
+        radio.errored = false;
         radio.open_failures = 0;
         radio.last_ms = aka_radio_port_now_ms();
         enter(AKA_RADIO_PLAYING);
@@ -317,11 +341,7 @@ static void wait_data(void)
         ESP_LOGI(TAG, "ended");
         idle();
     } else if (radio.info.state == AKA_STREAM_READY) {
-        if (aka_radio_port_player_busy()) {
-            taken_over();
-        } else {
-            start_sound();
-        }
+        start_sound();
     } else if (radio.phase == AKA_RADIO_OPENING
                && aka_radio_port_now_ms() - radio.since >= AKA_RADIO_OPEN_TIMEOUT_MS) {
         fail("connect failed", 0);
@@ -335,21 +355,41 @@ static void playing(void)
     if (atomic_load(&closed_generation) == radio.generation) {
         if (atomic_load(&closed_ran_out)) {
             enter(AKA_RADIO_BUFFERING);
-        } else {
+        } else if (aka_radio_port_player_busy()) {
             taken_over();
+        } else if (radio.errored) {
+            fail("playback failed", 0);
+        } else {
+            ESP_LOGI(TAG, "stopped: player");
+            idle();
         }
         return;
     }
     const uint32_t now = aka_radio_port_now_ms();
-    radio.heard_ms += now - radio.last_ms;
+    radio.heard_ms += radio.held ? 0 : now - radio.last_ms;
     radio.last_ms = now;
     aka_stream_info(radio.stream, &radio.info);
     follow_title();
-    publish(AKA_SESSION_PLAYING, NULL);
+    publish(radio.held ? AKA_SESSION_PAUSED : AKA_SESSION_PLAYING, NULL);
+}
+
+// While the radio has no sound of its own, anything the player holds is someone
+// else's: the radio gives way.
+static bool gave_way(void)
+{
+    const bool silent = radio.phase != AKA_RADIO_IDLE && radio.phase != AKA_RADIO_PLAYING;
+    if (silent && aka_radio_port_player_busy()) {
+        taken_over();
+        return true;
+    }
+    return false;
 }
 
 void aka_radio_core_step(void)
 {
+    if (gave_way()) {
+        return;
+    }
     switch (radio.phase) {
     case AKA_RADIO_NETWORK: wait_network(); break;
     case AKA_RADIO_OPENING:

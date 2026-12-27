@@ -19,11 +19,16 @@ typedef enum {
     AKA_RADIO_NEXT,
     AKA_RADIO_PREV,
     AKA_RADIO_QUIT, // the task's: the mode is being left
+    // What the player reports while it plays the radio.
+    AKA_RADIO_PLAYER_PAUSED, // by a phone call, the console, ...
+    AKA_RADIO_PLAYER_RESUMED,
+    AKA_RADIO_PLAYER_FAILED,
 } aka_radio_op_t;
 
 typedef struct {
     aka_radio_op_t op;
     size_t index;
+    uint32_t asked_ms; // of a PLAY: one that waited too long is dropped
 } aka_radio_cmd_t;
 
 typedef enum {
@@ -60,6 +65,7 @@ bool aka_radio_port_wifi_up(void);
 // anything.
 esp_err_t aka_radio_port_play(aka_src_t *src, const char *hint, const aka_session_info_t *info);
 void aka_radio_port_stop_player(void);
+void aka_radio_port_resume_player(void);
 bool aka_radio_port_player_busy(void);
 // Publishes to the radio's session, which becomes the active one.
 void aka_radio_port_session(const aka_session_info_t *info);

@@ -34,7 +34,6 @@ bool aka_filter_start(aka_filter_t *filter, const char *content_type)
     const char *type = content_type != NULL ? content_type : "";
     filter->mode = mode_of(type);
     filter->failed = not_audio(type);
-    filter->wav = false;
     filter->checked = false;
     filter->given = false;
     filter->sniffed = 0;
@@ -61,7 +60,7 @@ static void tap_boundary(void *ctx)
     tap->out->boundary(tap->out->ctx);
 }
 
-// The first bytes of a FLAC or WAV stream, or of one whose type is not said.
+// The first bytes of a FLAC stream, or of one whose type is not said.
 static bool starts_with(const aka_filter_t *filter, const char *magic)
 {
     return memcmp(filter->sniff, magic, strlen(magic)) == 0;
@@ -74,12 +73,12 @@ static void route(aka_filter_t *filter, const uint8_t *data, size_t len,
 static void decide(aka_filter_t *filter, const aka_stream_sink_t *out)
 {
     const bool flac = starts_with(filter, "fLaC");
-    const bool wav = starts_with(filter, "RIFF") && memcmp(filter->sniff + 8, "WAVE", 4) == 0;
     if (filter->mode == AKA_FILTER_PASS) { // a new connection of one
-        filter->failed = filter->wav ? !wav : !flac;
-    } else if (flac || wav) {
+        filter->failed = !flac;
+    } else if (flac) {
         filter->mode = AKA_FILTER_PASS;
-        filter->wav = wav;
+    } else if (starts_with(filter, "RIFF")) {
+        filter->failed = true; // WAV is not a stream format of the radio
     } else {
         filter->mode = starts_with(filter, "OggS") ? AKA_FILTER_OGG : AKA_FILTER_FRAMES;
     }
@@ -152,7 +151,7 @@ const char *aka_filter_hint(const aka_filter_t *filter)
                : filter->frames.kind == AKA_FRAMES_AAC ? "aac"
                                                        : "";
     case AKA_FILTER_OGG: return "ogg";
-    case AKA_FILTER_PASS: return filter->wav ? "wav" : "flac";
+    case AKA_FILTER_PASS: return "flac";
     default: return "";
     }
 }
