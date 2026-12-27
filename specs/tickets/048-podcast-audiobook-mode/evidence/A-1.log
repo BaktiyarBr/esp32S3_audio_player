@@ -1,0 +1,4 @@
+A-1 at 786f727: board build in .job/build-board (clean at a475926 from sdkconfig.defaults, rebuilt after the stretcher fix)
+compiler warnings in main/ or components/aka_*: 0
+Project build complete. To flash, run:
+image sha256: 590fd3889b93266e52c7a0cbefc41921f6cb8a0ac4984eb90bee665ee093b2b7

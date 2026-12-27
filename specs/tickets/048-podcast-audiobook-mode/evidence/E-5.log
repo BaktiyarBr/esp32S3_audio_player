@@ -1,0 +1,53 @@
+E-5 at 786f727: ctest -R 'spoken.test_chapters|spoken.test_spoken|spoken.test_keys'
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/.job/tmp/host-build/DartConfiguration.tcl
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:394:test_the_chapter_track_of_an_m4b:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:395:test_a_nero_chapter_list:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:396:test_a_damaged_mp4_has_no_chapters:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:397:test_chap_frames_of_id3v2_3:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:398:test_chap_frames_of_id3v2_4:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:399:test_chap_frames_in_an_unsynchronised_tag:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:400:test_a_frame_of_an_impossible_size_ends_the_tag:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:401:test_a_file_without_chapters:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:402:test_a_cue_sheet_beside_the_file:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:403:test_a_sheet_of_several_files_gives_those_of_this_one:PASS
+93: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_chapters.c:404:test_the_chapter_at_a_position_and_the_steps:PASS
+93: 11 Tests 0 Failures 0 Ignored 
+94: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_keys.c:125:test_a_short_press_skips_once:PASS
+94: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_keys.c:126:test_a_long_press_steps_a_chapter_once:PASS
+94: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_keys.c:127:test_a_command_on_the_release:PASS
+94: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_keys.c:128:test_keys_alone_do_nothing:PASS
+94: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_keys.c:129:test_a_command_without_a_key_skips:PASS
+94: 5 Tests 0 Failures 0 Ignored 
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:698:test_at_boot_the_position_kept_here_decides:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:699:test_at_boot_a_finished_file_is_at_its_start:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:700:test_at_boot_a_file_not_kept_here_stays:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:701:test_a_spoken_file_resumes_5_s_before_where_it_was:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:702:test_a_file_of_another_size_starts_at_the_start:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:703:test_music_does_not_resume_and_is_not_remembered:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:704:test_saved_every_15_s_on_pause_and_on_stop:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:705:test_played_to_the_end_is_finished_and_starts_again:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:706:test_shutdown_saves_where_it_is:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:707:test_faster_moves_through_the_file_faster:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:708:test_a_change_of_speed_keeps_the_place:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:709:test_only_the_listed_speeds:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:710:test_replaygain_stays_at_every_speed:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:711:test_at_1_0_a_spoken_file_is_bit_exact:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:712:test_music_is_bit_exact_with_a_speed_set:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:713:test_music_joined_behind_a_book_is_not_stretched:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:714:test_a_higher_rate_cannot_be_stretched:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:715:test_a_set_speed_is_left_out_for_a_higher_rate:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:716:test_a_dsd_file_resumes_but_has_no_speed:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:717:test_skips_at_speed:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:718:test_the_track_keys_skip_while_a_book_plays:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:719:test_the_track_keys_change_tracks_for_music:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:720:test_chapters_of_the_file_that_plays:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:721:test_without_chapters_the_long_press_skips:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:722:test_nothing_to_skip_when_stopped:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:723:test_an_entry_resumes_only_within_itself:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:724:test_a_chapter_outside_the_entry_is_reached:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:725:test_an_entry_left_near_its_end_is_not_resumed_there:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:726:test_a_late_task_still_resumes:PASS
+95: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-afb7ac96366126f48/firmware/aka_walkman/components/aka_spoken/host_tests/test_spoken.c:727:test_the_list_shows_progress_and_what_is_new:PASS
+95: 30 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 3
