@@ -93,6 +93,11 @@ esp_err_t aka_audio_restart(void);
 // removes it. Not called for a bit-perfect stream.
 esp_err_t aka_audio_set_process(aka_audio_process_fn fn, void *ctx);
 
+// Only for the process hook: the block in hand is the first after silence (a
+// start, a resume, the end of an underrun) and gets the fade-in, so a change of
+// the processing needs no ramp of its own.
+bool aka_audio_block_fades_in(void);
+
 // At most AKA_AUDIO_MAX_TAPS taps (ESP_ERR_NO_MEM beyond that). After remove
 // returns the tap is not called again.
 esp_err_t aka_audio_add_tap(aka_audio_tap_fn fn, void *ctx);

@@ -140,7 +140,10 @@ unsigned aka_dsp_cpu_pct(void)
 static void follow_settings(const aka_dsp_shared_t *now)
 {
     const bool restart = now->eq_restarts != eq.restarts;
-    if (!restart && now->eq_changes == eq.changes) {
+    // After silence a ramp would only put the old setting on the new sound.
+    const bool at_once = restart || aka_audio_block_fades_in();
+    const bool cut_off = at_once && eq.filters.ramp_left > 0; // a ramp from before
+    if (!restart && now->eq_changes == eq.changes && !cut_off) {
         return;
     }
     eq.restarts = now->eq_restarts;
@@ -151,7 +154,7 @@ static void follow_settings(const aka_dsp_shared_t *now)
         atomic_store(&cpu_pct, 0);
     }
     aka_dsp_eq_set(&eq.filters, now->eq_active ? now->coefs : NULL,
-                   restart ? 0 : now->rate / AKA_DSP_RAMP_PER_S);
+                   at_once ? 0 : now->rate / AKA_DSP_RAMP_PER_S);
 }
 
 // The time taken as a share of the time the audio lasts, rounded up.

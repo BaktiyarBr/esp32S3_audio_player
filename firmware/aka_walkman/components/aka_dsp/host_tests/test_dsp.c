@@ -242,6 +242,21 @@ static void test_switching_replaygain_on_and_off_ramps(void)
     TEST_ASSERT_TRUE(decoded_unchanged());
 }
 
+// Nothing to ramp from: a change between two tracks holds from the first frame.
+static void test_a_change_between_tracks_holds_from_the_first_frame(void)
+{
+    begin_tagged(-8.0f, 0.5f, 24);
+    decode();
+    aka_dsp_set_rg_mode(AKA_DSP_RG_TRACK);
+    next_track("/sdcard/a.flac"); // played again
+    decode();
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, -8.0f, (float)first_gain_db());
+    aka_dsp_set_rg_mode(AKA_DSP_RG_OFF);
+    next_track("/sdcard/a.flac");
+    decode();
+    TEST_ASSERT_TRUE(decoded_unchanged());
+}
+
 static void test_without_the_lookup_task_there_is_no_replaygain(void)
 {
     fake_system_reset();
@@ -404,6 +419,7 @@ int main(void)
     RUN_TEST(test_waiting_is_quieter_still_with_a_negative_preamp);
     RUN_TEST(test_an_old_answer_is_not_used);
     RUN_TEST(test_switching_replaygain_on_and_off_ramps);
+    RUN_TEST(test_a_change_between_tracks_holds_from_the_first_frame);
     RUN_TEST(test_without_the_lookup_task_there_is_no_replaygain);
     RUN_TEST(test_the_volume_command_sets_the_volume);
     RUN_TEST(test_a_dac_that_comes_up_gets_the_volume_again);
