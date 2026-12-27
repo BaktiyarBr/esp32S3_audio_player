@@ -98,7 +98,7 @@ static int view_read(aka_src_t *src, void *buffer, size_t len)
 {
     view_t *view = (view_t *)src;
     aka_stream_t *stream = view->stream;
-    uint32_t waited = 0;
+    const uint32_t since = aka_stream_port_now_ms();
     while (!view->ran_out && len > 0) {
         lock(stream);
         if (stream->closing) {
@@ -113,13 +113,12 @@ static int view_read(aka_src_t *src, void *buffer, size_t len)
             view->offset += got;
             return (int)got;
         }
-        if (over || waited >= AKA_STREAM_UNDERRUN_MS) {
+        if (over || aka_stream_port_now_ms() - since >= AKA_STREAM_UNDERRUN_MS) {
             view->ran_out = true;
             view->by_end = over;
             break;
         }
         aka_stream_port_sleep(WAIT_SLICE_MS);
-        waited += WAIT_SLICE_MS;
     }
     return 0;
 }
