@@ -30,6 +30,11 @@ bool aka_snap_session_audible(const aka_snap_session_t *session)
            && !session->settings.muted;
 }
 
+bool aka_snap_session_holds_output(const aka_snap_session_t *session)
+{
+    return session->play.open;
+}
+
 // ---------------- what the screen shows ----------------
 
 static bool supported_rate(uint32_t rate)
@@ -139,8 +144,8 @@ static void lower_volume_first(aka_snap_session_t *session)
 {
     const int target = session->volume.target;
     // Not while somebody else is on the output: that volume is theirs.
-    if (!session->play.open && !session->out.busy(session->out.ctx) && target >= 0
-        && target < session->host.volume(session->host.ctx)) {
+    const bool ours = session->play.open || !session->out.busy(session->out.ctx);
+    if (ours && target >= 0 && target < session->host.volume(session->host.ctx)) {
         volume_tick(session, true);
     }
 }

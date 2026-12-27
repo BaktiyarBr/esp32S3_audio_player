@@ -51,12 +51,12 @@ static void take_inbox(aka_snap_client_t *client)
     for (unsigned n = atomic_exchange(&client->inbox->toggles, 0); n > 0; n--) {
         aka_snap_session_toggle(&client->session);
     }
-    const bool audible = aka_snap_session_audible(&client->session);
+    const bool holds = aka_snap_session_holds_output(&client->session);
     // The screen follows the local player while it is the one that is heard.
-    if (atomic_exchange(&client->inbox->local_started, false) && !audible) {
+    if (atomic_exchange(&client->inbox->local_started, false) && !holds) {
         (void)aka_session_activate(NULL);
     }
-    if (atomic_exchange(&client->inbox->local_refused, false) && audible) {
+    if (atomic_exchange(&client->inbox->local_refused, false) && holds) {
         const esp_err_t err = aka_ui_toast("Snapcast is playing: pause it first");
         if (err != ESP_OK) {
             ESP_LOGD(TAG, "toast rc=%s", esp_err_to_name(err));
@@ -279,6 +279,7 @@ static bool take_messages(aka_snap_client_t *client, incoming_t *in, int64_t *he
         *heard_us = now_us();
         in->got = 0;
         in->in_payload = false;
+        take_tap(client);
         aka_snap_session_tick(&client->session);
     }
     return true;

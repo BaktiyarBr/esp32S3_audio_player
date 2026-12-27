@@ -85,6 +85,8 @@ void aka_snap_session_toggle(aka_snap_session_t *session);
 // The name of the stream, once it is known.
 void aka_snap_session_name(aka_snap_session_t *session, const char *name);
 const aka_snap_status_t *aka_snap_session_status(const aka_snap_session_t *session);
+// Whether the output is this session's, the silence before a stream included.
+bool aka_snap_session_holds_output(const aka_snap_session_t *session);
 // Whether sound of this session is on the output.
 bool aka_snap_session_audible(const aka_snap_session_t *session);
 // The player's volume to go back to now that the mode ends, or -1.

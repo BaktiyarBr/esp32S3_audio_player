@@ -5,6 +5,7 @@
 
 #include "aka_settings.h"
 #include "aka_snap_idf.h"
+#include "aka_wifi.h"
 #include "esp_log.h"
 #include "freertos/task.h"
 #include "lwip/dns.h"
@@ -15,6 +16,7 @@
 #define SERVICE "_snapcast"
 #define WAIT_MS 100
 #define MDNS_TIMEOUT_MS 2000
+#define MDNS_POLL_MS 10
 #define MDNS_WAIT_MS 3000 // a search that has not said it ended by then never will
 #define MDNS_RESULTS 4
 #define DNS_WAIT_MS 4000
@@ -34,11 +36,11 @@ static void on_search_done(mdns_search_once_t *search)
 // then never end, as in mdns_query_ptr().
 static bool search_ended(const mdns_search_once_t *search)
 {
-    for (int waited = 0; waited < MDNS_WAIT_MS; waited += WAIT_MS) {
+    for (int waited = 0; waited < MDNS_WAIT_MS; waited += MDNS_POLL_MS) {
         if (atomic_load(&search_done) == (uintptr_t)search) {
             return true;
         }
-        vTaskDelay(pdMS_TO_TICKS(WAIT_MS));
+        vTaskDelay(pdMS_TO_TICKS(MDNS_POLL_MS));
     }
     return false;
 }
@@ -62,7 +64,9 @@ static bool discover(aka_snap_server_t *server)
     atomic_store(&search_done, 0);
     mdns_search_once_t *search = mdns_query_async_new(
         NULL, SERVICE, "_tcp", MDNS_TYPE_PTR, MDNS_TIMEOUT_MS, MDNS_RESULTS, on_search_done);
-    if (search == NULL || !search_ended(search)) {
+    // With Wi-Fi gone, mDNS is stopped and not to be called at all: what the
+    // search holds is left behind.
+    if (search == NULL || !search_ended(search) || !aka_wifi_is_up()) {
         return false;
     }
     mdns_result_t *results = NULL;
@@ -71,7 +75,9 @@ static bool discover(aka_snap_server_t *server)
         return false;
     }
     const bool found = first_address(results, server);
-    mdns_query_results_free(results);
+    if (results != NULL) {
+        mdns_query_results_free(results);
+    }
     (void)mdns_query_async_delete(search);
     return found;
 }

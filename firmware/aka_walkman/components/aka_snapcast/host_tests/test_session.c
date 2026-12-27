@@ -565,6 +565,17 @@ static void test_a_chunk_far_ahead_is_not_waited_for(void)
     TEST_ASSERT_NOT_NULL(strstr(aka_host_log_text(), "chunk too far ahead"));
 }
 
+static void test_a_quieter_volume_goes_in_during_the_leading_silence(void)
+{
+    start_stream("codec_pcm.bin");
+    TEST_ASSERT_EQUAL(ESP_OK, receive("chunk_pcm.bin"));
+    TEST_ASSERT_TRUE(aka_snap_session_holds_output(&session));
+    TEST_ASSERT_FALSE(aka_snap_session_audible(&session));
+    aka_snap_volume_server(&session.volume, 12);
+    TEST_ASSERT_EQUAL(ESP_OK, receive("chunk_pcm.bin"));
+    TEST_ASSERT_EQUAL(12, board.volume);
+}
+
 static void test_the_volume_of_whoever_else_plays_is_left(void)
 {
     start_stream("codec_pcm.bin");
@@ -611,6 +622,7 @@ int main(void)
     RUN_TEST(test_a_busy_output_is_left_alone);
     RUN_TEST(test_the_volume_stays_while_only_silence_is_played);
     RUN_TEST(test_a_chunk_far_ahead_is_not_waited_for);
+    RUN_TEST(test_a_quieter_volume_goes_in_during_the_leading_silence);
     RUN_TEST(test_the_volume_of_whoever_else_plays_is_left);
     RUN_TEST(test_a_cut_message_ends_the_connection);
     return UNITY_END();
