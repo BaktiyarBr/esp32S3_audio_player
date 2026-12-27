@@ -23,7 +23,9 @@ LE Secure Connections with a passkey: the player shows `PAIR 123456` and you
 type those six digits on the other device. The player asks for pairing as soon
 as a new device connects. Back on the pairing screen refuses it. A device that
 has not paired 30 s after connecting (or after the passkey appeared) is
-disconnected (`ble: pairing failed`), so it cannot keep others out.
+disconnected (`ble: pairing failed`); starting the pairing over does not give it
+more time. It can connect again, so a stranger who keeps doing that can get in
+the way: turning Bluetooth off ends it.
 
 A phone may not list the player in its own Bluetooth settings (iOS shows only
 some kinds of BLE devices there). Connect with a BLE app such as nRF Connect
@@ -166,7 +168,8 @@ The image is collected in PSRAM. The NimBLE host allocates from PSRAM and its
 two tasks have their stacks there; the controller needs internal RAM while
 Bluetooth is on. Linking Bluetooth in also costs about 15 KB of internal RAM,
 also while it is off: 8.5 KB for the radio's PHY library, 2.3 KB for the
-controller, and the rest mostly interrupt-safe code of ESP-IDF. A build without
+controller, 1 KB for the player's own Bluetooth code, and the rest mostly
+interrupt-safe code of ESP-IDF. A build without
 it: set `CONFIG_AKA_BLE=n` and `CONFIG_BT_ENABLED=n`.
 
 Wi-Fi coexistence is off; a change that adds Wi-Fi has to turn it on again

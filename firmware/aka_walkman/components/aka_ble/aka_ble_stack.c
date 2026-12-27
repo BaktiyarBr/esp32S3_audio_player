@@ -152,8 +152,8 @@ static void give_up_pairing(void)
     terminate(connection);
 }
 
-// Armed when a device connects and again when the passkey appears, so that a
-// device that does not pair cannot hold the only connection.
+// Armed when a device connects and once more when its first passkey appears, so
+// that a device that does not pair cannot hold the only connection.
 static void on_deadline(struct ble_npl_event *event)
 {
     (void)event;
@@ -182,10 +182,14 @@ static void show_passkey(uint16_t handle, uint8_t action)
         terminate(handle);
         return;
     }
+    // Not again when a pairing starts over: a device can make NimBLE drop one
+    // without a word and ask for the next, for as long as it likes.
+    if (!pairing) {
+        arm_deadline();
+    }
     pairing = true;
     aka_ble_set_passkey(io.passkey);
     aka_ble_post(AKA_BLE_EVENT_PASSKEY, NULL, 0);
-    arm_deadline();
 }
 
 // The ninth bond takes the place of the oldest.

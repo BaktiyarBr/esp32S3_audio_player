@@ -130,21 +130,6 @@ static int delete_record(int obj_type, const union ble_store_key *key)
     return store_delete(obj_type, key);
 }
 
-int aka_ble_records_forget(const aka_ble_addr_t *peer)
-{
-    if (aka_ble_addr_is_nobody(peer)) {
-        return BLE_HS_EINVAL;
-    }
-    const ble_addr_t addr = aka_ble_to_nimble(peer);
-    own_delete = true;
-    const int rc = ble_store_util_delete_peer(&addr);
-    own_delete = false;
-    if (rc != 0) {
-        ESP_LOGW(TAG, "keys not deleted rc=%d", rc);
-    }
-    return rc;
-}
-
 // The keys only: subscriptions and features stay with the device. The peer's key
 // goes first and is written last, so while it is there the keys are whole, also
 // after a power cut.
@@ -162,6 +147,26 @@ static int delete_keys(const ble_addr_t *addr)
         rc = ble_store_util_delete_all(BLE_STORE_OBJ_TYPE_OUR_SEC, &key);
     }
     own_delete = false;
+    return rc;
+}
+
+int aka_ble_records_forget(const aka_ble_addr_t *peer)
+{
+    if (aka_ble_addr_is_nobody(peer)) {
+        return BLE_HS_EINVAL;
+    }
+    const ble_addr_t addr = aka_ble_to_nimble(peer);
+    // The keys first, in that order: cut off by a power loss, our key is still
+    // there, and the start finds a forgotten device by it.
+    int rc = delete_keys(&addr);
+    if (rc == 0) {
+        own_delete = true;
+        rc = ble_store_util_delete_peer(&addr);
+        own_delete = false;
+    }
+    if (rc != 0) {
+        ESP_LOGW(TAG, "keys not deleted rc=%d", rc);
+    }
     return rc;
 }
 
@@ -235,6 +240,8 @@ void aka_ble_records_restore(void)
         }
         if (rc != 0) {
             ESP_LOGE(TAG, "keys not restored rc=%d", rc);
+            held = false; // the copy stays in NVS for the next start
+            return;
         }
     }
     aka_ble_records_keep(); // the copy has done its work
