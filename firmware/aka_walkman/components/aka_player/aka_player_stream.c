@@ -1,5 +1,6 @@
 // Plain C, tested on the host.
 #include "aka_audio.h"
+#include "aka_dsd.h"
 #include "aka_player_port.h"
 #include "aka_player_stream.h"
 #include "esp_heap_caps.h"
@@ -61,8 +62,10 @@ static void start_span(aka_player_track_t *track, uint32_t position_ms, uint64_t
     stream.pending_source = 0;
     stream.decoded = false;
     stream.drained = false;
-    stream.span = (span_t){
-        .base_out = base_out, .base_ms = position_ms, .rate = track->info.sample_rate};
+    // In front of a DSD track the output gets DoP silence, which is not of it.
+    const uint32_t rate = track->info.sample_rate;
+    const uint32_t lead = aka_player_is_dsd(&track->info) ? aka_dsd_lead_frames(rate) : 0;
+    stream.span = (span_t){.base_out = base_out + lead, .base_ms = position_ms, .rate = rate};
 }
 
 void aka_player_stream_begin(aka_player_track_t *track, uint32_t position_ms)
@@ -113,13 +116,20 @@ const char *aka_player_transform_path(uint32_t *track)
     return from != NULL && from->path[0] != '\0' ? from->path : NULL;
 }
 
+// The transform does maths on samples, so DSD goes past it: DoP words that are
+// changed are noise.
+static bool transformed(void)
+{
+    return stream.transform != NULL && !aka_player_is_dsd(&stream.track->info);
+}
+
 // Makes `n` decoded frames the pending block.
 static void shape(size_t n)
 {
     stream.pending_source = n;
     stream.pending = stream.chunk;
     stream.pending_frames = n;
-    if (stream.transform != NULL && n > 0) {
+    if (n > 0 && transformed()) {
         const size_t made = stream.transform(stream.transform_ctx, stream.chunk, n, stream.shaped,
                                              AKA_PLAYER_TRANSFORM_FRAMES);
         stream.pending = stream.shaped;
@@ -132,7 +142,7 @@ static void shape(size_t n)
 static void drain_transform(void)
 {
     stream.drained = true;
-    if (stream.transform == NULL) {
+    if (!transformed()) {
         return;
     }
     const size_t made = stream.transform(stream.transform_ctx, stream.chunk, 0, stream.shaped,
@@ -170,7 +180,7 @@ static bool push(aka_player_pump_t *why)
 {
     if (stream.pending_frames > 0) {
         const uint32_t before = buffered_ms();
-        const esp_err_t err = aka_audio_write(stream.pending, stream.pending_frames, 0);
+        const esp_err_t err = aka_player_output_write(stream.pending, stream.pending_frames);
         if (err != ESP_OK) {
             // A start of the output that fails keeps the frames and may report a
             // timeout too: only a timeout that took nothing means "full".

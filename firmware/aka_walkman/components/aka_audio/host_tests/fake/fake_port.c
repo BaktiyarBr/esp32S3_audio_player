@@ -16,6 +16,9 @@ static char calls[CALLS_SIZE];
 static bool clock_running = true;
 static esp_err_t format_result = ESP_OK;
 static esp_err_t restart_result = ESP_OK;
+static esp_err_t dop_result = ESP_OK;
+static bool dac_dop;
+static size_t frames_at_unmute;
 static uint32_t underflows;
 static bool pm_locked;
 static int fault_count;
@@ -35,6 +38,9 @@ void fake_reset(void)
     clock_running = true;
     format_result = ESP_OK;
     restart_result = ESP_OK;
+    dop_result = ESP_OK;
+    dac_dop = false;
+    frames_at_unmute = 0;
     preempt_steps = 0;
     monitoring = false;
     wait_hook = NULL;
@@ -95,6 +101,21 @@ void fake_fail_format(esp_err_t err)
 void fake_fail_restart(esp_err_t err)
 {
     restart_result = err;
+}
+
+void fake_fail_dop(esp_err_t err)
+{
+    dop_result = err;
+}
+
+bool fake_dac_dop(void)
+{
+    return dac_dop;
+}
+
+size_t fake_frames_at_unmute(void)
+{
+    return frames_at_unmute;
 }
 
 void fake_set_underflows(uint32_t count)
@@ -238,13 +259,28 @@ esp_err_t aka_audio_port_dac_format(int rate, int bits)
 esp_err_t aka_audio_port_dac_mute(bool mute)
 {
     record(mute ? "mute=1" : "mute=0");
+    frames_at_unmute = mute ? frames_at_unmute : frames_taken;
     return ESP_OK;
 }
 
 esp_err_t aka_audio_port_dac_restart(void)
 {
     record("dac_restart");
+    dac_dop = false;
     return restart_result;
+}
+
+// Only a change is recorded: in PCM, the usual case, the call does nothing.
+esp_err_t aka_audio_port_dac_dop(bool dop)
+{
+    if (dop == dac_dop) {
+        return ESP_OK;
+    }
+    record(dop ? "dop=1" : "dop=0");
+    if (dop_result == ESP_OK) {
+        dac_dop = dop;
+    }
+    return dop_result;
 }
 
 esp_err_t aka_audio_port_i2s_open(int rate, int bits)
