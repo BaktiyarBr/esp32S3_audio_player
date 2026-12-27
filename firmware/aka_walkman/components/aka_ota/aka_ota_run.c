@@ -84,10 +84,14 @@ static aka_ota_result_t install(bool check_version, void (*progress)(void *ctx, 
         .progress = progress,
         .progress_ctx = ctx,
     };
-    ESP_LOGI(TAG, "update start slot=ota_%d", slot);
+    ESP_LOGI(TAG, "update start slot=ota_%d buffer=%u heap_int=%u largest=%u", slot,
+             (unsigned)bytes, (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
     aka_ota_sig_t info = {0};
     const aka_ota_result_t result = aka_ota_files_install(AKA_OTA_UPDATE_DIR, &job, &info);
     heap_caps_free(buffer);
+    ESP_LOGI(TAG, "heap_int_min=%u since start",
+             (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
     if (result == AKA_OTA_OK) {
         ESP_LOGI(TAG, "update ok version=%s slot=ota_%d", info.version, slot);
     }

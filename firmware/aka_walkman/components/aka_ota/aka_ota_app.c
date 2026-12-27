@@ -16,6 +16,7 @@
 #include "aka_shutdown.h"
 #include "aka_ui.h"
 #include "esp_app_desc.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -29,6 +30,7 @@
 #define TASK_STACK_BYTES 8192
 #define TASK_PRIORITY 2
 #define TASK_CORE 0
+#define HEAP_CAPS (MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)
 #define QUEUE_LENGTH 4
 #define CRASH_PRIORITY 1
 // A feature: after the card, the UI and the player.
@@ -71,6 +73,10 @@ static esp_err_t post(request_t request)
     }
     (void)xSemaphoreTake(task_lock, portMAX_DELAY);
     if (!task_running) {
+        // Internal memory is scarce: say what there was.
+        ESP_LOGI(TAG, "update task start heap_int=%u largest=%u",
+                 (unsigned)heap_caps_get_free_size(HEAP_CAPS),
+                 (unsigned)heap_caps_get_largest_free_block(HEAP_CAPS));
         task_running = xTaskCreatePinnedToCore(update_task, "ota", TASK_STACK_BYTES, NULL,
                                                TASK_PRIORITY, NULL, TASK_CORE) == pdPASS;
     }
