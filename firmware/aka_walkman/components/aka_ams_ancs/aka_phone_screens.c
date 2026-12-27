@@ -25,9 +25,16 @@ typedef struct {
     char body[AKA_PHONE_ALERT_BODY_BYTES];
 } texts_t;
 
+// Made with the first notice and kept, in PSRAM.
+typedef struct {
+    texts_t pending;  // behind the port's lock
+    texts_t deferred; // behind the lock: follows the urgent one that is up
+    texts_t shown;    // the UI task's: too large for its stack
+} store_t;
+
+static store_t *store;
+
 // Behind the port's lock.
-static texts_t pending;
-static texts_t deferred; // follows the urgent one that is up
 static uint32_t version; // of `pending`
 static bool urgent_now;  // of `pending`
 static bool has_deferred;
@@ -35,8 +42,7 @@ static bool visible;   // the screen is the one on top
 static bool requested; // asked for and not there yet
 static bool expired;
 
-// The UI task's; too large for its stack.
-static texts_t shown;
+// The UI task's.
 static uint32_t shown_version;
 static aka_marquee_t heading_marquee, body_marquee;
 
@@ -65,15 +71,23 @@ static void bring_up(bool there)
 void aka_phone_alert_show(const char *app, const char *heading, const char *body,
                           bool urgent)
 {
+    if (store == NULL) { // only the first notices can get here at once
+        store_t *made = aka_phone_alert_port_alloc(sizeof(*made));
+        if (made == NULL) {
+            ESP_LOGW(TAG, "notice not shown: no memory");
+            return;
+        }
+        store = made;
+    }
     aka_phone_alert_port_lock();
     const bool there = visible || requested;
     if (!urgent && urgent_now && there && !expired) {
-        copy(&deferred, app, heading, body);
+        copy(&store->deferred, app, heading, body);
         has_deferred = true;
         aka_phone_alert_port_unlock();
         return;
     }
-    copy(&pending, app, heading, body);
+    copy(&store->pending, app, heading, body);
     urgent_now = urgent;
     has_deferred = has_deferred && urgent; // a newer message replaces it
     version++;
@@ -89,7 +103,7 @@ void aka_phone_alert_expired(void)
     const bool follows = has_deferred;
     const bool there = visible || requested;
     if (follows) {
-        pending = deferred;
+        store->pending = store->deferred;
         has_deferred = false;
         version++;
     }
@@ -140,10 +154,14 @@ static bool alert_event(const aka_event_key_t *key)
 
 static void alert_draw(void)
 {
+    if (store == NULL) {
+        return; // no notice yet
+    }
+    texts_t *shown = &store->shown;
     aka_phone_alert_port_lock();
     const bool changed = shown_version != version;
     if (changed) {
-        shown = pending;
+        *shown = store->pending;
         shown_version = version;
     }
     aka_phone_alert_port_unlock();
@@ -151,10 +169,10 @@ static void alert_draw(void)
         heading_marquee = aka_marquee_start();
         body_marquee = aka_marquee_start();
     }
-    aka_ui_header(0, shown.app[0] != '\0' ? shown.app : "PHONE", NULL);
+    aka_ui_header(0, shown->app[0] != '\0' ? shown->app : "PHONE", NULL);
     aka_marquee_draw(heading_marquee, 0, HEADING_Y, AKA_LCD_WIDTH, AKA_LCD_FONT_6X8,
-                     shown.heading);
-    aka_marquee_draw(body_marquee, 0, BODY_Y, AKA_LCD_WIDTH, AKA_LCD_FONT_6X8, shown.body);
+                     shown->heading);
+    aka_marquee_draw(body_marquee, 0, BODY_Y, AKA_LCD_WIDTH, AKA_LCD_FONT_6X8, shown->body);
 }
 
 static void phone_enter(void)

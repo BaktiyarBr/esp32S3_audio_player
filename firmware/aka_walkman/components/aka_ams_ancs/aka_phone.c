@@ -11,6 +11,7 @@
 #include "aka_player.h"
 #include "aka_settings.h"
 #include "esp_event.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -166,6 +167,11 @@ void aka_phone_alert_port_unlock(void)
     taskEXIT_CRITICAL(&alert_lock);
 }
 
+void *aka_phone_alert_port_alloc(size_t size)
+{
+    return heap_caps_calloc(1, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+}
+
 static void on_alert_time(void *arg)
 {
     (void)arg;
@@ -198,9 +204,14 @@ static esp_err_t phone_init(void)
     if (err != ESP_OK) {
         return err;
     }
-    static aka_session_info_t idle; // too large for this task's stack
-    aka_ams_session_info(NULL, 0, &idle);
-    aka_phone_publish(&idle);
+    // Too large for this task's stack.
+    aka_session_info_t *idle = heap_caps_malloc(sizeof(*idle), MALLOC_CAP_SPIRAM);
+    if (idle == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    aka_ams_session_info(NULL, 0, idle);
+    aka_phone_publish(idle);
+    heap_caps_free(idle);
     return aka_phone_link_init();
 }
 

@@ -13,6 +13,7 @@
 #define AKA_PHONE_SETTING "ams" // AMS and ANCS on or off
 #define AKA_PHONE_WAITING_MAX 8 // notifications not asked about yet
 #define AKA_PHONE_APPS 4        // app names remembered
+#define AKA_PHONE_PACKET_BYTES 256 // the preferred MTU of aka_ble
 
 typedef struct {
     char id[AKA_ANCS_APP_ID_BYTES];
@@ -43,6 +44,7 @@ typedef struct {
     uint32_t offered; // remote commands, bit n for command n
     aka_session_info_t info;
     aka_phone_notify_t notify;
+    uint8_t packet[AKA_PHONE_PACKET_BYTES]; // the notification being read
 } aka_phone_t;
 
 // ---- the session and the switch (aka_phone.c), any task ----

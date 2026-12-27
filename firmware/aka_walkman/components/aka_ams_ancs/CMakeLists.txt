@@ -1,7 +1,8 @@
 set(srcs "")
 if(CONFIG_AKA_AMS_ANCS)
     set(srcs aka_ams.c aka_ancs.c aka_phone.c aka_phone_ams.c aka_phone_ancs.c
-             aka_phone_console.c aka_phone_gatt.c aka_phone_link.c aka_phone_screens.c)
+             aka_phone_console.c aka_phone_gate.c aka_phone_gatt.c aka_phone_link.c
+             aka_phone_screens.c)
 endif()
 
 idf_component_register(SRCS ${srcs}

@@ -2,6 +2,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
 
 #define AKA_PHONE_ALERT_MS 5000
 #define AKA_PHONE_ALERT_APP_BYTES 48
@@ -21,5 +22,7 @@ void aka_phone_alert_expired(void);
 
 void aka_phone_alert_port_lock(void);
 void aka_phone_alert_port_unlock(void);
+// Zeroed memory that is kept for good, or NULL.
+void *aka_phone_alert_port_alloc(size_t size);
 // (Re)starts the time after which aka_phone_alert_expired() is called.
 void aka_phone_alert_port_start(unsigned ms);

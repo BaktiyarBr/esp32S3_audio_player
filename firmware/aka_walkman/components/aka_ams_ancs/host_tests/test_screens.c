@@ -1,5 +1,6 @@
 // The notice and the menu entry "Phone" on the real UI and display driver.
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "aka_phone_alert.h"
@@ -23,6 +24,7 @@ esp_err_t aka_phone_show(void)
 
 void aka_phone_alert_port_lock(void) {}
 void aka_phone_alert_port_unlock(void) {}
+void *aka_phone_alert_port_alloc(size_t size) { return calloc(1, size); }
 
 void aka_phone_alert_port_start(unsigned ms)
 {
