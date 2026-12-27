@@ -1,0 +1,7 @@
+01:57:38 listening on port 8100
+01:57:47 listen service=lb type=single artist='Unknown Artist' title='test' album='' at=1798405061
+01:57:47 received service=lb n=1
+01:58:04 listen service=lb type=playing_now artist='Unknown Artist' title='test' album='' at=
+01:58:04 received service=lb n=1
+01:58:09 listen service=lb type=single artist='Unknown Artist' title='test' album='' at=1798405084
+01:58:09 received service=lb n=1

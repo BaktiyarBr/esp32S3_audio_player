@@ -1,0 +1,13 @@
+02:08:27 listening on port 8443 with TLS
+02:08:59 listen service=lb type=single artist='Unknown Artist' title='test' album='' at=1798405717
+02:08:59 received service=lb n=1
+02:09:01 listen service=lastfm method=track.scrobble artist='Unknown Artist' title='test' album='' at=1798405717
+02:09:01 received service=lastfm n=1 signature=ok
+02:09:27 listen service=lb type=playing_now artist='Unknown Artist' title='test' album='' at=
+02:09:27 received service=lb n=1
+02:09:31 listen service=lastfm method=track.updateNowPlaying artist='Unknown Artist' title='test' album='' at=
+02:09:31 received service=lastfm n=1 signature=ok
+02:09:34 listen service=lb type=single artist='Unknown Artist' title='test' album='' at=1798405766
+02:09:34 received service=lb n=1
+02:09:36 listen service=lastfm method=track.scrobble artist='Unknown Artist' title='test' album='' at=1798405766
+02:09:36 received service=lastfm n=1 signature=ok
