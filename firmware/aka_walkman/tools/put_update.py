@@ -50,13 +50,14 @@ def ours(found: CardFile, name: str, state: dict) -> bool:
     """Whether the file on the card is one this tool sent, or the start of one."""
     if found.crc in state["sent"]:
         return True
-    return state["pending"].get(name, {}).get(str(found.bytes)) == found.crc
+    return found.crc in state["pending"].get(name, {}).get(str(found.bytes), [])
 
 
-def starts(data: bytes) -> dict[str, str]:
-    """CRC by length of every whole-piece start of `data`: what a send that the
-    board never finished can have left."""
-    return {str(end): f"{zlib.crc32(data[:end]):08x}" for end in range(0, len(data), PIECE)}
+def with_starts(known: dict, data: bytes) -> dict[str, list[str]]:
+    """`known` plus the CRC by length of every whole-piece start of `data`: what
+    sends that the board never finished can have left."""
+    new = {str(end): f"{zlib.crc32(data[:end]):08x}" for end in range(0, len(data), PIECE)}
+    return {**known, **{end: sorted({*known.get(end, []), crc}) for end, crc in new.items()}}
 
 
 def load_state(path: str) -> dict:
@@ -159,7 +160,8 @@ def put(console: Console, image_path: str, state_path: str) -> None:
     require_ours(found, state)
     for name, data in files.items():
         state = {"sent": sorted(set(state["sent"]) | {f"{zlib.crc32(data):08x}"}),
-                 "pending": {**state["pending"], name: starts(data)}}
+                 "pending": {**state["pending"],
+                             name: with_starts(state["pending"].get(name, {}), data)}}
         save_state(state_path, state)
         send_file(console, name, data, found.get(name))
         # Whole on the card: from here on only its CRC makes a file ours.

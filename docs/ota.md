@@ -117,10 +117,12 @@ The menu and the console show the same errors; the screen shows `E03 UPDATE
 FAILED`. At start-up an old file that is still on the card (`version not newer`)
 is only logged.
 
-A **development build** (one built without `AKA_VERSION`, so that its version
-comes from git) installs nothing at start by itself: its version cannot be
-compared, and a file left on the card would replace what you just flashed.
-`Update` and `ota sd` work, and accept any version there.
+A **development build** (one whose version is not a plain `x.y` or `x.y.z`, as
+when it comes from git) installs nothing at start by itself: a file left on the
+card would replace what you just flashed. `Update` and `ota sd` still work. A
+version that is only a git hash counts as older than any release; one made from
+a tag, such as `v1.0-3-gabc1234`, is compared as 1.0. A build made exactly on a
+tag `x.y.z` counts as a release.
 
 To install the same or an older version over a release, type `ota sd force` on
 the serial console (the signature and board are still checked), use the recovery
