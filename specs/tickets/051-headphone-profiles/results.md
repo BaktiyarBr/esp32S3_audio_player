@@ -30,3 +30,14 @@ The three wake wraps still fit the branch fix-ble-light-sleep (1bbf7f3): it chan
 With headphones in, the 1.8 V rail stays on while the DAC is idle (about 0.6 mW, estimated, not measured).
 
 A command that keeps the headphones task busy for more than 0.6 s while the DAC is on, other than `hp measure` (for example `Import profiles`), makes the next wake from power saving measure again and start at the safe volume, although the headphones are the same.
+
+## Left open after the review of the level gate (cd37fec), not fixed
+
+The gate itself had no way round it. Read from the code, not reproduced:
+
+- Loud, very narrow, in the proof of "same plug": headphones unplugged and others plugged in during the last 0.9 s before the standby starts are taken for the same ones, because the standby discards the DAC's unplug flag (aka_hp_standby.c).
+- Loud, needs a failing I2C write: if the volume cannot be lowered for new headphones, the gain asked for is still noted as given, and a later wake with the same plug restores the old volume (aka_hp_logic.c).
+- Quiet: an audio restart after a fault, or `dac off` and `dac on` within 250 ms, powers the DAC up without the headphones task seeing it off. The level then stays at gain low and -30 dB, while the menu shows the old values, until a replug, `hp measure` or an idle power-down.
+- Under a wake that was given up on, a profile change can remove preamp attenuation from running sound; it stays under the gate.
+- While the gate holds, `hp status` and the menu report the gain asked for, not the low gain on the chip.
+- host_tests/test_gate.c checks that nothing gets too loud, not that a measured plug gets its level back.
