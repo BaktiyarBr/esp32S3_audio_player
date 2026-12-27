@@ -63,18 +63,19 @@ static void hold_down(const aka_hp_logic_t *hp)
     }
 }
 
-// false: the volume is still above the safe start level.
+// Written even when it is low enough already: the console may have set the DAC
+// itself to something else. false: the DAC may be above the safe start level.
 static bool volume_down(void)
 {
     const int safe = aka_hp_port_start_volume();
-    if (aka_hp_port_volume() <= safe) {
+    const int volume = aka_hp_port_volume();
+    const esp_err_t err = aka_hp_port_set_volume(volume < safe ? volume : safe);
+    if (err == ESP_OK) {
         return true;
     }
-    const esp_err_t err = aka_hp_port_set_volume(safe);
-    if (err != ESP_OK) {
-        ESP_LOGW(TAG, "volume not lowered rc=%s", esp_err_to_name(err));
-    }
-    return err == ESP_OK;
+    ESP_LOGW(TAG, "volume not lowered rc=%s", esp_err_to_name(err));
+    aka_cs43131_gain_t gain = AKA_CS43131_GAIN_LOW;
+    return volume <= safe && !aka_hp_port_gain_now(&gain); // off: nothing to lower
 }
 
 // New headphones: the gain for them, with the volume at the safe level. Returns
@@ -111,11 +112,12 @@ static void resume_if_owed(aka_hp_logic_t *hp)
 // A plug that had been measured is gone for good: playback stays paused. One
 // pulled while it was still settling may only be bouncing, so what we paused is
 // remembered for a moment (see poll_out).
-static void removed(aka_hp_logic_t *hp, uint32_t now_ms)
+static void forget_plug(aka_hp_logic_t *hp, uint32_t now_ms)
 {
-    const bool was_in = hp->state == AKA_HP_IN || hp->recheck;
     ESP_LOGI(TAG, "unplugged");
     hp->state = AKA_HP_OUT;
+    hp->unchecked = false;
+    hp->unproven = false;
     hp->measured = false;
     hp->ohm = 0.0f;
     hp->recheck = false;
@@ -123,6 +125,12 @@ static void removed(aka_hp_logic_t *hp, uint32_t now_ms)
     hp->toast_owed = true;
     hp->since_ms = now_ms;
     set_gain(AKA_CS43131_GAIN_LOW);
+}
+
+static void removed(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    const bool was_in = hp->state == AKA_HP_IN || hp->recheck;
+    forget_plug(hp, now_ms);
     if (was_in) {
         (void)aka_hp_port_pause();
         hp->owes_resume = false;
@@ -147,6 +155,8 @@ static void accept(aka_hp_logic_t *hp, float ohm)
     // The same headphones measured again keep the volume they were set to.
     bool same = hp->recheck && hp->measured && aka_hp_readings_agree(hp->ohm, ohm, &unused);
     hp->state = AKA_HP_IN;
+    hp->unchecked = false;
+    hp->unproven = false;
     hp->measured = true;
     hp->ohm = ohm;
     hp->recheck = false;
@@ -155,9 +165,13 @@ static void accept(aka_hp_logic_t *hp, float ohm)
     // A gain above the one the volume was set for is new again.
     same = same && readable && gain <= hp->given;
     if (same) {
+        aka_hp_port_lift();
         set_gain(gain);
         hp->given = gain;
     } else {
+        if (volume_down()) { // before the cap comes off; else it stays on
+            aka_hp_port_lift();
+        }
         hp->given = apply_new(gain);
     }
     ESP_LOGI(TAG, "plugged ohm=%.1f gain=%s", (double)ohm, aka_hp_gain_name(gain));
@@ -176,23 +190,41 @@ static void accept(aka_hp_logic_t *hp, float ohm)
 static void reject(aka_hp_logic_t *hp)
 {
     hp->state = AKA_HP_IN;
+    hp->unchecked = false;
+    hp->unproven = false;
     hp->measured = false;
     hp->ohm = 0.0f;
     hp->recheck = false;
     set_gain(AKA_CS43131_GAIN_LOW);
-    (void)volume_down();
+    if (volume_down()) { // looked at: at low gain the volume is the user's again
+        aka_hp_port_lift();
+    }
     ESP_LOGW(TAG, "measure failed");
     aka_hp_port_toast("Measure failed LOW");
+}
+
+// Two readings that have to agree.
+static bool read_load(float *ohm)
+{
+    float first = 0.0f;
+    float second = 0.0f;
+    const esp_err_t first_err = aka_hp_port_measure_load(&first);
+    const esp_err_t second_err = aka_hp_port_measure_load(&second);
+    if (first_err == ESP_OK && second_err == ESP_OK &&
+        aka_hp_readings_agree(first, second, ohm)) {
+        return true;
+    }
+    ESP_LOGD(TAG, "readings %.1f %.1f rc=%s,%s", (double)first, (double)second,
+             esp_err_to_name(first_err), esp_err_to_name(second_err));
+    return false;
 }
 
 // Two readings, then gain and profile, then the playback goes on.
 static void measure(aka_hp_logic_t *hp, uint32_t now_ms)
 {
     pause_if_playing(hp);
-    float first = 0.0f;
-    float second = 0.0f;
-    const esp_err_t first_err = aka_hp_port_measure_load(&first);
-    const esp_err_t second_err = aka_hp_port_measure_load(&second);
+    float ohm = 0.0f;
+    const bool good = read_load(&ohm);
     const aka_hp_read_t after = aka_hp_port_read();
     if (after == AKA_HP_READ_ABSENT) {
         removed(hp, now_ms);
@@ -205,13 +237,9 @@ static void measure(aka_hp_logic_t *hp, uint32_t now_ms)
         set_gain(AKA_CS43131_GAIN_LOW);
         return;
     }
-    float ohm = 0.0f;
-    if (first_err == ESP_OK && second_err == ESP_OK &&
-        aka_hp_readings_agree(first, second, &ohm)) {
+    if (good) {
         accept(hp, ohm);
     } else {
-        ESP_LOGD(TAG, "readings %.1f %.1f rc=%s,%s", (double)first, (double)second,
-                 esp_err_to_name(first_err), esp_err_to_name(second_err));
         reject(hp);
     }
     resume_if_owed(hp);
@@ -273,6 +301,13 @@ static void poll_plugged(aka_hp_logic_t *hp, aka_hp_read_t read, uint32_t now_ms
     }
 }
 
+// A power-up that a wake deals with is no news to the next poll.
+static void powered_up_known(aka_hp_logic_t *hp)
+{
+    hp->dac_was_off = false;
+    hp->power_ups = aka_hp_port_power_ups();
+}
+
 // The DAC lost power: the headphones may have been changed meanwhile.
 static void dac_is_back(aka_hp_logic_t *hp, uint32_t now_ms)
 {
@@ -286,9 +321,123 @@ static void dac_is_back(aka_hp_logic_t *hp, uint32_t now_ms)
     hp->unknown = false;
 }
 
+// After a power-up the DAC says neither until its debounce has passed. A plug
+// may be going in right now: as a new one, it has to stay in before it is
+// measured (FR-1).
+static aka_hp_read_t wait_for_plug(void)
+{
+    aka_hp_read_t read = aka_hp_port_read();
+    uint32_t stayed = 0;
+    for (uint32_t waited = 0; read != AKA_HP_READ_ABSENT; waited += AKA_HP_WAKE_STEP_MS) {
+        if (read == AKA_HP_READ_PRESENT && stayed >= AKA_HP_STABLE_MS) {
+            return read;
+        }
+        if (waited >= AKA_HP_PLUG_MS) {
+            return AKA_HP_READ_UNKNOWN; // never says, or never stays
+        }
+        aka_hp_port_wait_ms(AKA_HP_WAKE_STEP_MS);
+        read = aka_hp_port_read();
+        stayed = read == AKA_HP_READ_PRESENT ? stayed + AKA_HP_WAKE_STEP_MS : 0;
+    }
+    return read;
+}
+
+// The plug never left: what it was given goes back on, nothing is measured.
+static void keep_plug(aka_hp_logic_t *hp)
+{
+    const aka_cs43131_gain_t gain = target_gain(hp);
+    aka_hp_port_lift(); // the same plug: what it had comes back
+    if (gain > hp->given) {
+        hp->given = apply_new(gain);
+    } else {
+        set_gain(gain);
+    }
+    ESP_LOGI(TAG, "wake: same headphones, gain=%s", aka_hp_gain_name(gain));
+}
+
+// The playback is waiting for this: nothing is paused or resumed here.
+void aka_hp_logic_wake(aka_hp_logic_t *hp, bool same_plug, uint32_t now_ms)
+{
+    powered_up_known(hp);
+    hp->owes_resume = false; // whoever woke the DAC decides what plays
+    if (same_plug && hp->state == AKA_HP_IN && !hp->unchecked) {
+        keep_plug(hp);
+        return;
+    }
+    set_gain(AKA_CS43131_GAIN_LOW);
+    const aka_hp_read_t read = wait_for_plug();
+    if (read == AKA_HP_READ_ABSENT) {
+        ESP_LOGI(TAG, "wake: no headphones");
+        if (hp->state != AKA_HP_OUT) {
+            forget_plug(hp, now_ms);
+        }
+        return;
+    }
+    ESP_LOGI(TAG, "wake: headphones may have changed, measuring before any sound");
+    // Whatever was known is void: they get the safe volume like new ones.
+    hp->state = AKA_HP_SETTLING;
+    hp->measured = false;
+    hp->recheck = false;
+    hp->unknown = false;
+    float ohm = 0.0f;
+    const bool good = read == AKA_HP_READ_PRESENT && read_load(&ohm);
+    if (aka_hp_port_read() == AKA_HP_READ_ABSENT) {
+        forget_plug(hp, now_ms); // pulled meanwhile
+    } else if (good) {
+        accept(hp, ohm);
+    } else {
+        reject(hp);
+    }
+}
+
+// Sound may be running: nothing here pauses it, and a plug that is in is taken
+// as dealt with, at low gain, until the next wake or plug-in measures it.
+void aka_hp_logic_wake_missed(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    powered_up_known(hp);
+    hp->owes_resume = false;
+    hp->given = AKA_CS43131_GAIN_LOW;
+    set_gain(AKA_CS43131_GAIN_LOW);
+    if (aka_hp_port_read() == AKA_HP_READ_ABSENT) {
+        if (hp->state != AKA_HP_OUT) {
+            forget_plug(hp, now_ms);
+        }
+        return;
+    }
+    hp->state = AKA_HP_IN;
+    hp->measured = false;
+    hp->ohm = 0.0f;
+    hp->recheck = false;
+    hp->unknown = false;
+    hp->unchecked = true;
+}
+
+bool aka_hp_logic_catch_up(aka_hp_logic_t *hp, uint32_t now_ms)
+{
+    if (aka_hp_port_waking() || !aka_hp_port_wake_missed()) {
+        return false;
+    }
+    aka_hp_logic_wake_missed(hp, now_ms);
+    return true;
+}
+
 void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms)
 {
     const aka_hp_read_t read = aka_hp_port_read();
+    // A wake is being sorted out; aka_hp_logic_wake() has the say. Asked after
+    // the read, so that a DAC that has just come up is never taken for one here.
+    if (aka_hp_port_waking()) {
+        return;
+    }
+    // Before anything that pauses: sound may be running since that wake.
+    if (aka_hp_logic_catch_up(hp, now_ms)) {
+        return;
+    }
+    // Off and on again between two polls: as if it had been seen off.
+    if (aka_hp_port_power_ups() != hp->power_ups) {
+        hp->power_ups = aka_hp_port_power_ups();
+        hp->dac_was_off = true;
+    }
     if (read == AKA_HP_READ_OFF) {
         if (!hp->dac_was_off) {
             hp->dac_was_off = true;
@@ -305,6 +454,15 @@ void aka_hp_logic_poll(aka_hp_logic_t *hp, uint32_t now_ms)
         poll_out(hp, read, now_ms);
     } else {
         poll_plugged(hp, read, now_ms);
+    }
+}
+
+void aka_hp_logic_stalled(aka_hp_logic_t *hp)
+{
+    aka_cs43131_gain_t gain = AKA_CS43131_GAIN_LOW;
+    // With the DAC off or in standby, the chip does the watching.
+    if (hp->state != AKA_HP_OUT && aka_hp_port_gain_now(&gain)) {
+        hp->unproven = true;
     }
 }
 

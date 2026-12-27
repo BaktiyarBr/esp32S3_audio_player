@@ -24,6 +24,7 @@ static float dsd_preamp;
 
 void aka_hp_dsd_follow_preamp(void) { dsd_preamp = aka_hp_preamp_db(); }
 
+
 static int32_t *number_of(const char *key)
 {
     return strcmp(key, "hp_preamp") == 0   ? &fake.hp_preamp

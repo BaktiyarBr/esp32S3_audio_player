@@ -19,6 +19,8 @@ static struct {
     bool dac_on;
     aka_cs43131_gain_t gain;
     int volume;
+    int volume_writes;
+    unsigned power_ups;
     bool auto_gain;
     aka_cs43131_gain_t manual;
     bool playing;
@@ -34,6 +36,11 @@ static struct {
     bool same_headphones; // their gain may come back under their own volume
     uint32_t now;
     uint32_t first_call_at;
+    bool waking;
+    bool missed;
+    uint32_t insert_until; // the detect drops out before this
+    uint32_t dropped_at;   // the last time it did
+    uint32_t detect_at; // the DAC says neither before this
 } fake;
 
 static aka_hp_logic_t hp;
@@ -46,8 +53,35 @@ static void trace(const char *what)
 
 aka_hp_read_t aka_hp_port_read(void)
 {
-    return fake.dac_on ? fake.read : AKA_HP_READ_OFF;
+    if (!fake.dac_on) {
+        return AKA_HP_READ_OFF;
+    }
+    if (fake.now < fake.detect_at) {
+        return AKA_HP_READ_UNKNOWN;
+    }
+    if (fake.now < fake.insert_until && fake.now / 100 % 4 == 0) {
+        fake.dropped_at = fake.now;
+        return AKA_HP_READ_UNKNOWN; // still going in
+    }
+    return fake.read;
 }
+
+bool aka_hp_port_waking(void) { return fake.waking; }
+unsigned aka_hp_port_power_ups(void) { return fake.power_ups; }
+
+void aka_hp_port_lift(void)
+{
+    TEST_ASSERT_TRUE_MESSAGE(fake.volume <= VOL_SAFE || fake.same_headphones,
+                             "cap lifted with the volume up");
+}
+
+bool aka_hp_port_wake_missed(void)
+{
+    const bool missed = fake.missed;
+    fake.missed = false;
+    return missed;
+}
+void aka_hp_port_wait_ms(uint32_t ms) { fake.now += ms; }
 
 esp_err_t aka_hp_port_measure_load(float *ohm)
 {
@@ -92,7 +126,10 @@ int aka_hp_port_volume(void) { return fake.volume; }
 
 esp_err_t aka_hp_port_set_volume(int volume)
 {
-    trace("vol");
+    if (volume != fake.volume) {
+        trace("vol"); // a change that is heard
+    }
+    fake.volume_writes++;
     fake.volume = volume;
     return ESP_OK;
 }
@@ -577,6 +614,305 @@ static void test_shown_gain_is_the_gain_in_force(void)
                       aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_MID));
 }
 
+// ---------------- the DAC back from an idle power-down ----------------
+
+// 250 ohm headphones, the volume turned up, then the DAC powered down.
+static void asleep(void)
+{
+    plug();
+    run(2000);
+    fake.volume = VOL_MINUS_10_DB;
+    fake.dac_on = false;
+    run(1000);
+    fake.gain = AKA_CS43131_GAIN_HIGH; // aka_pm puts back what it saved
+    fake.calls = 0;
+    fake.trace[0] = '\0';
+    fake.toast[0] = '\0';
+}
+
+// As the board does it: the DAC comes up, the decision is made while the
+// caller waits, then the polls go on.
+static void wake(bool same_plug)
+{
+    fake.waking = true;
+    fake.dac_on = true;
+    fake.same_headphones = same_plug; // their own volume may stay
+    fake.detect_at = fake.now + 250;
+    aka_hp_logic_poll(&hp, fake.now); // a poll in between must do nothing
+    aka_hp_logic_wake(&hp, same_plug, fake.now);
+    fake.waking = false;
+}
+
+static void nothing_is_interrupted_afterwards(void)
+{
+    fake.playing = true;
+    const int calls = fake.calls;
+    fake.trace[0] = '\0';
+    run(3000);
+    TEST_ASSERT_EQUAL(calls, fake.calls);
+    TEST_ASSERT_EQUAL_STRING("", fake.trace);
+    TEST_ASSERT_TRUE(fake.playing);
+}
+
+static void test_wake_with_the_same_headphones(void)
+{
+    asleep();
+    const uint32_t from = fake.now;
+    wake(true);
+    TEST_ASSERT_EQUAL(from, fake.now); // no waiting at all
+    TEST_ASSERT_EQUAL(0, fake.calls);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_MINUS_10_DB, fake.volume);
+    TEST_ASSERT_EQUAL_STRING("", fake.trace);
+    TEST_ASSERT_EQUAL_STRING("", fake.toast);
+    nothing_is_interrupted_afterwards();
+}
+
+static void test_wake_with_a_swapped_pair(void)
+{
+    asleep();
+    readings(16, 16); // earphones where the 250 ohm ones were
+    wake(false);
+    TEST_ASSERT_EQUAL(2, fake.calls);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+    // The old gain is gone before the first reading, and the volume with them.
+    TEST_ASSERT_EQUAL_STRING("low measure measure vol ", fake.trace);
+    nothing_is_interrupted_afterwards();
+}
+
+static void test_wake_with_a_swap_to_a_higher_gain(void)
+{
+    readings(16, 16);
+    plug();
+    run(2000);
+    fake.volume = VOL_MINUS_10_DB;
+    fake.dac_on = false;
+    run(1000);
+    readings(250, 250);
+    fake.trace[0] = '\0';
+    wake(false); // the fake refuses a raise with the volume up
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL_STRING("measure measure vol high ", fake.trace);
+}
+
+// The same impedance proves nothing: after an unplug the volume is the safe one.
+static void test_wake_after_a_swap_to_the_same_impedance(void)
+{
+    asleep();
+    wake(false);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+}
+
+static void test_wake_after_an_unplug(void)
+{
+    asleep();
+    fake.read = AKA_HP_READ_ABSENT;
+    wake(false);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
+    TEST_ASSERT_EQUAL(0, fake.calls);
+    TEST_ASSERT_EQUAL(VOL_MINUS_10_DB, fake.volume); // nothing to protect
+    TEST_ASSERT_EQUAL_STRING("low ", fake.trace);     // and nothing paused
+    fake.playing = true;
+    run(1000);
+    TEST_ASSERT_TRUE(fake.playing);
+    TEST_ASSERT_EQUAL_STRING("No headphones", fake.toast);
+}
+
+static void test_wake_after_a_new_plug_in(void)
+{
+    fake.volume = VOL_MINUS_10_DB;
+    fake.dac_on = false;
+    run(1000);
+    plug(); // put in while the DAC was off
+    wake(false);
+    TEST_ASSERT_EQUAL(2, fake.calls);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+    nothing_is_interrupted_afterwards();
+}
+
+static void test_wake_with_a_failed_measurement(void)
+{
+    asleep();
+    fake.err[1] = ESP_ERR_INVALID_RESPONSE;
+    wake(false);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+    TEST_ASSERT_EQUAL_STRING("Measure failed LOW", fake.toast);
+    nothing_is_interrupted_afterwards();
+}
+
+static void test_wake_when_the_detect_never_says(void)
+{
+    asleep();
+    fake.read = AKA_HP_READ_UNKNOWN;
+    const uint32_t from = fake.now;
+    wake(false);
+    TEST_ASSERT_TRUE(fake.now - from >= AKA_HP_PLUG_MS);
+    TEST_ASSERT_EQUAL(0, fake.calls);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+}
+
+// Plugged in and play pressed at once: not measured while it is going in.
+static void test_wake_lets_a_plug_settle_first(void)
+{
+    asleep();
+    fake.insert_until = fake.now + 1200;
+    const uint32_t from = fake.now;
+    fake.calls = 0;
+    wake(false);
+    TEST_ASSERT_TRUE(fake.dropped_at > from + 800); // it did bounce for a while
+    TEST_ASSERT_TRUE(fake.first_call_at - fake.dropped_at >= AKA_HP_STABLE_MS);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+    nothing_is_interrupted_afterwards();
+}
+
+// Plugged in while the DAC was off, and the caller did not wait for the look.
+static void test_a_missed_wake_after_a_new_plug_in_is_not_paused(void)
+{
+    fake.dac_on = false;
+    run(1000);
+    plug();
+    fake.dac_on = true;
+    aka_hp_logic_wake_missed(&hp, fake.now);
+    nothing_is_interrupted_afterwards();
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
+}
+
+// The task was busy past the wait: its next poll must see that first.
+static void test_the_poll_after_a_missed_wake_pauses_nothing(void)
+{
+    asleep();
+    fake.dac_on = true;
+    fake.playing = true;
+    fake.missed = true;
+    run(3000);
+    TEST_ASSERT_TRUE(fake.playing);
+    TEST_ASSERT_EQUAL_STRING("low ", fake.trace);
+    TEST_ASSERT_EQUAL(0, fake.calls);
+    TEST_ASSERT_TRUE(hp.unchecked);
+}
+
+// As the task does it: the miss is noted first, then what was queued meanwhile.
+static void test_what_was_queued_acts_after_the_missed_wake(void)
+{
+    fake.auto_gain = false;
+    fake.manual = AKA_CS43131_GAIN_LOW;
+    asleep();
+    fake.dac_on = true;
+    fake.missed = true;
+    fake.playing = true;
+    fake.auto_gain = true; // switched on while the task was busy
+    TEST_ASSERT_TRUE(aka_hp_logic_catch_up(&hp, fake.now));
+    aka_hp_logic_settings_changed(&hp);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain); // not from the old reading
+    TEST_ASSERT_TRUE(fake.playing);
+    TEST_ASSERT_TRUE(aka_hp_logic_measure(&hp, fake.now)); // a queued `hp measure`
+    run(250);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain); // and it stays
+    TEST_ASSERT_TRUE(hp.measured);
+    TEST_ASSERT_FALSE(aka_hp_logic_catch_up(&hp, fake.now));
+}
+
+// Still going in well after the wake began.
+static void test_wake_waits_for_a_slow_plug(void)
+{
+    asleep();
+    fake.insert_until = fake.now + 2400;
+    fake.calls = 0;
+    wake(false);
+    TEST_ASSERT_TRUE(fake.first_call_at - fake.dropped_at >= AKA_HP_STABLE_MS);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+}
+
+static void test_the_wake_after_a_missed_one_measures_again(void)
+{
+    asleep();
+    fake.dac_on = true;
+    aka_hp_logic_wake_missed(&hp, fake.now);
+    TEST_ASSERT_TRUE(hp.unchecked);
+    fake.dac_on = false;
+    run(1000);
+    wake(true); // even a proved plug: it was never looked at
+    TEST_ASSERT_EQUAL(2, fake.calls);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
+    TEST_ASSERT_FALSE(hp.unchecked);
+}
+
+// The console may have turned the DAC itself up: the player's volume says
+// nothing, so it is written all the same.
+static void test_new_headphones_get_the_volume_written_even_when_low(void)
+{
+    asleep();
+    fake.volume = VOL_SAFE - 10;
+    fake.volume_writes = 0;
+    wake(false);
+    TEST_ASSERT_TRUE(fake.volume_writes > 0);
+    TEST_ASSERT_EQUAL(VOL_SAFE - 10, fake.volume); // never turned up
+    TEST_ASSERT_EQUAL_STRING("low measure measure high ", fake.trace);
+}
+
+// Swapped headphones look unchanged after a gap in the polling: until measured
+// again, the standby is not to vouch for them.
+static void test_a_stall_unproves_the_plug_until_it_is_measured(void)
+{
+    plug();
+    run(2000);
+    TEST_ASSERT_FALSE(hp.unproven);
+    aka_hp_logic_stalled(&hp);
+    TEST_ASSERT_TRUE(hp.unproven);
+    run(1000);
+    TEST_ASSERT_TRUE(hp.unproven); // seeing it in does not help
+    TEST_ASSERT_TRUE(aka_hp_logic_measure(&hp, fake.now));
+    TEST_ASSERT_FALSE(hp.unproven);
+    fake.dac_on = false; // the standby does the watching
+    aka_hp_logic_stalled(&hp);
+    TEST_ASSERT_FALSE(hp.unproven);
+}
+
+// An audio restart after a fault: off and on again with no poll in between.
+static void test_a_power_up_that_was_not_seen_is_measured(void)
+{
+    plug();
+    run(2000);
+    fake.volume = VOL_MINUS_10_DB;
+    fake.same_headphones = true;
+    fake.calls = 0;
+    fake.power_ups++;
+    run(2000);
+    TEST_ASSERT_EQUAL(2, fake.calls);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_MINUS_10_DB, fake.volume);
+    run(2000);
+    TEST_ASSERT_EQUAL(2, fake.calls); // once
+}
+
+static void test_wake_with_auto_off_keeps_the_gain_picked_by_hand(void)
+{
+    fake.auto_gain = false;
+    fake.manual = AKA_CS43131_GAIN_MID;
+    asleep();
+    wake(true);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_MID, fake.gain);
+    TEST_ASSERT_EQUAL(VOL_MINUS_10_DB, fake.volume);
+}
+
+// The caller gave up waiting: nothing may happen over its sound.
+static void test_a_missed_wake_stays_low_and_quiet(void)
+{
+    asleep();
+    fake.dac_on = true;
+    aka_hp_logic_wake_missed(&hp, fake.now);
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
+    nothing_is_interrupted_afterwards();
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, fake.gain);
+}
+
 static void test_auto_off_never_leaves_an_unchosen_gain(void)
 {
     TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, aka_hp_logic_auto_off_gain(&hp)); // empty
@@ -620,6 +956,25 @@ int main(void)
     RUN_TEST(test_auto_switched_on_lowers_the_volume_before_a_louder_profile);
     RUN_TEST(test_auto_switched_on_keeps_the_volume_for_a_quieter_profile);
     RUN_TEST(test_shown_gain_is_the_gain_in_force);
+    RUN_TEST(test_wake_with_the_same_headphones);
+    RUN_TEST(test_wake_with_a_swapped_pair);
+    RUN_TEST(test_wake_with_a_swap_to_a_higher_gain);
+    RUN_TEST(test_wake_after_a_swap_to_the_same_impedance);
+    RUN_TEST(test_wake_after_an_unplug);
+    RUN_TEST(test_wake_after_a_new_plug_in);
+    RUN_TEST(test_wake_with_a_failed_measurement);
+    RUN_TEST(test_wake_when_the_detect_never_says);
+    RUN_TEST(test_wake_with_auto_off_keeps_the_gain_picked_by_hand);
+    RUN_TEST(test_a_missed_wake_stays_low_and_quiet);
+    RUN_TEST(test_wake_lets_a_plug_settle_first);
+    RUN_TEST(test_a_missed_wake_after_a_new_plug_in_is_not_paused);
+    RUN_TEST(test_the_poll_after_a_missed_wake_pauses_nothing);
+    RUN_TEST(test_what_was_queued_acts_after_the_missed_wake);
+    RUN_TEST(test_wake_waits_for_a_slow_plug);
+    RUN_TEST(test_the_wake_after_a_missed_one_measures_again);
+    RUN_TEST(test_a_stall_unproves_the_plug_until_it_is_measured);
+    RUN_TEST(test_a_power_up_that_was_not_seen_is_measured);
+    RUN_TEST(test_new_headphones_get_the_volume_written_even_when_low);
     RUN_TEST(test_auto_off_never_leaves_an_unchosen_gain);
     return UNITY_END();
 }
