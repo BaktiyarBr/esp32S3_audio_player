@@ -43,13 +43,19 @@ uint32_t __wrap_aka_player_track_duration_ms(const aka_player_track_t *track)
 esp_err_t __real_aka_session_cmd(aka_session_cmd_t cmd, int32_t value);
 esp_err_t __wrap_aka_session_cmd(aka_session_cmd_t cmd, int32_t value);
 
+// Whether the player is what the command goes to. Apart, so that only a command
+// that needs to know pays for the information on the stack of its task.
+static __attribute__((noinline)) bool local_active(void)
+{
+    aka_session_info_t info;
+    return aka_session_info(&info) == ESP_OK && strcmp(info.source, LOCAL_SOURCE) == 0;
+}
+
 // Runs in the task that sends the command.
 esp_err_t __wrap_aka_session_cmd(aka_session_cmd_t cmd, int32_t value)
 {
-    aka_session_info_t info;
     const bool step = cmd == AKA_SESSION_CMD_NEXT || cmd == AKA_SESSION_CMD_PREV;
-    if (!step || !aka_spoken_active() || aka_session_info(&info) != ESP_OK
-        || strcmp(info.source, LOCAL_SOURCE) != 0) {
+    if (!step || !aka_spoken_active() || !local_active()) {
         return __real_aka_session_cmd(cmd, value);
     }
     spk_do_t act;

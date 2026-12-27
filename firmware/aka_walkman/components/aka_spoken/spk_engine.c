@@ -57,6 +57,16 @@ static struct {
     uint32_t go_ms;       // and is at this chapter, but is not followed yet
 } engine;
 
+// Too large for the small stacks of the tasks that get here (the UI's among
+// them) and for internal memory: in PSRAM, one for all. Behind SPK_LOCK_STATE.
+typedef struct {
+    aka_session_info_t info; // as local() last read it
+    aka_queue_entry_t entry;
+    told_t next;
+} scratch_t;
+
+static scratch_t *scratch;
+
 // Behind SPK_LOCK_VIEW.
 static struct {
     spk_chapter_t *chapters;
@@ -84,6 +94,12 @@ void spk_engine_bump(void)
 void spk_engine_init(const char *root)
 {
     engine.root = root;
+    if (scratch == NULL) {
+        scratch = spk_port_alloc(sizeof(*scratch));
+    }
+    if (scratch == NULL) {
+        ESP_LOGE(TAG, "no memory, spoken mode is off");
+    }
 }
 
 const char *spk_engine_root(void)
@@ -130,20 +146,27 @@ static bool still_going(void)
 // queue holds, else all of it.
 static void find_entry(told_t *track)
 {
-    static aka_queue_entry_t entry; // behind SPK_LOCK_STATE
+    aka_queue_entry_t *const entry = &scratch->entry;
     const int at = aka_queue_current();
-    if (at >= 0 && aka_queue_get((size_t)at, &entry) == ESP_OK
-        && strcmp(entry.path, track->path) == 0) {
-        track->start_ms = entry.start_ms;
-        track->end_ms = entry.end_ms;
+    if (at >= 0 && aka_queue_get((size_t)at, entry) == ESP_OK
+        && strcmp(entry->path, track->path) == 0) {
+        track->start_ms = entry->start_ms;
+        track->end_ms = entry->end_ms;
     }
 }
 
-// The local player's now-playing information, if it has a file loaded.
-static bool local(aka_session_info_t *info)
+// The local player's now-playing information, NULL if it has no file loaded.
+// State lock held; the next call overwrites it.
+static const aka_session_info_t *local(void)
 {
+    if (scratch == NULL) {
+        return NULL;
+    }
+    aka_session_info_t *const info = &scratch->info;
     return aka_session_info(info) == ESP_OK && strcmp(info->source, LOCAL_SOURCE) == 0
-           && info->state != AKA_SESSION_STOPPED;
+                   && info->state != AKA_SESSION_STOPPED
+               ? info
+               : NULL;
 }
 
 static void set_view(uint32_t position_ms, bool active)
@@ -202,16 +225,16 @@ static void save(void)
 // loaded any more, or another one is already.
 static bool sample(aka_session_state_t *state)
 {
-    aka_session_info_t info;
-    if (!local(&info) || told_serial() != engine.track.serial) {
+    const aka_session_info_t *info = local();
+    if (info == NULL || told_serial() != engine.track.serial) {
         return false;
     }
-    engine.position_ms = engine.track.start_ms + info.position_ms;
+    engine.position_ms = engine.track.start_ms + info->position_ms;
     // The end of a CUE entry that is not the last is not the end of the file.
-    engine.duration_ms = engine.track.end_ms == 0 && info.duration_ms > 0
-                             ? engine.track.start_ms + info.duration_ms
+    engine.duration_ms = engine.track.end_ms == 0 && info->duration_ms > 0
+                             ? engine.track.start_ms + info->duration_ms
                              : 0;
-    *state = info.state;
+    *state = info->state;
     set_view(engine.position_ms, true);
     return true;
 }
@@ -289,22 +312,22 @@ static void place(const told_t *next, bool spoken, bool there)
     uint32_t resume_ms = 0;
     const bool found = spoken && left_at(next->path, &resume_ms);
     const bool restage = set_stage(spoken);
-    aka_session_info_t info;
-    if (!local(&info)) {
+    const aka_session_info_t *info = local();
+    if (info == NULL) {
         return;
     }
     bool resume = false;
-    if (next->serial == engine.boot_serial && info.state == AKA_SESSION_PAUSED) {
+    if (next->serial == engine.boot_serial && info->state == AKA_SESSION_PAUSED) {
         // aka_settings has loaded it at its own position. For a file that is
         // remembered here, this position replaces that one, forward or back.
         resume = found && (resume_ms == next->start_ms || resumable(next, resume_ms));
     } else if (!there) {
-        resume = found && wanted(next, resume_ms, info.position_ms);
+        resume = found && wanted(next, resume_ms, info->position_ms);
     }
     if (resume && seek_to(resume_ms - next->start_ms) == ESP_OK) {
         ESP_LOGI("play", "start resume file=%s pos_ms=%" PRIu32, next->path, resume_ms);
     } else if (restage) {
-        (void)seek_to(info.position_ms);
+        (void)seek_to(info->position_ms);
     }
 }
 
@@ -318,13 +341,12 @@ static void open_track(const told_t *next)
     find_entry(&engine.track);
     set_chapters(NULL, 0);
     const bool spoken = spk_path_spoken(engine.root, next->path);
-    aka_session_info_t info;
-    if (!local(&info)) {
+    if (local() == NULL) {
         return;
     }
     engine.size = spoken ? size_of(next->path) : 0;
     place(&engine.track, spoken, there);
-    engine.open = spoken && local(&info);
+    engine.open = spoken && local() != NULL;
     aka_session_state_t state;
     if (engine.open && sample(&state)) {
         engine.saved_ms = engine.position_ms;
@@ -356,15 +378,18 @@ static void follow(void)
 
 void spk_engine_tick(uint32_t now_ms)
 {
-    static told_t next; // behind SPK_LOCK_STATE
+    if (scratch == NULL) {
+        return;
+    }
     spk_port_lock(SPK_LOCK_STATE);
     engine.now_ms = now_ms;
-    told_copy(&next);
+    told_t *const next = &scratch->next;
+    told_copy(next);
     if (engine.held) {
         // nothing is touched until the boot resume is over
-    } else if (next.serial != engine.track.serial) {
-        if (now_ms - next.at_ms >= SETTLE_MS) {
-            open_track(&next);
+    } else if (next->serial != engine.track.serial) {
+        if (now_ms - next->at_ms >= SETTLE_MS) {
+            open_track(next);
         }
     } else {
         follow();
@@ -417,10 +442,18 @@ float aka_spoken_speed(void)
     return spk_chain_speed();
 }
 
+// State lock held.
+static bool speed_available(void)
+{
+    return local() == NULL || spk_chain_rate_ok();
+}
+
 bool aka_spoken_speed_available(void)
 {
-    aka_session_info_t info;
-    return !local(&info) || spk_chain_rate_ok();
+    spk_port_lock(SPK_LOCK_STATE);
+    const bool available = speed_available();
+    spk_port_unlock(SPK_LOCK_STATE);
+    return available;
 }
 
 unsigned aka_spoken_cpu_pct(void)
@@ -440,19 +473,19 @@ esp_err_t aka_spoken_set_speed(float speed)
     }
     spk_port_lock(SPK_LOCK_STATE);
     esp_err_t err = ESP_OK;
-    if (SPEEDS[i] != 1.0f && !aka_spoken_speed_available()) {
+    if (SPEEDS[i] != 1.0f && !speed_available()) {
         err = ESP_ERR_NOT_SUPPORTED;
     } else if (SPEEDS[i] != spk_chain_speed()) {
         spk_chain_set_speed(SPEEDS[i]);
-        aka_session_info_t info;
-        const bool spoken = local(&info) && engine.open
+        const aka_session_info_t *info = local();
+        const bool spoken = info != NULL && engine.open
                             && told_serial() == engine.track.serial;
         if (spoken) {
             // Again from here: what is buffered is at the old speed, and the
             // position is only right for one speed.
             (void)set_stage(true);
             spk_chain_reset();
-            (void)seek_to(info.position_ms);
+            (void)seek_to(info->position_ms);
         } else if (SPEEDS[i] == 1.0f) {
             (void)set_stage(false);
         }
@@ -484,11 +517,11 @@ bool aka_spoken_active(void)
 
 static esp_err_t skip_locked(int seconds)
 {
-    aka_session_info_t info;
-    if (!local(&info)) {
+    const aka_session_info_t *info = local();
+    if (info == NULL) {
         return ESP_ERR_INVALID_STATE;
     }
-    int64_t ms = (int64_t)info.position_ms + (int64_t)seconds * 1000;
+    int64_t ms = (int64_t)info->position_ms + (int64_t)seconds * 1000;
     ms = ms < 0 ? 0 : ms;
     return seek_to(ms < UINT32_MAX ? (uint32_t)ms : UINT32_MAX);
 }
@@ -553,9 +586,8 @@ esp_err_t aka_spoken_chapter_go(size_t index)
 {
     spk_port_lock(SPK_LOCK_STATE);
     aka_spoken_chapter_t chapter;
-    aka_session_info_t info;
     esp_err_t err = ESP_ERR_NOT_FOUND;
-    if (!local(&info)) {
+    if (local() == NULL) {
         err = ESP_ERR_INVALID_STATE;
     } else if ((told_serial() == engine.track.serial || still_going())
                && aka_spoken_chapter_get(index, &chapter)) {
@@ -568,12 +600,12 @@ esp_err_t aka_spoken_chapter_go(size_t index)
 esp_err_t aka_spoken_chapter_step(int step)
 {
     spk_port_lock(SPK_LOCK_STATE);
-    aka_session_info_t info;
+    const aka_session_info_t *info = local();
     esp_err_t err = ESP_ERR_INVALID_STATE;
-    if (local(&info)) {
+    if (info != NULL) {
         const bool going = still_going();
         const bool followed = told_serial() == engine.track.serial;
-        const uint32_t from = going ? engine.go_ms : engine.track.start_ms + info.position_ms;
+        const uint32_t from = going ? engine.go_ms : engine.track.start_ms + info->position_ms;
         spk_port_lock(SPK_LOCK_VIEW);
         const bool chapters = view.count > 0 && (followed || going);
         const int to =

@@ -3,9 +3,11 @@
 //
 // TEMPORARY (ticket 048), both with a follow-up for the component concerned:
 // - --wrap=aka_player_track_duration_ms: aka_player has no public way to learn
-//   the path of the file that is heard. (The now-playing screen of ticket 023
-//   wraps aka_player_report_describe for the same; a symbol can be wrapped by
-//   one component only.)
+//   that a track has started. aka_player_current_path() (ticket 049) gives the
+//   file that is heard, but not whether it started anew: the same file played
+//   again has to be resumed again. (The now-playing screen of ticket 023 wraps
+//   aka_player_report_describe for the same; a symbol can be wrapped by one
+//   component only.)
 // - --wrap=aka_session_cmd: there is no way for a component to say what "next"
 //   and "previous" mean for what plays.
 #pragma once

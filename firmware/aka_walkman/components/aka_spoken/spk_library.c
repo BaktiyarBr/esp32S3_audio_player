@@ -18,9 +18,11 @@
 
 #define DEPTH_MAX 8
 
-static const char *const EXTENSIONS[] = {"mp3",  "m4b",  "m4a",  "mp4", "aac",  "flac",
-                                         "wav",  "ogg",  "opus", "mka", "wma",  "ape",
-                                         "wv",   "aiff", "aif"};
+// The same files as the music library takes.
+static const char *const EXTENSIONS[] = {
+    "mp3",  "flac", "wav", "wave", "aif", "aiff", "aifc", "m4a", "m4b", "mp4", "aac",
+    "alac", "ogg",  "oga", "opus", "mka", "ape",  "wv",   "wma", "dsf", "dff",
+};
 static const char *const ROOTS[] = {"Podcasts", "Audiobooks"};
 
 typedef struct {

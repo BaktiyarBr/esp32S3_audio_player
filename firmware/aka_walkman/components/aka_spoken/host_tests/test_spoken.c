@@ -10,6 +10,7 @@
 #include "aka_dsp_priv.h"
 #include "aka_player.h"
 #include "aka_spoken.h"
+#include "dsd_files.h"
 #include "fake_player.h"
 #include "fake_system.h"
 #include "spk_chain.h"
@@ -105,6 +106,7 @@ void setUp(void)
     (void)mkdir(on_card("Music"), 0775);
     (void)remove(on_card(".aka/positions.db"));
     (void)remove(on_card("Podcasts/book.cue"));
+    (void)remove(on_card("Podcasts/talk.dsf"));
 
     fake_reset();
     fake_system_reset();
@@ -386,6 +388,53 @@ static void test_a_set_speed_is_left_out_for_a_higher_rate(void)
     TEST_ASSERT_UINT32_WITHIN(300, 1200, position());
 }
 
+// A stereo DSD64 file of `seconds`.
+static const char *dsf(const char *name, uint32_t seconds)
+{
+    // The builder writes where TMPDIR says.
+    TEST_ASSERT_EQUAL_INT(0, setenv("TMPDIR", on_card("Podcasts"), 1));
+    char made[DSD_PATH_MAX];
+    const dsd_spec_t spec = {.rate = 2822400, .channels = 2, .bytes = 352800u * seconds};
+    dsd_write_dsf(made, &spec);
+    const char *path = on_card(name);
+    TEST_ASSERT_EQUAL_INT(0, rename(made, path));
+    return path;
+}
+
+// DSD goes past the player's transform: it has the place kept, but no speed.
+static void test_a_dsd_file_resumes_but_has_no_speed(void)
+{
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_spoken_set_speed(1.5f));
+    play(wav("Podcasts/book.wav", RATE, 60, true));
+    TEST_ASSERT_TRUE(spk_chain_installed());
+
+    char talk[320]; // on_card() reuses its buffers
+    snprintf(talk, sizeof(talk), "%s", dsf("Podcasts/talk.dsf", 10));
+    remember(talk, 8000, 90000);
+    play(talk);
+    TEST_ASSERT_FALSE(spk_chain_installed());
+    TEST_ASSERT_FALSE(aka_spoken_speed_available());
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_SUPPORTED, aka_spoken_set_speed(2.0f));
+    TEST_ASSERT_EQUAL_FLOAT(1.5f, aka_spoken_speed());
+    TEST_ASSERT_UINT32_WITHIN(500, 3200, position());
+    const uint32_t at = position();
+    run(2000);
+    TEST_ASSERT_UINT32_WITHIN(300, at + 2000, position());
+    TEST_ASSERT_EQUAL_INT(0, fake_dac.wrong_mode);
+    TEST_ASSERT_EQUAL_INT(0, fake_dac.broken_markers);
+
+    spk_library_scan(root, NULL);
+    aka_spoken_item_t item;
+    bool listed = false;
+    for (size_t i = 0; aka_spoken_item(i, &item); i++) {
+        listed = listed || strcmp(item.path, talk) == 0;
+    }
+    TEST_ASSERT_TRUE(listed);
+
+    play(on_card("Podcasts/book.wav")); // the set speed applies again
+    TEST_ASSERT_TRUE(spk_chain_installed());
+}
+
 // ---------------- skips, keys and chapters ----------------
 
 static void test_skips_at_speed(void)
@@ -664,6 +713,7 @@ int main(void)
     RUN_TEST(test_music_joined_behind_a_book_is_not_stretched);
     RUN_TEST(test_a_higher_rate_cannot_be_stretched);
     RUN_TEST(test_a_set_speed_is_left_out_for_a_higher_rate);
+    RUN_TEST(test_a_dsd_file_resumes_but_has_no_speed);
     RUN_TEST(test_skips_at_speed);
     RUN_TEST(test_the_track_keys_skip_while_a_book_plays);
     RUN_TEST(test_the_track_keys_change_tracks_for_music);
