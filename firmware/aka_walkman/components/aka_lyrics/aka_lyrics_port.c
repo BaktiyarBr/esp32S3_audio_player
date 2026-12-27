@@ -91,6 +91,10 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 
 static esp_err_t lyrics_init(void)
 {
+    const esp_err_t ready = aka_lyrics_service_init();
+    if (ready != ESP_OK) {
+        return ready;
+    }
     if (xTaskCreatePinnedToCoreWithCaps(lyrics_task, AKA_LYRICS_TAG, TASK_STACK_BYTES, NULL,
                                         TASK_PRIORITY, &task, TASK_CORE,
                                         MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {

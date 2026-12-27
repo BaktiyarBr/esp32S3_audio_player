@@ -14,6 +14,8 @@
 #include "esp_log.h"
 
 #define PATH_BYTES (AKA_QUEUE_PATH_MAX + AKA_LYRICS_PATH_EXTRA)
+// Of one read: the card is free for the player between two of them.
+#define READ_BYTES 4096
 
 // `audio` with its extension, if it has one, replaced by ".lrc". False if that
 // does not fit.
@@ -31,7 +33,8 @@ static size_t read_start(int fd, uint8_t *data, size_t size)
 {
     size_t total = 0;
     while (total < size) {
-        const ssize_t got = read(fd, data + total, size - total);
+        const size_t left = size - total;
+        const ssize_t got = read(fd, data + total, left < READ_BYTES ? left : READ_BYTES);
         if (got < 0) {
             ESP_LOGW(AKA_LYRICS_TAG, "read errno=%d", errno);
         }

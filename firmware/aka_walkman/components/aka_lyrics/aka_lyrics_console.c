@@ -6,13 +6,16 @@
 
 #define WAIT_STEP_MS 20
 #define WAIT_MAX_MS 5000
-#define REPORT_BYTES (AKA_LYRICS_LINE_BYTES + 128)
 
 static esp_err_t cmd_lyrics(int argc, char **argv)
 {
     (void)argv;
     if (argc != 1) {
         return aka_console_fail("usage: lyrics");
+    }
+    aka_lyrics_scratch_t *const scratch = aka_lyrics_scratch();
+    if (scratch == NULL) {
+        return aka_console_fail("no memory");
     }
     // What plays may have changed a moment ago: the task looks first.
     const unsigned ticket = aka_lyrics_request();
@@ -22,9 +25,8 @@ static esp_err_t cmd_lyrics(int argc, char **argv)
         }
         aka_lyrics_port_sleep(WAIT_STEP_MS);
     }
-    static char report[REPORT_BYTES]; // of the console task
-    aka_lyrics_report(report, sizeof(report));
-    fputs(report, stdout);
+    aka_lyrics_report(scratch->report, sizeof(scratch->report));
+    fputs(scratch->report, stdout);
     return ESP_OK;
 }
 

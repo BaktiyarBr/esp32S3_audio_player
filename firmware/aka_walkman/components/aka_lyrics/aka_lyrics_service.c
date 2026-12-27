@@ -29,6 +29,8 @@ static struct {
     char cue_title[AKA_SESSION_TEXT_MAX];
 } now;
 
+static aka_lyrics_scratch_t *scratch; // set once, at init
+
 static atomic_uint asked;
 static atomic_uint answered;
 static atomic_bool stale;
@@ -38,6 +40,19 @@ static _Atomic(aka_lyrics_watch_fn) watcher;
 static uint32_t checked_ms;
 static int logged_line = -1;
 static uint32_t logged_serial;
+
+esp_err_t aka_lyrics_service_init(void)
+{
+    if (scratch == NULL) {
+        scratch = aka_lyrics_alloc(sizeof(*scratch));
+    }
+    return scratch != NULL ? ESP_OK : ESP_ERR_NO_MEM;
+}
+
+aka_lyrics_scratch_t *aka_lyrics_scratch(void)
+{
+    return scratch;
+}
 
 void aka_lyrics_changed(bool reload)
 {
@@ -70,12 +85,12 @@ void aka_lyrics_watch(aka_lyrics_watch_fn fn)
 // may change under a track that plays, and moves on before the next is heard.
 static uint32_t cue_start_of(const char *title)
 {
-    static aka_queue_entry_t entry; // behind the lock
+    aka_queue_entry_t *const entry = &scratch->entry;
     if (!now.cue_known || strcmp(title, now.cue_title) != 0) {
         const int index = aka_queue_current();
-        const bool part = index >= 0 && aka_queue_get((size_t)index, &entry) == ESP_OK
-                          && entry.cue_track != 0 && strcmp(entry.path, now.path) == 0;
-        now.cue_start_ms = part ? entry.start_ms : 0;
+        const bool part = index >= 0 && aka_queue_get((size_t)index, entry) == ESP_OK
+                          && entry->cue_track != 0 && strcmp(entry->path, now.path) == 0;
+        now.cue_start_ms = part ? entry->start_ms : 0;
         snprintf(now.cue_title, sizeof(now.cue_title), "%s", title);
         now.cue_known = true;
     }
@@ -85,24 +100,27 @@ static uint32_t cue_start_of(const char *title)
 void aka_lyrics_lock(aka_lyrics_view_t *view)
 {
     static const aka_lyrics_t none;
-    static aka_session_info_t session; // behind the lock
     aka_lyrics_port_lock();
     *view = (aka_lyrics_view_t){.lyrics = &none, .serial = now.serial, .line = -1};
-    if (aka_session_info(&session) != ESP_OK || session.state == AKA_SESSION_STOPPED
-        || strcmp(session.source, LOCAL_SOURCE) != 0) {
+    if (scratch == NULL) {
+        return;
+    }
+    aka_session_info_t *const session = &scratch->session;
+    if (aka_session_info(session) != ESP_OK || session->state == AKA_SESSION_STOPPED
+        || strcmp(session->source, LOCAL_SOURCE) != 0) {
         return;
     }
     view->lyrics = &now.doc;
     view->loading = now.loading;
-    view->playing = session.state == AKA_SESSION_PLAYING;
-    view->position_ms = session.position_ms > AKA_LYRICS_OUTPUT_DELAY_MS
-                            ? session.position_ms - AKA_LYRICS_OUTPUT_DELAY_MS
+    view->playing = session->state == AKA_SESSION_PLAYING;
+    view->position_ms = session->position_ms > AKA_LYRICS_OUTPUT_DELAY_MS
+                            ? session->position_ms - AKA_LYRICS_OUTPUT_DELAY_MS
                             : 0;
-    view->duration_ms = session.duration_ms;
+    view->duration_ms = session->duration_ms;
     if (now.doc.synced) {
         // The lyrics have the times of the file, of which a CUE track is a part.
         view->line =
-            aka_lyrics_line_at(&now.doc, view->position_ms + cue_start_of(session.title));
+            aka_lyrics_line_at(&now.doc, view->position_ms + cue_start_of(session->title));
     }
 }
 
@@ -128,9 +146,9 @@ static void exchange(const aka_lyrics_t *doc, const char *path, bool loading)
 // Reads the lyrics of what plays, if it is another file than before or `reload`.
 static void refresh(bool reload)
 {
-    static char path[AKA_QUEUE_PATH_MAX];
     static const aka_lyrics_t none;
-    if (aka_player_current_path(path, sizeof(path)) != ESP_OK) {
+    char *const path = scratch->path;
+    if (aka_player_current_path(path, sizeof(scratch->path)) != ESP_OK) {
         path[0] = '\0';
     }
     const bool same = strcmp(path, now.path) == 0; // only this task writes it
@@ -160,7 +178,7 @@ static void refresh(bool reload)
 // to come by themselves.
 static bool follow(void)
 {
-    static char text[AKA_LYRICS_LINE_BYTES];
+    char *const text = scratch->followed;
     aka_lyrics_view_t view;
     aka_lyrics_lock(&view);
     const bool following = view.lyrics->synced && view.lyrics->count > 0;
@@ -173,7 +191,7 @@ static bool follow(void)
         logged_serial = view.serial;
         ms = view.lyrics->lines[view.line].ms;
         count = view.lyrics->count;
-        snprintf(text, sizeof(text), "%s", view.lyrics->lines[view.line].text);
+        snprintf(text, sizeof(scratch->followed), "%s", view.lyrics->lines[view.line].text);
     }
     aka_lyrics_unlock();
     if (new_line) {

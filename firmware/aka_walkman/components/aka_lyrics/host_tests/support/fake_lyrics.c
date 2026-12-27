@@ -61,6 +61,7 @@ esp_err_t aka_queue_get(size_t index, aka_queue_entry_t *out)
 
 void fake_lyrics_reset(void)
 {
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_lyrics_service_init());
     aka_lyrics_service_reset();
     memset(&fake_lyrics, 0, sizeof(fake_lyrics));
     fake_lyrics.queue_current = -1;

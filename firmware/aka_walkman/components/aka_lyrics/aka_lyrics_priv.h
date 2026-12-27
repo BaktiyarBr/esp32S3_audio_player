@@ -5,11 +5,14 @@
 #include <limits.h>
 
 #include "aka_lyrics.h"
+#include "aka_queue.h"
+#include "aka_session.h"
 
 #define AKA_LYRICS_TAG "lyrics"
 #define AKA_LYRICS_WAIT_FOREVER UINT32_MAX
 // The path of an audio file with its extension replaced by ".lrc".
 #define AKA_LYRICS_PATH_EXTRA 8
+#define AKA_LYRICS_REPORT_BYTES (AKA_LYRICS_LINE_BYTES + 128) // of the console's text
 
 // ---------------- memory and text (aka_lyrics_text.c) ----------------
 
@@ -73,6 +76,20 @@ esp_err_t aka_lyrics_wrap(aka_lyrics_t *lyrics);
 esp_err_t aka_lyrics_id3_load(const char *path, aka_lyrics_t *out);
 
 // ---------------- what plays (aka_lyrics_service.c) ----------------
+
+// What is too large for a stack, and for internal memory: in PSRAM.
+typedef struct {
+    aka_session_info_t session;           // under the lock
+    aka_queue_entry_t entry;              // under the lock
+    char path[AKA_QUEUE_PATH_MAX];        // the lyrics task's
+    char followed[AKA_LYRICS_LINE_BYTES]; // the lyrics task's
+    char report[AKA_LYRICS_REPORT_BYTES]; // the console task's
+} aka_lyrics_scratch_t;
+
+// Once, before the lyrics task starts. ESP_ERR_NO_MEM: there are no lyrics.
+esp_err_t aka_lyrics_service_init(void);
+// NULL before that.
+aka_lyrics_scratch_t *aka_lyrics_scratch(void);
 
 // Something about what plays may be different. `reload`: read the lyrics again
 // even if the file is the same. Any task.
