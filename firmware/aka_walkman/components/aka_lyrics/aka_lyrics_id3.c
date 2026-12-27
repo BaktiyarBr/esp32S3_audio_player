@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "aka_lyrics_priv.h"
@@ -255,6 +256,16 @@ static esp_err_t parse_body(const uint8_t *body, size_t len, bool synced, aka_ly
 
 // ---------------- the walk ----------------
 
+// How much of a tag that says it has `size` bytes is looked through.
+static uint32_t tag_bytes(int fd, uint32_t size)
+{
+    struct stat info;
+    const off_t there =
+        fstat(fd, &info) == 0 && info.st_size > HEADER_BYTES ? info.st_size - HEADER_BYTES : 0;
+    const uint32_t stated = size < TAG_BYTES_MAX ? size : TAG_BYTES_MAX;
+    return (uint64_t)there < stated ? (uint32_t)there : stated;
+}
+
 // Reads the `size` bytes of a lyrics frame (as many as are kept) and parses it.
 static esp_err_t take_lyrics(tag_t *tag, uint32_t size, uint8_t flags, int version,
                              bool tag_unsync, bool synced, aka_lyrics_t *out)
@@ -370,7 +381,7 @@ esp_err_t aka_lyrics_id3_load(const char *path, aka_lyrics_t *out)
         const uint32_t size = syncsafe(header + 6);
         const bool unsync = (header[5] & FLAG_UNSYNC) != 0;
         tag_t tag = {.fd = fd,
-                     .left = size < TAG_BYTES_MAX ? size : TAG_BYTES_MAX,
+                     .left = tag_bytes(fd, size),
                      .chunk = aka_lyrics_alloc(CHUNK_BYTES),
                      .unsync = unsync && header[3] == 3};
         if (tag.chunk == NULL) {
