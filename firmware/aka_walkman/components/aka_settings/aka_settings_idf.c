@@ -11,11 +11,13 @@
 #include "aka_shutdown.h"
 #include "aka_str.h"
 #include "esp_event.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_random.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
@@ -237,9 +239,12 @@ static esp_err_t resume_init(void)
 {
     resumed = xSemaphoreCreateBinary();
     saved = xSemaphoreCreateBinary();
+    // Stack in PSRAM. The task saves to NVS, which is safe on such a stack only
+    // with CONFIG_SPIRAM_XIP_FROM_PSRAM (sdkconfig.defaults).
     if (resumed == NULL || saved == NULL
-        || xTaskCreatePinnedToCore(settings_task, "settings", TASK_STACK_BYTES, NULL,
-                                   TASK_PRIORITY, &task, TASK_CORE) != pdPASS) {
+        || xTaskCreatePinnedToCoreWithCaps(settings_task, "settings", TASK_STACK_BYTES, NULL,
+                                           TASK_PRIORITY, &task, TASK_CORE,
+                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     // Boot goes on when the track is back: no command meets half a queue.
