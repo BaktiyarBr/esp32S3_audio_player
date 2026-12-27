@@ -49,8 +49,8 @@ def stamp(seconds):
     return int(whole), int((seconds - whole) * 1e6)
 
 
-def message(kind, body, refers_to=0, now=None):
-    sec, usec = stamp(time.monotonic() if now is None else now)
+def message(kind, body, refers_to=0, clock=time.monotonic):
+    sec, usec = stamp(clock())
     return HEADER.pack(kind, 0, refers_to, sec, usec, 0, 0, len(body)) + body
 
 
@@ -194,7 +194,9 @@ def encode_opus(rate, bits):
         with open(path, "rb") as file:
             packets = list(ogg_packets(file.read()))
     header = struct.pack("<IIHH", 0x4F505553, 48000, 16, 2)
-    return header, [(960, p) for p in packets[2:]]
+    # Without the last, which only carries the encoder's delay: the loop has to
+    # be exactly as long as the signal.
+    return header, [(960, p) for p in packets[2:2 + LOOP_SECONDS * 1000 // CHUNK_MS]]
 
 
 ENCODERS = {"pcm": encode_pcm, "flac": encode_flac, "opus": encode_opus}
@@ -230,6 +232,7 @@ class Server:
         self.listeners = []
         self.index = 0
         self.next_at = time.monotonic()
+        self.epoch = None
         self.done = False
         self.publisher = None
 
@@ -263,6 +266,7 @@ class Server:
     def accept(self, listener):
         sock, _ = listener.accept()
         sock.settimeout(2)
+        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)  # as snapserver does
         self.clients[sock] = Client(sock)
         self.selector.register(sock, selectors.EVENT_READ, self.read)
         log("client connected")
@@ -358,6 +362,7 @@ class Server:
         elif name in ("stop", "start"):
             self.playing = name == "start"
             self.next_at = time.monotonic()
+            self.epoch = None  # said again, with the next chunk
         elif name == "down":
             self.down()
         elif name == "up":
@@ -374,6 +379,9 @@ class Server:
 
     def produce(self):
         now = time.monotonic()
+        if self.epoch is None:
+            self.epoch = self.next_at
+            log(f"stream epoch={self.epoch:.6f}")
         while self.next_at <= now:
             frames, payload = self.chunks[self.index % len(self.chunks)]
             if self.playing:
@@ -415,6 +423,8 @@ def write_fixtures(folder):
     flac_header, flac_chunks = encode_flac(48000, 16)
     opus_header, opus_chunks = encode_opus(48000, 16)
     two_flac = flac_chunks[0][1] + flac_chunks[1][1]
+    # One send time for all, so that a new run writes the same files.
+    message.__defaults__ = (0, lambda: 100.0)
     files = {
         "settings.bin": settings_message(35, False, 1000, 20),
         "settings_volume.bin": settings_message(80, False, 1000, 20),
@@ -428,7 +438,7 @@ def write_fixtures(folder):
         "chunk_flac.bin": chunk_message(100.5, flac_chunks[0][1]),
         "chunk_flac2.bin": chunk_message(100.5, two_flac),
         "chunk_opus.bin": chunk_message(100.5, opus_chunks[1][1]),
-        "time.bin": message(TIME, struct.pack("<ii", *stamp(0.25)), 1, now=200.0),
+        "time.bin": message(TIME, struct.pack("<ii", *stamp(0.25)), 1),
     }
     os.makedirs(folder, exist_ok=True)
     for name, data in files.items():

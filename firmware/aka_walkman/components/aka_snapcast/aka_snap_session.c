@@ -337,10 +337,9 @@ static esp_err_t on_time(aka_snap_session_t *session, const aka_snap_header_t *h
     if (err != ESP_OK) {
         return err;
     }
-    // Only the answer to the newest request: an older one waited somewhere.
-    if (header->refers_to == session->time_id) {
-        aka_snap_clock_add(&session->clock, c2s, received_us - header->sent_us);
-    }
+    // Each answer counts, also one that a newer request has overtaken: what it
+    // says does not depend on ours, and the clock drops the slow ones itself.
+    aka_snap_clock_add(&session->clock, c2s, received_us - header->sent_us);
     return ESP_OK;
 }
 
