@@ -61,6 +61,10 @@ aka_konami_t aka_konami_key(aka_konami_t state, const aka_event_key_t *key)
     if (extra_notch(state, step)) {
         return state;
     }
+    // Back after the second two: those and this one begin a try the other way.
+    if (state.matched == AFTER_DOWNS && step == STEP_UP) {
+        return (aka_konami_t){.matched = AFTER_UPS + 1, .up = (int8_t)-direction(key)};
+    }
     // A wrong notch is the first one of a new try.
     return notch ? (aka_konami_t){.matched = 1, .up = direction(key)} : (aka_konami_t){0};
 }

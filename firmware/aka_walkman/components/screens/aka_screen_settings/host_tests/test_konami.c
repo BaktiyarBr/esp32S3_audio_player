@@ -68,6 +68,9 @@ static void test_a_mistake_starts_over(void)
     TEST_ASSERT_FALSE(opens("++--LRSLRBA"));
     TEST_ASSERT_FALSE(opens("++--LRLRBMA"));
     TEST_ASSERT_TRUE(opens("++S++--LRLRBA"));
+    TEST_ASSERT_TRUE(opens("--++--LRLRBA"));
+    TEST_ASSERT_TRUE(opens("++--++LRLRBA"));
+    TEST_ASSERT_TRUE(opens("--+++--LRLRBA"));
 }
 
 int main(void)
