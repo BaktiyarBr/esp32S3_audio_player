@@ -1,7 +1,7 @@
 # AirPlay receiver
 
 Mode `airplay` makes the player an AirPlay speaker on the Wi-Fi network. It is
-component `aka_airplay`, built around the open-source project airplay-esp32.
+component `aka_airplay`, built on airplay-esp32 (commit `35be6fc`, GPL-3.0-or-later).
 
 ## Upstream, pinned
 

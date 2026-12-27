@@ -1,0 +1,2 @@
+round 3: grep -rl esp_audio_codec firmware/aka_walkman/components firmware/aka_walkman/dependencies.lock firmware/aka_walkman/build/project_description.json | wc -l
+0
