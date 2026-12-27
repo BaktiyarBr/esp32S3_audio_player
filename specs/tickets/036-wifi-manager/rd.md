@@ -1,6 +1,6 @@
 # 036: Wi-Fi manager, setup portal, mDNS and time
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Component `aka_wifi` connects to saved networks with failover, runs a hotspot with a captive portal for first setup, advertises `walkman.local`, and sets the clock by NTP.
