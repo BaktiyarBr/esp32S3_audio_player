@@ -8,5 +8,6 @@ entries:
     aka_web_davxml (extram_bss)
     aka_web_files (extram_bss)
     aka_web_http (extram_bss)
+    aka_web_spelled (extram_bss)
     aka_web_static (extram_bss)
     aka_web_transfer (extram_bss)

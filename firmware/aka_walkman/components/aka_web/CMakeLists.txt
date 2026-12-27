@@ -4,7 +4,8 @@ set(pages "")
 if(CONFIG_AKA_WEB)
     set(srcs aka_web_access.c aka_web_api.c aka_web_dav.c aka_web_davxml.c aka_web_files.c
              aka_web_http.c aka_web_json.c aka_web_net.c aka_web_path.c aka_web_screen.c
-             aka_web_server.c aka_web_static.c aka_web_store.c aka_web_transfer.c
+             aka_web_server.c aka_web_spelled.c aka_web_static.c aka_web_store.c
+             aka_web_transfer.c
              aka_web_update.c)
     set(fragments linker.lf)
     # Built in as well as on the assets partition: an update of the program alone
