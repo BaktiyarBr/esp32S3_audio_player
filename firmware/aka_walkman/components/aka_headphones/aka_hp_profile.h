@@ -36,6 +36,8 @@ typedef struct {
 typedef struct {
     size_t count;
     aka_hp_profile_t item[AKA_HP_PROFILES_MAX];
+    // The file it was read from holds more than the list does.
+    bool lossy;
 } aka_hp_list_t;
 
 // A name a profile may have: not empty, fits, no control characters.

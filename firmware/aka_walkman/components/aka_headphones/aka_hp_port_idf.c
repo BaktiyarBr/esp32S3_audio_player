@@ -149,14 +149,19 @@ bool aka_hp_port_playing(void)
 
 bool aka_hp_port_pause(void)
 {
-    if (local_state() == AKA_SESSION_PLAYING) {
+    // Held by us already: who took that hold is the one to let it go.
+    if (held != HELD_NOTHING && held_at == atomic_load(&user_moves)) {
+        return false;
+    }
+    const aka_session_state_t state = local_state();
+    if (state == AKA_SESSION_PLAYING) {
         const esp_err_t err = aka_player_pause();
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "pause rc=%s", esp_err_to_name(err));
             return false;
         }
         held = HELD_PLAYER;
-    } else if (audible()) {
+    } else if (state != AKA_SESSION_PAUSED && audible()) {
         const esp_err_t err = aka_audio_pause(true);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "hold rc=%s", esp_err_to_name(err));

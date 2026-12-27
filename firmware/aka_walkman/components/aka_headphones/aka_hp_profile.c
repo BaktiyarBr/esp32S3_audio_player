@@ -280,14 +280,20 @@ static void read_profile(aka_hp_json_t *json, aka_hp_list_t *list)
     }
     if (!good || profile.name[0] == '\0') {
         ESP_LOGW(TAG, "profile %u left out: bad values", (unsigned)list->count);
+        list->lossy = true;
         return;
     }
     if (bands > AKA_DSP_BANDS) {
         ESP_LOGW(TAG, "profile %s: %u filters, first %d used", profile.name, (unsigned)bands,
                  AKA_DSP_BANDS);
+        list->lossy = true;
+    }
+    if (aka_hp_list_find(list, profile.name) != NULL) {
+        list->lossy = true; // two of one name: only the later one is kept
     }
     if (aka_hp_list_put(list, &profile) != ESP_OK) {
         ESP_LOGW(TAG, "profile %s left out: more than %d", profile.name, AKA_HP_PROFILES_MAX);
+        list->lossy = true;
     }
 }
 
@@ -297,6 +303,7 @@ esp_err_t aka_hp_profiles_parse(const char *text, aka_hp_list_t *out)
         return ESP_ERR_INVALID_ARG;
     }
     out->count = 0;
+    out->lossy = false;
     aka_hp_json_t json = {.at = text};
     char key[KEY_BYTES];
     bool first = true;

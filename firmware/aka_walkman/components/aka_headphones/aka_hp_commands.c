@@ -172,7 +172,8 @@ static esp_err_t show_list(char *why, size_t why_size)
     return ESP_OK;
 }
 
-// The list to import into. A file that cannot be read is not written over.
+// The list to import into. A file that cannot be read, or not all of it, is not
+// written over.
 static esp_err_t list_for_import(char *why, size_t why_size)
 {
     if (!aka_sd_is_mounted()) {
@@ -181,6 +182,9 @@ static esp_err_t list_for_import(char *why, size_t why_size)
     const esp_err_t err = read_profiles();
     if (err != ESP_OK && err != ESP_ERR_NOT_FOUND) {
         return fail(why, why_size, "profiles.json cannot be read");
+    }
+    if (list->lossy) {
+        return fail(why, why_size, "fix profiles.json first: entries would be lost");
     }
     return ESP_OK;
 }

@@ -49,6 +49,10 @@ values (a `q` of 0, huge numbers) is left out with a warning. A file that is not
 valid JSON is rejected as a whole: it is not written over, and headphones
 plugged in while it is there get gain `low`.
 
+Importing rewrites the file, so fields other than the ones above are not kept.
+While the file holds a profile that was left out or cut short (bad values, more
+than 10 bands, more than 32 profiles, two of one name), importing is refused.
+
 ## Which profile is used
 
 With `Auto gain` on, plugging in picks the first profile whose `impedance` range
@@ -57,8 +61,12 @@ its range are plugged in is preferred the next time. If none matches, a profile
 that has a range is taken out; one without a range stays.
 
 The profile's bands become the `Custom` preset of the equaliser, and the user's
-own equaliser comes back with `profile off`. Changing the equaliser by hand also
-ends the profile (and its preamp).
+own equaliser comes back with `profile off`. A preset picked by hand while a
+profile is on is kept as the user's own. The profile's preamp stays until
+`profile off` or another profile, so that changing the equaliser never makes
+the sound louder. A preamp above 0 dB is the exception: it is dropped as soon as
+the equaliser is changed or switched off, and after a restart it is back only
+once the profile is put in force again.
 
 ## Importing AutoEq files
 

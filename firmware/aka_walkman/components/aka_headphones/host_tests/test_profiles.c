@@ -159,6 +159,20 @@ static void test_json_nonsense_profile_is_left_out(void)
     TEST_ASSERT_EQUAL_STRING("d", list.item[0].name);
 }
 
+static void test_what_a_rewrite_would_lose_is_noted(void)
+{
+    static const char *const LOSSY[] = {
+        "{\"profiles\":[{\"name\":\"a\",\"bands\":[{\"freq\":100,\"q\":0}]}]}",
+        "{\"profiles\":[{\"name\":\"a\"},{\"name\":\"a\"}]}",
+    };
+    for (size_t i = 0; i < sizeof(LOSSY) / sizeof(LOSSY[0]); i++) {
+        TEST_ASSERT_EQUAL(ESP_OK, aka_hp_profiles_parse(LOSSY[i], &list));
+        TEST_ASSERT_TRUE_MESSAGE(list.lossy, LOSSY[i]);
+    }
+    TEST_ASSERT_EQUAL(ESP_OK, aka_hp_profiles_parse(TWO, &list));
+    TEST_ASSERT_FALSE(list.lossy);
+}
+
 static void test_second_profile_for_250_ohm(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_hp_profiles_parse(TWO, &list));
@@ -240,6 +254,7 @@ int main(void)
     RUN_TEST(test_json_more_than_ten_bands);
     RUN_TEST(test_json_malformed_is_rejected);
     RUN_TEST(test_json_nonsense_profile_is_left_out);
+    RUN_TEST(test_what_a_rewrite_would_lose_is_noted);
     RUN_TEST(test_second_profile_for_250_ohm);
     RUN_TEST(test_a_profile_picked_by_hand_is_preferred);
     RUN_TEST(test_import_and_save);

@@ -51,6 +51,7 @@ static esp_err_t read_text(const char *path, size_t max, char **out)
 esp_err_t aka_hp_store_load(const char *file, aka_hp_list_t *out)
 {
     out->count = 0;
+    out->lossy = false;
     char *text = NULL;
     esp_err_t err = read_text(file, AKA_HP_JSON_MAX_BYTES, &text);
     if (err == ESP_OK) {

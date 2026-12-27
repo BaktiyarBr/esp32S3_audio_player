@@ -325,14 +325,21 @@ void aka_hp_logic_settings_changed(aka_hp_logic_t *hp)
         return;
     }
     const bool readable = pick(hp);
+    // In silence: a higher gain must not meet the old equaliser and preamp.
+    const bool paused = aka_hp_port_pause();
     aka_cs43131_gain_t now = AKA_CS43131_GAIN_LOW;
-    if (!aka_hp_port_gain_now(&now) || hp->auto_gain > now) {
-        apply_new(hp->auto_gain); // Auto picks it, so the volume goes down first
-    } else {
+    const bool raise = !aka_hp_port_gain_now(&now) || hp->auto_gain > now;
+    if (!raise) {
         set_gain(hp->auto_gain);
     }
     if (readable) {
         aka_hp_port_profile_apply();
+    }
+    if (raise) {
+        apply_new(hp->auto_gain); // Auto picks it, so the volume goes down first
+    }
+    if (paused) {
+        aka_hp_port_resume();
     }
 }
 

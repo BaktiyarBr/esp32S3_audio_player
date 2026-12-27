@@ -28,6 +28,7 @@ static struct {
     char toast[64];
     int profiles_applied;
     bool profiles_unreadable;
+    bool trace_profile;
     bool same_headphones; // their gain may come back under their own volume
     uint32_t now;
     uint32_t first_call_at;
@@ -126,7 +127,14 @@ bool aka_hp_port_profile_find(float ohm, aka_cs43131_gain_t *gain)
     return !fake.profiles_unreadable;
 }
 
-void aka_hp_port_profile_apply(void) { fake.profiles_applied++; }
+void aka_hp_port_profile_apply(void)
+{
+    TEST_ASSERT_FALSE_MESSAGE(fake.playing, "profile changed on playing audio");
+    fake.profiles_applied++;
+    if (fake.trace_profile) {
+        trace("profile");
+    }
+}
 
 void aka_hp_port_toast(const char *text)
 {
@@ -469,6 +477,22 @@ static void test_auto_switched_on_lowers_the_volume_to_raise(void)
     TEST_ASSERT_EQUAL(VOL_SAFE, fake.volume);
 }
 
+static void test_auto_switched_on_while_playing_raises_last(void)
+{
+    fake.auto_gain = false;
+    fake.manual = AKA_CS43131_GAIN_LOW;
+    plug();
+    run(2000);
+    fake.volume = VOL_MINUS_10_DB;
+    fake.playing = true;
+    fake.trace[0] = '\0';
+    fake.trace_profile = true;
+    fake.auto_gain = true;
+    aka_hp_logic_settings_changed(&hp);
+    // In silence: the profile's preamp is in before the gain goes up.
+    TEST_ASSERT_EQUAL_STRING("pause profile vol high resume ", fake.trace);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -493,5 +517,6 @@ int main(void)
     RUN_TEST(test_dac_power_cycle_measures_again);
     RUN_TEST(test_dac_power_cycle_keeps_the_same_headphones);
     RUN_TEST(test_auto_switched_on_lowers_the_volume_to_raise);
+    RUN_TEST(test_auto_switched_on_while_playing_raises_last);
     return UNITY_END();
 }

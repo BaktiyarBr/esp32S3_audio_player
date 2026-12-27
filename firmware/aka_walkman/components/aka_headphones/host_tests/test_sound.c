@@ -14,7 +14,7 @@ static struct {
     char hp_profile[64];
     char hp_eq_band[64];
     char eq_bands[64];
-    int32_t hp_preamp, hp_eq_on, hp_eq_pre;
+    int32_t hp_preamp, hp_eq_on, hp_eq_pre, hp_eq_held;
 } fake;
 
 void aka_setting_register(aka_setting_t *setting) { (void)setting; }
@@ -24,6 +24,7 @@ static int32_t *number_of(const char *key)
     return strcmp(key, "hp_preamp") == 0   ? &fake.hp_preamp
            : strcmp(key, "hp_eq_on") == 0  ? &fake.hp_eq_on
            : strcmp(key, "hp_eq_pre") == 0 ? &fake.hp_eq_pre
+           : strcmp(key, "hp_eq_held") == 0 ? &fake.hp_eq_held
                                            : NULL;
 }
 
@@ -138,16 +139,25 @@ static void test_the_lower_preamp_covers_a_switch(void)
     TEST_ASSERT_EQUAL(AKA_DSP_PRESET_WARM, fake.preset);
 }
 
-static void test_a_change_by_the_user_ends_the_profile(void)
+static void test_a_preset_picked_over_a_profile_is_kept(void)
 {
     aka_hp_sound_use(&QUIET);
-    aka_hp_sound_watch();
-    TEST_ASSERT_EQUAL_STRING("quiet", fake.hp_profile);
     fake.preset = AKA_DSP_PRESET_FLAT;
-    aka_hp_sound_watch();
-    TEST_ASSERT_EQUAL_STRING("", fake.hp_profile);
-    TEST_ASSERT_EQUAL_FLOAT(0, aka_hp_preamp_db());
+    // The preamp stays: without it the sound would get louder.
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, aka_hp_preamp_db());
+    aka_hp_sound_off();
     TEST_ASSERT_EQUAL(AKA_DSP_PRESET_FLAT, fake.preset);
+    TEST_ASSERT_EQUAL_FLOAT(0, aka_hp_preamp_db());
+}
+
+static void test_off_brings_back_the_latest_own_equaliser(void)
+{
+    static const aka_hp_profile_t PREAMP_ONLY = {.name = "pre", .preamp_db = -3.0f};
+    aka_hp_sound_use(&PREAMP_ONLY);
+    fake.preset = AKA_DSP_PRESET_BASS; // changed with the preamp-only profile on
+    aka_hp_sound_use(&QUIET);
+    aka_hp_sound_off();
+    TEST_ASSERT_EQUAL(AKA_DSP_PRESET_BASS, fake.preset);
 }
 
 static void test_restart_puts_the_preamp_back(void)
@@ -156,6 +166,14 @@ static void test_restart_puts_the_preamp_back(void)
     aka_hp_preamp_set(0.0f);
     aka_hp_sound_restore();
     TEST_ASSERT_FLOAT_WITHIN(0.01f, -6, aka_hp_preamp_db());
+
+    // A boost is left out: the user may have had it dropped before the restart.
+    static const aka_hp_profile_t BOOST = {
+        .name = "boost", .preamp_db = 6.0f, .bands = 1, .band = {{100, -6, 1}}};
+    aka_hp_sound_use(&BOOST);
+    aka_hp_preamp_set(0.0f);
+    aka_hp_sound_restore();
+    TEST_ASSERT_EQUAL_FLOAT(0, aka_hp_preamp_db());
 }
 
 static void test_preamp_samples(void)
@@ -178,7 +196,8 @@ int main(void)
     UNITY_BEGIN();
     RUN_TEST(test_use_and_off);
     RUN_TEST(test_the_lower_preamp_covers_a_switch);
-    RUN_TEST(test_a_change_by_the_user_ends_the_profile);
+    RUN_TEST(test_a_preset_picked_over_a_profile_is_kept);
+    RUN_TEST(test_off_brings_back_the_latest_own_equaliser);
     RUN_TEST(test_restart_puts_the_preamp_back);
     RUN_TEST(test_preamp_samples);
     return UNITY_END();

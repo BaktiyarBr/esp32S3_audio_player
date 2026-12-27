@@ -159,7 +159,6 @@ static void headphones_task(void *arg)
         serve(&hp);
         if ((int32_t)(now_ms() - next_poll) >= 0) {
             aka_hp_logic_poll(&hp, now_ms());
-            aka_hp_sound_watch();
             next_poll = now_ms() + AKA_HP_POLL_MS;
         }
         if (!stack_logged && hp.state == AKA_HP_IN) {

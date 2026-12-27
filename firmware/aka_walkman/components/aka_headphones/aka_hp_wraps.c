@@ -2,7 +2,9 @@
 // (CMakeLists.txt).
 #include "aka_audio.h"
 #include "aka_dsp.h"
+#include "aka_hp_port_idf.h"
 #include "aka_hp_sound.h"
+#include "aka_player.h"
 
 // ---------------- the preamp, ahead of the equaliser ----------------
 
@@ -33,8 +35,8 @@ esp_err_t __wrap_aka_audio_set_process(aka_audio_process_fn fn, void *ctx)
 
 // ---------------- a preamp that boosts ----------------
 
-// It belongs to the profile's bands. When they are about to change it goes
-// first, or it would act on other bands until the change is noticed.
+// It belongs to the profile's bands. When they are about to change or to be
+// switched off it goes first: without them it would only make things louder.
 static void drop_boost(void)
 {
     if (aka_hp_preamp_db() > 0.0f) {
@@ -57,4 +59,28 @@ esp_err_t __wrap_aka_dsp_set_eq_band(size_t index, const aka_dsp_band_t *band)
 {
     drop_boost();
     return __real_aka_dsp_set_eq_band(index, band);
+}
+
+void __real_aka_dsp_set_eq_enabled(bool on);
+void __wrap_aka_dsp_set_eq_enabled(bool on);
+
+void __wrap_aka_dsp_set_eq_enabled(bool on)
+{
+    if (!on) {
+        drop_boost();
+    }
+    __real_aka_dsp_set_eq_enabled(on);
+}
+
+// ---------------- a pause ----------------
+
+// Asking a paused player to pause changes nothing and posts no event, but it
+// means that our own pause is not to be undone.
+esp_err_t __real_aka_player_pause(void);
+esp_err_t __wrap_aka_player_pause(void);
+
+esp_err_t __wrap_aka_player_pause(void)
+{
+    aka_hp_port_user_moved();
+    return __real_aka_player_pause();
 }
