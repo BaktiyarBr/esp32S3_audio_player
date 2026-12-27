@@ -15,7 +15,7 @@ idf_component_register(SRCS
     LDFRAGMENTS linker.lf
     PRIV_INCLUDE_DIRS .
     REQUIRES esp_common
-    PRIV_REQUIRES aka_console aka_core aka_lcd aka_mode aka_settings aka_ui esp_event
+    PRIV_REQUIRES aka_console aka_core aka_lcd aka_mode aka_settings aka_ui bt esp_event
                   esp_http_server esp_netif esp_timer esp_wifi lwip mdns nvs_flash
     # Built in as well as on the assets partition: an update of the program
     # alone still has the page.

@@ -12,5 +12,8 @@ CONFIG_ESP_WIFI_ENTERPRISE_SUPPORT=n
 # mDNS's task and memory in PSRAM.
 CONFIG_MDNS_TASK_CREATE_FROM_SPIRAM=y
 CONFIG_MDNS_MEMORY_ALLOC_SPIRAM=y
+# Wi-Fi and Bluetooth share the one radio (aka_ble leaves this off, which is
+# right without Wi-Fi; this file is read after its defaults).
+CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
 # The portal's address goes out with DHCP.
 CONFIG_LWIP_DHCPS=y

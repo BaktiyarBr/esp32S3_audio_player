@@ -6,6 +6,9 @@
 
 #include "aka_wifi_board.h"
 #include "aka_wifi_priv.h"
+#if CONFIG_BT_ENABLED
+#include "esp_bt.h"
+#endif
 #include "esp_check.h"
 #include "esp_event.h"
 #include "esp_heap_caps.h"
@@ -15,13 +18,12 @@
 #include "esp_random.h"
 #include "esp_wifi.h"
 #include "nvs_flash.h"
+#include "sdkconfig.h"
 
 #define TAG AKA_WIFI_TAG
 #define HOSTNAME "walkman"
 #define AP_CHANNEL 1
 #define AP_CLIENTS_MAX 4
-#define SCAN_MIN_MS 40
-#define SCAN_MAX_MS 120
 
 static esp_netif_t *sta_netif;
 static esp_netif_t *ap_netif;
@@ -144,10 +146,8 @@ void aka_wifi_port_radio_off(void)
 
 esp_err_t aka_wifi_port_scan(void)
 {
-    const wifi_scan_config_t config = {
-        .show_hidden = true,
-        .scan_time.active = {.min = SCAN_MIN_MS, .max = SCAN_MAX_MS},
-    };
+    // The default times: with Bluetooth on, the driver refuses any other.
+    const wifi_scan_config_t config = {.show_hidden = true};
     return esp_wifi_scan_start(&config, false);
 }
 
@@ -260,9 +260,20 @@ void aka_wifi_port_ap_off(void)
     destroy(&ap_netif);
 }
 
+// Bluetooth shares the radio, and gets its turns while Wi-Fi's modem sleeps.
+static bool bluetooth_on(void)
+{
+#if CONFIG_BT_ENABLED
+    return esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_ENABLED;
+#else
+    return false;
+#endif
+}
+
 void aka_wifi_port_power_save(bool on)
 {
-    const esp_err_t err = esp_wifi_set_ps(on ? WIFI_PS_MIN_MODEM : WIFI_PS_NONE);
+    const bool sleep = on || bluetooth_on();
+    const esp_err_t err = esp_wifi_set_ps(sleep ? WIFI_PS_MIN_MODEM : WIFI_PS_NONE);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "power save rc=%s", esp_err_to_name(err));
     }

@@ -123,7 +123,6 @@ static void ap_on(void)
     status->ap = true;
     ESP_LOGI(TAG, "ap ssid=%s", status->ap_ssid); // never the password
     aka_wifi_port_setup_screen(status->ap_ssid, pass);
-    aka_wifi_port_power_save(false);
     const esp_err_t scan = aka_wifi_port_scan(); // for the portal's list
     if (scan != ESP_OK) {
         ESP_LOGW(TAG, "scan rc=%s", esp_err_to_name(scan));
