@@ -1,0 +1,32 @@
+===== put signed 0.0.4
+put_update: version: fw=0.0.2 idf=v6.1
+put_update: bin 1388192 bytes in 123 s
+put_update: sig 124 bytes in 0 s
+===== play, then ota sd
+   0.31s vol 20
+   0.31s dsp: vol=20 db=-46.7
+   0.31s OK
+   1.32s aka> play /sdcard/test.flac
+   1.37s I (227111) cs43131: format rate=44100 bits=16 clk=pll
+   1.39s I (227124) play: start file=/sdcard/test.flac rate=44100 bits=16
+   1.39s I (227125) play: event track changed
+   1.39s I (227125) play: event started
+   1.39s OK
+  10.39s aka> status
+  10.39s status: uptime_s=234 heap_int_free=57823 heap_psram_free=11038284 tasks=20
+  10.39s OK
+  11.39s aka>
+  11.39s I (237131) play: pos_ms=10013 underruns=0
+  11.40s aka> audio
+  11.40s audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11791
+  11.40s OK
+  12.41s aka> ota sd
+  12.42s I (238154) ota: update task start heap_int=65611 largest=31744
+  12.54s I (238279) play: event stopped
+  12.55s I (238282) ota: update start slot=ota_0 buffer=16384 heap_int=72223 largest=31744
+  13.00s I (238736) ota: heap_int_min=40648 since start
+  13.00s E (238736) ota: signature invalid
+  13.00s W (238737) ui: error E03
+  13.01s I (238737) ui: screen=error
+  13.01s I (238739) ota: update task done stack_free=4812
+  13.01s ERR signature invalid

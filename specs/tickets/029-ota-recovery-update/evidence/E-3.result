@@ -1,0 +1,1 @@
+E-3 | PASS | specs/tickets/029-ota-recovery-update/evidence/E-3.log (changed .sig: `signature invalid`; 0.0.1 over 0.0.2: `version not newer`; no slot change)

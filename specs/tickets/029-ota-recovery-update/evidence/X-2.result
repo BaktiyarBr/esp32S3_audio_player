@@ -1,0 +1,1 @@
+X-2 | PASS | specs/tickets/029-ota-recovery-update/evidence/X-2.log (extra check: wrongly signed, corrupted and unsigned updates refused with the fix)
