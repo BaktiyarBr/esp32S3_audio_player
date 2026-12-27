@@ -80,6 +80,10 @@ longer hold (joined to the network they went from 246 to 0).
   `run1-board-play-*-ap-ble.log`). The card buffer fix from main is meant for
   this; not checked again.
 - Not checked on the board: two access points with one name, and failover (E-2).
+- With two access points of one name, the stronger one silent: if the join on the
+  other one fails at once, its one retry searches all channels and can pick the
+  silent one again (one more wait of up to 10 s).
+- A hidden network that gave no answer is not tried again until the next round.
 
 The board turn's settings, queue and volume were put back, and the saved network
 was forgotten.
