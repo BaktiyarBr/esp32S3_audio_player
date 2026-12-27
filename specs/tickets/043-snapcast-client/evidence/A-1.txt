@@ -1,0 +1,6 @@
+commit tested: 7ad0423 (round 3)
+sh .job/build.sh: exit 0, app version 7ad0423 (incremental; no clean build)
+extra warning check: 488 sources of main/ and components/aka_* incl. screens
+  (11 aka_snapcast) recompiled with the build's flags, output to /dev/null:
+  0 failed, 0 with warnings
+partition-size notice for 'recovery' present (expected)

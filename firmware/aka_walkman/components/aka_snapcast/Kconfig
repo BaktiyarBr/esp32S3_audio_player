@@ -1,0 +1,12 @@
+menu "aka_snapcast"
+
+    config AKA_NET_SNAPCAST
+        bool "Snapcast client"
+        depends on AKA_WIFI
+        default y
+        help
+            The mode netclient:snapcast: plays the stream of a Snapcast server
+            in step with its other clients. PCM, FLAC and, with
+            AKA_CODEC_VORBIS, Opus. Say n to leave it out of the build.
+
+endmenu

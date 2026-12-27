@@ -1,0 +1,10 @@
+VU bars of 72 px over 48 dB; the meters see the samples that go to the output, ahead of the DAC's volume.
+flac: L 27 px R 27 px
+muted on the player: L 0 px R 0 px
+unmuted on the player: L 27 px R 27 px
+flac after 9.5 minutes: L 27 px R 27 px
+muted by the server: L 0 px R 0 px
+opus: L 27 px R 27 px
+pcm: L 27 px R 27 px
+server gone: L 0 px R 0 px
+after the server came back: L 27 px R 27 px

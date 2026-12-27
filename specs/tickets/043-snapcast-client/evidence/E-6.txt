@@ -1,0 +1,10 @@
+commit tested: 7ad0423 (round 3)
+size half: passed. board half (mode list): passed, board image from 871a9e0
+mode list, Snapcast off: local setup (board-nosnap.log)
+mode list, Snapcast on : local netclient:snapcast setup (board-noserver.log)
+.bin, Snapcast on : 2517472 bytes (firmware/aka_walkman/build)
+.bin, Snapcast off: 2491856 bytes (.job/build-nosnap)
+idf.py size, on : Total image size: 2517345 bytes
+idf.py size, off: Total image size: 2491737 bytes (25608 bytes smaller)
+CONFIG_AKA_NET_SNAPCAST not set in the off sdkconfig; aka_snapcast lines in off map: 0
+"snapcast" strings in the image: 4 on, 0 off
