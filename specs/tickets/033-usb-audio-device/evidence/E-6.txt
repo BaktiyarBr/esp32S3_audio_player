@@ -1,0 +1,16 @@
+commit 95cde20
+components/aka_usb_audio/host_tests/test_uac_desc.c:213:test_lengths_add_up:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:214:test_class_specific_control_length:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:215:test_formats_are_16_and_24_bit:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:216:test_packets_fit_full_speed:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:217:test_24_bit_ends_at_96_khz:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:218:test_narrow_formats_fit_the_two_packet_fifo:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:219:test_get_rate_and_ranges:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:220:test_unknown_requests_are_refused:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:221:test_set_rate:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:222:test_set_mute_and_volume:PASS
+components/aka_usb_audio/host_tests/test_uac_desc.c:223:test_alternate_settings:PASS
+
+-----------------------
+11 Tests 0 Failures 0 Ignored 
+OK

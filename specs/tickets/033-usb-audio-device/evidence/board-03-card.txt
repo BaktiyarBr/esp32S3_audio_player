@@ -1,0 +1,1 @@
+ALSA card id: akawalkman

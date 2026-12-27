@@ -1,0 +1,25 @@
+menu "aka_usb_audio"
+
+    config AKA_USB_AUDIO
+        bool "USB DAC mode (the player as a USB sound card)"
+        default y
+        help
+            The mode "usb_dac": a computer or an iPhone 15 or later on port J2
+            plays through the player (USB Audio Class 2). Turn off to drop it
+            from the image.
+
+    config AKA_USB_AUDIO_HIRES
+        bool "Offer 88.2 kHz and above at 24 bit, and up to 192 kHz at 16 bit"
+        depends on AKA_USB_AUDIO
+        default y
+        help
+            Needs a receive FIFO sized for one packet, which this component
+            sets itself (TinyUSB sizes it for two). Off: 16 bit up to 96 kHz and
+            24 bit up to 48 kHz.
+
+endmenu
+
+# Turns on the "USB" entry of the source picker (aka_extra_port.c).
+config AKA_USB_AVAILABLE
+    bool
+    default y if AKA_USB_AUDIO

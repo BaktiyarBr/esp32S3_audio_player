@@ -1,0 +1,261 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 11:49:45
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c140020 size=70774h (460660) map
+I (241) esp_image: segment 1: paddr=0019079c vaddr=3fc9a700 size=08fb8h ( 36792) load
+I (253) esp_image: segment 2: paddr=0019975c vaddr=40374000 size=068bch ( 26812) load
+I (262) esp_image: segment 3: paddr=001a0020 vaddr=42000020 size=138cd0h (1281232) map
+I (578) esp_image: segment 4: paddr=002d8cf8 vaddr=4037a8bc size=0fdc4h ( 64964) load
+I (603) esp_image: segment 5: paddr=002e8ac4 vaddr=50000128 size=00024h (    36) load
+I (603) esp_image: segment 6: paddr=002e8af0 vaddr=600fe000 size=00058h (    88) load
+I (617) boot: Loaded app from partition at offset 0x120000
+I (617) boot: Disabling RNG early entropy source...
+I (628) MSPI Timing: Enter flash timing tuning
+I (629) octal_psram: vendor id    : 0x0d (AP)
+I (630) octal_psram: dev id       : 0x03 (generation 4)
+I (630) octal_psram: density      : 0x05 (128 Mbit)
+I (635) octal_psram: good-die     : 0x01 (Pass)
+I (639) octal_psram: Latency      : 0x01 (Fixed)
+I (644) octal_psram: VCC          : 0x00 (1.8V)
+I (648) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (653) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (658) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (662) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (667) octal_psram: DriveStrength: 0x00 (1/1)
+I (672) MSPI Timing: Enter psram timing tuning
+I (676) esp_psram: Found 16MB PSRAM device
+I (680) esp_psram: Speed: 80MHz
+I (711) mmu_psram: Read only data copied and mapped to SPIRAM
+I (790) mmu_psram: Instructions copied and mapped to SPIRAM
+I (790) cpu_start: Multicore app
+I (1549) esp_psram: SPI SRAM memory test OK
+I (1557) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1558) cpu_start: Pro cpu start user code
+I (1558) cpu_start: cpu freq: 240000000 Hz
+I (1560) app_init: Application information:
+I (1564) app_init: Project name:     aka_walkman
+I (1568) app_init: App version:      cb0c2cb
+I (1572) app_init: Compile time:     Dec 27 2026 17:41:05
+I (1577) app_init: ELF file SHA256:  984b8aa4d...
+I (1582) app_init: ESP-IDF:          v6.1
+I (1585) efuse_init: Min chip rev:     v0.0
+I (1589) efuse_init: Max chip rev:     v0.99 
+I (1593) efuse_init: Chip rev:         v0.2
+I (1597) heap_init: Initializing. RAM available for dynamic allocation:
+I (1604) heap_init: At 3FCB4EC0 len 00034850 (210 KiB): RAM
+I (1609) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1614) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1619) heap_init: At 600FE058 len 00001F90 (7 KiB): RTCRAM
+I (1625) esp_psram: Adding pool of 14592K of PSRAM memory to heap allocator
+I (1631) esp_psram: Adding pool of 62K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1643) spi_flash: detected chip: mxic (opi)
+I (1647) spi_flash: flash io: opi_dtr
+I (1651) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1656) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1663) esp_core_dump_flash: Init core dump to flash
+I (1668) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+I (1686) main_task: Started on CPU0
+I (1686) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1687) main_task: Calling app_main()
+I (1730) core: module aka_ota_boot init rc=ESP_OK
+I (1730) core: module events init rc=ESP_OK
+I (1730) core: module aka_diag_record init rc=ESP_OK
+I (1734) core: assets mounted files=1
+I (1735) core: module assets init rc=ESP_OK
+I (1739) core: module screens_early init rc=ESP_OK
+I (1744) core: module aka_sd init rc=ESP_OK
+I (1747) SD_HOST: src_freq_hz: 160000000
+W (1793) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1794) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1797) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1800) core: module aka_sd_mount init rc=ESP_OK
+I (1817) core: module lcd init rc=ESP_OK
+I (1818) core: module power init rc=ESP_OK
+I (1819) core: module input init rc=ESP_OK
+I (1862) cs43131: id=0x43131 rev=A1
+I (1878) core: module cs43131 init rc=ESP_OK
+I (1878) core: module aka_library init rc=ESP_OK
+I (1881) lib: loaded tracks=33
+I (1881) core: module aka_library_load init rc=ESP_OK
+I (1883) audio: ring_kb=4096 psram=1 feed core=1
+I (1887) core: module audio init rc=ESP_OK
+I (1891) core: module ui init rc=ESP_OK
+I (1897) ui: screen=splash
+I (1898) ui: splash shown
+I (1899) core: module screens init rc=ESP_OK
+I (1904) core: module aka_player init rc=ESP_OK
+I (1908) dsp: vol=30 db=-30.0
+I (1911) core: module aka_dsp init rc=ESP_OK
+I (1926) settings: restored volume=30
+I (1926) core: module aka_settings init rc=ESP_OK
+I (1927) hp: dac volume pcm=60 dsd=60 (half dB down)
+I (1928) core: module aka_headphones_safe init rc=ESP_OK
+I (1933) core: module aka_screen_bluetooth init rc=ESP_OK
+I (1938) core: module aka_screen_settings init rc=ESP_OK
+I (1944) ui: screen=now
+I (1946) core: module aka_screen_now_playing init rc=ESP_OK
+I (1948) ui: screen=splash
+I (1955) core: module aka_spoken init rc=ESP_OK
+I (1958) core: module aka_lyrics init rc=ESP_OK
+I (1961) core: module aka_screen_library init rc=ESP_OK
+I (1966) core: module aka_ble init rc=ESP_OK
+I (1971) core: module pm init rc=ESP_OK
+I (1975) core: module aka_ota init rc=ESP_OK
+I (1980) settings: task stack free=3980
+I (1981) core: module aka_settings_resume init rc=ESP_OK
+I (1987) core: module aka_headphones init rc=ESP_OK
+I (1991) core: module aka_mode init rc=ESP_OK
+I (1995) core: module aka_spoken_booted init rc=ESP_OK
+I (2000) core: module aka_usb_audio init rc=ESP_OK
+I (2005) core: module power_monitor init rc=ESP_OK
+I (2006) pm: state=active cpu_mhz=80
+I (2017) core: module console init rc=ESP_OK
+I (2018) core: module aka_diag init rc=ESP_OK
+I (2018) core: module aka_ota_confirm init rc=ESP_OK
+I (2018) aka_walkman: fw=cb0c2cb idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2018) aka_walkman: boot ok
+I (2018) main_task: Returned from app_main()
+aka> vol 30
+dsp: vol=30 db=-30.0
+OK
+aka> 
+I (2623) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> 
+I (3057) ui: screen=now
+aka> mode set usb_dac
+I (3237) ui: screen=usbdac
+I (3245) usb: uac ready
+I (3252) mode: local -> usb_dac ok free_int=130503 free_psram=10413128 ms=182
+OK
+aka> 
+I (4131) usb: uac rate=44100 bits=16
+I (4162) cs43131: format rate=44100 bits=16 clk=pll
+aka> 
+I (9269) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+aka> 
+I (12007) pm: state=dim cpu_mhz=80
+aka> 
+I (12665) usb: uac rate=44100 bits=16
+I (12668) cs43131: format rate=44100 bits=16 clk=pll
+aka> 
+I (18808) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (18810) usb: uac rate=44100 bits=24
+aka> 
+I (18928) cs43131: format rate=44100 bits=24 clk=pll
+aka> 
+I (24850) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (24851) usb: uac rate=48000 bits=16
+aka> 
+I (24969) cs43131: format rate=48000 bits=16 clk=xtal
+aka> 
+I (30892) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (30894) usb: uac rate=88200 bits=24
+I (31007) cs43131: format rate=88200 bits=24 clk=pll
+aka> 
+aka> 
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x03
+reg 0x1000C=0x05
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x3C
+reg 0x90002=0x3C
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> pm status
+pm: state=dim cpu_mhz=240 max_mhz=240 next=display_off in_s=26
+pm: lock i2s_driver APB_FREQ_MAX held=1
+pm: lock usb_dac CPU_FREQ_MAX held=1
+pm: lock usb_dac NO_LIGHT_SLEEP held=1
+pm: lock audio_awake NO_LIGHT_SLEEP held=1
+pm: lock audio_cpu CPU_FREQ_MAX held=1
+pm: locks cpu=2 apb=1 no_sleep=2
+pm: dac=up awake=not idle sleeps=0 volume_limit=off autooff_s=off
+pm: stack_free=2784 dry_run=0
+OK
+aka> usb stats
+usb: uac stats underruns=0 overflows=0 buffered_ms=28 latency_ms=45
+OK
+aka> 
+I (36901) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (36902) usb: uac rate=96000 bits=24
+aka> 
+I (37011) cs43131: format rate=96000 bits=24 clk=xtal
+aka> 
+I (42943) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (42945) usb: uac rate=176400 bits=16
+I (43059) cs43131: format rate=176400 bits=16 clk=pll
+aka> 
+I (49003) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (49005) usb: uac rate=192000 bits=16
+aka> 
+I (49112) cs43131: format rate=192000 bits=16 clk=xtal
+aka> 
+I (55050) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (55065) usb: uac rate=96000 bits=24
+aka> 
+I (55161) cs43131: format rate=96000 bits=24 clk=xtal
+aka> 
+I (61153) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+aka> 
+I (62018) pm: state=display_off cpu_mhz=240
+aka> 
+I (91229) cs43131: power down
+aka> 
+I (101113) usb: uac rate=48000 bits=16
+I (101160) cs43131: id=0x43131 rev=A1
+I (101179) cs43131: power up
+I (101201) cs43131: format rate=48000 bits=16 clk=xtal
+aka> 
+aka> 
+aka> pm status
+pm: state=display_off cpu_mhz=160 max_mhz=160 next=none
+pm: lock i2s_driver APB_FREQ_MAX held=1
+pm: lock usb_dac CPU_FREQ_MAX held=1
+pm: lock usb_dac NO_LIGHT_SLEEP held=1
+pm: lock audio_awake NO_LIGHT_SLEEP held=1
+pm: lock audio_cpu CPU_FREQ_MAX held=1
+pm: locks cpu=2 apb=1 no_sleep=2
+pm: dac=up awake=not idle sleeps=0 volume_limit=off autooff_s=off
+pm: stack_free=2480 dry_run=0
+OK
+aka> 
+I (107244) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+aka> hwlog: time ran out, 2 console line(s) not sent
