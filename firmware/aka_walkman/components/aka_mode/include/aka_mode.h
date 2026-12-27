@@ -11,10 +11,13 @@
 // Who calls what. Switches run one after the other, never two at once.
 //
 //   start_fn  on the task that switches: the console task, or a task that lives
-//             for one switch. At least AKA_MODE_STACK_BYTES of stack in internal
-//             RAM, priority 2, core 0. No time limit, and the switch waits:
-//             start what takes long (association, discovery) in your own task.
-//   stop_fn   on a task of its own: same stack, priority and core. It has
+//             for one switch. At least AKA_MODE_STACK_BYTES of stack, priority 2,
+//             core 0. The console's stack may be in PSRAM: do not DMA from it or
+//             call esp_light_sleep_start() there. No time limit, and the switch
+//             waits: start what takes long (association, discovery) in your own
+//             task.
+//   stop_fn   on a task of its own: AKA_MODE_STACK_BYTES of stack in internal
+//             RAM, same priority and core. It has
 //             AKA_MODE_STOP_TIMEOUT_MS. That task is made before start_fn, so
 //             that it is there when RAM is short: a stack with a stop_fn holds
 //             AKA_MODE_STACK_BYTES of internal RAM more while it runs.

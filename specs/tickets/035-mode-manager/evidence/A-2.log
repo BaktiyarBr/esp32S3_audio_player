@@ -1,0 +1,9 @@
+host tests: cmake, cmake --build, ctest --output-on-failure
+        Start  72: aka_mode.test_mode
+ 65/117 Test  #72: aka_mode.test_mode ...................   Passed    0.00 sec
+116/117 Test  #11: aka_codec_aac.test_damaged ...........   Passed    3.58 sec
+117/117 Test #114: fixtures.tools .......................   Passed   31.20 sec
+
+100% tests passed out of 117
+
+Total Test time (real) =  32.44 sec

@@ -1,0 +1,11 @@
+cd firmware/aka_walkman && idf.py build (from a folder with no build/ and no sdkconfig)
+exit=0
+compiler warnings in main/ or components/aka_*: 0
+compiler warnings anywhere: 0
+[1472/1539] Building C object esp-idf/aka_mode/CMakeFiles/__idf_aka_mode.dir/aka_mode_console.c.obj
+[1480/1539] Building C object esp-idf/aka_mode/CMakeFiles/__idf_aka_mode.dir/aka_mode_core.c.obj
+[1481/1539] Building C object esp-idf/aka_mode/CMakeFiles/__idf_aka_mode.dir/aka_mode_port.c.obj
+[1518/1539] Linking C static library esp-idf/aka_mode/libaka_mode.a
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+  - Part 'recovery' 0/0 @ 0x20000 size 0x100000 (overflow 0x56270)
+Project build complete. To flash, run:
