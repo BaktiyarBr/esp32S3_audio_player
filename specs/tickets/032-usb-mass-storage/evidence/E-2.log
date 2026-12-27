@@ -1,6 +1,4 @@
-Run on the code of 9717f83. The USB transfer code changed after it (e09e21b).
-E-2, read half only, for information: raw read of the drive into /dev/null, not a file copy.
-Writing was not tried.
-host: raw read rc=0 mb=99.6 seconds=105.9 mb_per_s=0.94
-Before the CPU clock fix, 12 MiB in 1 MiB steps (APB_FREQ_MAX lock only):
-host: stepped read mib=12 seconds=26.6 mb_per_s=0.473 step_s min=2.15 median=2.24 max=2.28
+E-2, read half only, for information (image of 87264c2, ELF 0ce563799, cable in J2): raw read of the drive into /dev/null,
+not a file copy. Writing was not tried on the board.
+host: raw read rc=0 mb=83.9 seconds=89.4 mb_per_s=0.94
+On 9717f83 the same read gave 0.94 MB/s; before the CPU clock fix (APB_FREQ_MAX lock only) 0.47 MB/s.
