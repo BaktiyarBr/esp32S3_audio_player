@@ -35,11 +35,6 @@ void aka_dsd_fill_silence(int32_t *frames, size_t n, uint64_t first);
 // between 0x05 and 0xFA.
 bool aka_dsd_markers_ok(const int32_t *frames, size_t n);
 
-// DoP silence sent before the first and after the last frame of a file.
-uint32_t aka_dsd_lead_frames(uint32_t carrier_rate);
-// Stops at once, dropping what is buffered: mute, DoP off, engine closed.
-esp_err_t aka_dsd_output_abort(void);
-
 // The work of the `dsd` command, one file at a time. begin() opens the file and
 // the output, run() plays it and closes everything. `*why` is as in
 // aka_dsd_parse(), or "audio is busy". run() only after begin() returned ESP_OK.

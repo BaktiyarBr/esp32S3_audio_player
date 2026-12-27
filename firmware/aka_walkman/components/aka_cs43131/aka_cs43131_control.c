@@ -213,6 +213,11 @@ static esp_err_t change_dop(bool dop)
         cs43131_state.dop = dop;
         err = cs43131_write_dsd_path();
     }
+    // PCM and DSD have volume registers of their own: both get the current
+    // value again while muted, so neither mode is ever heard at another one.
+    if (err == ESP_OK) {
+        err = cs43131_write_volume(cs43131_state.volume_steps);
+    }
     if (err == ESP_OK) {
         err = restart_output();
     }

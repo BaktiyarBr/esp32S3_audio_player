@@ -4,13 +4,14 @@
 #include <string.h>
 
 #include "aka_audio.h"
+#include "aka_dsd.h"
 #include "aka_player_priv.h"
 #include "aka_player_track.h"
 #include "aka_player_trim.h"
 #include "esp_log.h"
 
 #define MS_PER_SECOND 1000
-#define DSD_BIT_DEPTH 1
+#define DOP_WORD_BITS 24
 
 static uint64_t ms_to_frames(const aka_player_track_t *track, uint32_t ms)
 {
@@ -161,32 +162,74 @@ uint32_t aka_player_track_duration_ms(const aka_player_track_t *track)
     return ms < UINT32_MAX ? (uint32_t)ms : UINT32_MAX;
 }
 
+bool aka_player_is_dsd(const aka_codec_info_t *info)
+{
+    return info->bit_depth == AKA_DSD_SOURCE_BITS;
+}
+
 int aka_player_output_bits(const aka_codec_info_t *info)
 {
+    if (aka_player_is_dsd(info)) {
+        return DOP_WORD_BITS;
+    }
     if (info->bit_depth <= 16) {
         return 16;
     }
     return info->bit_depth <= 24 ? 24 : 32;
 }
 
-// DSD goes in here (ticket 014): its decoder reports a bit depth of 1 for DoP
-// frames, which need aka_dsd_output_open() instead of the engine's open.
-esp_err_t aka_player_output_open(const aka_codec_info_t *info)
+// The output that is open, or was last asked for, carries DoP frames of a DSD
+// track. Those go through aka_dsd, which mutes around every start and stop and
+// switches the DAC. Used by the player task only.
+static bool dop_output;
+
+static esp_err_t open_checked(esp_err_t err, uint32_t rate)
 {
-    if (info->bit_depth == DSD_BIT_DEPTH) {
-        ESP_LOGE(AKA_PLAYER_TAG, "unsupported dsd");
+    if (err == ESP_ERR_INVALID_ARG) {
+        ESP_LOGE(AKA_PLAYER_TAG, "unsupported rate=%" PRIu32, rate);
         return ESP_ERR_NOT_SUPPORTED;
     }
+    return err;
+}
+
+esp_err_t aka_player_output_open(const aka_codec_info_t *info)
+{
     // The player holds no stream here: an open one is `dsd`'s or `tone`'s.
     if (aka_audio_is_open()) {
         ESP_LOGE(AKA_PLAYER_TAG, "audio is busy");
         return ESP_ERR_NOT_ALLOWED;
     }
-    const esp_err_t err = aka_audio_open((int)info->sample_rate, aka_player_output_bits(info),
-                                         AKA_AUDIO_CHANNELS, 0);
-    if (err == ESP_ERR_INVALID_ARG) {
-        ESP_LOGE(AKA_PLAYER_TAG, "unsupported rate=%" PRIu32, info->sample_rate);
-        return ESP_ERR_NOT_SUPPORTED;
+    dop_output = aka_player_is_dsd(info);
+    if (dop_output) {
+        return open_checked(aka_dsd_output_prepare(info->sample_rate), info->sample_rate);
     }
-    return err;
+    // PCM into a DAC that could not be taken out of DoP would be noise.
+    const esp_err_t released = aka_dsd_output_release();
+    if (released != ESP_OK) {
+        ESP_LOGE(AKA_PLAYER_TAG, "dac still in dop");
+        return released;
+    }
+    return open_checked(aka_audio_open((int)info->sample_rate, aka_player_output_bits(info),
+                                       AKA_AUDIO_CHANNELS, 0),
+                        info->sample_rate);
+}
+
+esp_err_t aka_player_output_write(const int32_t *frames, size_t n)
+{
+    return dop_output ? aka_dsd_output_write(frames, n, 0) : aka_audio_write(frames, n, 0);
+}
+
+esp_err_t aka_player_output_pause(bool pause)
+{
+    return dop_output ? aka_dsd_output_pause(pause) : aka_audio_pause(pause);
+}
+
+esp_err_t aka_player_output_flush(void)
+{
+    return dop_output ? aka_dsd_output_flush() : aka_audio_flush();
+}
+
+esp_err_t aka_player_output_close(void)
+{
+    return dop_output ? aka_dsd_output_finish() : aka_audio_close();
 }

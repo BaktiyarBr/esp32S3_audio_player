@@ -99,7 +99,7 @@ static void close_output(void)
     if (!player.output_open) {
         return;
     }
-    const esp_err_t err = aka_audio_close(); // plays what is left
+    const esp_err_t err = aka_player_output_close(); // plays what is left
     if (err != ESP_OK) {
         ESP_LOGW(AKA_PLAYER_TAG, "output close rc=%s", esp_err_to_name(err));
     }
@@ -110,7 +110,7 @@ static void close_output(void)
 static void unload(void)
 {
     if (player.output_open) {
-        const esp_err_t err = aka_audio_flush();
+        const esp_err_t err = aka_player_output_flush();
         if (err != ESP_OK) {
             ESP_LOGW(AKA_PLAYER_TAG, "flush rc=%s", esp_err_to_name(err));
         }
@@ -167,7 +167,7 @@ static esp_err_t begin(esp_err_t *damage)
     }
     player.output_open = true;
     if (player.state == AKA_SESSION_PAUSED) {
-        const esp_err_t err = aka_audio_pause(true); // open() ended the pause
+        const esp_err_t err = aka_player_output_pause(true); // open() ended the pause
         if (err != ESP_OK) {
             return err;
         }
@@ -406,7 +406,7 @@ static esp_err_t set_paused(bool pause)
     if (player.state == AKA_SESSION_STOPPED) {
         return ESP_ERR_INVALID_STATE;
     }
-    const esp_err_t err = aka_audio_pause(pause);
+    const esp_err_t err = aka_player_output_pause(pause);
     if (err != ESP_OK) {
         return err;
     }
@@ -433,7 +433,7 @@ static esp_err_t next_track(void)
 static void hold(bool on)
 {
     if (player.state == AKA_SESSION_PLAYING) {
-        const esp_err_t err = aka_audio_pause(on);
+        const esp_err_t err = aka_player_output_pause(on);
         if (err != ESP_OK) {
             ESP_LOGW(AKA_PLAYER_TAG, "pause rc=%s", esp_err_to_name(err));
         }
@@ -455,7 +455,7 @@ static esp_err_t seek_to(uint32_t ms)
     if (player.ahead.state == AKA_PLAYER_AHEAD_JOINED) {
         aka_player_ahead_drop(&player.ahead); // flushed with everything else
     }
-    const esp_err_t flushed = aka_audio_flush();
+    const esp_err_t flushed = aka_player_output_flush();
     hold(false);
     if (flushed != ESP_OK) {
         return flushed;
@@ -538,7 +538,7 @@ static esp_err_t shut_down(void)
     if (player.state != AKA_SESSION_PLAYING) {
         return ESP_OK;
     }
-    const esp_err_t err = aka_audio_pause(true);
+    const esp_err_t err = aka_player_output_pause(true);
     if (err == ESP_OK) {
         player.state = AKA_SESSION_PAUSED;
         tell(" (shutdown)");
