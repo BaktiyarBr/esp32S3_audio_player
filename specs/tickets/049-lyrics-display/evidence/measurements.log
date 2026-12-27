@@ -1,0 +1,362 @@
+Measurements on the board, 2026-12-27.
+
+Probe: a temporary, uncommitted log-only patch to aka_screen_lyrics.c on commit 6839717.
+  "draw line=N line_ms heard_ms late_ms": written when the screen draws a new current line.
+  heard_ms is the position the screen uses (session position - 50 ms); late_ms = heard_ms - line_ms.
+  "stack_free": least free stack so far, in bytes, of the UI task (6144) and the lyrics task (8192).
+Line 1 (drawn when the screen was opened mid-line) and line 15 (drawn right after "seek 30000",
+30 ms before line 16) are not line changes and do not count for timing.
+
+Command:
+  hwlog.sh -f 82 "vol 20" "stop" "status" "play /sdcard/test.flac" "ui show lyrics" "@wait 11" "status"
+    "seek 30000" "@wait 5" "lcd dump" "stop" "play /sdcard/test/flac_192000_24_long.flac" "@wait 11"
+    "status" "@wait 23" "audio" "lcd dump" "status" "stop"
+
+Free internal heap (heap_int_free, bytes), with lyrics / built with CONFIG_AKA_LYRICS off
+(heap-without-lyrics.log) / difference:
+  idle                  89175 / 90263 / 1088
+  playing 44.1 kHz      25055 / 26175 / 1120
+  playing 192 kHz       25047 / 26151 / 1104
+
+---- log ----
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 10:37:51
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c0d0020 size=62774h (403316) map
+I (227) esp_image: segment 1: paddr=0018279c vaddr=3fc97c00 size=07774h ( 30580) load
+I (236) esp_image: segment 2: paddr=00189f18 vaddr=40374000 size=06100h ( 24832) load
+I (244) esp_image: segment 3: paddr=00190020 vaddr=42000020 size=c758ch (816524) map
+I (446) esp_image: segment 4: paddr=002575b4 vaddr=4037a100 size=0da14h ( 55828) load
+I (462) esp_image: segment 5: paddr=00264fd0 vaddr=50000128 size=00024h (    36) load
+I (477) boot: Loaded app from partition at offset 0x120000
+I (477) boot: Disabling RNG early entropy source...
+I (487) MSPI Timing: Enter flash timing tuning
+I (488) octal_psram: vendor id    : 0x0d (AP)
+I (488) octal_psram: dev id       : 0x03 (generation 4)
+I (489) octal_psram: density      : 0x05 (128 Mbit)
+I (494) octal_psram: good-die     : 0x01 (Pass)
+I (498) octal_psram: Latency      : 0x01 (Fixed)
+I (502) octal_psram: VCC          : 0x00 (1.8V)
+I (507) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (512) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (517) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (521) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (526) octal_psram: DriveStrength: 0x00 (1/1)
+I (530) MSPI Timing: Enter psram timing tuning
+I (535) esp_psram: Found 16MB PSRAM device
+I (538) esp_psram: Speed: 80MHz
+I (567) mmu_psram: Read only data copied and mapped to SPIRAM
+I (618) mmu_psram: Instructions copied and mapped to SPIRAM
+I (618) cpu_start: Multicore app
+I (1404) esp_psram: SPI SRAM memory test OK
+I (1412) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1417) cpu_start: Pro cpu start user code
+I (1417) cpu_start: cpu freq: 240000000 Hz
+I (1419) app_init: Application information:
+I (1423) app_init: Project name:     aka_walkman
+I (1428) app_init: App version:      6839717-dirty
+I (1432) app_init: Compile time:     Dec 27 2026 10:50:24
+I (1437) app_init: ELF file SHA256:  d8ced468e...
+I (1442) app_init: ESP-IDF:          v6.1
+I (1445) efuse_init: Min chip rev:     v0.0
+I (1449) efuse_init: Max chip rev:     v0.99 
+I (1453) efuse_init: Chip rev:         v0.2
+I (1457) heap_init: Initializing. RAM available for dynamic allocation:
+I (1464) heap_init: At 3FCAE0A0 len 0003B670 (237 KiB): RAM
+I (1469) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1474) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1479) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (1485) esp_psram: Adding pool of 15104K of PSRAM memory to heap allocator
+I (1491) esp_psram: Adding pool of 54K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1503) spi_flash: detected chip: mxic (opi)
+I (1507) spi_flash: flash io: opi_dtr
+I (1511) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1517) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1523) esp_core_dump_flash: Init core dump to flash
+I (1528) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+I (1547) main_task: Started on CPU0
+I (1547) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1547) main_task: Calling app_main()
+I (1551) core: module events init rc=ESP_OK
+I (1555) core: module aka_diag_record init rc=ESP_OK
+I (1562) core: assets mounted files=1
+I (1563) core: module assets init rc=ESP_OK
+I (1567) core: module screens_early init rc=ESP_OK
+I (1571) core: module aka_sd init rc=ESP_OK
+I (1575) SD_HOST: src_freq_hz: 160000000
+W (1620) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1621) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1624) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1627) core: module aka_sd_mount init rc=ESP_OK
+I (1644) core: module lcd init rc=ESP_OK
+I (1645) core: module power init rc=ESP_OK
+I (1646) core: module input init rc=ESP_OK
+I (1689) cs43131: id=0x43131 rev=A1
+I (1705) core: module cs43131 init rc=ESP_OK
+I (1705) core: module aka_library init rc=ESP_OK
+I (1708) lib: loaded tracks=33
+I (1708) core: module aka_library_load init rc=ESP_OK
+I (1710) audio: ring_kb=4096 psram=1 feed core=1
+I (1714) core: module audio init rc=ESP_OK
+I (1718) core: module ui init rc=ESP_OK
+I (1724) ui: screen=splash
+I (1725) ui: splash shown
+I (1726) core: module screens init rc=ESP_OK
+I (1730) core: module aka_player init rc=ESP_OK
+I (1735) dsp: vol=30 db=-30.0
+I (1737) core: module aka_dsp init rc=ESP_OK
+I (1745) settings: restored volume=20
+I (1745) core: module aka_settings init rc=ESP_OK
+I (1749) core: module aka_screen_settings init rc=ESP_OK
+I (1754) ui: screen=now
+I (1757) core: module aka_screen_now_playing init rc=ESP_OK
+I (1759) ui: screen=splash
+I (1765) core: module aka_lyrics init rc=ESP_OK
+I (1768) core: module aka_screen_library init rc=ESP_OK
+I (1797) play: start file=/sdcard/test/flac_44100_16.flac rate=44100 bits=16
+I (1797) play: event track changed
+I (1797) play: event started
+I (1919) play: event paused
+I (1927) play: seek ms=914
+I (1981) settings: resume file=/sdcard/test/flac_44100_16.flac pos_ms=914
+I (1981) settings: resume state=paused
+I (1981) settings: task stack free=3800
+I (1984) core: module aka_settings_resume init rc=ESP_OK
+I (1989) core: module power_monitor init rc=ESP_OK
+I (1997) core: module console init rc=ESP_OK
+I (2000) lyrics: loaded src=none lines=0
+I (2000) core: module aka_diag init rc=ESP_OK
+I (2001) aka_walkman: fw=6839717-dirty idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2001) aka_walkman: boot ok
+I (2001) main_task: Returned from app_main()
+aka> vol 20
+dsp: vol=20 db=-46.7
+OK
+aka> 
+I (2487) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> 
+I (2866) ui: screen=now
+aka> stop
+I (3042) play: event stopped
+OK
+aka> status
+status: uptime_s=2 heap_int_free=89175 heap_psram_free=11172060 tasks=21
+OK
+aka> play /sdcard/test.flac
+I (5118) cs43131: format rate=44100 bits=16 clk=pll
+I (5131) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (5132) play: event track changed
+I (5132) play: event started
+OK
+aka> 
+I (5156) lyrics: loaded src=lrc lines=60
+I (5156) lyrics: line=1/60 ms=0 text=Line 0
+aka> ui show lyrics
+I (6047) ui: screen=lyrics
+I (6048) probe: draw line=1 line_ms=0 heard_ms=864 late_ms=864 tick=4501
+I (6049) probe: stack_free ui=2288 lyrics=5360
+OK
+aka> 
+I (7189) lyrics: line=2/60 ms=2000 text=Line 1
+I (7220) probe: draw line=2 line_ms=2000 heard_ms=2007 late_ms=7 tick=5643
+aka> 
+I (9200) lyrics: line=3/60 ms=4000 text=Line 2
+I (9231) probe: draw line=3 line_ms=4000 heard_ms=4020 late_ms=20 tick=7654
+aka> 
+I (11181) lyrics: line=4/60 ms=6000 text=Line 3
+I (11212) probe: draw line=4 line_ms=6000 heard_ms=6001 late_ms=1 tick=9635
+aka> 
+I (13192) lyrics: line=5/60 ms=8000 text=Line 4
+I (13223) probe: draw line=5 line_ms=8000 heard_ms=8015 late_ms=15 tick=11646
+aka> 
+I (15132) play: pos_ms=10002 underruns=0
+I (15203) lyrics: line=6/60 ms=10000 text=Line 5
+I (15234) probe: draw line=6 line_ms=10000 heard_ms=10028 late_ms=28 tick=13657
+aka> 
+I (17184) lyrics: line=7/60 ms=12000 text=Line 6
+I (17215) probe: draw line=7 line_ms=12000 heard_ms=12009 late_ms=9 tick=15638
+aka> status
+status: uptime_s=16 heap_int_free=25055 heap_psram_free=11113876 tasks=21
+OK
+aka> seek 30000
+I (19078) play: seek ms=30000
+I (19237) cs43131: format rate=44100 bits=16 clk=pll
+OK
+aka> 
+I (19255) lyrics: line=15/60 ms=28000 text=Line 14
+I (19287) probe: draw line=15 line_ms=28000 heard_ms=29960 late_ms=1960 tick=17710
+I (19317) lyrics: line=16/60 ms=30000 text=Line 15
+I (19349) probe: draw line=16 line_ms=30000 heard_ms=30015 late_ms=15 tick=17771
+aka> 
+I (21304) lyrics: line=17/60 ms=32000 text=Line 16
+I (21335) probe: draw line=17 line_ms=32000 heard_ms=32007 late_ms=7 tick=19758
+aka> 
+I (23315) lyrics: line=18/60 ms=34000 text=Line 17
+I (23346) probe: draw line=18 line_ms=34000 heard_ms=34020 late_ms=20 tick=21769
+aka> lcd dump
+lcd: dump begin
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+#....#...............#...##.........................................................
+#.......##...#......##..#...........................................................
+#...##..#.#.#.#......#..##..........................................................
+#....#..#.#.##.......#..#.#.........................................................
+###.###.#.#..##.....###..#..........................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+#.......#.......................#...####............................................
+#..............................##......#............................................
+#......##...###....##...........#.....#.............................................
+#.......#...#..#..#.##..........#.....#.............................................
+#.......#...#..#..##............#....#..............................................
+####...###..#..#...##..........###...#..............................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+#....#...............#...##.........................................................
+#.......##...#......##..#.#.........................................................
+#...##..#.#.#.#......#...#..........................................................
+#....#..#.#.##.......#..#.#.........................................................
+###.###.#.#..##.....###.##..........................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> 
+I (25139) play: pos_ms=35899 underruns=0
+aka> 
+I (25326) lyrics: line=19/60 ms=36000 text=Line 18
+I (25357) probe: draw line=19 line_ms=36000 heard_ms=36023 late_ms=23 tick=23780
+aka> stop
+I (26204) play: event stopped
+OK
+aka> play /sdcard/test/flac_192000_24_long.flac
+I (27134) cs43131: format rate=192000 bits=24 clk=xtal
+I (27150) play: start file=/sdcard/test/flac_192000_24_long.flac rate=192000 bits=24
+I (27150) play: event track changed
+I (27150) play: event started
+OK
+aka> 
+I (27177) lyrics: loaded src=none lines=0
+aka> 
+I (37165) play: pos_ms=10030 underruns=0
+aka> status
+status: uptime_s=37 heap_int_free=25047 heap_psram_free=11133084 tasks=21
+OK
+aka> 
+I (47163) play: pos_ms=20027 underruns=0
+aka> 
+I (57158) play: pos_ms=30022 underruns=0
+aka> audio
+audio: state=playing rate=192000 bits=24 underruns=0 buffered_ms=2722
+OK
+aka> lcd dump
+lcd: dump begin
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+...............#..#...............##.................#..............................
+...............##.#................#................................................
+...............####...##...........#...#..#..#.#....##.....##....##.................
+...............#.##..#..#..........#...#..#..##.#....#....#.....##..................
+...............#.##..#..#..........#....###..#.......#....#.......#.................
+...............#..#...##..........###..#..#..#......###....##...##..................
+........................................##..........................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> status
+status: uptime_s=63 heap_int_free=25047 heap_psram_free=11133084 tasks=21
+OK
+aka> stop
+I (66107) play: event stopped
+OK
+aka> 
