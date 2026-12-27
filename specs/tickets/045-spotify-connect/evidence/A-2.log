@@ -1,0 +1,8 @@
+round 4, head a7b55d7
+eval.md host test command: exit 0; full log .job/tmp/r4-host.log
+123/175 Test #123: aka_spotify.test_sp_audio ..................   Passed    0.06 sec
+124/175 Test #124: aka_spotify.test_sp_core ...................   Passed    2.61 sec
+125/175 Test #125: aka_spotify.test_sp_protocol ...............   Passed    0.13 sec
+126/175 Test #126: aka_spotify.test_sp_zeroconf ...............   Passed    4.90 sec
+100% tests passed out of 175
+Total Test time (real) =  59.24 sec

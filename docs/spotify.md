@@ -55,6 +55,7 @@ the login, and a factory reset removes it as well.
 - Play, pause, next, previous, seek and volume, from the app and from the
   player's keys.
 - Title, artist, album and cover on the display.
+- A file that you start on the player takes over, and the app is told.
 - Ogg Vorbis at up to 320 kbit/s.
 
 Not there: shuffle and repeat, gapless playback, offline listening, Spotify Free.
@@ -77,7 +78,8 @@ mode is left, your own volume is back.
 ## Privacy and security
 
 - While the mode is on, anyone on your network can see the player and can log it
-  in with their own account, as with any Connect speaker.
+  in with their own account, as with any Connect speaker. If that login is
+  accepted it takes the place of yours; if it is refused, yours stays stored.
 - The connection to Spotify's access point is encrypted but the server is **not
   authenticated**: the protocol offers nothing to check it against without a key
   taken from Spotify's own app, which this firmware does not contain. Someone who

@@ -1,0 +1,6 @@
+round 4, head a7b55d7
+host test aka_spotify.test_sp_protocol: 20 Tests 0 Failures 0 Ignored
+test_sp_protocol.c:472:test_the_credentials_blob_is_shown_as_stars:PASS (asserts aka_sp_hidden("c2VjcmV0IGJsb2I=") == "***")
+$ grep -r 'password\|token' docs/spotify.md
+docs/spotify.md:flash (never your Spotify password, which it does not see) and uses it again the
+doc read in full: no secret values, only <client id> / <client secret> placeholders
