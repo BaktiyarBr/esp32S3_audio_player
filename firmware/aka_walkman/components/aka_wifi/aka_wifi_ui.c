@@ -62,9 +62,26 @@ static void setup_draw(void)
     aka_lcd_text(0, 42, AKA_LCD_FONT_4X6, "MX4: cancel");
 }
 
+static bool access_point_up(void)
+{
+    aka_wifi_port_lock();
+    const bool up = ap_name[0] != '\0';
+    aka_wifi_port_unlock();
+    return up;
+}
+
 static void setup_enter(void)
 {
     setup_shown = true;
+    mx4_held = false;
+    // Another screen covered this one when the access point closed: nothing is
+    // left to show here.
+    if (!access_point_up()) {
+        const esp_err_t err = aka_ui_pop();
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "screen rc=%s", esp_err_to_name(err));
+        }
+    }
 }
 
 static void setup_leave(void)
@@ -77,8 +94,8 @@ static void setup_leave(void)
 // network mode, switches Wi-Fi off.
 static bool setup_event(const aka_event_key_t *key)
 {
-    if (key->key != AKA_KEY_MX4) {
-        return false;
+    if (key->key != AKA_KEY_MX4 || !access_point_up()) {
+        return false; // with no access point, MX4 goes back as everywhere
     }
     if (key->action != AKA_KEY_RELEASE) {
         mx4_held = key->action == AKA_KEY_LONG; // the button lock

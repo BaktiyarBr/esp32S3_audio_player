@@ -120,7 +120,13 @@ static void test_a_line_with_a_password_shows_stars(void)
     masked("wifi add \"my net secretpw", "wifi add ***");
     masked("wifi add my\"net secretpw", "wifi add my***");
     masked("wifi \"add home secretpw", "wifi \"add home ***");
-    masked("wifi ad home secretpw", "wifi ad home ***");
+    masked("wifi ad home secretpw", "wifi ad ***");
+    masked("wifi home secretpw", "wifi home ***");
+    masked("wifi addhome secretpw", "wifi addhome ***");
+    masked("wifiadd home secretpw", "wifiadd ***");
+    masked("wifi connect home secretpw", "wifi connect ***");
+    masked("wifi status secretpw", "wifi status ***");
+    masked("wifi forget 1 secretpw", "wifi forget 1 ***");
     masked("\"wifi\" \"add\" home secretpw", "\"wifi\" \"add\" home ***");
     masked("wifi add home", "wifi add home");
     masked("wifi add home ", "wifi add home ");

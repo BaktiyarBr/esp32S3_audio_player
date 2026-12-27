@@ -37,39 +37,31 @@ static void read_word(const char *line, size_t *at, char *word, size_t size)
     *at = i;
 }
 
-// The verbs that take no password. Any other one may be `add` mistyped.
-static bool harmless(const char *verb)
-{
-    static const char *const VERBS[] = {"list", "forget", "connect", "off", "status"};
-    for (size_t i = 0; i < sizeof(VERBS) / sizeof(VERBS[0]); i++) {
-        if (strcmp(verb, VERBS[i]) == 0) {
-            return true;
-        }
-    }
-    return false;
-}
-
-// Where the secret part of a `wifi add <ssid> ...` line starts, else NOWHERE. A
-// name in quotes is hidden too: where it ends is not known until the quote is
-// closed, and if it never is, the password would be read as part of the name.
+// Where the secret part of a `wifi` line starts, else NOWHERE. Only what the
+// commands take stays: the verb, and the name of `add` or the number of
+// `forget`. Whatever else was typed may be a password, as in a line with the
+// verb left out or a space missed. A name in quotes is hidden too: where it ends
+// is not known until the quote is closed, and if it never is, the password would
+// be read as part of the name.
 static int password_at(const char *line)
 {
     char word[8];
     size_t at = 0;
     read_word(line, &at, word, sizeof(word));
-    if (strcmp(word, "wifi") != 0) {
+    if (strncmp(word, "wifi", 4) != 0) {
         return NOWHERE;
     }
-    read_word(line, &at, word, sizeof(word));
-    if (word[0] == '\0' || harmless(word)) {
-        return NOWHERE;
-    }
-    while (is_space(line[at])) {
-        at++;
-    }
-    for (; line[at] != '\0' && !is_space(line[at]); at++) {
-        if (line[at] == '"') {
-            return (int)at;
+    if (strcmp(word, "wifi") == 0) {
+        read_word(line, &at, word, sizeof(word));
+        if (strcmp(word, "add") == 0 || strcmp(word, "forget") == 0) {
+            while (is_space(line[at])) {
+                at++;
+            }
+            for (; line[at] != '\0' && !is_space(line[at]); at++) {
+                if (line[at] == '"') {
+                    return (int)at;
+                }
+            }
         }
     }
     if (!is_space(line[at])) {
