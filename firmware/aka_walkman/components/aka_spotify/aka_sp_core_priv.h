@@ -81,6 +81,7 @@ struct aka_sp_core {
     aka_session_info_t info;
     unsigned failures; // tracks in a row that would not play
     unsigned starved;  // times in a row for this track
+    unsigned stale;    // steps in which what waits may be older than a local pick
     char token[AKA_SP_TOKEN_MAX];
     uint32_t token_until;
     char url[AKA_SP_URL_MAX];

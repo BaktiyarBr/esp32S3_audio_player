@@ -24,6 +24,9 @@
 #define STARVE_FORGOTTEN_MS 30000 // of sound after a reload
 #define HEARD_MS 500 // the position has moved this recently
 #define VOLUME_KEY_STEP 6
+// Starting a track takes seconds in which nothing is read. What had queued up by
+// then is dealt with in this step and the next.
+#define STALE_STEPS 2
 #define TOKEN_MARGIN_S 60
 #define KEY_REQUEST_BYTES (AKA_SP_FILE_BYTES + AKA_SP_GID_BYTES + 4 + 2)
 #define HEX_BYTES (2 * AKA_SP_FILE_BYTES + 1)
@@ -83,6 +86,10 @@ static void notify(aka_sp_core_t *core)
 
 static void publish(aka_sp_core_t *core)
 {
+    // A file of the player's own keeps the screens and the keys.
+    if (!core->loaded && core->port.local_file(core->port.ctx)) {
+        return;
+    }
     core->info.position_ms = core->position_ms;
     switch (core->status) {
     case AKA_SP_STATUS_PLAY: core->info.state = AKA_SESSION_PLAYING; break;
@@ -340,6 +347,7 @@ static void begin(aka_sp_core_t *core)
                         may_start, core);
     memset(core->url, 0, sizeof(core->url));
     if (result == AKA_SP_PLAY_TAKEN) {
+        core->stale = STALE_STEPS;
         hand_over(core);
         return;
     }
@@ -439,6 +447,13 @@ void aka_sp_play_key(aka_sp_core_t *core, bool ok, const uint8_t *data, size_t l
 
 // ---------------- what the user does ----------------
 
+// A command for sound that was given before the user picked a file, and is only
+// read now, is not to stop that file.
+static bool outdated(const aka_sp_core_t *core)
+{
+    return core->stale > 0 && core->port.local_file(core->port.ctx);
+}
+
 static void become_active(aka_sp_core_t *core)
 {
     if (!core->active) {
@@ -463,7 +478,11 @@ static bool paused_now(const aka_sp_core_t *core)
 
 static void set_paused(aka_sp_core_t *core, bool pause)
 {
-    if (!pause && !core->loaded) {
+    if (!pause && !core->loaded && core->tracks.count > 0) {
+        if (outdated(core)) {
+            notify(core);
+            return;
+        }
         core->port.hush(core->port.ctx); // the user or the app wants this track now
     }
     if (core->load != AKA_SP_LOAD_NONE || core->reload) {
@@ -529,6 +548,15 @@ static void set_level(aka_sp_core_t *core, int level)
     aka_sp_volume_got(&core->volume, core->port.volume(core->port.ctx));
 }
 
+// Next or previous from the app after the playing had ended for good: like play,
+// it asks for sound.
+static void hush_to_restart(aka_sp_core_t *core, bool there_is_one)
+{
+    if (core->status == AKA_SP_STATUS_STOP && there_is_one) {
+        core->port.hush(core->port.ctx);
+    }
+}
+
 // A volume that the app asks for.
 static void remote_volume(aka_sp_core_t *core, int level)
 {
@@ -554,20 +582,27 @@ static void take_list(aka_sp_core_t *core, const aka_sp_frame_t *frame)
 
 static void load(aka_sp_core_t *core, const aka_sp_frame_t *frame)
 {
+    const bool sound = frame->status == AKA_SP_STATUS_PLAY;
+    if (sound && outdated(core)) {
+        notify(core);
+        return;
+    }
     become_active(core);
     drop(core);
-    // The app wants the sound here. What the user picks from now on is told apart
-    // by being there at all.
-    core->port.hush(core->port.ctx);
     take_list(core, frame);
     if (core->tracks.count == 0) {
         aka_sp_play_halt(core);
         notify(core);
         return;
     }
+    // The app wants the sound here, so what the user picks from now on is told
+    // apart by being there at all. Moved here paused, it stops nothing.
+    if (sound) {
+        core->port.hush(core->port.ctx);
+    }
     core->failures = 0;
     core->starved = 0;
-    start_load(core, frame->position_ms, frame->status != AKA_SP_STATUS_PLAY);
+    start_load(core, frame->position_ms, !sound);
 }
 
 // Another device took over: this one stops and keeps quiet.
@@ -609,8 +644,14 @@ void aka_sp_play_frame(aka_sp_core_t *core, const uint8_t *data, size_t len)
     case AKA_SP_FRAME_PAUSE: set_paused(core, true); break;
     case AKA_SP_FRAME_PLAY_PAUSE: set_paused(core, !paused_now(core)); break;
     case AKA_SP_FRAME_SEEK: seek(core, frame.seek_ms); break;
-    case AKA_SP_FRAME_NEXT: next(core); break;
-    case AKA_SP_FRAME_PREV: previous(core); break;
+    case AKA_SP_FRAME_NEXT:
+        hush_to_restart(core, core->index + 1 < core->tracks.count);
+        next(core);
+        break;
+    case AKA_SP_FRAME_PREV:
+        hush_to_restart(core, core->index > 0);
+        previous(core);
+        break;
     case AKA_SP_FRAME_VOLUME:
         remote_volume(core, aka_sp_volume_from_wire(frame.volume));
         break;

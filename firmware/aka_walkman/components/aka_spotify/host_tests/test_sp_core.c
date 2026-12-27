@@ -776,6 +776,60 @@ static void test_a_file_picked_at_the_end_of_a_track_wins(void)
     TEST_ASSERT_FALSE(fake.loaded);
 }
 
+// Moved here paused while a file plays: that file goes on, and keeps the screens.
+static void test_a_paused_hand_over_leaves_a_local_file_alone(void)
+{
+    log_in();
+    fake.local = true;
+    send(AKA_SP_FRAME_LOAD, 3, 0, 0, AKA_SP_STATUS_PAUSE);
+    TEST_ASSERT_TRUE(fake.local);
+    TEST_ASSERT_EQUAL(0, fake.hushes);
+    TEST_ASSERT_FALSE(fake.shown);
+    TEST_ASSERT_EQUAL(AKA_SP_STATUS_PAUSE, sp_server.status);
+    send(AKA_SP_FRAME_PLAY, 0, 0, 0, 0);
+    TEST_ASSERT_FALSE(fake.local);
+    TEST_ASSERT_TRUE(fake.loaded);
+}
+
+// The keys of the screen and the app's frames pile up while a track starts.
+static void test_a_play_from_before_the_pick_does_not_stop_the_file(void)
+{
+    log_in();
+    fake.pick_during_fetch = true;
+    uint8_t frame[1024];
+    sp_server_frame(frame, sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_LOAD,
+                                         DEVICE_ID, 3, 0, 0, AKA_SP_STATUS_PLAY));
+    for (int i = 0; i < 8 && !fake.local; i++) {
+        run(1);
+    }
+    TEST_ASSERT_TRUE(fake.local);
+    aka_sp_core_event(core, AKA_SP_EVENT_PLAY_PAUSE, 0);
+    sp_server_frame(frame, sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_PLAY,
+                                         DEVICE_ID, 0, 0, 0, 0));
+    run(1);
+    TEST_ASSERT_TRUE(fake.local);
+    TEST_ASSERT_FALSE(fake.loaded);
+    // Given afterwards, it takes the sound.
+    run(4);
+    send(AKA_SP_FRAME_PLAY, 0, 0, 0, 0);
+    TEST_ASSERT_FALSE(fake.local);
+    TEST_ASSERT_TRUE(fake.loaded);
+}
+
+static void test_next_in_the_app_after_the_end_takes_the_sound(void)
+{
+    log_in();
+    sp_server.track_forbidden = true; // ends with a message and nothing loaded
+    load(10);
+    run(100);
+    TEST_ASSERT_EQUAL(AKA_SP_STATUS_STOP, sp_server.status);
+    sp_server.track_forbidden = false;
+    fake.local = true;
+    send(AKA_SP_FRAME_NEXT, 0, 0, 0, 0);
+    TEST_ASSERT_FALSE(fake.local);
+    TEST_ASSERT_TRUE(fake.loaded);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -799,6 +853,9 @@ int main(void)
     RUN_TEST(test_another_device_takes_over);
     RUN_TEST(test_a_ping_is_answered_and_a_lost_connection_is_made_again);
     RUN_TEST(test_forget_logs_out);
+    RUN_TEST(test_a_paused_hand_over_leaves_a_local_file_alone);
+    RUN_TEST(test_a_play_from_before_the_pick_does_not_stop_the_file);
+    RUN_TEST(test_next_in_the_app_after_the_end_takes_the_sound);
     RUN_TEST(test_a_file_picked_while_a_track_starts_wins);
     RUN_TEST(test_play_in_the_app_takes_the_sound_back);
     RUN_TEST(test_a_file_picked_while_the_track_is_loaded_again_wins);

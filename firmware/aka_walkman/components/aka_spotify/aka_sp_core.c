@@ -434,6 +434,7 @@ void aka_sp_core_step(aka_sp_core_t *core, uint32_t wait_ms)
         }
     }
     aka_sp_play_step(core);
+    core->stale -= core->stale > 0 ? 1 : 0;
 }
 
 void aka_sp_core_network(aka_sp_core_t *core, bool up)
