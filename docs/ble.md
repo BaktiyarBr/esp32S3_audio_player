@@ -39,6 +39,11 @@ ble forget all
 
 A factory reset forgets them all. After forgetting a device on the player,
 remove the player on that device too.
+A forgotten device is disconnected at once and has to pair again.
+
+A device that has lost its side of a pairing can simply pair again, with a new
+passkey; the old pairing stays on the player until the new one has succeeded.
+Keys from a pairing without a passkey are never stored.
 
 Anyone within range can connect while Bluetooth is on and make the passkey
 screen appear. Without the passkey they get no further: the update service

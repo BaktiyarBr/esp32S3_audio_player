@@ -81,7 +81,32 @@ def run(size: int, faults: dict[str, int]) -> list:
     return seen
 
 
+def gives_up_without_progress() -> None:
+    """A link that can always be made and drops at once is not tried forever."""
+    image, sig = make_files(1000)
+    tries = []
+
+    class Dropping:
+        async def control(self, _data: bytes) -> None:
+            raise tool.Disconnected("test")
+
+    @contextlib.asynccontextmanager
+    async def connect():
+        tries.append(1)
+        yield Dropping()
+
+    tool.RESUME_SECONDS = 0.05
+    tool.RETRY_SECONDS = 0.01
+    try:
+        asyncio.run(tool.update(connect, image, sig, lambda *_: None))
+    except tool.UpdateError:
+        assert len(tries) > 1
+        return
+    raise AssertionError("it did not give up")
+
+
 def main() -> None:
+    tool.RETRY_SECONDS = 0.0
     assert tool.crc16(b"123456789") == 0x29B1
     image, sig = make_files(1000)
     assert len(tool.start_packet(image, sig)) == 193
@@ -96,6 +121,7 @@ def main() -> None:
     run(240 * 16, {})
     seen = run(1024 * 1024, {"drop": 100, "corrupt": 200, "disconnect": 2185})
     assert any(what == "Resuming at" and 40 < percent <= 50 for what, percent in seen), seen
+    gives_up_without_progress()
     print("ok")
 
 

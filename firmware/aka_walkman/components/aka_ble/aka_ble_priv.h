@@ -31,8 +31,8 @@ void aka_ble_store_set_last(const aka_ble_addr_t *addr);
 esp_err_t aka_ble_stack_start(void);
 // Returns once every byte of the stack is released.
 void aka_ble_stack_stop(void);
-// Ends the connection with a forgotten device and drops its keys.
-void aka_ble_stack_unpair(const aka_ble_addr_t *addr);
+// Devices left the list: drops their keys and ends a connection with one.
+void aka_ble_stack_list_changed(void);
 // Ends the pairing that waits for its passkey.
 void aka_ble_stack_reject(void);
 
@@ -56,10 +56,13 @@ void aka_ble_gatt_install_finished(void);
 
 // Whether an image of this kind would be installed.
 aka_ble_dfu_code_t aka_ble_install_check(const aka_ble_dfu_start_t *start);
+// Keeps installs from starting while the stack goes down. False if one is
+// running; else call aka_ble_install_allow() once the stack is down.
+bool aka_ble_install_block(void);
+void aka_ble_install_allow(void);
 // Checks and installs `image` in a task of its own, which restarts the player
 // after a success. The image must stay until aka_ble_gatt_install_finished().
 esp_err_t aka_ble_install_start(const uint8_t *image, const aka_ble_dfu_start_t *start);
-bool aka_ble_install_busy(void);
 
 // ---- events (aka_ble_control.c), any task ----
 

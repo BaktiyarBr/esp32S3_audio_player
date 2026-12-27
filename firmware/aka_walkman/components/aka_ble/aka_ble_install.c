@@ -37,7 +37,26 @@ static const char *TAG = AKA_BLE_TAG;
 static const char *OTA_TAG = "ota"; // the same result lines as from the card
 
 static atomic_flag flash_in_use = ATOMIC_FLAG_INIT; // the slot that is written
-static atomic_bool installing;
+
+// An install and a stack that goes down exclude each other.
+enum { GATE_OPEN, GATE_INSTALLING, GATE_BLOCKED };
+static atomic_int gate = GATE_OPEN;
+
+static bool gate_take(int to)
+{
+    int expected = GATE_OPEN;
+    return atomic_compare_exchange_strong(&gate, &expected, to);
+}
+
+bool aka_ble_install_block(void)
+{
+    return gate_take(GATE_BLOCKED);
+}
+
+void aka_ble_install_allow(void)
+{
+    atomic_store(&gate, GATE_OPEN);
+}
 
 typedef struct {
     const uint8_t *image;
@@ -64,11 +83,6 @@ aka_ota_result_t __wrap_aka_ota_run(bool check_version,
     const aka_ota_result_t result = __real_aka_ota_run(check_version, progress, ctx);
     atomic_flag_clear(&flash_in_use);
     return result;
-}
-
-bool aka_ble_install_busy(void)
-{
-    return atomic_load(&installing);
 }
 
 static aka_ble_dfu_code_t code_of(aka_ota_result_t result)
@@ -248,7 +262,7 @@ static void install_task(void *arg)
         aka_ble_post_update(AKA_BLE_UPDATE_FAILED, 0);
         aka_ble_gatt_install_finished();
         free(job);
-        atomic_store(&installing, false);
+        aka_ble_install_allow();
         vTaskDelete(NULL);
         return;
     }
@@ -268,11 +282,14 @@ esp_err_t aka_ble_install_start(const uint8_t *image, const aka_ble_dfu_start_t 
         return ESP_ERR_NO_MEM;
     }
     *job = (job_t){.image = image, .start = *start, .shown = -1};
-    atomic_store(&installing, true);
+    if (!gate_take(GATE_INSTALLING)) {
+        free(job);
+        return ESP_ERR_INVALID_STATE; // the stack is going down
+    }
     if (xTaskCreatePinnedToCore(install_task, "ble_ota", TASK_STACK_BYTES, job, TASK_PRIORITY,
                                 NULL, TASK_CORE) != pdPASS) {
         ESP_LOGE(TAG, "no memory for the update task");
-        atomic_store(&installing, false);
+        aka_ble_install_allow();
         free(job);
         return ESP_ERR_NO_MEM;
     }
@@ -281,9 +298,13 @@ esp_err_t aka_ble_install_start(const uint8_t *image, const aka_ble_dfu_start_t 
 
 #else // a build without updates: the service refuses every image
 
-bool aka_ble_install_busy(void)
+bool aka_ble_install_block(void)
 {
-    return false;
+    return true;
+}
+
+void aka_ble_install_allow(void)
+{
 }
 
 aka_ble_dfu_code_t aka_ble_install_check(const aka_ble_dfu_start_t *start)

@@ -27,6 +27,7 @@ WINDOW_BYTES = 32 * CHUNK_BYTES  # sent and not yet acknowledged
 STALL_SECONDS = 3.0              # nothing heard: go back to the last ACK
 GIVE_UP_STALLS = 10
 RESUME_SECONDS = 60.0            # the player keeps a partial image this long
+RETRY_SECONDS = 2.0              # between two tries to connect again
 ANSWER_SECONDS = 10.0
 INSTALL_SECONDS = 120.0
 
@@ -179,9 +180,9 @@ async def send_image(link: Link, transfer: Transfer, report: Report) -> None:
             report("Sending", transfer.acked * 100 // len(transfer.image))
 
 
-async def upload(link: Link, image: bytes, sig: bytes, report: Report) -> None:
+async def upload(link: Link, transfer: Transfer, sig: bytes, report: Report) -> None:
     """One connection's worth: start or resume, send, finish, wait."""
-    transfer = Transfer(image)
+    image = transfer.image
     await link.control(start_packet(image, sig))
     transfer.on_status(*await answer(link, (READY,), ANSWER_SECONDS))
     if transfer.next:
@@ -199,21 +200,29 @@ async def upload(link: Link, image: bytes, sig: bytes, report: Report) -> None:
 
 
 async def update(connect: Connect, image: bytes, sig: bytes, report: Report) -> None:
-    """Uploads over links made by `connect`, resuming after a lost one."""
+    """Uploads over links made by `connect`, resuming after a lost one.
+
+    Gives up when the transfer has not moved on for RESUME_SECONDS, however
+    often a connection could be made in between.
+    """
     sig_version(sig, image)  # refuse a wrong pair before connecting
+    transfer = Transfer(image)
+    furthest = 0
     lost_at = None
     while True:
         try:
             async with connect() as link:
-                lost_at = None
-                await upload(link, image, sig, report)
+                await upload(link, transfer, sig, report)
                 return
         except Disconnected as error:
+            if transfer.acked > furthest:
+                furthest, lost_at = transfer.acked, None
             lost_at = lost_at or time.monotonic()
             if time.monotonic() - lost_at > RESUME_SECONDS:
-                raise UpdateError(f"the connection does not come back: {error}") from error
+                raise UpdateError(f"the connection does not come back: {error}. Is the "
+                                  "computer paired with the player? (docs/ble.md)") from error
             print(f"\nble_dfu: connection lost ({error}), connecting again", file=sys.stderr)
-            await asyncio.sleep(2)
+            await asyncio.sleep(RETRY_SECONDS)
 
 
 class BleakLink:

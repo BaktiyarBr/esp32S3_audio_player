@@ -36,7 +36,7 @@ AKA_SETTING(bluetooth, BOOL, 0, 0, 1, 0);
 typedef enum {
     REQUEST_APPLY, // follow the setting
     REQUEST_SET,   // to `on`, and store it
-    REQUEST_UNPAIR,
+    REQUEST_FORGOTTEN,
     REQUEST_REJECT,
 } request_kind_t;
 
@@ -44,7 +44,6 @@ typedef struct {
     request_kind_t kind;
     bool on;
     bool wait; // someone waits for `result`
-    aka_ble_addr_t addr;
 } request_t;
 
 static atomic_int state = AKA_BLE_OFF;
@@ -146,11 +145,13 @@ static esp_err_t start(void)
 
 static esp_err_t stop(void)
 {
-    if (aka_ble_install_busy()) {
+    // Blocked, not only asked: a finished upload may arrive while going down.
+    if (!aka_ble_install_block()) {
         ESP_LOGW(TAG, "an update is being installed, staying on");
         return ESP_ERR_INVALID_STATE;
     }
     aka_ble_stack_stop();
+    aka_ble_install_allow();
     stack_is_on = false;
     aka_ble_set_state(AKA_BLE_OFF);
     ESP_LOGI(TAG, "off heap_int=%u", (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
@@ -179,9 +180,9 @@ static esp_err_t handle(const request_t *request)
         return switch_to(aka_ble_enabled());
     case REQUEST_SET:
         return switch_to(request->on);
-    case REQUEST_UNPAIR:
+    case REQUEST_FORGOTTEN:
         if (stack_is_on) {
-            aka_ble_stack_unpair(&request->addr);
+            aka_ble_stack_list_changed();
         }
         return ESP_OK;
     case REQUEST_REJECT:
@@ -276,32 +277,28 @@ int aka_ble_bonds(aka_ble_addr_t *out, int max)
 
 // The list first: that is what `ble list` shows. The keys and a connection go
 // now if the stack is on, else at its next start.
-static void unpair(const aka_ble_addr_t *addr)
+static void forgotten(void)
 {
     if (aka_ble_state() != AKA_BLE_OFF) {
-        (void)post(&(request_t){.kind = REQUEST_UNPAIR, .addr = *addr});
+        (void)post(&(request_t){.kind = REQUEST_FORGOTTEN}); // a lost one is logged
     }
+    aka_ble_post(AKA_BLE_EVENT_BONDS, NULL, 0);
 }
 
 esp_err_t aka_ble_forget(const aka_ble_addr_t *addr)
 {
     const esp_err_t err = aka_ble_store_remove(addr);
     if (err == ESP_OK) {
-        unpair(addr);
-        aka_ble_post(AKA_BLE_EVENT_BONDS, NULL, 0);
+        forgotten();
     }
     return err;
 }
 
 esp_err_t aka_ble_forget_all(void)
 {
-    const aka_ble_bonds_t bonds = aka_ble_store_bonds();
     const esp_err_t err = aka_ble_store_clear();
     if (err == ESP_OK) {
-        for (int i = 0; i < bonds.count; i++) {
-            unpair(&bonds.addr[i]);
-        }
-        aka_ble_post(AKA_BLE_EVENT_BONDS, NULL, 0);
+        forgotten();
     }
     return err;
 }
