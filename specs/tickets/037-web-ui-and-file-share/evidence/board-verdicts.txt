@@ -1,0 +1,24 @@
+E-9 | PASS | heap_int free: idle 120679, setup mode up 62391 (-58288), back 114447 (-6232); 'up' includes Wi-Fi itself
+E-1 | PASS | pages [200, 200, 200, 200, 200], assets [200, 200]
+E-7 | PASS | no password set 403; set: without 401, with 200, wrong 401
+secrets | PASS | 12 secret keys, all *** or empty: ['', '***']; saved network names in the answer: 0
+E-2 | PASS | GET 200 with volume, POST 200, then volume=28; set back to 25
+E-4 | PASS | upload .. 400; upload %2e%2e 400; upload %2f.. 400; upload backslash 400
+hostile | PASS | own folder 403; own folder, short name 403; own folder, FAT short name 404; short name in a list 404; other host name 403; other web page 403; move out 400; secret list 403
+no-stray-file | PASS | list of the card's top 200, files of the hostile requests there: 0
+E-3 | PASS | 201, 20000000 bytes in 19.3 s = 1035 kB/s, listed 20000000
+dav-curl | PASS | PROPFIND 207 with 7 folders, OPTIONS 200, MKCOL 201, PUT 201, COPY 201, MOVE 201, DELETE 204, bytes back identical: True
+slow-client | PASS | trickled body dropped after 2 s, next request 200 in 1.2 s
+long-path | PASS | PUT 201, GET 200
+interrupted | PASS | after a cut upload: no file and no .part
+dropouts | PASS | upload while playing 201 in 20.9 s, download 200 in 16.8 s, underruns seen [0]
+memory-upload | PASS | heap_int free while playing: before 45015, during the upload 40607, at its end/largest ('48175', '31744')
+cleanup | PASS | test folder after delete: 404
+restore | PASS | settings different: []; queue 0 entries, had 0
+networks-kept | PASS | saved networks: 1, before: 1
+R-2 | PASS | boot ok, no panic line in the session
+E-8-gate | PASS | HTTP [201, 201, 202]; signature invalid logged True; state {"state":"failed","percent":15,"result":"signature invalid"}; files left []
+restore | PASS | settings different: []; queue 0 entries, had 0
+networks-kept | PASS | saved networks: 1, before: 1
+R-2-update | PASS | no panic line in the session
+restore-036 | PASS | boot ok, no panic; version fw=45d55b7-dirty idf=v6.1; {'autooff': '0', 'volume': '30', 'wifi_on': '0', 'resume': '1'}; wifi state off; settings different [], missing in this image ['web_password']; web_password set: False; queue 0; saved networks 1

@@ -1,0 +1,49 @@
+note: walkman.local did not resolve here, using --resolve
+-s -S --path-as-is --max-time 120 http://walkman.local/ -> 200 in 0.538656 s
+-s -S --path-as-is --max-time 120 http://walkman.local/settings -> 200 in 0.026340 s
+-s -S --path-as-is --max-time 120 http://walkman.local/files -> 200 in 0.019953 s
+-s -S --path-as-is --max-time 120 http://walkman.local/update -> 200 in 0.026104 s
+-s -S --path-as-is --max-time 120 http://walkman.local/eq -> 200 in 0.029173 s
+-s -S --path-as-is --max-time 120 http://walkman.local/app.js -> 200 in 0.030868 s
+-s -S --path-as-is --max-time 120 http://walkman.local/style.css -> 200 in 0.027207 s
+-s -S --path-as-is --max-time 120 -X POST -d {} http://walkman.local/api/settings -> 403 in 0.028548 s
+-s -S --path-as-is --max-time 120 -X POST -d {} http://walkman.local/api/settings -> 401 in 1.173485 s
+-s -S --path-as-is --max-time 120 -X POST -d {} -u user:test1234 http://walkman.local/api/settings -> 200 in 1.222445 s
+-s -S --path-as-is --max-time 120 -X POST -d {} -u user:wrong-one http://walkman.local/api/settings -> 401 in 1.222891 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/settings -> 200 in 1.222515 s
+-s -S --path-as-is --max-time 120 -X POST -d {"volume":28} -u user:test1234 http://walkman.local/api/settings -> 200 in 1.214819 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/settings -> 200 in 1.215066 s
+-s -S --path-as-is --max-time 120 -X POST -d {"volume":25} -u user:test1234 http://walkman.local/api/settings -> 200 in 1.425271 s
+-s -S --path-as-is --max-time 120 -X PUT --data-binary x -u user:test1234 http://walkman.local/api/files/upload/../aka-web-test-evil.bin -> 400 in 0.640945 s
+-s -S --path-as-is --max-time 120 -X PUT --data-binary x -u user:test1234 http://walkman.local/api/files/upload/%2e%2e/aka-web-test-evil.bin -> 400 in 0.035216 s
+-s -S --path-as-is --max-time 120 -X PUT --data-binary x -u user:test1234 http://walkman.local/api/files/upload/aka-web-test%2f..%2f..%2faka-web-test-evil.bin -> 400 in 0.024450 s
+-s -S --path-as-is --max-time 120 -X PUT --data-binary x -u user:test1234 http://walkman.local/api/files/upload/a%5c..%5caka-web-test-evil.bin -> 400 in 0.024073 s
+-s -S --path-as-is --max-time 120 -u user:test1234 http://walkman.local/dav/.aka/library.idx -> 403 in 0.035179 s
+-s -S --path-as-is --max-time 120 -u user:test1234 http://walkman.local/dav/AKA~1/library.idx -> 403 in 0.022632 s
+-s -S --path-as-is --max-time 120 -u user:test1234 http://walkman.local/dav/~1.aka/fav.txt -> 404 in 0.034944 s
+-s -S --path-as-is --max-time 120 -u user:test1234 http://walkman.local/api/files/list?path=%2F~1.aka -> 404 in 0.025807 s
+-s -S --path-as-is --max-time 120 -H Host: evil.example -u user:test1234 http://walkman.local/api/settings -> 403 in 0.018430 s
+-s -S --path-as-is --max-time 120 -X POST -d {} -H Origin: http://evil.example -u user:test1234 http://walkman.local/api/settings -> 403 in 0.030129 s
+-s -S --path-as-is --max-time 120 -X MOVE -H Destination: /dav/../aka-web-test-evil.bin -u user:test1234 http://walkman.local/dav/aka-web-test/none -> 400 in 0.021587 s
+-s -S --path-as-is --max-time 120 -u user:test1234 http://walkman.local/api/files/list?path=%2F.aka -> 403 in 0.021815 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/files/list?path=%2F -> 200 in 0.051508 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/files/list?path=%2Faka-web-test -> 404 in 0.022919 s
+-s -S --path-as-is --max-time 120 -X POST -d {"path": "/aka-web-test"} -u user:test1234 http://walkman.local/api/files/mkdir -> 200 in 0.058287 s
+-s -S --path-as-is --max-time 120 -T /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab623651dac068e48/.job/tmp/big.bin -u user:test1234 http://walkman.local/api/files/upload/aka-web-test/big.bin -> 201 in 19.318368 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/files/list?path=%2Faka-web-test -> 200 in 0.038185 s
+-s -S --path-as-is --max-time 120 -X PROPFIND -H Depth: 1 http://walkman.local/dav/ -> 207 in 0.055196 s
+-s -S --path-as-is --max-time 120 -X OPTIONS http://walkman.local/dav/ -> 200 in 0.026960 s
+-s -S --path-as-is --max-time 120 -X MKCOL -u user:test1234 http://walkman.local/dav/aka-web-test/sub -> 201 in 0.048084 s
+-s -S --path-as-is --max-time 120 -T /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab623651dac068e48/.job/tmp/big.bin -u user:test1234 http://walkman.local/dav/aka-web-test/sub/a%20b.bin -> 201 in 19.027296 s
+-s -S --path-as-is --max-time 120 -X COPY -H Destination: http://walkman.local/dav/aka-web-test/copy -u user:test1234 http://walkman.local/dav/aka-web-test/sub -> 201 in 9.128837 s
+-s -S --path-as-is --max-time 120 -X MOVE -H Destination: http://walkman.local/dav/aka-web-test/moved.bin -u user:test1234 http://walkman.local/dav/aka-web-test/copy/a%20b.bin -> 201 in 1.221653 s
+-s -S --path-as-is --max-time 120 -X DELETE -u user:test1234 http://walkman.local/dav/aka-web-test/copy -> 204 in 0.292374 s
+-s -S --path-as-is --max-time 120 http://walkman.local/dav/aka-web-test/moved.bin -> 200 in 12.623701 s
+trickled OPTIONS: connection gone after 2.1 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/status -> 200 in 1.217077 s
+-s -S --path-as-is --max-time 120 -X PUT --data-binary x -u user:test1234 http://walkman.local/dav/aka-web-test/%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0 -> 201 in 1.170011 s
+-s -S --path-as-is --max-time 120 http://walkman.local/dav/aka-web-test/%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0%D0%B0 -> 200 in 0.085009 s
+-s -S --path-as-is --max-time 120 -T /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab623651dac068e48/.job/tmp/big.bin --limit-rate 1M --max-time 6 -u user:test1234 http://walkman.local/api/files/upload/aka-web-test/cut.bin -> 100 in 6.000658 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/files/list?path=%2Faka-web-test -> 200 in 1.057865 s
+-s -S --path-as-is --max-time 120 -X POST -d {"path": "/aka-web-test"} -u user:test1234 http://walkman.local/api/files/delete -> 200 in 0.647099 s
+-s -S --path-as-is --max-time 120 http://walkman.local/api/files/list?path=%2Faka-web-test -> 404 in 0.026088 s

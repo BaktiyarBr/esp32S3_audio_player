@@ -1,0 +1,8 @@
+menu "aka_web"
+
+    config AKA_WEB
+        bool "Web pages, file upload, update and WebDAV over Wi-Fi"
+        depends on AKA_WIFI
+        default y
+
+endmenu

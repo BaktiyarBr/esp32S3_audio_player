@@ -1,0 +1,11 @@
+# Internal RAM is scarce: the handlers' buffers go to PSRAM (linker.lf).
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+# The setup page's server and ours run side by side in the "setup" mode.
+CONFIG_LWIP_MAX_SOCKETS=16
+# A window that lets an upload pass 800 kB/s; lwIP's buffers are in PSRAM.
+CONFIG_LWIP_TCP_WND_DEFAULT=23040
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=23040
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=24
+
+# A path of 511 bytes, every byte percent-encoded, in the request line.
+CONFIG_HTTPD_MAX_URI_LEN=1600
