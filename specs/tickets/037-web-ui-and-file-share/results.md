@@ -5,7 +5,7 @@ BLOCKED: waiting for the board turn. Nothing has run on the board yet.
 A-1 | PASS | `ninja -j4 -C build` with main/ and components/aka_* recompiled: exit 0, 0 warnings in our code
 A-2 | PASS | ctest: 100% tests passed out of 149
 E-1 | BLOCKED | board turn
-E-2 | BLOCKED | board turn
+E-2 | BLOCKED | board turn (sets volume 28, not 35: board tests stay at -30 dB or lower)
 E-3 | BLOCKED | board turn (writes to /aka-web-test, not to the card root)
 E-4 | BLOCKED | board turn
 E-5 | BLOCKED | rclone and cadaver are not installed on the build computer; the board turn checks WebDAV with curl
