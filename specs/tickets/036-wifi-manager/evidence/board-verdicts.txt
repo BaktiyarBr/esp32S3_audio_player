@@ -15,3 +15,12 @@ X-play-dsd128-ap-ble | PASS | board-play-dsd128-ap-ble.log: played=True, underru
 X-ble | PASS | board-ble.log: free/largest off, ble, ble+ap, ble+search, off = ['129395/55296', '104043/38912', '51267/31744', '64887/31744', '122759/31744']
 X-queue | PASS | board-restore.log: the queue has 0 entries, had 0
 X-restore | PASS | board-restore.log: put back ['path', 'pos_ms', 'volume']; still different: []; new keys: ['ams', 'ntf_calls', 'ntf_mail', 'ntf_msgs', 'ntf_other', 'wifi_net0', 'wifi_net1', 'wifi_net2', 'wifi_net3', 'wifi_net4', 'wifi_net5', 'wifi_net6', 'wifi_net7', 'wifi_on']
+E-3-log | PASS | board-E-3.log: saved, joined, access point closed, mode back to local
+X-play-flac-joined | PASS | board-play-flac-joined.log: played=True, underruns=[0, 0], free/largest joined idle, playing, after = ['89555/31744', '58119/31744', '89423/31744']
+X-play-dsd128-joined | PASS | board-play-dsd128-joined.log: played=True, underruns=[2, 44, 94, 134, 182, 204, 225, 246], free/largest joined idle, playing, after = ['89423/31744', '57115/31744', '89431/31744']
+X-restore-joined | PASS | settings as before the measurement; different: []
+E-1 | FAIL | board-E-1.log: up=False synced=False (network given by phone)
+E-4 | FAIL | walkman.local -> no answer
+E-6 | PASS | board-E-6.log: up after 7334 ms
+E-7 | FAIL | board-E-7.log: auth failed, no crash, the echo shows ***
+X-forget | PASS | board-forget.log: nothing stays saved

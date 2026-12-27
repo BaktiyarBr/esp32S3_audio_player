@@ -2,15 +2,15 @@
 
 A-1 | PASS | specs/tickets/036-wifi-manager/evidence/A-1-build.log (clean build from defaults of 59f4889 exit 0, no compiler warnings)
 A-2 | PASS | specs/tickets/036-wifi-manager/evidence/A-2-host-tests.log (144/144 host tests)
-E-1 | BLOCKED | waits for the user with a phone
+E-1 | FAIL | specs/tickets/036-wifi-manager/evidence/board-E-1.log (two join attempts ended with reason 201, network not found)
 E-2 | HUMAN | failover needs two networks, one of which is switched off
-E-3 | HUMAN | the setup portal needs a phone
-E-4 | BLOCKED | waits for the user with a phone
+E-3 | PASS | specs/tickets/036-wifi-manager/evidence/board-E-3.log (saved, joined, access point closed, mode back to local); the user saw the page open by itself and list networks
+E-4 | FAIL | specs/tickets/036-wifi-manager/evidence/board-E-1.log (not exercised: walkman.local was asked for while the player had no connection)
 E-5 | PASS | specs/tickets/036-wifi-manager/evidence/E-5-E-9-wifi-tests.log (password shows as ***, ninth network replaces the longest unused, 64 characters rejected)
-E-6 | BLOCKED | waits for the user with a phone
+E-6 | PASS | specs/tickets/036-wifi-manager/evidence/board-E-6.log (up 7334 ms after connecting; NFR-1: 8 s)
 E-8 | PASS | specs/tickets/036-wifi-manager/evidence/board-boot-lcd1.png (the Wi-Fi row; state=off at boot in board-boot.log)
 E-9 | PASS | specs/tickets/036-wifi-manager/evidence/E-5-E-9-wifi-tests.log (the tests send the messages that aka_wifi_acquire/release post, not the two calls themselves)
-E-7 | BLOCKED | waits for the user with a phone
+E-7 | FAIL | specs/tickets/036-wifi-manager/evidence/board-E-7.log (the join ended with reason 201, so the wrong password was never tried; echo shows ***, no crash)
 R-1 | PASS | specs/tickets/036-wifi-manager/evidence/A-2-host-tests.log (144/144; see the note below)
 R-2 | PASS | specs/tickets/036-wifi-manager/evidence/board-boot.log (boot ok, no panic)
 
@@ -21,9 +21,11 @@ E-5 and E-9 were checked by the tester at b78d18a. After that, main was merged u
 to 046 and two changes made (no light sleep while Wi-Fi is wanted; the reason
 reported for an absent network). A-1, A-2 and R-1 were run again.
 
-## Board turn (image 59f4889)
+## Board turns (image 59f4889)
 
-The verdicts are in `evidence/board-verdicts.txt`, all pass after one fix.
+The verdicts are in `evidence/board-verdicts.txt`. The checks without a network
+all pass after one fix. With the user's network E-3 and E-6 pass; E-1 and E-7 do
+not, see open problem 3.
 
 - Found on the board and fixed: with a hidden network nearby, an absent saved
   network was reported as `not connected` instead of `no saved network in reach`.
@@ -31,7 +33,8 @@ The verdicts are in `evidence/board-verdicts.txt`, all pass after one fix.
 - Three setup on/off cycles leave the same free RAM (`board-setup.log`, measured
   on the image before the fix, which does not touch that path).
 - The password of `wifi add` is echoed as `***`.
-- Settings, queue and volume were put back. The image stays on the board.
+- Settings, queue and volume were put back. The image stays on the board, with no
+  network saved.
 
 The first run is kept as `evidence/run1-*`. Its boots resumed a paused track.
 
@@ -49,6 +52,7 @@ Boot with nothing to resume, underruns of one run in brackets:
 | Wi-Fi used, then off | 123283 / 31744 | 91951 / 31744 (0) | 90955 / 31744 (440) |
 | Bluetooth on, Wi-Fi never used | 104043 / 38912 | 39947 / 31744 (0) | 47143 / 31744 (35) |
 | Bluetooth and access point | 51251 / 31744 | 19927 / 16384 (0) | 27135 / 25600 (459) |
+| Joined to the network | 89555 / 31744 | 58119 / 31744 (0) | 57115 / 31744 (246) |
 
 Boot that resumed a paused track:
 
@@ -59,7 +63,7 @@ Boot that resumed a paused track:
 | Bluetooth and access point | 18351 / 17408 | does not start | does not start |
 
 Looking for a network (station, none in reach): 91331 / 31744, with Bluetooth
-64887 / 31744. Connected to a network is not measured yet.
+64887 / 31744.
 
 ## Open problems
 
@@ -72,6 +76,14 @@ Looking for a network (station, none in reach): 91331 / 31744, with Bluetooth
    when there is no such block. After Wi-Fi the largest block is 31744. The
    player then takes about 32 KB less internal RAM, which fits this. The file is
    another ticket's, so it is unchanged.
+
+3. **Joining the saved network sometimes fails with reason 201** (network not
+   found) although it is there at -50 dBm: it connected in E-3, E-6 and both RAM
+   runs, and failed three times in the E-1 and E-7 boots. The player then waits
+   30 s. The cause is not proven. The network's beacon interval is 204.8 ms,
+   longer than the default 120 ms an active scan listens on a channel, so one
+   lost probe answer can hide it. Setting `failure_retry_cnt` for the join, so
+   that the driver scans once more before giving up, is the likely fix.
 
 ## Network checks without a password on the computer
 
