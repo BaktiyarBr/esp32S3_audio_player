@@ -62,7 +62,7 @@ static size_t glyph_index(uint32_t codepoint)
 // Reads one character and moves past it. A byte that does not start a complete,
 // shortest-form sequence counts as one invalid character. Never reads past the
 // terminator: it is not a continuation byte.
-static uint32_t next_codepoint(const uint8_t **cursor)
+uint32_t aka_lcd_next_codepoint(const uint8_t **cursor)
 {
     const uint8_t *bytes = *cursor;
     const uint8_t lead = bytes[0];
@@ -124,7 +124,7 @@ void aka_fb_text(aka_lcd_fb_t *fb, int x, int y, aka_lcd_font_t font_id, const c
     const uint8_t *cursor = (const uint8_t *)text;
     // Stops at the right edge: no wrap, and x cannot overflow.
     while (*cursor != '\0' && x < AKA_LCD_WIDTH) {
-        const size_t glyph = glyph_index(next_codepoint(&cursor));
+        const size_t glyph = glyph_index(aka_lcd_next_codepoint(&cursor));
         if (x > -font->cell_width) {
             draw_glyph(fb, x, y, font, glyph);
         }

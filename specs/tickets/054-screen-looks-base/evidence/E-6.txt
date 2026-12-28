@@ -1,0 +1,7 @@
+aka_ui__test_look
+test_look.c:486:test_the_look_setting_of_no_look_is_cassette:PASS
+test_look.c:492:test_a_long_label_scrolls_and_leaves_the_value_alone:PASS
+test_look.c:493:test_an_empty_list_shows_a_notice:PASS
+test_look.c:494:test_missing_and_oversized_input_is_harmless:PASS
+aka_screen_settings__test_menu (look=7 put in the fake NVS store)
+test_menu.c:317:test_a_stored_look_out_of_range_reads_as_cassette:PASS

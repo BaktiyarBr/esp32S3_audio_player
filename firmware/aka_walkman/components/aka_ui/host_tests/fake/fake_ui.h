@@ -34,3 +34,7 @@ int fake_ui_pixels(int x0, int y0, int x1, int y1);
 // Fails unless the display shows tests/golden/<name>. On a mismatch the actual
 // picture is written to <name>.actual in the working directory.
 void fake_ui_assert_golden(const char *name);
+// Fails if more than `allowed` pixels differ from tests/golden/<name>, as for a
+// picture made with the mock-up (tests/golden/look/). On a failure the actual
+// picture is written to the working directory.
+void fake_ui_assert_close(const char *name, int allowed);

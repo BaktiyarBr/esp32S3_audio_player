@@ -16,6 +16,9 @@ void aka_screen_settings_value(const char *target, char *out, size_t size);
 // The value `steps` notches away, within what the menu offers.
 int32_t aka_screen_settings_step(const aka_setting_t *setting, int32_t value, int steps);
 
+// Hands the settings `look` and `motion` to the UI.
+void aka_screen_settings_apply_looks(void);
+
 // Puts the main menu's entry into the language that was read.
 void aka_screen_settings_translate(void);
 

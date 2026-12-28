@@ -203,6 +203,17 @@ void aka_lcd_snapshot(aka_lcd_fb_t *copy)
     aka_lcd_port_unlock();
 }
 
+aka_lcd_fb_t *aka_lcd_frame_lock(void)
+{
+    aka_lcd_port_lock();
+    return &frame;
+}
+
+void aka_lcd_frame_unlock(void)
+{
+    aka_lcd_port_unlock();
+}
+
 void aka_lcd_clear(void)
 {
     aka_lcd_port_lock();

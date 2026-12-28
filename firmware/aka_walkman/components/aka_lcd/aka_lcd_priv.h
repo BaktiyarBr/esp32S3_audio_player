@@ -24,6 +24,16 @@ void aka_fb_invert_rect(aka_lcd_fb_t *fb, int x, int y, int width, int height);
 void aka_fb_bitmap(aka_lcd_fb_t *fb, int x, int y, int width, int height, const uint8_t *bits);
 void aka_fb_text(aka_lcd_fb_t *fb, int x, int y, aka_lcd_font_t font, const char *text);
 
+// Reads one character of UTF-8 and moves past it. A byte that does not start a
+// complete, shortest-form sequence counts as one invalid character. Never reads
+// past the terminator: it is not a continuation byte.
+uint32_t aka_lcd_next_codepoint(const uint8_t **cursor);
+
+// The driver's framebuffer for a drawing of many pixels, with its lock held
+// until the unlock.
+aka_lcd_fb_t *aka_lcd_frame_lock(void);
+void aka_lcd_frame_unlock(void);
+
 // Glyph columns of both fonts, in the order of glyph_index().
 extern const uint8_t aka_lcd_font6x8_columns[AKA_LCD_GLYPH_COUNT][5];
 extern const uint8_t aka_lcd_font4x6_columns[AKA_LCD_GLYPH_COUNT][4];

@@ -134,3 +134,34 @@ void fake_ui_assert_golden(const char *name)
     }
     TEST_ASSERT_EQUAL_STRING_MESSAGE(golden, actual, name);
 }
+
+void fake_ui_assert_close(const char *name, int allowed)
+{
+    char path[512];
+    snprintf(path, sizeof(path), "%s/%s", AKA_GOLDEN_DIR, name);
+    char actual[FAKE_DUMP_BYTES];
+    fake_ui_dump(actual);
+    char golden[FAKE_DUMP_BYTES] = {0};
+    FILE *file = fopen(path, "r");
+    TEST_ASSERT_NOT_NULL_MESSAGE(file, path);
+    const size_t size = fread(golden, 1, FAKE_DUMP_BYTES - 1, file);
+    fclose(file);
+    TEST_ASSERT_EQUAL_MESSAGE(FAKE_DUMP_BYTES - 1, size, name);
+
+    int differ = 0;
+    for (size_t i = 0; i < size; i++) {
+        differ += golden[i] != actual[i];
+    }
+    if (differ > allowed) {
+        const char *file_name = strrchr(name, '/') != NULL ? strrchr(name, '/') + 1 : name;
+        snprintf(path, sizeof(path), "%s.actual", file_name);
+        FILE *out = fopen(path, "w");
+        if (out != NULL) {
+            fputs(actual, out);
+            fclose(out);
+        }
+    }
+    char message[128];
+    snprintf(message, sizeof(message), "%s: %d pixels differ", name, differ);
+    TEST_ASSERT_TRUE_MESSAGE(differ <= allowed, message);
+}

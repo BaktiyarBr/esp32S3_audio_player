@@ -437,6 +437,7 @@ static void apply_light(aka_pm_light_t light, bool relight)
     if (percent != run.light_percent || relight) {
         run.light_percent = percent;
         (void)aka_lcd_set_backlight(percent); // logged by the driver
+        aka_ui_backlight_set(percent > 0);
     }
 }
 

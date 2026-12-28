@@ -2,11 +2,16 @@
 // task or set atomic values. Plain C, tested on the host.
 #include <stdatomic.h>
 
+#include "aka_look.h"
 #include "aka_ui_priv.h"
 
 static atomic_uint status_icons; // bit n: icon n is on
 static atomic_int status_source = AKA_ICON_NOTE;
 static atomic_bool redraw_wanted;
+static atomic_int look = AKA_LOOK_CASSETTE;
+static atomic_int motion = AKA_MOTION_AUTO;
+static atomic_bool backlit = true;
+static atomic_bool buttons_locked;
 
 _Static_assert(AKA_ICON_COUNT <= 32, "one bit per icon");
 
@@ -115,4 +120,56 @@ esp_err_t aka_ui_send_and_wait(const aka_ui_msg_t *msg)
 {
     const esp_err_t err = aka_ui_port_send(msg);
     return err == ESP_OK ? aka_ui_port_sync() : err;
+}
+
+// Stores a new value and draws again if it is one.
+static void change(atomic_int *state, int value)
+{
+    if (atomic_exchange(state, value) != value) {
+        aka_ui_redraw();
+    }
+}
+
+static void change_flag(atomic_bool *state, bool value)
+{
+    if (atomic_exchange(state, value) != value) {
+        aka_ui_redraw();
+    }
+}
+
+aka_look_t aka_look(void)
+{
+    return (aka_look_t)atomic_load(&look);
+}
+
+void aka_look_set(aka_look_t chosen)
+{
+    change(&look, chosen == AKA_LOOK_LOUD ? AKA_LOOK_LOUD : AKA_LOOK_CASSETTE);
+}
+
+void aka_look_motion_set(aka_motion_t chosen)
+{
+    change(&motion,
+           chosen == AKA_MOTION_ON || chosen == AKA_MOTION_OFF ? (int)chosen : AKA_MOTION_AUTO);
+}
+
+bool aka_ui_may_move(void)
+{
+    const int chosen = atomic_load(&motion);
+    return chosen == AKA_MOTION_AUTO ? atomic_load(&backlit) : chosen == AKA_MOTION_ON;
+}
+
+void aka_ui_backlight_set(bool lit)
+{
+    change_flag(&backlit, lit);
+}
+
+bool aka_ui_locked(void)
+{
+    return atomic_load(&buttons_locked);
+}
+
+void aka_ui_lock_set(bool locked)
+{
+    change_flag(&buttons_locked, locked);
 }

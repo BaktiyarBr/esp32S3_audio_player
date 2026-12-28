@@ -1,4 +1,7 @@
 idf_component_register(SRCS
+        aka_look.c
+        aka_look_icons.c
+        aka_look_rows.c
         aka_ui_api.c
         aka_ui_console.c
         aka_ui_core.c

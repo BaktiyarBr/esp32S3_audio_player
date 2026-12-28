@@ -2,12 +2,13 @@
 //
 // A component adds a screen without any edit here:
 //
-//   static void draw(void) { aka_ui_header(0, "ABOUT", NULL); }
+//   static void draw(void) { aka_look_notice(AKA_LOOK_ICON_INFO, "About", ""); }
 //   static const aka_screen_ops_t ops = {.draw = draw};
 //   AKA_SCREEN(about, ops);
 //   AKA_MENU_ITEM("About", about, 90);
 //
-// and lists aka_ui in its PRIV_REQUIRES. Widgets are in aka_ui_widgets.h.
+// and lists aka_ui in its PRIV_REQUIRES. The looks' kit is in aka_look.h, the
+// widgets of the older screens in aka_ui_widgets.h.
 //
 // One task draws and runs every screen callback, so a screen needs no lock for
 // state that only its callbacks touch. Every other function here may be called
@@ -98,16 +99,25 @@ esp_err_t aka_ui_show(const char *name);
 // Goes back one screen; does nothing on the first one.
 esp_err_t aka_ui_pop(void);
 
-// A message over the current screen for AKA_UI_TOAST_MS. The text is UTF-8,
-// copied, wrapped to three lines.
+// A message over the current screen for AKA_UI_TOAST_MS, longer if it has to
+// scroll to its end. The text is UTF-8 and copied.
 esp_err_t aka_ui_toast(const char *text);
 
 // `selected`: true for select (knob push), false for back (MX4).
 typedef void (*aka_popup_done_fn)(bool selected, void *ctx);
 
-// A message that takes every key until select or back, then calls `done` (may
-// be NULL) in the UI task. A popup that replaces another one ends it with false.
+// A question with Yes (select) and No (back) that takes every key until one of
+// the two, then calls `done` (may be NULL) in the UI task. A popup that
+// replaces another one ends it with false. A line break in the text parts the
+// large title from the line below it; without one the text is parted between
+// words as it fits.
 esp_err_t aka_ui_popup(const char *text, aka_popup_done_fn done, void *ctx);
 
 // Something that a screen shows has changed: draw again.
 void aka_ui_redraw(void);
+
+// Whether the buttons are locked, for screens that show it.
+bool aka_ui_locked(void);
+
+// For aka_pm: whether the backlight shines, at full or dimmed. Lit until told.
+void aka_ui_backlight_set(bool lit);
