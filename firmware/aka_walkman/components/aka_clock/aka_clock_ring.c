@@ -88,11 +88,10 @@ static void ring_again(uint64_t now)
     aka_clock_port_show_ring(true);
 }
 
-void aka_clock_ring_fire(const aka_clock_alarm_t *alarm)
+void aka_clock_ring_fire(const aka_clock_alarm_t *alarm, uint64_t now)
 {
     aka_clock_sleep_give_way();
     // A snoozed alarm gives way to this one.
-    const uint64_t now = aka_clock_port_now_ms();
     *ring() = (aka_clock_ring_state_t){.alarm = *alarm, .fired_ms = now};
     ring()->plug = AKA_CLOCK_PLUG_UNKNOWN;
     ring()->phase = AKA_CLOCK_RING_STARTING;

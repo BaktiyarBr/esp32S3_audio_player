@@ -92,7 +92,7 @@ static bool jumped(time_t now, uint64_t now_ms)
 }
 
 // Of the alarms that are due, the first rings; the others count as done.
-static void check_alarms(time_t now)
+static void check_alarms(time_t now, uint64_t now_ms)
 {
     aka_clock_state_t *state = &aka_clock_state;
     const aka_clock_alarm_t *due = NULL;
@@ -119,7 +119,7 @@ static void check_alarms(time_t now)
         ESP_LOGI(TAG, "one is ringing already");
         return;
     }
-    aka_clock_ring_fire(due);
+    aka_clock_ring_fire(due, now_ms);
 }
 
 // ---------------- the clock ----------------
@@ -204,7 +204,7 @@ void aka_clock_core_tick(void)
     }
     state->wall = now;
     state->wall_ms = now_ms;
-    check_alarms(now);
+    check_alarms(now, now_ms);
     hold_awake(); // before a source is started
     aka_clock_ring_tick(now_ms);
     aka_clock_sleep_tick(now_ms);

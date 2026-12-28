@@ -41,6 +41,7 @@ static void test_fade_levels(void)
     TEST_ASSERT_EQUAL(0, fake.pauses);
     fake_run_ms(15 * SEC);
     TEST_ASSERT_EQUAL(0, fake.volume);
+    fake_run_ms(SEC / 2); // the timer began a moment after the tick
     TEST_ASSERT_EQUAL(1, fake.pauses);
     TEST_ASSERT_EQUAL(AKA_CLOCK_SLEEP_OFF, aka_clock_core_status().sleep);
     fake_run_ms(2 * SEC);

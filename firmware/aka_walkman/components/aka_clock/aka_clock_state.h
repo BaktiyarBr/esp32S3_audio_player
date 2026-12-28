@@ -98,7 +98,9 @@ int aka_clock_restore_take(void);
 void aka_clock_sleep_give_way(void);
 
 // aka_clock_ring.c
-void aka_clock_ring_fire(const aka_clock_alarm_t *alarm);
+// `now` is the running tick's: a later look at the clock would be ahead of what
+// the tick measures with.
+void aka_clock_ring_fire(const aka_clock_alarm_t *alarm, uint64_t now);
 void aka_clock_ring_tick(uint64_t now);
 void aka_clock_ring_key(const aka_event_key_t *key);
 // Ends an alarm; `why` is for the log.

@@ -8,7 +8,8 @@
 
 fake_t fake;
 
-uint64_t aka_clock_port_now_ms(void) { return fake.now_ms; }
+// As on the board, time passes between two looks at the clock within one tick.
+uint64_t aka_clock_port_now_ms(void) { return fake.now_ms + fake.reads++; }
 time_t aka_clock_port_time(void) { return fake.boot_wall + (time_t)(fake.now_ms / 1000); }
 
 bool aka_clock_port_alarm(size_t index, aka_clock_alarm_t *out)
@@ -122,6 +123,7 @@ void fake_start(const char *zone, const char *wall)
 static void step(void)
 {
     fake.now_ms += STEP_MS;
+    fake.reads = 0;
     if (fake.player.state == AKA_CLOCK_PLAYING) {
         fake.frames += fake.held ? 0 : 24000;
         fake.player.position_ms += STEP_MS;

@@ -12,6 +12,7 @@
 
 typedef struct {
     uint64_t now_ms;
+    uint32_t reads; // of the clock since the last step
     time_t boot_wall; // the wall clock at now_ms == 0
     aka_clock_alarm_t alarms[AKA_CLOCK_ALARMS];
     bool power_off_setting;
