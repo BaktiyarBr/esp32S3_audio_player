@@ -98,6 +98,7 @@ Not stored in this repository; linked into the image.
 |---|---|---|---|---|
 | Unity (host tests) | ESP-IDF, components/unity | 2.6.0, `bf560290f6020737eafaa8b5cbd2177c3956c03f` | MIT | https://github.com/ThrowTheSwitch/Unity |
 | OpenSSL (host tests) | installed on the computer | the computer's version | Apache-2.0 | https://www.openssl.org |
+| zlib (host tests) | installed on the computer | the computer's version | Zlib | https://zlib.net |
 | esp-web-tools (browser flashing page) | loaded by web-flash/index.html from unpkg.com | 10.5.2 | Apache-2.0 | https://github.com/esphome/esp-web-tools |
 
 ## Used as a reference only; no file of theirs is here

@@ -79,8 +79,8 @@ below.
 ## Host tests
 
 They run on the computer, without a board. They need CMake, a C compiler, the
-OpenSSL headers (`libssl-dev` on Debian and Ubuntu) and the Unity copy inside
-ESP-IDF, so load ESP-IDF first. With `ffmpeg`, `ffprobe`, `flac` and `lame`
+OpenSSL and zlib headers (`libssl-dev` and `zlib1g-dev` on Debian and Ubuntu)
+and the Unity copy inside ESP-IDF, so load ESP-IDF first. With `ffmpeg`, `ffprobe`, `flac` and `lame`
 installed the test-file tools are tested too; without them those tests are
 skipped.
 

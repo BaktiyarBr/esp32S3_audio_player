@@ -32,7 +32,7 @@ jobs:
       - name: Tools for the host tests
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends build-essential libssl-dev ffmpeg flac lame
+          apt-get install -y --no-install-recommends build-essential libssl-dev zlib1g-dev ffmpeg flac lame
 
       - name: Build the player
         run: |

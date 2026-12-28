@@ -70,7 +70,7 @@ These are not settled. Settle them for yourself before you give the firmware to
 others.
 
 1. **Apple's constants have no licence.** airplay-esp32 contains an AirPlay RSA
-   private key (`main/rtsp/rtsp_rsa.c`) and FairPlay handshake tables
+   key (`main/rtsp/rtsp_rsa.c`) and FairPlay handshake tables
    (`main/rtsp/rtsp_fairplay.c`) that come from Apple's implementation. Its
    authors say that neither the GPL nor any other terms license them. Every image
    with AirPlay contains them. `CONFIG_AKA_AIRPLAY=n` leaves them out of the
