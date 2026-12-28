@@ -84,7 +84,7 @@ others.
    and FAAD2 asks for its line above. Neither the screens nor the serial console
    do that yet.
 4. **Versions not recorded.** Which versions of cspot and librespot the Spotify
-   code was written after, and which release the fonts came from, was not noted.
+   code was written after was not noted.
 
 ## Checking
 

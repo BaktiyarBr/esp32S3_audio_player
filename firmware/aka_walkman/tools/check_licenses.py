@@ -83,14 +83,45 @@ def parse_notices(text: str) -> "list[Entry]":
 
 
 def licence_allowed(expression: str) -> bool:
-    """True for an SPDX expression: any side of OR, every side of AND."""
-    def term_allowed(term: str) -> bool:
-        term = term.strip().strip("()").strip()
-        # An exception only adds permissions to the licence it follows.
-        return term.split(" WITH ")[0].strip() in ALLOWED
+    """True for an SPDX expression that the allow-list permits: one side of OR,
+    every side of AND, parentheses first. Text that is no expression is not."""
+    tokens = re.findall(r"[()]|[^\s()]+", expression)
 
-    return any(all(term_allowed(term) for term in choice.split(" AND "))
-               for choice in expression.split(" OR "))
+    def choice(at: int) -> "tuple[bool, int]":
+        allowed, at = every(at)
+        while tokens[at:at + 1] == ["OR"]:
+            other, at = every(at + 1)
+            allowed = allowed or other
+        return allowed, at
+
+    def every(at: int) -> "tuple[bool, int]":
+        allowed, at = term(at)
+        while tokens[at:at + 1] == ["AND"]:
+            other, at = term(at + 1)
+            allowed = allowed and other
+        return allowed, at
+
+    def term(at: int) -> "tuple[bool, int]":
+        if at >= len(tokens):
+            raise ValueError("a licence is missing")
+        if tokens[at] == "(":
+            allowed, at = choice(at + 1)
+            if tokens[at:at + 1] != [")"]:
+                raise ValueError("a parenthesis is not closed")
+            return allowed, at + 1
+        allowed, at = tokens[at] in ALLOWED, at + 1
+        if tokens[at:at + 1] != ["WITH"]:
+            return allowed, at
+        if at + 1 >= len(tokens):
+            raise ValueError("an exception is missing")
+        # An exception only adds permissions to the licence it follows.
+        return allowed, at + 2
+
+    try:
+        allowed, end = choice(0)
+    except ValueError:
+        return False
+    return allowed and end == len(tokens)
 
 
 def component_dirs(project: Path) -> "list[str]":

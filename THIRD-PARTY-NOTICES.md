@@ -55,7 +55,7 @@ Code from FAAD2 is copyright (c) Nero AG, www.nero.com
 | Name | Where | Version or commit | Licence | Link |
 |---|---|---|---|---|
 | FatFs by ChaN, with ESP-IDF's layer around it; one line changed ([`docs/fatfs-patch.md`](docs/fatfs-patch.md)) | `components/fatfs` | FatFs R0.16, from ESP-IDF v6.1 | LicenseRef-FatFs AND Apache-2.0 | http://elm-chan.org/fsw/ff/ |
-| X11 "misc-fixed" 5x8 and 4x6 fonts | glyph data in components/aka_lcd/aka_lcd_font_data.c | font-misc-misc (version not recorded) | LicenseRef-Public-Domain | https://gitlab.freedesktop.org/xorg/font/misc-misc |
+| X11 "misc-fixed" 5x8 and 4x6 fonts | glyph data in components/aka_lcd/aka_lcd_font_data.c | font-misc-misc, as in Arch Linux's xorg-fonts-misc 1.0.4-2 (the file is regenerated from it byte for byte) | LicenseRef-Public-Domain | https://gitlab.freedesktop.org/xorg/font/misc-misc |
 
 ## Managed components
 

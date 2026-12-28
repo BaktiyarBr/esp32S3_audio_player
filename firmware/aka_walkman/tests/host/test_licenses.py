@@ -103,6 +103,19 @@ class CheckLicenses(unittest.TestCase):
         self.assertFalse(allowed("MIT AND GPL-2.0-only"))
         self.assertFalse(allowed(""))
 
+    def test_licence_expressions_with_parentheses(self) -> None:
+        allowed = check_licenses.licence_allowed
+        self.assertFalse(allowed("GPL-2.0-only AND (MIT OR Apache-2.0)"))
+        self.assertFalse(allowed("(MIT OR Apache-2.0) AND GPL-2.0-only"))
+        self.assertFalse(allowed("MIT AND (GPL-2.0-only OR Proprietary)"))
+        self.assertTrue(allowed("Apache-2.0 AND (MIT OR GPL-2.0-only)"))
+        self.assertTrue(allowed("(MIT AND ISC) OR GPL-2.0-only"))
+
+    def test_text_that_is_no_licence_expression_fails(self) -> None:
+        for text in ("(MIT", "MIT)", "MIT OR", "AND MIT", "MIT Proprietary", "MIT WITH", "()"):
+            with self.subTest(text=text):
+                self.assertFalse(check_licenses.licence_allowed(text))
+
     def test_managed_component_without_entry_is_named(self) -> None:
         self.notices(GOOD_ROWS.replace("`registry:espressif/mdns`", "elsewhere"))
         self.assert_fails("espressif/mdns", "no entry")
