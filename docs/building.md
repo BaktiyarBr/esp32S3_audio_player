@@ -50,10 +50,6 @@ idf.py set-target esp32s3     # once
 idf.py build
 ```
 
-**Known fault:** at present the recovery app does not compile. It stops at
-`the console stack in PSRAM needs CONFIG_SPIRAM_XIP_FROM_PSRAM`, because its
-`sdkconfig.defaults` lacks that option. The workflow therefore does not build it.
-
 ## Flash
 
 Connect USB to port J5 (the CP2102N serial bridge).

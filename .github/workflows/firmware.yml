@@ -41,8 +41,12 @@ jobs:
           idf.py set-target esp32s3
           idf.py build
 
-      # firmware/recovery is not built: it does not compile at present
-      # (docs/building.md). Add its step here when it does.
+      - name: Build the recovery app
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd firmware/recovery
+          idf.py set-target esp32s3
+          idf.py build
 
       - name: Host tests
         run: |
