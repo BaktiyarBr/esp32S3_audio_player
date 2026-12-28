@@ -1,0 +1,52 @@
+# Builds the firmware and runs the host tests. The same commands work on a
+# computer with ESP-IDF v6.1 (docs/building.md).
+#
+# No secret and no private key is needed: without keys/update_pub.pem the build
+# makes a test key pair that lives only as long as the job (docs/ota.md). The
+# images built here are not kept.
+name: firmware
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and host tests
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out, with the AirPlay submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Tools for the host tests
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential libssl-dev ffmpeg flac lame
+
+      - name: Build the player
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd firmware/aka_walkman
+          idf.py set-target esp32s3
+          idf.py build
+
+      # firmware/recovery is not built: it does not compile at present
+      # (docs/building.md). Add its step here when it does.
+
+      - name: Host tests
+        run: |
+          . "$IDF_PATH/export.sh"
+          cmake -S firmware/aka_walkman/tests/host -B /tmp/host-build
+          cmake --build /tmp/host-build -j 4
+          ctest --test-dir /tmp/host-build -j 4 --output-on-failure

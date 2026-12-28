@@ -1,0 +1,26 @@
+# The project's style, chosen to stay close to the code as it was written.
+# clang-format 23; check with tools/format_check.sh, see docs/building.md.
+# A formatting run may only move white space: the first three "Never/false"
+# settings below keep it away from include order, comment text and strings.
+---
+BasedOnStyle: LLVM
+
+SortIncludes: Never
+ReflowComments: Never
+BreakStringLiterals: false
+
+IndentWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 100
+BreakBeforeBraces: Linux
+IndentCaseLabels: false
+PointerAlignment: Right
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortCaseLabelsOnASingleLine: true
+BreakBeforeBinaryOperators: NonAssignment
+PenaltyBreakAssignment: 30
+AlignTrailingComments:
+  Kind: Leave
+AlignEscapedNewlines: Left
+InsertNewlineAtEOF: true
+LineEnding: LF

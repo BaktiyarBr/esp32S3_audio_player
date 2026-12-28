@@ -1,0 +1,22 @@
+# Static analysis: likely bugs and needless cost. It runs on the host build,
+# which covers the portable code (docs/building.md).
+---
+# Left out:
+#   bugprone-easily-swappable-parameters  flags most C functions with two ints
+#   bugprone-reserved-identifier          wrapped symbols (__wrap_..., __real_...)
+#   bugprone-signed-bitwise               flags byte packing, p[0] << 8 | p[1]
+#   bugprone-suspicious-include           host tests include the .c they test
+#   performance-no-int-to-ptr             registers and callback arguments
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-reserved-identifier,
+  -bugprone-signed-bitwise,
+  -bugprone-suspicious-include,
+  -performance-no-int-to-ptr
+# Our headers only; .clang-format-ignore lists whose the other folders are.
+HeaderFilterRegex: '/(main|components/aka_|components/screens/aka_)'
+ExcludeHeaderFilterRegex: '/(faad2|alac|demac|vendor|minimp3|libogg|opus|tremor|libwavpack|rockbox)/'
+FormatStyle: file

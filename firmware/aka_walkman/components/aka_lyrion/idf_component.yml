@@ -1,2 +1,2 @@
 dependencies:
-  espressif/mdns: "^1.8.0"
+  espressif/mdns: "==1.16.1"

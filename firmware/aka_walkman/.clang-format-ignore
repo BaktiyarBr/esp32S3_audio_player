@@ -1,0 +1,17 @@
+# Not formatted: other people's code (THIRD-PARTY-NOTICES.md) and generated
+# files. Read by clang-format itself and by tools/format_check.sh, which takes
+# only whole folders (dir/**) and single files.
+components/aka_codec_aac/alac/**
+components/aka_codec_aac/faad2/**
+components/aka_codec_ape/demac/**
+components/aka_codec_flac/vendor/**
+components/aka_codec_mp3/minimp3/**
+components/aka_codec_vorbis/libogg/**
+components/aka_codec_vorbis/opus/**
+components/aka_codec_vorbis/tremor/**
+components/aka_codec_wavpack/libwavpack/**
+components/aka_codec_wma/rockbox/**
+
+# Written by make_vectors.py.
+components/aka_codec_aac/host_tests/support/vectors.h
+components/aka_codec_vorbis/host_tests/support/vectors.h
