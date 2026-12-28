@@ -24,6 +24,7 @@ static struct {
     uint64_t from;
     int64_t total;
     bool stalls;
+    bool endless_header; // the player reads until the source gives up
     uint32_t read_ms; // that each read takes
     uint32_t alive_at;
     uint32_t longest_quiet;
@@ -109,7 +110,7 @@ int aka_dlna_get_read(aka_dlna_get_t *get, void *buffer, size_t len, uint32_t wa
     }
     fake.now += fake.read_ms;
     size_t n = len < 1000 ? len : 1000;
-    n = get->at + n > FILE_BYTES ? (size_t)(FILE_BYTES - get->at) : n;
+    n = get->at + n > (uint64_t)fake.total ? (size_t)((uint64_t)fake.total - get->at) : n;
     for (size_t i = 0; i < n; i++) {
         ((uint8_t *)buffer)[i] = (uint8_t)(get->at + i);
     }
@@ -235,6 +236,14 @@ esp_err_t aka_player_play_src(aka_src_t *src, const char *hint, const aka_sessio
     if (fake.play_err != ESP_OK) {
         src->close(src);
         return fake.play_err;
+    }
+    if (fake.endless_header) {
+        static uint8_t skipped[4096];
+        int got = 0;
+        while ((got = src->read(src, skipped, sizeof(skipped))) > 0) {
+        }
+        src->close(src);
+        return got < 0 ? ESP_FAIL : ESP_OK;
     }
     fake.src = src;
     snprintf(fake.played_hint, sizeof(fake.played_hint), "%s", hint);
@@ -551,6 +560,18 @@ static void test_a_trickling_server_cannot_hold_the_player(void)
 }
 
 // A slow server that is fast enough to be kept, and much to read in one go.
+// A header that never ends, fast enough to keep its credit.
+static void test_an_endless_header_is_given_up(void)
+{
+    fake.endless_header = true;
+    fake.total = INT64_MAX / 2;
+    fake.read_ms = 25;
+    const uint32_t since = fake.now;
+    open("http://192.168.1.9/a.wav", "");
+    TEST_ASSERT_EQUAL(AKA_DLNA_ERR_FAILED, fake.opened_code);
+    TEST_ASSERT_UINT32_WITHIN(500, AKA_DLNA_CALL_MS, fake.now - since);
+}
+
 static void test_a_long_read_shows_signs_of_life(void)
 {
     open("http://192.168.1.9/a.wav", "");
@@ -707,6 +728,7 @@ int main(void)
     RUN_TEST(test_a_server_that_stalls_is_not_waited_for_twice);
     RUN_TEST(test_a_stop_during_the_opening_keeps_the_player_quiet);
     RUN_TEST(test_a_trickling_server_cannot_hold_the_player);
+    RUN_TEST(test_an_endless_header_is_given_up);
     RUN_TEST(test_a_long_read_shows_signs_of_life);
     RUN_TEST(test_a_fast_enough_server_is_never_given_up);
     RUN_TEST(test_a_seek_leaves_music_that_was_started_meanwhile);

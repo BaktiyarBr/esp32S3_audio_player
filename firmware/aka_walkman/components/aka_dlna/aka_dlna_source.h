@@ -56,6 +56,13 @@ typedef void (*aka_dlna_source_closed_fn)(void *ctx);
 #define AKA_DLNA_WAIT_CREDIT_MS 4000u
 #define AKA_DLNA_BYTES_PER_WAIT_MS 32u
 
+// One call to the player that opens or seeks can read without end: a server can
+// send a header that goes on for ever, and data is a sign of life. Between these
+// two, the ranged source gives up after `ms`, or when give_up says so. Set by the
+// task that makes the call, read by the player's task while that one waits.
+void aka_dlna_source_limit(uint32_t ms, bool (*give_up)(void *ctx), void *ctx);
+void aka_dlna_source_unlimit(void);
+
 // The file behind `url`. It is seekable if the server gives parts and says how
 // long it is. ESP_ERR_NO_MEM, ESP_FAIL (`answer` says more).
 esp_err_t aka_dlna_range_open(const char *url, aka_dlna_source_closed_fn closed, void *ctx,

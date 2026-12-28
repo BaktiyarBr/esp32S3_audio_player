@@ -49,6 +49,32 @@ static bool reach(range_t *range, uint32_t wait_ms)
     return range->get != NULL;
 }
 
+static struct {
+    bool (*give_up)(void *ctx); // NULL: no limit
+    void *ctx;
+    uint32_t since;
+    uint32_t ms;
+} limit;
+
+void aka_dlna_source_limit(uint32_t ms, bool (*give_up)(void *ctx), void *ctx)
+{
+    limit.since = aka_dlna_get_now_ms();
+    limit.ms = ms;
+    limit.ctx = ctx;
+    limit.give_up = give_up;
+}
+
+void aka_dlna_source_unlimit(void)
+{
+    limit.give_up = NULL;
+}
+
+static bool over_limit(void)
+{
+    return limit.give_up != NULL
+           && (aka_dlna_get_now_ms() - limit.since >= limit.ms || limit.give_up(limit.ctx));
+}
+
 // Connects if need be and reads once, within the credit. The bytes, or what
 // aka_dlna_get_read() says; *connected false if there is no connection.
 static int fetch(range_t *range, void *buffer, size_t len, bool *connected)
@@ -75,6 +101,9 @@ static int range_read(aka_src_t *src, void *buffer, size_t len)
     range_t *range = (range_t *)src;
     if (range->total >= 0 && range->offset >= (uint64_t)range->total) {
         return 0;
+    }
+    if (over_limit()) {
+        return -1;
     }
     // Twice: a connection that the server has let go of is made again. Not after
     // a stall: the player cannot wait that long.

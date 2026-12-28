@@ -14,6 +14,8 @@
 #define AKA_DLNA_SOURCE "DLNA" // the session's source name
 #define AKA_DLNA_HINT_MAX 64
 #define AKA_DLNA_OPEN_MS 10000 // to be ready to play, at the most
+// What one call of the player that opens or seeks may take, at the most.
+#define AKA_DLNA_CALL_MS 30000
 // Read into memory to be seeked in, when the server gives no parts of a file.
 #define AKA_DLNA_COPY_MAX (8u * 1024 * 1024)
 

@@ -252,17 +252,28 @@ static void describe(aka_dlna_play_t *play)
     snprintf(info->album, sizeof(info->album), "%s", job->album);
 }
 
+static bool given_up(void *ctx)
+{
+    aka_dlna_play_t *play = ctx;
+    return play->ports.overtaken(play->ports.ctx, play->job.play_id);
+}
+
 // Hands `src` to the player, which takes it over. 0, or the UPnP error.
 static int hand_over(aka_dlna_play_t *play, aka_src_t *src)
 {
     describe(play);
+    aka_dlna_source_limit(AKA_DLNA_CALL_MS, given_up, play);
     const esp_err_t err = aka_player_play_src(src, play->hint, &play->info);
+    aka_dlna_source_unlimit();
     if (err == ESP_OK) {
         play->loaded = true;
         (void)aka_session_activate(NULL); // the player's session is ours now
         return 0;
     }
     play->loaded = false;
+    if (given_up(play)) {
+        return AKA_DLNA_ERR_FAILED; // stopped or replaced: nothing to tell
+    }
     if (err == ESP_ERR_NOT_SUPPORTED) {
         return unsupported(play);
     }
@@ -327,12 +338,6 @@ static bool paused_now(aka_dlna_play_t *play)
            && now->state == AKA_SESSION_PAUSED;
 }
 
-static bool copy_given_up(void *ctx)
-{
-    aka_dlna_play_t *play = ctx;
-    return play->ports.overtaken(play->ports.ctx, play->job.play_id);
-}
-
 // A source of the address that can be seeked in: by parts if the server gives
 // them, else the whole file in memory. The hint stays as it was. 0, or the
 // UPnP error.
@@ -345,7 +350,7 @@ static int open_seekable(aka_dlna_play_t *play, aka_src_t **src, unsigned *seria
     if (err == ESP_OK && !(*src)->seekable) {
         (*src)->close(*src);
         *serial = ++play->issued; // the one just closed is not to count
-        err = aka_dlna_copy_open(play->job.uri, AKA_DLNA_COPY_MAX, copy_given_up, play,
+        err = aka_dlna_copy_open(play->job.uri, AKA_DLNA_COPY_MAX, given_up, play,
                                  ranged_closed,
                                  (void *)(uintptr_t)*serial, src);
     }
@@ -388,7 +393,7 @@ static int change_to_seekable(aka_dlna_play_t *play)
     if (code != 0) {
         return code;
     }
-    if (copy_given_up(play) || !player_ours(play)) {
+    if (given_up(play) || !player_ours(play)) {
         src->close(src);
         return AKA_DLNA_ERR_TRANSITION;
     }
@@ -415,7 +420,9 @@ static void seek(aka_dlna_play_t *play, const aka_dlna_job_t *job)
     if (play->loaded && job->play_id == play->job.play_id && player_ours(play)) {
         code = play->seekable ? 0 : change_to_seekable(play);
         if (code == 0) {
+            aka_dlna_source_limit(AKA_DLNA_CALL_MS, given_up, play);
             code = seek_code(aka_player_seek(job->seek_ms));
+            aka_dlna_source_unlimit();
         }
     }
     play->ports.sought(play->ports.ctx, job->play_id, code);
