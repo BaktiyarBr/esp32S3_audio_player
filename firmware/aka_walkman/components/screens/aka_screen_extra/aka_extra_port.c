@@ -107,26 +107,16 @@ unsigned aka_extra_port_sources(void)
 #if CONFIG_AKA_USB_AVAILABLE
     built |= 1u << AKA_EXTRA_SOURCE_USB;
 #endif
-    if (aka_extra_port_network_mode() != NULL) {
-        built |= 1u << AKA_EXTRA_SOURCE_NETWORK;
-    }
-    return built;
-}
-
-// With more than one client built in, the first of these.
-const char *aka_extra_port_network_mode(void)
-{
 #if CONFIG_AKA_NET_LYRION
-    return "netclient:lyrion";
-#elif CONFIG_AKA_NET_SNAPCAST
-    return "netclient:snapcast";
-#elif CONFIG_AKA_SPOTIFY
-    return "netclient:spotify";
-#elif CONFIG_AKA_NET_MPD
-    return "netclient:mpd";
-#else
-    return NULL;
+    built |= 1u << AKA_EXTRA_SOURCE_LYRION;
 #endif
+#if CONFIG_AKA_NET_SNAPCAST
+    built |= 1u << AKA_EXTRA_SOURCE_SNAPCAST;
+#endif
+#if CONFIG_AKA_SPOTIFY
+    built |= 1u << AKA_EXTRA_SOURCE_SPOTIFY;
+#endif
+    return built;
 }
 
 void aka_extra_port_post_source(const char *mode)

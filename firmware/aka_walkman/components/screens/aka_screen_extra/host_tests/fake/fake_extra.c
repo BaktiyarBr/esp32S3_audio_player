@@ -12,7 +12,6 @@ void fake_extra_reset(void)
         .sd_mounted = true,
         .battery_percent = 42,
         .sources = 1u << AKA_EXTRA_SOURCE_LOCAL,
-        .network_mode = "netclient:lyrion",
     };
 }
 
@@ -58,11 +57,6 @@ int aka_extra_port_battery_percent(void)
 unsigned aka_extra_port_sources(void)
 {
     return fake_extra.sources;
-}
-
-const char *aka_extra_port_network_mode(void)
-{
-    return fake_extra.network_mode;
 }
 
 void aka_extra_port_post_source(const char *mode)

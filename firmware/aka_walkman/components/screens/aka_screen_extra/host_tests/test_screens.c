@@ -643,17 +643,58 @@ static void source_that_is_not_built_is_grey_and_cannot_be_selected(void)
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -5);
 }
 
-static void network_row_selects_the_client_that_is_built_in(void)
+// Turns to a row of the source picker, counted from the top, and pushes it.
+static void select_source_row(int row)
 {
-    fake_extra.sources = 1u << AKA_EXTRA_SOURCE_NETWORK;
     show("sources");
-
-    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 3);
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -10);
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, row);
     push_knob();
+}
 
+// Under Local SD, AirPlay and USB; the knob stops at the last row.
+static void every_network_client_has_a_row_of_its_own(void)
+{
+    fake_extra.sources = ~0u;
+
+    select_source_row(3);
     TEST_ASSERT_EQUAL_STRING("netclient:lyrion", fake_extra.posted);
+    select_source_row(4);
+    TEST_ASSERT_EQUAL_STRING("netclient:snapcast", fake_extra.posted);
+    select_source_row(5);
+    TEST_ASSERT_EQUAL_STRING("netclient:spotify", fake_extra.posted);
+    select_source_row(10);
+    TEST_ASSERT_EQUAL_STRING("netclient:spotify", fake_extra.posted);
+}
+
+static void client_that_is_not_built_is_grey_and_cannot_be_selected(void)
+{
+    fake_extra.sources = 1u << AKA_EXTRA_SOURCE_LOCAL | 1u << AKA_EXTRA_SOURCE_SNAPCAST;
+
+    select_source_row(AKA_EXTRA_SOURCE_LYRION);
+    TEST_ASSERT_EQUAL(0, fake_extra.posts);
+    TEST_ASSERT_TRUE(logged("toast Not built in"));
+
+    fake_ui_advance(AKA_UI_TOAST_MS + 100);
+    select_source_row(AKA_EXTRA_SOURCE_SNAPCAST);
+    TEST_ASSERT_EQUAL_STRING("netclient:snapcast", fake_extra.posted);
+}
+
+// Four rows under the header; the thumb of the scrollbar is 21 of their 32 px.
+static void source_list_scrolls_and_shows_where_it_is(void)
+{
+    fake_extra.sources = ~0u;
     show("sources");
-    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -3);
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -10);
+    TEST_ASSERT_EQUAL_INT(21, fake_ui_pixels(83, 16, 84, 48));
+    TEST_ASSERT_EQUAL_INT(21, fake_ui_pixels(83, 16, 84, 37));
+    TEST_ASSERT_EQUAL_INT(0, fake_ui_pixels(82, 16, 83, 48));
+    TEST_ASSERT_GREATER_THAN_INT(400, fake_ui_pixels(0, 16, 82, 24)); // selected
+
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 10);
+    TEST_ASSERT_EQUAL_INT(21, fake_ui_pixels(83, 27, 84, 48));
+    TEST_ASSERT_EQUAL_INT(21, fake_ui_pixels(83, 16, 84, 48));
+    TEST_ASSERT_GREATER_THAN_INT(400, fake_ui_pixels(0, 40, 82, 48));
 }
 
 static void meters_listen_only_while_they_are_seen(void)
@@ -739,7 +780,6 @@ int main(void)
     RUN_TEST(charger_turns_the_critical_warning_into_the_charging_screen);
     RUN_TEST(queued_redraws_close_one_screen_only);
     RUN_TEST(splash_drawn_twice_before_it_goes_uncovers_only_once);
-    RUN_TEST(network_row_selects_the_client_that_is_built_in);
     RUN_TEST(known_and_unknown_codes_differ_on_screen);
     RUN_TEST(missing_card_opens_e01_and_its_return_closes_it);
     RUN_TEST(card_error_counts_only_without_a_mounted_card);
@@ -757,6 +797,9 @@ int main(void)
     RUN_TEST(src_key_opens_the_source_picker);
     RUN_TEST(built_source_is_selected_and_posted);
     RUN_TEST(source_that_is_not_built_is_grey_and_cannot_be_selected);
+    RUN_TEST(every_network_client_has_a_row_of_its_own);
+    RUN_TEST(client_that_is_not_built_is_grey_and_cannot_be_selected);
+    RUN_TEST(source_list_scrolls_and_shows_where_it_is);
     RUN_TEST(meters_listen_only_while_they_are_seen);
     RUN_TEST(spectrum_draws_a_bar_and_its_peak_per_band);
     RUN_TEST(vu_draws_one_bar_per_channel);

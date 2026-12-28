@@ -10,7 +10,6 @@ typedef struct {
     bool sd_mounted;
     int battery_percent;
     unsigned sources;
-    const char *network_mode;
     char posted[32]; // the last source selected
     int posts;
     int listening; // taps added and not removed
