@@ -1,0 +1,17 @@
+74a042f
+round 3
+clang-format version 23.1.5
+$ bash firmware/aka_walkman/tools/format_check.sh; echo rc=$?
+format_check: 1116 files formatted
+rc=0
+
+$ printf 'int   tester_bad( void ){return    1;}\n' > firmware/aka_walkman/main/tester_bad.c   (temporary)
+$ bash firmware/aka_walkman/tools/format_check.sh; echo rc=$?
+format_check: not formatted:
+  main/tester_bad.c
+format_check: 1 of 1117 files; --fix formats them
+rc=1
+
+$ rm firmware/aka_walkman/main/tester_bad.c
+$ git status --porcelain
+?? specs/tickets/052-dev-tooling-and-licensing/evidence/

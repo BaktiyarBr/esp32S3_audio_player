@@ -1,0 +1,17 @@
+74a042f
+round 3
+$ git ls-files firmware/aka_walkman/dependencies.lock
+firmware/aka_walkman/dependencies.lock
+rc=0
+$ grep -c -E 'export.sh|idf.py build|ctest' docs/building.md
+8
+rc=0
+--- matching lines
+29:. ~/lib/esp-idf/export.sh
+32:idf.py build
+35:`export.sh` is needed once in every new shell. The first build downloads the
+50:idf.py build
+84:. ~/lib/esp-idf/export.sh
+87:ctest --test-dir /tmp/host-build -j 4 --output-on-failure
+123:. ~/lib/esp-idf/export.sh
+146:. ~/lib/esp-idf/export.sh

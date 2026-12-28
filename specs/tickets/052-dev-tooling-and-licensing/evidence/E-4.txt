@@ -1,0 +1,18 @@
+74a042f
+round 3
+$ python3 firmware/aka_walkman/tools/check_licenses.py; echo rc=$?
+check_licenses: warning: no licence covers Apple's AirPlay RSA key (third_party/airplay-esp32/main/rtsp/rtsp_rsa.c); see docs/licensing.md
+check_licenses: warning: no licence covers Apple's FairPlay response tables (third_party/airplay-esp32/main/rtsp/rtsp_fairplay.c); see docs/licensing.md
+check_licenses: ok, THIRD-PARTY-NOTICES.md covers every component
+rc=0
+
+$ mkdir firmware/aka_walkman/components/aka_tmp   (temporary)
+$ python3 firmware/aka_walkman/tools/check_licenses.py; echo rc=$?
+check_licenses: warning: no licence covers Apple's AirPlay RSA key (third_party/airplay-esp32/main/rtsp/rtsp_rsa.c); see docs/licensing.md
+check_licenses: warning: no licence covers Apple's FairPlay response tables (third_party/airplay-esp32/main/rtsp/rtsp_fairplay.c); see docs/licensing.md
+check_licenses: components/aka_tmp: no entry in THIRD-PARTY-NOTICES.md
+rc=1
+
+$ rmdir firmware/aka_walkman/components/aka_tmp
+$ git status --porcelain
+?? specs/tickets/052-dev-tooling-and-licensing/evidence/

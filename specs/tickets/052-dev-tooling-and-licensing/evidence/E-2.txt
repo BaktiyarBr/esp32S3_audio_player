@@ -1,0 +1,13 @@
+74a042f
+round 3
+$ python3 -c "import yaml;d=yaml.safe_load(open('.github/workflows/firmware.yml'));print(list(d['jobs']))"
+['build']
+rc=0
+$ grep -c -E 'espressif/idf:v6.1|ctest|idf.py build' .github/workflows/firmware.yml
+4
+rc=0
+--- matching lines
+20:    container: espressif/idf:v6.1
+42:          idf.py build
+49:          idf.py build
+56:          ctest --test-dir /tmp/host-build -j 4 --output-on-failure

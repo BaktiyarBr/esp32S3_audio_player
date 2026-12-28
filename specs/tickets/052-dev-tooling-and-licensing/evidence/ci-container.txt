@@ -1,0 +1,23 @@
+The run: steps of .github/workflows/firmware.yml in the espressif/idf:v6.1 container
+(podman, fresh clone with the submodule), at commit 5a82340. actions/checkout itself
+was not run; the clone stood in for it.
+
+=== step 1: Tools for the host tests
+=== step 2: Build the player
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+Project build complete. To flash, run:
+=== step 3: Build the recovery app
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+recovery.bin binary size 0x606a0 bytes. Smallest app partition is 0x100000 bytes. 0x9f960 bytes (62%) free.
+Project build complete. To flash, run:
+=== step 4: Host tests
+100% tests passed, 0 tests failed out of 201
+=== ALL STEPS PASSED
+
+Later commits changed only the licence check, its tests, the notices and docs.
+Its tests in the same container at 74a042f:
+Python 3.12.3
+----------------------------------------------------------------------
+Ran 16 tests in 1.032s
+
+OK
