@@ -29,9 +29,10 @@
 #define PLENTY_BYTES (LEFT_FREE_BYTES + AKA_WEB_CHUNK_BIG_BYTES)
 
 // While a file moves: Wi-Fi stays on and awake, and the CPU clock at the most
-// that aka_pm allows just now (80 MHz when nothing plays, 160 MHz else).
+// that aka_pm allows just now, which is at least 160 MHz for a transfer.
 static void busy(bool on)
 {
+    aka_web_server_set_transferring(on); // tells aka_pm
     static esp_pm_lock_handle_t speed;
     if (speed == NULL
         && esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX, 0, "web", &speed) != ESP_OK) {

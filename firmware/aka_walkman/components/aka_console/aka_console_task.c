@@ -18,12 +18,16 @@
 
 static const char *TAG = "console";
 
-// Commands write flash (`settings set`), and the task's stack is in PSRAM. That
-// is safe only while a flash write leaves the cache on, which it does when code
-// runs from PSRAM and nothing holds a flash mapping without
-// SPI_FLASH_MMAP_FLAG_BLOCKS_WRITE.
-#if !CONFIG_SPIRAM_XIP_FROM_PSRAM
-#error "the console stack in PSRAM needs CONFIG_SPIRAM_XIP_FROM_PSRAM"
+// Commands write flash (`settings set`). A stack in PSRAM, which saves internal
+// RAM, is safe for that only while a flash write leaves the cache on: code runs
+// from PSRAM and nothing holds a flash mapping without
+// SPI_FLASH_MMAP_FLAG_BLOCKS_WRITE. The recovery app has internal RAM to spare
+// and must work without PSRAM, so it stays without execute-in-place and keeps
+// the stack in internal RAM.
+#if CONFIG_SPIRAM_XIP_FROM_PSRAM
+#define CONSOLE_STACK_CAPS (MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+#else
+#define CONSOLE_STACK_CAPS (MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)
 #endif
 
 // Keeps receiving while a command writes flash (sdkconfig.defaults).
@@ -129,11 +133,10 @@ static esp_err_t console_init(void)
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "restart handler rc=%s", esp_err_to_name(err));
     }
-    // No command may call esp_light_sleep_start() on this stack.
+    // No command may call esp_light_sleep_start() on a stack in PSRAM.
     BaseType_t created = xTaskCreatePinnedToCoreWithCaps(
         console_task, "console", AKA_CONSOLE_TASK_STACK_BYTES, NULL,
-        AKA_CONSOLE_TASK_PRIORITY, NULL, AKA_CONSOLE_TASK_CORE,
-        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+        AKA_CONSOLE_TASK_PRIORITY, NULL, AKA_CONSOLE_TASK_CORE, CONSOLE_STACK_CAPS);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }
 
