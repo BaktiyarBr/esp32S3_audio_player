@@ -82,6 +82,7 @@ bool aka_pm_waiting_for_user(void);
 typedef struct {
     bool streaming; // the audio output runs
     bool busy;      // a scan or a benchmark: not idle
+    bool transfer;  // the web server moves a file
     int rate;
     int bits;
     bool bitperfect; // DoP

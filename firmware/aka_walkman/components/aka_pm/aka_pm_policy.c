@@ -96,7 +96,8 @@ int aka_pm_max_mhz(aka_pm_load_t load)
         return AKA_PM_MHZ_MAX;
     }
     if (!load.streaming) {
-        return AKA_PM_MHZ_IDLE;
+        // A file over the network is not idle: 80 MHz is too slow for it.
+        return load.transfer ? AKA_PM_MHZ_PLAY : AKA_PM_MHZ_IDLE;
     }
     const bool heavy = load.underran || load.bitperfect || load.eq_active ||
                        load.rate > RATE_MAX_PLAY || load.bits > BITS_MAX_PLAY;

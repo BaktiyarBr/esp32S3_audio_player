@@ -5,6 +5,10 @@
 
 // The server is being stopped: a transfer gives up now. From any task.
 bool aka_web_server_stopping(void);
+// A file starts or stops moving to or from the card. Server task only.
+void aka_web_server_set_transferring(bool on);
+// Whether one moves now. From any task.
+bool aka_web_transferring(void);
 // An upload, once admitted, may take as long as it needs. Server task only.
 void aka_web_server_long_body(void);
 
