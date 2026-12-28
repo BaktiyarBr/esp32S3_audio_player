@@ -37,12 +37,15 @@ typedef enum {
     AKA_EXTRA_SCREEN_COUNT,
 } aka_extra_screen_t;
 
-// What the source picker offers, in the order of its rows.
+// What the source picker offers, in the order of its rows. aka_mode cannot be
+// asked which modes there are, so a new network client gets a row here.
 typedef enum {
     AKA_EXTRA_SOURCE_LOCAL,
     AKA_EXTRA_SOURCE_AIRPLAY,
     AKA_EXTRA_SOURCE_USB,
-    AKA_EXTRA_SOURCE_NETWORK,
+    AKA_EXTRA_SOURCE_LYRION,
+    AKA_EXTRA_SOURCE_SNAPCAST,
+    AKA_EXTRA_SOURCE_SPOTIFY,
     AKA_EXTRA_SOURCE_COUNT,
 } aka_extra_source_t;
 
@@ -113,8 +116,6 @@ bool aka_extra_port_idle(void); // nothing is loaded in the active session
 bool aka_extra_port_sd_mounted(void);
 int aka_extra_port_battery_percent(void); // or AKA_SOC_UNKNOWN
 unsigned aka_extra_port_sources(void);    // bit n: source n is built in
-// The mode name of the network client that is built in, "netclient:<name>".
-const char *aka_extra_port_network_mode(void);
 void aka_extra_port_post_source(const char *mode);
 void aka_extra_port_meter(bool on); // listen to the audio, or stop
 aka_extra_levels_t aka_extra_port_levels(void);
