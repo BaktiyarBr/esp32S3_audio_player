@@ -1,0 +1,3 @@
+tester run, head 92f59f8
+$ grep -c -i -E 'premium|unofficial' docs/spotify.md
+6

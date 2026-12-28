@@ -1,0 +1,5 @@
+tester run, head 92f59f8
+R-1 second run of the eval.md host test command: exit 0
+100% tests passed out of 175
+Total Test time (real) =  84.15 sec
+no timeouts, no reruns needed

@@ -1,0 +1,6 @@
+W (2043) SD_HOST: input line delay not supported, fallback to 0 delay
+W (2044) SD_HOST: input line delay not supported, fallback to 0 delay
+W (211363) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+W (217410) spotify: turn Bluetooth off: there is no memory for both
+E (217410) mode: start name=netclient:spotify rc=ESP_ERR_INVALID_STATE
+E (217410) mode: local -> netclient:spotify failed: start failed, now local
