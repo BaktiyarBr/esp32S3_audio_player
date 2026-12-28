@@ -41,19 +41,21 @@ typedef int (*action_fn)(call_t *call); // 0, or a UPnP error
 
 static const char *state_name(aka_dlna_state_t state)
 {
-    static const char *const NAMES[] = {
-        [AKA_DLNA_NO_MEDIA] = "NO_MEDIA_PRESENT", [AKA_DLNA_STOPPED] = "STOPPED",
-        [AKA_DLNA_TRANSITIONING] = "TRANSITIONING", [AKA_DLNA_PLAYING] = "PLAYING",
-        [AKA_DLNA_PAUSED] = "PAUSED_PLAYBACK"};
+    static const char *const NAMES[] = {[AKA_DLNA_NO_MEDIA] = "NO_MEDIA_PRESENT",
+                                        [AKA_DLNA_STOPPED] = "STOPPED",
+                                        [AKA_DLNA_TRANSITIONING] = "TRANSITIONING",
+                                        [AKA_DLNA_PLAYING] = "PLAYING",
+                                        [AKA_DLNA_PAUSED] = "PAUSED_PLAYBACK"};
     return NAMES[state];
 }
 
 static const char *actions_in(aka_dlna_state_t state)
 {
-    static const char *const ACTIONS[] = {
-        [AKA_DLNA_NO_MEDIA] = "", [AKA_DLNA_STOPPED] = "Play",
-        [AKA_DLNA_TRANSITIONING] = "Stop", [AKA_DLNA_PLAYING] = "Pause,Stop,Seek",
-        [AKA_DLNA_PAUSED] = "Play,Stop,Seek"};
+    static const char *const ACTIONS[] = {[AKA_DLNA_NO_MEDIA] = "",
+                                          [AKA_DLNA_STOPPED] = "Play",
+                                          [AKA_DLNA_TRANSITIONING] = "Stop",
+                                          [AKA_DLNA_PLAYING] = "Pause,Stop,Seek",
+                                          [AKA_DLNA_PAUSED] = "Play,Stop,Seek"};
     return ACTIONS[state];
 }
 
@@ -397,8 +399,8 @@ static int set_volume(call_t *call)
     if (!master(call) || !number_argument(call, "DesiredVolume", 100, &percent)) {
         return AKA_DLNA_ERR_ARGS;
     }
-    call->av->volume = aka_dlna_volume_request(call->av->volume, (int)percent,
-                                               call->player_volume, call->now_ms);
+    call->av->volume = aka_dlna_volume_request(call->av->volume, (int)percent, call->player_volume,
+                                               call->now_ms);
     aka_dlna_av_volume_news(call->av);
     return 0;
 }
@@ -426,8 +428,8 @@ static int set_mute(call_t *call)
     if (!on && !off) {
         return AKA_DLNA_ERR_ARGS;
     }
-    call->av->volume =
-        aka_dlna_volume_mute(call->av->volume, on, call->player_volume, call->now_ms);
+    call->av->volume = aka_dlna_volume_mute(call->av->volume, on, call->player_volume,
+                                            call->now_ms);
     aka_dlna_av_volume_news(call->av);
     return 0;
 }
@@ -521,8 +523,12 @@ int aka_dlna_av_action(aka_dlna_av_t *av, aka_dlna_service_t service, const char
                        aka_dlna_todo_t *todo)
 {
     *todo = (aka_dlna_todo_t){0};
-    call_t call = {.av = av, .body = body, .player_volume = player_volume, .now_ms = now_ms,
-                   .reply = reply, .todo = todo};
+    call_t call = {.av = av,
+                   .body = body,
+                   .player_volume = player_volume,
+                   .now_ms = now_ms,
+                   .reply = reply,
+                   .todo = todo};
     const int action = find_action(service, soap_action);
     if (action < 0) {
         return aka_dlna_av_fault(AKA_DLNA_ERR_ACTION, reply, AKA_DLNA_REPLY_MAX);
@@ -546,8 +552,7 @@ int aka_dlna_av_action(aka_dlna_av_t *av, aka_dlna_service_t service, const char
     raw(&call, "Response>" SOAP_TAIL);
     if (code != 0 || call.full) {
         todo->later = false; // a stop that goes with it is still carried out
-        return aka_dlna_av_fault(code != 0 ? code : AKA_DLNA_ERR_FAILED, reply,
-                                 AKA_DLNA_REPLY_MAX);
+        return aka_dlna_av_fault(code != 0 ? code : AKA_DLNA_ERR_FAILED, reply, AKA_DLNA_REPLY_MAX);
     }
     return 200;
 }
@@ -569,8 +574,7 @@ bool aka_dlna_av_opened(aka_dlna_av_t *av, unsigned play_id, int code, uint32_t 
 
 void aka_dlna_av_closed(aka_dlna_av_t *av, unsigned play_id)
 {
-    if (play_id == av->play_id
-        && (av->state == AKA_DLNA_PLAYING || av->state == AKA_DLNA_PAUSED)) {
+    if (play_id == av->play_id && (av->state == AKA_DLNA_PLAYING || av->state == AKA_DLNA_PAUSED)) {
         av->position_ms = 0;
         set_state(av, AKA_DLNA_STOPPED);
     }
@@ -657,8 +661,7 @@ static bool last_change(aka_dlna_av_t *av, aka_dlna_service_t service, int playe
         val(&event, "CurrentTrackDuration", "", duration);
     } else {
         char volume[8];
-        snprintf(volume, sizeof(volume), "%d",
-                 aka_dlna_volume_report(av->volume, player_volume));
+        snprintf(volume, sizeof(volume), "%d", aka_dlna_volume_report(av->volume, player_volume));
         val(&event, "Volume", " channel=\"Master\"", volume);
         val(&event, "Mute", " channel=\"Master\"",
             aka_dlna_volume_muted(av->volume, player_volume) ? "1" : "0");

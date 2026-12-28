@@ -93,8 +93,8 @@ static void run_tone(void *arg)
 // `from` was taken before it and `to` after it.
 static void report_switch(size_t i, const aka_audio_stats_t *from, const aka_audio_stats_t *to)
 {
-    bool ok = to->frames_out - from->frames_out == (uint64_t)SWITCH_RATES[i] &&
-              to->underruns == from->underruns;
+    bool ok = to->frames_out - from->frames_out == (uint64_t)SWITCH_RATES[i]
+              && to->underruns == from->underruns;
     ESP_LOGI(TAG, "switch %d->%d %s", SWITCH_RATES[i - 1], SWITCH_RATES[i], ok ? "ok" : "failed");
 }
 

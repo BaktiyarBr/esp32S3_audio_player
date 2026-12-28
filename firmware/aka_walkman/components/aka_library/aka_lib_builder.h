@@ -38,5 +38,5 @@ static inline const aka_lib_row_t *aka_lib_table_rows(const aka_lib_table_t *tab
 
 // Sorts everything and fills the arrays and the pool of `image`, which has room
 // for what `header` counts. ESP_ERR_NO_MEM.
-esp_err_t aka_lib_builder_sections(const aka_lib_builder_t *builder,
-                                   const aka_lib_header_t *header, uint8_t *image);
+esp_err_t aka_lib_builder_sections(const aka_lib_builder_t *builder, const aka_lib_header_t *header,
+                                   uint8_t *image);

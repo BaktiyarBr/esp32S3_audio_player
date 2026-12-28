@@ -52,11 +52,11 @@ static const wake_pin_t WAKE_PINS[] = {
 // cards and chips on the other pins see no noise. PIN_KILL is not listed: it is
 // never driven.
 static const gpio_num_t KEPT_PINS[] = {
-    PIN_BOOT_KEY, PIN_PWR_INT,  PIN_ENC_A,    PIN_ENC_B,     PIN_KEYS_12_ADC, PIN_KEYS_34_ADC,
-    PIN_RAIL_1V8, PIN_DAC_RST,  PIN_I2C_SDA,  PIN_I2C_SCL,   PIN_I2S_DOUT,    PIN_I2S_BCLK,
-    PIN_I2S_LRCK, PIN_LCD_RST,  PIN_LCD_CE,   PIN_LCD_DC,    PIN_LCD_DIN,     PIN_LCD_CLK,
-    PIN_LCD_BL,   PIN_SD_CLK,   PIN_SD_CMD,   PIN_SD_D0,     PIN_SD_D1,       PIN_SD_D2,
-    PIN_SD_D3,
+    PIN_BOOT_KEY,    PIN_PWR_INT,  PIN_ENC_A,    PIN_ENC_B,   PIN_KEYS_12_ADC,
+    PIN_KEYS_34_ADC, PIN_RAIL_1V8, PIN_DAC_RST,  PIN_I2C_SDA, PIN_I2C_SCL,
+    PIN_I2S_DOUT,    PIN_I2S_BCLK, PIN_I2S_LRCK, PIN_LCD_RST, PIN_LCD_CE,
+    PIN_LCD_DC,      PIN_LCD_DIN,  PIN_LCD_CLK,  PIN_LCD_BL,  PIN_SD_CLK,
+    PIN_SD_CMD,      PIN_SD_D0,    PIN_SD_D1,    PIN_SD_D2,   PIN_SD_D3,
 };
 
 static void note(esp_err_t err, const char *what)
@@ -91,8 +91,8 @@ static bool ladder_down(int ladder)
 {
     for (int i = 0; i < 2; i++) {
         int permille = 0;
-        if (aka_input_port_ladder_read(ladder, &permille) != ESP_OK ||
-            aka_input_ladder_decode(permille) == 0) {
+        if (aka_input_port_ladder_read(ladder, &permille) != ESP_OK
+            || aka_input_ladder_decode(permille) == 0) {
             return false;
         }
         if (i == 0) {
@@ -104,8 +104,8 @@ static bool ladder_down(int ladder)
 
 static bool any_control(int encoder_before)
 {
-    return aka_pm_controls_held() || encoder_levels() != encoder_before || ladder_down(0) ||
-           ladder_down(1);
+    return aka_pm_controls_held() || encoder_levels() != encoder_before || ladder_down(0)
+           || ladder_down(1);
 }
 
 // Wake-up is by level: the one the pin does not have now. The pin's interrupt
@@ -115,8 +115,8 @@ static void arm_pins(void)
     for (size_t i = 0; i < WAKE_PIN_COUNT; i++) {
         const gpio_num_t pin = WAKE_PINS[i].pin;
         note(gpio_intr_disable(pin), "intr off");
-        note(gpio_wakeup_enable(pin, gpio_get_level(pin) ? GPIO_INTR_LOW_LEVEL
-                                                         : GPIO_INTR_HIGH_LEVEL),
+        note(gpio_wakeup_enable(pin,
+                                gpio_get_level(pin) ? GPIO_INTR_LOW_LEVEL : GPIO_INTR_HIGH_LEVEL),
              "gpio wake");
     }
 }
@@ -166,8 +166,7 @@ static aka_pm_wake_t sleep_once(int encoder_before, uint32_t *cycles, rejected_t
     return pin || any_control(encoder_before) ? AKA_PM_WOKE_INPUT : AKA_PM_WOKE_NOT;
 }
 
-static aka_pm_wake_t sleep_loop(bool (*keep_sleeping)(void), uint32_t *cycles,
-                                rejected_t *rejected)
+static aka_pm_wake_t sleep_loop(bool (*keep_sleeping)(void), uint32_t *cycles, rejected_t *rejected)
 {
     const int encoder_before = encoder_levels();
     int64_t gauge_at = esp_timer_get_time() + GAUGE_EVERY_US;

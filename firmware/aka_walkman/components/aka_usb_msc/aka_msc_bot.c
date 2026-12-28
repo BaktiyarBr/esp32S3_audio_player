@@ -376,8 +376,8 @@ static void received(aka_msc_bot_t *bot, uint32_t bytes)
     }
 }
 
-void aka_msc_bot_init(aka_msc_bot_t *bot, const aka_msc_bot_ops_t *ops, void *ctx,
-                      uint8_t *buffer, uint32_t buffer_bytes, uint32_t sectors)
+void aka_msc_bot_init(aka_msc_bot_t *bot, const aka_msc_bot_ops_t *ops, void *ctx, uint8_t *buffer,
+                      uint32_t buffer_bytes, uint32_t sectors)
 {
     *bot = (aka_msc_bot_t){.ops = ops,
                            .ctx = ctx,
@@ -419,8 +419,7 @@ void aka_msc_bot_done(aka_msc_bot_t *bot, bool in, uint32_t bytes)
             await_command(bot);
         }
         break;
-    default:
-        break;
+    default: break;
     }
 }
 

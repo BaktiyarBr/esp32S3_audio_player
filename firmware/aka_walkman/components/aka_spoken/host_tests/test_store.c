@@ -30,9 +30,7 @@ void setUp(void)
     (void)remove(name);
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void put(const char *path, uint64_t size, uint32_t pos, uint32_t duration)
 {

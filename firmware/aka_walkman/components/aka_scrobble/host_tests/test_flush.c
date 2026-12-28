@@ -63,8 +63,8 @@ static unsigned count_of(const char *text, const char *what)
     return count;
 }
 
-esp_err_t aka_scrobble_port_post(const aka_scrobble_request_t *request, int *status,
-                                 char *answer, size_t size)
+esp_err_t aka_scrobble_port_post(const aka_scrobble_request_t *request, int *status, char *answer,
+                                 size_t size)
 {
     TEST_ASSERT_FALSE(locked); // never across a request
     if (no_memory) {
@@ -127,8 +127,8 @@ static void append(int count)
 
 static aka_scrobble_outcome_t flush(void)
 {
-    return aka_scrobble_flush(&queue, &config, &state,
-                              AKA_SCROBBLE_LB | AKA_SCROBBLE_LASTFM, &clock_now);
+    return aka_scrobble_flush(&queue, &config, &state, AKA_SCROBBLE_LB | AKA_SCROBBLE_LASTFM,
+                              &clock_now);
 }
 
 static void both(void)
@@ -144,8 +144,7 @@ static void test_one_entry_is_sent_and_removed_and_no_token_is_logged(void)
     TEST_ASSERT_FALSE(flush().failed);
     TEST_ASSERT_EQUAL(1, requests);
     TEST_ASSERT_EQUAL_UINT32(0, queue.count);
-    TEST_ASSERT_NOT_NULL(
-        strstr(aka_host_log_text(), "scrobble: submit n=1 service=lb ok=1"));
+    TEST_ASSERT_NOT_NULL(strstr(aka_host_log_text(), "scrobble: submit n=1 service=lb ok=1"));
     TEST_ASSERT_NULL(strstr(aka_host_log_text(), "secret-token"));
 }
 
@@ -185,8 +184,7 @@ static void test_back_off_of_1_5_and_30_minutes(void)
         TEST_ASSERT_EQUAL(0, aka_scrobble_ready(&state, AKA_SCROBBLE_LB, at - 1));
         TEST_ASSERT_FALSE(aka_scrobble_retry_due(&state, AKA_SCROBBLE_LB, at - 1));
         TEST_ASSERT_TRUE(aka_scrobble_retry_due(&state, AKA_SCROBBLE_LB, at));
-        TEST_ASSERT_EQUAL(AKA_SCROBBLE_LB,
-                          aka_scrobble_ready(&state, AKA_SCROBBLE_LB, at));
+        TEST_ASSERT_EQUAL(AKA_SCROBBLE_LB, aka_scrobble_ready(&state, AKA_SCROBBLE_LB, at));
         clock_now.now_ms = at;
     }
     TEST_ASSERT_FALSE(flush().failed);

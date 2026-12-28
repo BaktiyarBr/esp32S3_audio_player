@@ -58,8 +58,8 @@ static bool parse_steps(const char *text, int16_t *steps)
     char *end = NULL;
     errno = 0;
     const long number = strtol(text, &end, 10);
-    if (end == text || *end != '\0' || errno != 0 || number == 0 || number < INT16_MIN ||
-        number > INT16_MAX) {
+    if (end == text || *end != '\0' || errno != 0 || number == 0 || number < INT16_MIN
+        || number > INT16_MAX) {
         return false;
     }
     *steps = (int16_t)number;

@@ -40,5 +40,4 @@ typedef struct {
 bool lyrion_pcm_parse(const lyrion_format_t *format, lyrion_pcm_t *out);
 // Up to `max` frames as left-aligned 32-bit stereo into `frames`; 0 at the end
 // of the stream, -1 on an error.
-int lyrion_pcm_read(lyrion_source_t *source, const lyrion_pcm_t *pcm, int32_t *frames,
-                    size_t max);
+int lyrion_pcm_read(lyrion_source_t *source, const lyrion_pcm_t *pcm, int32_t *frames, size_t max);

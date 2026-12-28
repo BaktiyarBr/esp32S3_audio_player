@@ -39,8 +39,7 @@ unsigned aka_scrobble_ready(const aka_scrobble_state_t *state, unsigned services
     return ready;
 }
 
-bool aka_scrobble_retry_due(const aka_scrobble_state_t *state, unsigned services,
-                            int64_t now_ms)
+bool aka_scrobble_retry_due(const aka_scrobble_state_t *state, unsigned services, int64_t now_ms)
 {
     for (unsigned service = AKA_SCROBBLE_LB; service <= AKA_SCROBBLE_LASTFM; service <<= 1) {
         const aka_scrobble_backoff_t *backoff = &state->service[slot(service)];
@@ -102,8 +101,7 @@ static aka_scrobble_edit_t stamp_edit(void *ctx, uint32_t number, aka_scrobble_e
     return aka_scrobble_stamp(entry, ctx) ? AKA_SCROBBLE_CHANGE : AKA_SCROBBLE_KEEP;
 }
 
-esp_err_t aka_scrobble_stamp_queue(aka_scrobble_queue_t *queue,
-                                   const aka_scrobble_clock_t *clock)
+esp_err_t aka_scrobble_stamp_queue(aka_scrobble_queue_t *queue, const aka_scrobble_clock_t *clock)
 {
     if (clock->unix_now <= 0) {
         return ESP_OK;
@@ -161,11 +159,11 @@ static reply_t send(const aka_scrobble_config_t *config, unsigned service,
     const bool lb = service == AKA_SCROBBLE_LB;
     char url[sizeof(config->url) + 32];
     aka_scrobble_url(config, service, url, sizeof(url));
-    const size_t length =
-        lb ? aka_scrobble_body_lb(entries, count, now_playing, buffers->body,
-                                  AKA_SCROBBLE_BODY_BYTES)
-           : aka_scrobble_body_lastfm(config, entries, count, now_playing, buffers->body,
-                                      buffers->scratch, AKA_SCROBBLE_BODY_BYTES);
+    const size_t length = lb ? aka_scrobble_body_lb(entries, count, now_playing, buffers->body,
+                                                    AKA_SCROBBLE_BODY_BYTES)
+                             : aka_scrobble_body_lastfm(config, entries, count, now_playing,
+                                                        buffers->body, buffers->scratch,
+                                                        AKA_SCROBBLE_BODY_BYTES);
     reply_t reply = {.result = AKA_SCROBBLE_RETRY};
     esp_err_t err = ESP_ERR_NO_MEM;
     if (length > 0) {
@@ -186,8 +184,7 @@ static reply_t send(const aka_scrobble_config_t *config, unsigned service,
         reply.status = 0;
         return reply;
     }
-    reply.result =
-        aka_scrobble_classify(service, reply.status, buffers->answer, &reply.ignored);
+    reply.result = aka_scrobble_classify(service, reply.status, buffers->answer, &reply.ignored);
     return reply;
 }
 
@@ -279,8 +276,8 @@ static void accepted(pass_t *pass, const reply_t *reply)
 }
 
 // False: the service will not take anything now.
-static bool serve(pass_t *pass, const aka_scrobble_config_t *config,
-                  aka_scrobble_state_t *state, int64_t now_ms, bool *more)
+static bool serve(pass_t *pass, const aka_scrobble_config_t *config, aka_scrobble_state_t *state,
+                  int64_t now_ms, bool *more)
 {
     const char *name = aka_scrobble_service_name(pass->service);
     uint32_t from = pass->base;
@@ -290,8 +287,8 @@ static bool serve(pass_t *pass, const aka_scrobble_config_t *config,
         if (collect(pass, from) != ESP_OK || pass->count == 0) {
             return true;
         }
-        const reply_t reply =
-            send(config, pass->service, pass->entries, pass->count, false, &pass->buffers);
+        const reply_t reply = send(config, pass->service, pass->entries, pass->count, false,
+                                   &pass->buffers);
         if (reply.result == AKA_SCROBBLE_REJECTED && pass->count > 1) {
             single = pass->count; // find the one that is at fault
             continue;

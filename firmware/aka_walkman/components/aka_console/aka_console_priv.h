@@ -54,9 +54,8 @@ typedef struct {
 // Formats into the buffer and emits once the text ends in '\n'. An unfinished
 // line of another writer is ended first. Returns the length of the formatted
 // text, or a negative value on a format error.
-int aka_console_log_append(aka_log_buffer_t *buffer, const void *writer,
-                           aka_log_emit_fn emit, const char *format, va_list args)
-    __attribute__((format(printf, 4, 0)));
+int aka_console_log_append(aka_log_buffer_t *buffer, const void *writer, aka_log_emit_fn emit,
+                           const char *format, va_list args) __attribute__((format(printf, 4, 0)));
 
 // Writes to the terminal in one piece: log output cannot land inside it.
 void aka_console_write(const char *data, size_t size);

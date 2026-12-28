@@ -67,18 +67,12 @@ bool aka_wifi_form_field(const char *body, const char *name, char *out, size_t s
 static const char *entity(char c)
 {
     switch (c) {
-    case '&':
-        return "&amp;";
-    case '<':
-        return "&lt;";
-    case '>':
-        return "&gt;";
-    case '"':
-        return "&quot;";
-    case '\'':
-        return "&#39;";
-    default:
-        return NULL;
+    case '&': return "&amp;";
+    case '<': return "&lt;";
+    case '>': return "&gt;";
+    case '"': return "&quot;";
+    case '\'': return "&#39;";
+    default: return NULL;
     }
 }
 
@@ -103,8 +97,8 @@ size_t aka_wifi_page_choice(const char *ssid, char *out, size_t size)
 {
     char name[AKA_WIFI_HTML_BYTES];
     aka_wifi_html_escape(ssid, name, sizeof(name));
-    const int length = snprintf(
-        out, size, "<label><input type=\"radio\" name=\"ssid\" value=\"%s\"> %s</label>\n", name,
-        name);
+    const int length =
+        snprintf(out, size, "<label><input type=\"radio\" name=\"ssid\" value=\"%s\"> %s</label>\n",
+                 name, name);
     return length > 0 && (size_t)length < size ? (size_t)length : 0;
 }

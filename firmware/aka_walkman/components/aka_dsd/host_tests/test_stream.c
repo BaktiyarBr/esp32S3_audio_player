@@ -68,8 +68,7 @@ static int32_t expected_word(size_t sent, size_t frame, int channel)
 {
     const uint32_t marker = sent % 2 == 0 ? 0x05 : 0xFA;
     const uint8_t first = 2 * frame < sound_bytes ? dsd_sound(channel, 2 * frame) : 0x69;
-    const uint8_t second =
-        2 * frame + 1 < sound_bytes ? dsd_sound(channel, 2 * frame + 1) : 0x69;
+    const uint8_t second = 2 * frame + 1 < sound_bytes ? dsd_sound(channel, 2 * frame + 1) : 0x69;
     return (int32_t)(marker << 24 | (uint32_t)first << 16 | (uint32_t)second << 8);
 }
 
@@ -94,8 +93,7 @@ static size_t read_frames(size_t max, esp_err_t expected)
     return got;
 }
 
-static void check_format(writer_t write, aka_dsd_format_t format, uint32_t rate,
-                         uint32_t carrier)
+static void check_format(writer_t write, aka_dsd_format_t format, uint32_t rate, uint32_t carrier)
 {
     open_file(write, (dsd_spec_t){.rate = rate, .channels = 2, .bytes = BYTES});
     const aka_dsd_info_t *info = aka_dsd_stream_info(stream);
@@ -154,8 +152,7 @@ static void test_truncated_file_plays_what_it_holds(void)
     dsd_truncate(path, 92 + 8192 + 4096 + 100); // one pair of blocks and 100 bytes
     TEST_ASSERT_EQUAL(ESP_OK, open_path());
     TEST_ASSERT_TRUE(aka_dsd_stream_info(stream)->truncated);
-    TEST_ASSERT_EQUAL_UINT64((4096 + 100) * 8,
-                             aka_dsd_stream_info(stream)->sample_frames);
+    TEST_ASSERT_EQUAL_UINT64((4096 + 100) * 8, aka_dsd_stream_info(stream)->sample_frames);
     const size_t got = read_frames(FRAMES, ESP_OK);
     TEST_ASSERT_EQUAL((4096 + 100) / 2, got);
     check_words(frames, 0, got);
@@ -219,8 +216,8 @@ static void check_cut(writer_t write, size_t keep)
 
 static void test_a_file_cut_at_any_byte(void)
 {
-    const size_t keeps[] = {8192 - 2, 8192, 8192 + 1, 8192 + 2, 8192 + 3, 8192 + 5,
-                            8192 + 4096, 8192 + 4096 + 1, 8192 + 4096 + 3, 16384 - 1};
+    const size_t keeps[] = {8192 - 2, 8192,        8192 + 1,        8192 + 2,        8192 + 3,
+                            8192 + 5, 8192 + 4096, 8192 + 4096 + 1, 8192 + 4096 + 3, 16384 - 1};
     for (size_t i = 0; i < sizeof(keeps) / sizeof(keeps[0]); i++) {
         check_cut(dsd_write_dsf, keeps[i]);
         check_cut(dsd_write_dff, keeps[i]);
@@ -265,8 +262,7 @@ static void test_refuses_dsd256(void)
 
 static void test_refuses_dst(void)
 {
-    const dsd_spec_t spec = {
-        .rate = DSD64, .channels = 2, .bytes = 64, .compression = "DST "};
+    const dsd_spec_t spec = {.rate = DSD64, .channels = 2, .bytes = 64, .compression = "DST "};
     check_refused(dsd_write_dff, spec, "DST unsupported");
 }
 

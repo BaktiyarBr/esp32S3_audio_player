@@ -98,8 +98,8 @@ static void play(size_t station)
 static void toggle_favourite(size_t station)
 {
     const bool favourite = !view->stations[station].favourite;
-    const esp_err_t err =
-        aka_stations_set_favourite(aka_screen_stations_port_path(), station, favourite);
+    const esp_err_t err = aka_stations_set_favourite(aka_screen_stations_port_path(), station,
+                                                     favourite);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "favourite rc=%s", esp_err_to_name(err));
         (void)aka_ui_toast("Not saved");

@@ -6,8 +6,7 @@
 #define KEY_BYTES 48
 #define ID_CHARS 22
 
-static const char BASE64[] =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+static const char BASE64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 size_t aka_sp_base64_encode(const void *data, size_t len, char *out, size_t size)
 {
@@ -21,8 +20,7 @@ size_t aka_sp_base64_encode(const void *data, size_t len, char *out, size_t size
     size_t at = 0;
     for (size_t i = 0; i < len; i += 3) {
         const size_t left = len - i;
-        const uint32_t three = (uint32_t)in[i] << 16
-                               | (left > 1 ? (uint32_t)in[i + 1] << 8 : 0u)
+        const uint32_t three = (uint32_t)in[i] << 16 | (left > 1 ? (uint32_t)in[i + 1] << 8 : 0u)
                                | (left > 2 ? (uint32_t)in[i + 2] : 0u);
         out[at++] = BASE64[(three >> 18) & 63];
         out[at++] = BASE64[(three >> 12) & 63];
@@ -39,8 +37,7 @@ static int sextet(char c)
     return found != NULL ? (int)(found - BASE64) : -1;
 }
 
-bool aka_sp_base64_decode(const char *text, size_t len, uint8_t *out, size_t size,
-                          size_t *out_len)
+bool aka_sp_base64_decode(const char *text, size_t len, uint8_t *out, size_t size, size_t *out_len)
 {
     *out_len = 0;
     while (len > 0 && text[len - 1] == '=') {

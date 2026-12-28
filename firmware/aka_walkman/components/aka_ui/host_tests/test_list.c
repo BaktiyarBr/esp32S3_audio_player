@@ -2,8 +2,8 @@
 #include "fake_ui.h"
 #include "unity.h"
 
-static const char *const ITEMS[] = {"one", "two",   "three", "four",
-                                    "five", "six", "a name too long for one row"};
+static const char *const ITEMS[] = {
+    "one", "two", "three", "four", "five", "six", "a name too long for one row"};
 #define COUNT 7
 #define ROWS 3
 #define LIST_Y 16

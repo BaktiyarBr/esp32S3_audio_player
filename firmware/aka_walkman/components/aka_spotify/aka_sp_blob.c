@@ -31,8 +31,8 @@ static bool equal(const uint8_t *a, const uint8_t *b, size_t len)
 }
 
 // Takes off the layer of the shared secret; the plain text is base64 again.
-static bool open_outer(const uint8_t *shared, size_t shared_len, const char *blob,
-                       work_t *work, const uint8_t **text, size_t *text_len)
+static bool open_outer(const uint8_t *shared, size_t shared_len, const char *blob, work_t *work,
+                       const uint8_t **text, size_t *text_len)
 {
     size_t len = 0;
     const size_t chars = strnlen(blob, AKA_SP_BLOB_TEXT_MAX);
@@ -179,11 +179,11 @@ bool aka_sp_blob_decode(const uint8_t *shared, size_t shared_len, const char *bl
     const uint8_t *text = NULL;
     size_t text_len = 0;
     size_t len = 0;
-    const bool ok =
-        open_outer(shared, shared_len, blob, work, &text, &text_len)
-        && aka_sp_base64_decode((const char *)text, text_len, work->inner, sizeof(work->inner),
-                                &len)
-        && open_inner(device_id, user, work->inner, len) && parse(work->inner, len, out);
+    const bool ok = open_outer(shared, shared_len, blob, work, &text, &text_len)
+                    && aka_sp_base64_decode((const char *)text, text_len, work->inner,
+                                            sizeof(work->inner), &len)
+                    && open_inner(device_id, user, work->inner, len)
+                    && parse(work->inner, len, out);
     memset(work, 0, sizeof(*work));
     free(work);
     if (ok) {

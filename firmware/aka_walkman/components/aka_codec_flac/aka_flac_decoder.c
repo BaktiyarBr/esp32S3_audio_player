@@ -49,8 +49,7 @@ static esp_err_t flac_read(void *state, int32_t *frames, size_t max_frames, size
                 break;
             }
         }
-        done += aka_flac_core_take(core, frames + done * AKA_CODEC_CHANNELS_MAX,
-                                   max_frames - done);
+        done += aka_flac_core_take(core, frames + done * AKA_CODEC_CHANNELS_MAX, max_frames - done);
     }
     *got = done;
     return err;
@@ -75,8 +74,10 @@ static void flac_close(void *state)
     aka_flac_core_close(state);
 }
 
-static const struct aka_decoder_ops flac_ops = {
-    .open = flac_open, .info = flac_info, .read = flac_read,
-    .seek = flac_seek, .close = flac_close};
+static const struct aka_decoder_ops flac_ops = {.open = flac_open,
+                                                .info = flac_info,
+                                                .read = flac_read,
+                                                .seek = flac_seek,
+                                                .close = flac_close};
 
 AKA_DECODER(flac, "flac", "audio/flac", flac_probe, &flac_ops);

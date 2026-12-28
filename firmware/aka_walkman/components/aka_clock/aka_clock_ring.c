@@ -58,8 +58,8 @@ static void begin_attempt(aka_clock_attempt_t attempt, uint64_t now)
 static void fall_back(const char *why, uint64_t now)
 {
     aka_clock_attempt_t next = AKA_CLOCK_ATTEMPT_TONE;
-    if (ring()->attempt == AKA_CLOCK_ATTEMPT_CHOSEN &&
-        strcmp(ring()->alarm.source, AKA_CLOCK_SOURCE_LAST) != 0) {
+    if (ring()->attempt == AKA_CLOCK_ATTEMPT_CHOSEN
+        && strcmp(ring()->alarm.source, AKA_CLOCK_SOURCE_LAST) != 0) {
         next = AKA_CLOCK_ATTEMPT_LAST;
     }
     ESP_LOGW(TAG, "%s: %s, now %s", source_of(ring()->attempt), why, source_of(next));
@@ -265,8 +265,8 @@ static void watch_sound(uint64_t now)
     if (now - ring()->sound_ms < limit) {
         return;
     }
-    if (ring()->attempt != AKA_CLOCK_ATTEMPT_TONE &&
-        (player.state != AKA_CLOCK_STOPPED || ring()->sound_ms - ring()->start_ms < SHORT_MS)) {
+    if (ring()->attempt != AKA_CLOCK_ATTEMPT_TONE
+        && (player.state != AKA_CLOCK_STOPPED || ring()->sound_ms - ring()->start_ms < SHORT_MS)) {
         fall_back("the sound stopped", now);
         return;
     }
@@ -309,8 +309,8 @@ void aka_clock_ring_tick(uint64_t now)
 // The sound stops, and the volume goes back: never above what was just heard.
 static void quiet(void)
 {
-    const bool local = ring()->attempt != AKA_CLOCK_ATTEMPT_TONE &&
-                       !is_radio(source_of(ring()->attempt));
+    const bool local = ring()->attempt != AKA_CLOCK_ATTEMPT_TONE
+                       && !is_radio(source_of(ring()->attempt));
     if (local && ring()->phase == AKA_CLOCK_RING_ON) {
         aka_clock_port_pause(); // the track stays, for a press of play
     } else {

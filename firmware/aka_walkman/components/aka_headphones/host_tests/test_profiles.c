@@ -55,12 +55,11 @@ static void test_autoeq_twelve_filters(void)
 static void test_autoeq_clamps_and_keeps_a_positive_preamp(void)
 {
     aka_hp_profile_t profile;
-    TEST_ASSERT_EQUAL(ESP_OK,
-                      aka_hp_autoeq_parse("Preamp: 3 dB\n"
-                                          "Filter 1: ON PK Fc 5 Hz Gain 20 dB Q 9\n"
-                                          "Filter 2: OFF PK Fc 100 Hz Gain 1 dB Q 1\n"
-                                          "Filter 3: ON LSC Fc 105 Hz Gain 6.4 dB Q 0.7\n",
-                                          "x", &profile));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_hp_autoeq_parse("Preamp: 3 dB\n"
+                                                  "Filter 1: ON PK Fc 5 Hz Gain 20 dB Q 9\n"
+                                                  "Filter 2: OFF PK Fc 100 Hz Gain 1 dB Q 1\n"
+                                                  "Filter 3: ON LSC Fc 105 Hz Gain 6.4 dB Q 0.7\n",
+                                                  "x", &profile));
     TEST_ASSERT_EQUAL_FLOAT(3, profile.preamp_db);
     TEST_ASSERT_EQUAL(1, profile.bands);
     TEST_ASSERT_EQUAL_FLOAT(AKA_DSP_HZ_MIN, profile.band[0].hz);
@@ -149,12 +148,12 @@ static void test_json_malformed_is_rejected(void)
 
 static void test_json_nonsense_profile_is_left_out(void)
 {
-    TEST_ASSERT_EQUAL(ESP_OK,
-                      aka_hp_profiles_parse(
-                          "{\"profiles\":[{\"name\":\"a\",\"bands\":[{\"freq\":100,\"q\":0}]},"
-                          "{\"name\":\"b\",\"preamp\":1e999},{\"gain\":\"low\"},"
-                          "{\"name\":\"c\",\"gain\":\"max\"},{\"name\":\"d\"}]}",
-                          &list));
+    TEST_ASSERT_EQUAL(
+        ESP_OK,
+        aka_hp_profiles_parse("{\"profiles\":[{\"name\":\"a\",\"bands\":[{\"freq\":100,\"q\":0}]},"
+                              "{\"name\":\"b\",\"preamp\":1e999},{\"gain\":\"low\"},"
+                              "{\"name\":\"c\",\"gain\":\"max\"},{\"name\":\"d\"}]}",
+                              &list));
     TEST_ASSERT_EQUAL(1, list.count);
     TEST_ASSERT_EQUAL_STRING("d", list.item[0].name);
 }
@@ -175,9 +174,9 @@ static void test_what_a_rewrite_would_lose_is_noted(void)
 
 static void test_json_escapes_in_a_name(void)
 {
-    TEST_ASSERT_EQUAL(ESP_OK, aka_hp_profiles_parse(
-                                  "{\"profiles\":[{\"name\":\"H\\u00e9 \\u20ac \\ud83c\\udfa7\"}]}",
-                                  &list));
+    TEST_ASSERT_EQUAL(
+        ESP_OK, aka_hp_profiles_parse(
+                    "{\"profiles\":[{\"name\":\"H\\u00e9 \\u20ac \\ud83c\\udfa7\"}]}", &list));
     TEST_ASSERT_EQUAL_STRING("H\xc3\xa9 \xe2\x82\xac \xf0\x9f\x8e\xa7", list.item[0].name);
     TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG,
                       aka_hp_profiles_parse("{\"profiles\":[{\"name\":\"\\ud83c\"}]}", &list));
@@ -194,11 +193,10 @@ static void test_second_profile_for_250_ohm(void)
 
 static void test_a_profile_picked_by_hand_is_preferred(void)
 {
-    TEST_ASSERT_EQUAL(ESP_OK,
-                      aka_hp_profiles_parse(
-                          "{\"profiles\":[{\"name\":\"A\",\"impedance\":[200,400]},"
-                          "{\"name\":\"B\",\"impedance\":[200,400]}]}",
-                          &list));
+    TEST_ASSERT_EQUAL(
+        ESP_OK, aka_hp_profiles_parse("{\"profiles\":[{\"name\":\"A\",\"impedance\":[200,400]},"
+                                      "{\"name\":\"B\",\"impedance\":[200,400]}]}",
+                                      &list));
     TEST_ASSERT_EQUAL_PTR(&list.item[0], aka_hp_list_select(&list, 250, ""));
     char first[64];
     char second[64];

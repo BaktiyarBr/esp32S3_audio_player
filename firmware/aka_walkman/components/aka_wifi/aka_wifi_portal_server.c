@@ -96,9 +96,7 @@ static esp_err_t send_page(httpd_req_t *req)
     } else if (err == ESP_OK) {
         err = httpd_resp_send_chunk(req, page, marker - page);
         err = err == ESP_OK ? send_choices(req) : err;
-        err = err == ESP_OK
-                  ? httpd_resp_sendstr_chunk(req, marker + strlen(PAGE_MARKER))
-                  : err;
+        err = err == ESP_OK ? httpd_resp_sendstr_chunk(req, marker + strlen(PAGE_MARKER)) : err;
         err = err == ESP_OK ? httpd_resp_sendstr_chunk(req, NULL) : err;
     }
     heap_caps_free(loaded);
@@ -155,9 +153,8 @@ static esp_err_t save(httpd_req_t *req)
         return answer(req, wrong);
     }
     // Before the join: it can move the access point to another channel.
-    const esp_err_t err = answer(req,
-                                 "The player is connecting. Its display shows the setup "
-                                 "screen until that has worked.");
+    const esp_err_t err = answer(req, "The player is connecting. Its display shows the setup "
+                                      "screen until that has worked.");
     if (aka_wifi_send(&msg) != ESP_OK) {
         ESP_LOGE(TAG, "portal: choice lost");
     }
@@ -192,9 +189,7 @@ static esp_err_t server_start(void)
     const httpd_uri_t choose = {.uri = "/save", .method = HTTP_POST, .handler = save};
     err = httpd_register_uri_handler(server, &root);
     err = err == ESP_OK ? httpd_register_uri_handler(server, &choose) : err;
-    return err == ESP_OK
-               ? httpd_register_err_handler(server, HTTPD_404_NOT_FOUND, redirect)
-               : err;
+    return err == ESP_OK ? httpd_register_err_handler(server, HTTPD_404_NOT_FOUND, redirect) : err;
 }
 
 // ---------------- name server ----------------
@@ -211,10 +206,8 @@ static void serve_names(int sock)
         if (length <= 0) {
             continue; // the receive timeout, to look at dns_stop
         }
-        const size_t size =
-            aka_wifi_dns_reply(query, (size_t)length, ap_ip4, reply, sizeof(reply));
-        if (size > 0
-            && sendto(sock, reply, size, 0, (struct sockaddr *)&from, from_length) < 0) {
+        const size_t size = aka_wifi_dns_reply(query, (size_t)length, ap_ip4, reply, sizeof(reply));
+        if (size > 0 && sendto(sock, reply, size, 0, (struct sockaddr *)&from, from_length) < 0) {
             ESP_LOGD(TAG, "dns send failed");
         }
     }
@@ -235,9 +228,8 @@ static esp_err_t dns_start(void)
     if (sock < 0) {
         return ESP_FAIL;
     }
-    const struct sockaddr_in here = {.sin_family = AF_INET,
-                                     .sin_port = htons(DNS_PORT),
-                                     .sin_addr.s_addr = ap_ip4};
+    const struct sockaddr_in here = {
+        .sin_family = AF_INET, .sin_port = htons(DNS_PORT), .sin_addr.s_addr = ap_ip4};
     const struct timeval poll = {.tv_usec = DNS_POLL_US};
     if (bind(sock, (const struct sockaddr *)&here, sizeof(here)) != 0
         || setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &poll, sizeof(poll)) != 0) {
@@ -253,8 +245,8 @@ static esp_err_t dns_start(void)
         return ESP_ERR_NO_MEM;
     }
     if (xTaskCreatePinnedToCoreWithCaps(dns_main, "aka_dns", DNS_STACK_BYTES,
-                                        (void *)(intptr_t)sock, TASK_PRIORITY, &dns_task,
-                                        TASK_CORE, PSRAM_CAPS)
+                                        (void *)(intptr_t)sock, TASK_PRIORITY, &dns_task, TASK_CORE,
+                                        PSRAM_CAPS)
         != pdPASS) {
         dns_task = NULL;
         close(sock);

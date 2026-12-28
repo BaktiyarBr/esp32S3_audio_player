@@ -450,8 +450,7 @@ static void test_create_add_remove_rename_delete_a_playlist(void)
     turn(5); // Remove
     push();
     ASSERT_ROW(0, "Angel");
-    TEST_ASSERT_EQUAL_STRING("../Music/a1.flac\n",
-                             test_content("Playlists/Playlist 1.m3u8"));
+    TEST_ASSERT_EQUAL_STRING("../Music/a1.flac\n", test_content("Playlists/Playlist 1.m3u8"));
     back();
 
     hold(); // Rename, Delete

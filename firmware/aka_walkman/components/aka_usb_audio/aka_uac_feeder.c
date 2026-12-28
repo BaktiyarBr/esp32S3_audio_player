@@ -108,8 +108,7 @@ static void publish(const aka_uac_usb_state_t *usb, bool playing)
     if (usb->format.on) {
         char rate[8];
         aka_uac_rate_text(usb->format.rate, rate, sizeof(rate));
-        snprintf(info->format, sizeof(info->format), "PCM %u/%s", (unsigned)usb->format.bits,
-                 rate);
+        snprintf(info->format, sizeof(info->format), "PCM %u/%s", (unsigned)usb->format.bits, rate);
     }
     // Never stopped: the charging screen must not cover this mode.
     info->state = playing ? AKA_SESSION_PLAYING : AKA_SESSION_PAUSED;
@@ -270,7 +269,8 @@ static esp_err_t start_task(void)
     shared_stats = (aka_uac_stats_t){0};
     portEXIT_CRITICAL(&lock);
     if (xTaskCreatePinnedToCore(feeder_task, "usb_feed", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
-                                &task, TASK_CORE) != pdPASS) {
+                                &task, TASK_CORE)
+        != pdPASS) {
         task = NULL;
         return ESP_ERR_NO_MEM;
     }

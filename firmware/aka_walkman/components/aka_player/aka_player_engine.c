@@ -75,8 +75,7 @@ static int queue_index(void)
 static void publish(void)
 {
     player.session.state = player.state;
-    player.session.position_ms =
-        current()->codec != NULL ? aka_player_stream_position_ms() : 0;
+    player.session.position_ms = current()->codec != NULL ? aka_player_stream_position_ms() : 0;
     aka_player_session_publish_local(&player.session);
 }
 
@@ -88,7 +87,7 @@ static void tell(const char *note)
         return;
     }
     player.told = player.state;
-    const aka_event_id_t id = player.state == AKA_SESSION_PLAYING ? AKA_EVENT_PLAY_STARTED
+    const aka_event_id_t id = player.state == AKA_SESSION_PLAYING  ? AKA_EVENT_PLAY_STARTED
                               : player.state == AKA_SESSION_PAUSED ? AKA_EVENT_PLAY_PAUSED
                                                                    : AKA_EVENT_PLAY_STOPPED;
     aka_player_report_event(id, queue_index(), ESP_OK, note);
@@ -190,8 +189,7 @@ static void announce(const aka_session_info_t *given, const char *hint)
     }
     ESP_LOGI(AKA_PLAYER_TAG, "start file=%s rate=%" PRIu32 " bits=%d", name,
              current()->info.sample_rate, aka_player_output_bits(&current()->info));
-    aka_player_report_describe(&player.session, &player.entry, given, hint,
-                               &current()->info);
+    aka_player_report_describe(&player.session, &player.entry, given, hint, &current()->info);
     player.session.duration_ms = aka_player_track_duration_ms(current());
     publish();
     aka_player_report_event(AKA_EVENT_PLAY_TRACK_CHANGED, queue_index(), ESP_OK, "");
@@ -201,8 +199,7 @@ static void announce(const aka_session_info_t *given, const char *hint)
 // Starts the track that was just opened for player.entry, or reports why it
 // could not be opened. A track damaged right at the start still counts as
 // started: what there is of it plays.
-static esp_err_t start_loaded(esp_err_t opened, const aka_session_info_t *given,
-                              const char *hint)
+static esp_err_t start_loaded(esp_err_t opened, const aka_session_info_t *given, const char *hint)
 {
     player.damaged = false;
     player.counted = false;
@@ -382,9 +379,9 @@ static esp_err_t play_source(const aka_player_cmd_t *command)
     player.from_queue = false;
     player.from_source = true;
     static const aka_session_info_t nothing;
-    const esp_err_t err = start_loaded(
-        aka_player_track_open_src(current(), command->src, command->hint),
-        command->info != NULL ? command->info : &nothing, command->hint);
+    const esp_err_t err =
+        start_loaded(aka_player_track_open_src(current(), command->src, command->hint),
+                     command->info != NULL ? command->info : &nothing, command->hint);
     if (err != ESP_OK) {
         stop_playback();
     }
@@ -520,8 +517,7 @@ static esp_err_t previous_track(void)
 {
     ESP_LOGI(AKA_PLAYER_TAG, "prev");
     const bool loaded = player.state != AKA_SESSION_STOPPED;
-    if (loaded
-        && (!player.from_queue || aka_player_stream_position_ms() > PREV_RESTARTS_MS)) {
+    if (loaded && (!player.from_queue || aka_player_stream_position_ms() > PREV_RESTARTS_MS)) {
         return restart();
     }
     aka_queue_entry_t entry;
@@ -582,13 +578,11 @@ esp_err_t aka_player_engine_handle(const aka_player_cmd_t *command)
         return current_path(command->path_out, command->path_out_size);
     }
     catch_up();
-    const bool asked_for_a_track = command->op == AKA_PLAYER_OP_PLAY
-                                   || command->op == AKA_PLAYER_OP_PLAY_QUEUE
-                                   || command->op == AKA_PLAYER_OP_PLAY_SRC
-                                   || command->op == AKA_PLAYER_OP_NEXT
-                                   || command->op == AKA_PLAYER_OP_PREV
-                                   || (command->op == AKA_PLAYER_OP_TOGGLE
-                                       && player.state == AKA_SESSION_STOPPED);
+    const bool asked_for_a_track =
+        command->op == AKA_PLAYER_OP_PLAY || command->op == AKA_PLAYER_OP_PLAY_QUEUE
+        || command->op == AKA_PLAYER_OP_PLAY_SRC || command->op == AKA_PLAYER_OP_NEXT
+        || command->op == AKA_PLAYER_OP_PREV
+        || (command->op == AKA_PLAYER_OP_TOGGLE && player.state == AKA_SESSION_STOPPED);
     if (asked_for_a_track) {
         player.failures = 0;
     }

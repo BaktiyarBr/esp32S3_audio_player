@@ -50,8 +50,8 @@ BaseType_t aka_ap_task_create(TaskFunction_t fn, const char *name, uint32_t dept
                               UBaseType_t priority, TaskHandle_t *handle, BaseType_t core)
 {
     count(name, 1); // first: the task may end before this returns
-    const BaseType_t made = xTaskCreatePinnedToCoreWithCaps(
-        fn, name, depth + STACK_SPARE_BYTES, param, priority, handle, core, PSRAM);
+    const BaseType_t made = xTaskCreatePinnedToCoreWithCaps(fn, name, depth + STACK_SPARE_BYTES,
+                                                            param, priority, handle, core, PSRAM);
     if (made != pdPASS) {
         count(name, -1);
     }

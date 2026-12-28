@@ -15,8 +15,7 @@ static uint32_t frame_bytes(const aka_uac_format_t *format)
     return 2u * format->subslot;
 }
 
-void aka_uac_stream_init(aka_uac_stream_t *stream, const aka_uac_port_t *port,
-                         aka_uac_ring_t *ring)
+void aka_uac_stream_init(aka_uac_stream_t *stream, const aka_uac_port_t *port, aka_uac_ring_t *ring)
 {
     memset(stream, 0, sizeof(*stream));
     stream->port = port;
@@ -105,8 +104,8 @@ static bool drain(aka_uac_stream_t *stream)
     const uint32_t size = frame_bytes(&stream->format);
     bool any = false;
     while (stream->phase != AKA_UAC_IDLE && aka_uac_ring_level(stream->ring) >= size) {
-        const uint32_t bytes =
-            aka_uac_ring_pop(stream->ring, stream->raw, AKA_UAC_CHUNK_FRAMES * size);
+        const uint32_t bytes = aka_uac_ring_pop(stream->ring, stream->raw,
+                                                AKA_UAC_CHUNK_FRAMES * size);
         // The host has changed the format since `want` was read: these bytes may
         // be of the new one, and read as the old they would be noise.
         if (aka_uac_ring_generation(stream->ring) != stream->format.generation) {
@@ -125,8 +124,8 @@ static void measure(aka_uac_stream_t *stream, uint32_t now_ms)
     uint32_t underruns = 0;
     stream->port->played(stream->port->ctx, &played, &underruns);
     const uint32_t level = buffered_frames(stream, played);
-    stream->level = (uint32_t)((int32_t)stream->level
-                               + ((int32_t)level - (int32_t)stream->level) / SMOOTHING);
+    stream->level =
+        (uint32_t)((int32_t)stream->level + ((int32_t)level - (int32_t)stream->level) / SMOOTHING);
     stream->underruns += underruns - stream->underruns_seen;
     stream->underruns_seen = underruns;
     stream->data_ms = now_ms;

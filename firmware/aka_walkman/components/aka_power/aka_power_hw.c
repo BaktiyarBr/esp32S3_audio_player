@@ -82,8 +82,8 @@ esp_err_t aka_power_hw_gauge_read(void *context, uint8_t reg, uint8_t out[2])
     }
     // A silent gauge is probed first, because a NACKed transfer logs an error
     // every time.
-    if (!gauge_answered &&
-        i2c_master_probe(bus, AKA_POWER_GAUGE_ADDRESS, GAUGE_TIMEOUT_MS) == ESP_ERR_NOT_FOUND) {
+    if (!gauge_answered
+        && i2c_master_probe(bus, AKA_POWER_GAUGE_ADDRESS, GAUGE_TIMEOUT_MS) == ESP_ERR_NOT_FOUND) {
         return ESP_ERR_NOT_FOUND;
     }
     // A busy bus can fail one transfer. The retry also frees a stuck bus: after

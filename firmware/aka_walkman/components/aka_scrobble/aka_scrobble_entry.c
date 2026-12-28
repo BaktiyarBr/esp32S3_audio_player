@@ -58,12 +58,12 @@ bool aka_scrobble_entry_write(const aka_scrobble_entry_t *entry, char *line, siz
         || !put_text(line, size, &used, ",\"album\":", entry->album)) {
         return false;
     }
-    const int length = snprintf(
-        line + used, size - used,
-        ",\"duration\":%" PRIu32 ",\"start\":%" PRId64 ",\"boot\":%" PRIu32 ",\"up\":%" PRIu32
-        ",\"played\":%" PRIu32 ",\"done\":%u%s}",
-        entry->duration_s, entry->start, entry->boot, entry->up_s, entry->played_s,
-        (unsigned)entry->done, entry->time_unknown ? ",\"time_unknown\":1" : "");
+    const int length = snprintf(line + used, size - used,
+                                ",\"duration\":%" PRIu32 ",\"start\":%" PRId64 ",\"boot\":%" PRIu32
+                                ",\"up\":%" PRIu32 ",\"played\":%" PRIu32 ",\"done\":%u%s}",
+                                entry->duration_s, entry->start, entry->boot, entry->up_s,
+                                entry->played_s, (unsigned)entry->done,
+                                entry->time_unknown ? ",\"time_unknown\":1" : "");
     return length > 0 && (size_t)length < size - used;
 }
 

@@ -136,8 +136,7 @@ static bool resolve(const atomic_bool *stop, aka_snap_server_t *server)
         }
         vTaskDelay(pdMS_TO_TICKS(WAIT_MS));
     }
-    return lookup.found
-           && ip4addr_ntoa_r(&lookup.address, server->ip, sizeof(server->ip)) != NULL;
+    return lookup.found && ip4addr_ntoa_r(&lookup.address, server->ip, sizeof(server->ip)) != NULL;
 }
 
 // The setting is read before every attempt, so a change needs no restart of the

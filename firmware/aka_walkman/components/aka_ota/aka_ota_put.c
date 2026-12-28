@@ -28,10 +28,10 @@ const char *aka_ota_put_result_text(aka_ota_put_result_t result)
 uint32_t aka_ota_put_crc(uint32_t crc, const void *data, size_t len)
 {
     // Four bits at a time, reflected polynomial 0xEDB88320.
-    static const uint32_t table[16] = {
-        0x00000000, 0x1DB71064, 0x3B6E20C8, 0x26D930AC, 0x76DC4190, 0x6B6B51F4,
-        0x4DB26158, 0x5005713C, 0xEDB88320, 0xF00F9344, 0xD6D6A3E8, 0xCB61B38C,
-        0x9B64C2B0, 0x86D3D2D4, 0xA00AE278, 0xBDBDF21C};
+    static const uint32_t table[16] = {0x00000000, 0x1DB71064, 0x3B6E20C8, 0x26D930AC,
+                                       0x76DC4190, 0x6B6B51F4, 0x4DB26158, 0x5005713C,
+                                       0xEDB88320, 0xF00F9344, 0xD6D6A3E8, 0xCB61B38C,
+                                       0x9B64C2B0, 0x86D3D2D4, 0xA00AE278, 0xBDBDF21C};
     const uint8_t *bytes = data;
     crc = ~crc;
     for (size_t i = 0; i < len; i++) {
@@ -62,8 +62,7 @@ static const slot_name_t *find(const char *dir, const char *name, char *path)
         if (strcmp(NAMES[i].name, name) != 0) {
             continue;
         }
-        const int len =
-            snprintf(path, PATH_BYTES, "%s/%s%s", dir, NAMES[i].file, NAMES[i].suffix);
+        const int len = snprintf(path, PATH_BYTES, "%s/%s%s", dir, NAMES[i].file, NAMES[i].suffix);
         return len > 0 && len < PATH_BYTES ? &NAMES[i] : NULL;
     }
     return NULL;
@@ -152,8 +151,7 @@ static aka_ota_put_result_t may_write(const char *path, const aka_ota_put_reques
     if (result != AKA_OTA_PUT_OK) {
         return result;
     }
-    return request->has_old_crc && request->old_crc == crc ? AKA_OTA_PUT_OK
-                                                           : AKA_OTA_PUT_NOT_OURS;
+    return request->has_old_crc && request->old_crc == crc ? AKA_OTA_PUT_OK : AKA_OTA_PUT_NOT_OURS;
 }
 
 aka_ota_put_result_t aka_ota_put_receive(const char *dir, const aka_ota_put_request_t *request,

@@ -157,8 +157,8 @@ static bool is_command(const char *line, const char *name)
         line++;
     }
     const size_t length = strlen(name);
-    return strncmp(line, name, length) == 0 &&
-           (line[length] == '\0' || line[length] == ' ' || line[length] == '\t');
+    return strncmp(line, name, length) == 0
+           && (line[length] == '\0' || line[length] == ' ' || line[length] == '\t');
 }
 
 void __real_aka_console_execute(const char *line);

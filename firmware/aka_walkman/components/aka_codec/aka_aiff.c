@@ -96,12 +96,20 @@ static bool aiff_probe(const uint8_t *head, size_t len)
 static esp_err_t aiff_open(aka_src_t *src, void **state)
 {
     static const aka_pcm_container_t aiff = {
-        .big_endian = true, .must_be_complete = true, .format_id = "COMM", .data_id = "SSND",
-        .parse_format = parse_comm, .parse_data = parse_ssnd,
+        .big_endian = true,
+        .must_be_complete = true,
+        .format_id = "COMM",
+        .data_id = "SSND",
+        .parse_format = parse_comm,
+        .parse_data = parse_ssnd,
     };
     static const aka_pcm_container_t aifc = {
-        .big_endian = true, .must_be_complete = true, .format_id = "COMM", .data_id = "SSND",
-        .parse_format = parse_comm_aifc, .parse_data = parse_ssnd,
+        .big_endian = true,
+        .must_be_complete = true,
+        .format_id = "COMM",
+        .data_id = "SSND",
+        .parse_format = parse_comm_aifc,
+        .parse_data = parse_ssnd,
     };
     uint8_t header[AKA_PCM_HEADER_BYTES];
     esp_err_t err = aka_pcm_read_header(src, header);
@@ -120,8 +128,10 @@ static esp_err_t aiff_open(aka_src_t *src, void **state)
     return ESP_ERR_NOT_SUPPORTED;
 }
 
-static const struct aka_decoder_ops aiff_ops = {
-    .open = aiff_open, .info = aka_pcm_info, .read = aka_pcm_read,
-    .seek = aka_pcm_seek, .close = aka_pcm_close};
+static const struct aka_decoder_ops aiff_ops = {.open = aiff_open,
+                                                .info = aka_pcm_info,
+                                                .read = aka_pcm_read,
+                                                .seek = aka_pcm_seek,
+                                                .close = aka_pcm_close};
 
 AKA_DECODER(aiff, "aiff aif aifc", "audio/aiff audio/x-aiff", aiff_probe, &aiff_ops);

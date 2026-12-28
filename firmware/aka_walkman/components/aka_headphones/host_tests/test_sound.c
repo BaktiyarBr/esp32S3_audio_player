@@ -17,21 +17,26 @@ static struct {
     int32_t hp_preamp, hp_eq_on, hp_eq_pre, hp_eq_held;
 } fake;
 
-void aka_setting_register(aka_setting_t *setting) { (void)setting; }
+void aka_setting_register(aka_setting_t *setting)
+{
+    (void)setting;
+}
 
 // The preamp the DAC's DSD volume was last told of.
 static float dsd_preamp;
 
-void aka_hp_dsd_follow_preamp(void) { dsd_preamp = aka_hp_preamp_db(); }
-
+void aka_hp_dsd_follow_preamp(void)
+{
+    dsd_preamp = aka_hp_preamp_db();
+}
 
 static int32_t *number_of(const char *key)
 {
-    return strcmp(key, "hp_preamp") == 0   ? &fake.hp_preamp
-           : strcmp(key, "hp_eq_on") == 0  ? &fake.hp_eq_on
-           : strcmp(key, "hp_eq_pre") == 0 ? &fake.hp_eq_pre
+    return strcmp(key, "hp_preamp") == 0    ? &fake.hp_preamp
+           : strcmp(key, "hp_eq_on") == 0   ? &fake.hp_eq_on
+           : strcmp(key, "hp_eq_pre") == 0  ? &fake.hp_eq_pre
            : strcmp(key, "hp_eq_held") == 0 ? &fake.hp_eq_held
-                                           : NULL;
+                                            : NULL;
 }
 
 static char *text_of(const char *key)
@@ -91,9 +96,18 @@ esp_err_t aka_dsp_set_eq_preset(aka_dsp_preset_t preset)
     return ESP_OK;
 }
 
-aka_dsp_preset_t aka_dsp_eq_preset(void) { return fake.preset; }
-void aka_dsp_set_eq_enabled(bool on) { fake.on = on; }
-bool aka_dsp_eq_enabled(void) { return fake.on; }
+aka_dsp_preset_t aka_dsp_eq_preset(void)
+{
+    return fake.preset;
+}
+void aka_dsp_set_eq_enabled(bool on)
+{
+    fake.on = on;
+}
+bool aka_dsp_eq_enabled(void)
+{
+    return fake.on;
+}
 
 static const aka_hp_profile_t QUIET = {
     .name = "quiet", .preamp_db = -6.0f, .bands = 1, .band = {{100, 6, 1}}};
@@ -174,7 +188,6 @@ static void test_eq_switched_off_over_a_profile_stays_off(void)
     fake.on = false; // eq off
     aka_hp_sound_off();
     TEST_ASSERT_FALSE(fake.on);
-
 }
 
 static void test_bands_moved_over_a_profile_never_become_the_users(void)

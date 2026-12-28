@@ -34,6 +34,5 @@ static const aka_key_map_entry_t AKA_KEY_MAP[AKA_KEY_COUNT] = {
     [AKA_KEY_MX3] = {.name = "mx3", .press = AKA_ACTION_NEXT, .scroll_repeat = true},
     [AKA_KEY_MX4] = {.name = "mx4", .press = AKA_ACTION_MENU_BACK},
     [AKA_KEY_SRC] = {.name = "src", .press = AKA_ACTION_SOURCE_PICKER},
-    [AKA_KEY_ENC] = {.name = "enc", .press = AKA_ACTION_SELECT,
-                     .rotate = AKA_ACTION_VOLUME_SCROLL},
+    [AKA_KEY_ENC] = {.name = "enc", .press = AKA_ACTION_SELECT, .rotate = AKA_ACTION_VOLUME_SCROLL},
 };

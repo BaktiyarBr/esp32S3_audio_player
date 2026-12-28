@@ -139,8 +139,7 @@ static void test_usb_failure_closes_and_gives_back(void)
 {
     usb_result = ESP_ERR_NO_MEM;
     TEST_ASSERT_EQUAL_INT(ESP_ERR_NO_MEM, aka_msc_session_start(&PORT));
-    TEST_ASSERT_EQUAL_STRING("stop_player release show open start_usb close return hide ",
-                             steps);
+    TEST_ASSERT_EQUAL_STRING("stop_player release show open start_usb close return hide ", steps);
     TEST_ASSERT_FALSE(aka_msc_session_owns_card());
 }
 

@@ -34,8 +34,7 @@ int aka_bits_marker(aka_bits_t *bits);
 void aka_bits_reset(aka_bits_t *bits);
 
 // False if the counts do not make a prefix code of `total` symbols.
-bool aka_huff_build(aka_huff_t *table, const uint8_t counts[16], const uint8_t *symbols,
-                    int total);
+bool aka_huff_build(aka_huff_t *table, const uint8_t counts[16], const uint8_t *symbols, int total);
 
 // The next symbol, or -1 for a code that is not in the table.
 int aka_huff_decode(aka_bits_t *bits, const aka_huff_t *table);
@@ -49,8 +48,7 @@ int aka_bits_value(aka_bits_t *bits, int size);
 // The inverse DCT at size x size samples (1, 2, 4 or 8), the same integer
 // arithmetic as libjpeg's "islow" and reduced-size transforms. `block` and
 // `quant` are in row order.
-void aka_jpeg_idct(const int16_t block[64], const uint16_t quant[64], int size,
-                   uint8_t out[64]);
+void aka_jpeg_idct(const int16_t block[64], const uint16_t quant[64], int size, uint8_t out[64]);
 
 #define AKA_JPEG_COMPONENTS_MAX 3
 #define AKA_JPEG_TABLES 4

@@ -63,9 +63,7 @@ void setUp(void)
     hw.psram = ESP_OK;
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void assert_line(const char *expected, const char *code)
 {

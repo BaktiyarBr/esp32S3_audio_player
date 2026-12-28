@@ -84,8 +84,8 @@ void aka_console_write(const char *data, size_t size)
 static int log_vprintf(const char *format, va_list args)
 {
     _lock_acquire_recursive(&lock);
-    int length = aka_console_log_append(&log_buffer, xTaskGetCurrentTaskHandle(), emit,
-                                        format, args);
+    int length = aka_console_log_append(&log_buffer, xTaskGetCurrentTaskHandle(), emit, format,
+                                        args);
     _lock_release_recursive(&lock);
     return length;
 }
@@ -126,8 +126,8 @@ static ssize_t stream_write(int fd, const void *data, size_t size)
 static void replace_stdout(void)
 {
     static char buffer[AKA_CONSOLE_STDOUT_BUFFER_BYTES];
-    static struct __file_bufio stream = FDEV_SETUP_BUFIO(
-        0, buffer, sizeof(buffer), NULL, stream_write, NULL, NULL, __SWR, __BLBF);
+    static struct __file_bufio stream = FDEV_SETUP_BUFIO(0, buffer, sizeof(buffer), NULL,
+                                                         stream_write, NULL, NULL, __SWR, __BLBF);
     fflush(stdout);
     fflush(stderr);
     stdout = &stream.xfile.cfile.file;

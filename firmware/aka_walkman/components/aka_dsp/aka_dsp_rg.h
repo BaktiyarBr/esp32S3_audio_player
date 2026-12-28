@@ -23,8 +23,8 @@ typedef struct {
 } aka_dsp_rg_t;
 
 // A missing or implausible tag counts as none: 0 dB, without the preamp.
-aka_dsp_rg_t aka_dsp_rg_gain(aka_dsp_rg_mode_t mode, float preamp_db,
-                             const aka_tags_gain_t *track, const aka_tags_gain_t *album);
+aka_dsp_rg_t aka_dsp_rg_gain(aka_dsp_rg_mode_t mode, float preamp_db, const aka_tags_gain_t *track,
+                             const aka_tags_gain_t *album);
 
 // The gain on its way to a new value.
 typedef struct {
@@ -39,5 +39,4 @@ void aka_dsp_gain_init(aka_dsp_gain_t *gain);
 // Over `ramp_frames` frames; 0: at once.
 void aka_dsp_gain_set(aka_dsp_gain_t *gain, float target, uint32_t ramp_frames);
 // `n` stereo frames of `in` to `out`. A gain of 1 copies them unchanged.
-void aka_dsp_gain_apply(aka_dsp_gain_t *gain, const int32_t *in, int32_t *out, size_t n,
-                        int bits);
+void aka_dsp_gain_apply(aka_dsp_gain_t *gain, const int32_t *in, int32_t *out, size_t n, int bits);

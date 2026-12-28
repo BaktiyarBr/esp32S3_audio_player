@@ -210,8 +210,7 @@ static bool read_load(float *ohm)
     float second = 0.0f;
     const esp_err_t first_err = aka_hp_port_measure_load(&first);
     const esp_err_t second_err = aka_hp_port_measure_load(&second);
-    if (first_err == ESP_OK && second_err == ESP_OK &&
-        aka_hp_readings_agree(first, second, ohm)) {
+    if (first_err == ESP_OK && second_err == ESP_OK && aka_hp_readings_agree(first, second, ohm)) {
         return true;
     }
     ESP_LOGD(TAG, "readings %.1f %.1f rc=%s,%s", (double)first, (double)second,

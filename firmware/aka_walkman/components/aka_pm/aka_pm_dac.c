@@ -113,9 +113,8 @@ esp_err_t aka_pm_dac_down(void)
 // The volume that goes back on: what was chosen meanwhile, else what it was.
 static float wanted_db(void)
 {
-    const float db = atomic_load(&volume_changed)
-                         ? aka_dsp_volume_db(aka_dsp_volume())
-                         : -(float)saved.volume_steps / STEPS_PER_DB;
+    const float db = atomic_load(&volume_changed) ? aka_dsp_volume_db(aka_dsp_volume())
+                                                  : -(float)saved.volume_steps / STEPS_PER_DB;
     const float cap = atomic_load(&cap_db);
     return db > cap ? cap : db;
 }

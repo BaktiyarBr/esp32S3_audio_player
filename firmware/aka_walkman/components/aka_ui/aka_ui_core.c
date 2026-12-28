@@ -157,8 +157,7 @@ static aka_ui_t key(aka_ui_t ui, const aka_event_key_t *event)
 
 static aka_ui_t open_toast(aka_ui_t ui, const char *text)
 {
-    ui.toast = (aka_ui_toast_t){.shown = true,
-                                .until_ms = aka_ui_port_now_ms() + AKA_UI_TOAST_MS};
+    ui.toast = (aka_ui_toast_t){.shown = true, .until_ms = aka_ui_port_now_ms() + AKA_UI_TOAST_MS};
     aka_ui_copy_text(ui.toast.text, sizeof(ui.toast.text), text);
     ui.dirty = true;
     ESP_LOGI(TAG, "toast %s", ui.toast.text);
@@ -186,23 +185,15 @@ aka_ui_t aka_ui_core_init(uint32_t now_ms)
 aka_ui_t aka_ui_core_message(aka_ui_t ui, const aka_ui_msg_t *msg)
 {
     switch (msg->type) {
-    case AKA_UI_MSG_KEY:
-        return key(ui, &msg->key);
-    case AKA_UI_MSG_PUSH:
-        return push(ui, msg->screen);
-    case AKA_UI_MSG_REPLACE:
-        return replace(ui, msg->screen);
-    case AKA_UI_MSG_SHOW:
-        return show(ui, msg->screen);
-    case AKA_UI_MSG_POP:
-        return pop(ui);
-    case AKA_UI_MSG_TOAST:
-        return open_toast(ui, msg->text);
-    case AKA_UI_MSG_POPUP:
-        return open_popup(ui, msg);
+    case AKA_UI_MSG_KEY: return key(ui, &msg->key);
+    case AKA_UI_MSG_PUSH: return push(ui, msg->screen);
+    case AKA_UI_MSG_REPLACE: return replace(ui, msg->screen);
+    case AKA_UI_MSG_SHOW: return show(ui, msg->screen);
+    case AKA_UI_MSG_POP: return pop(ui);
+    case AKA_UI_MSG_TOAST: return open_toast(ui, msg->text);
+    case AKA_UI_MSG_POPUP: return open_popup(ui, msg);
     case AKA_UI_MSG_REDRAW:
-    case AKA_UI_MSG_SYNC:
-        return ui; // the tick after it draws; the task answers a SYNC
+    case AKA_UI_MSG_SYNC: return ui; // the tick after it draws; the task answers a SYNC
     }
     return ui;
 }
@@ -214,8 +205,8 @@ static bool due(uint32_t now_ms, uint32_t at_ms)
 
 static bool status_differs(const aka_ui_status_t *a, const aka_ui_status_t *b)
 {
-    return a->icons != b->icons || a->source != b->source ||
-           a->battery_percent != b->battery_percent || a->charging != b->charging;
+    return a->icons != b->icons || a->source != b->source
+           || a->battery_percent != b->battery_percent || a->charging != b->charging;
 }
 
 static aka_ui_t render(aka_ui_t ui)

@@ -147,8 +147,7 @@ static void test_greeting_status_and_time(void)
 
 static void test_an_error_is_told_and_the_connection_goes_on(void)
 {
-    TEST_ASSERT_EQUAL(AKA_MPD_ACK,
-                      aka_mpd_conn_run(&conn, "nosuchcommand\n", NULL, NULL));
+    TEST_ASSERT_EQUAL(AKA_MPD_ACK, aka_mpd_conn_run(&conn, "nosuchcommand\n", NULL, NULL));
     TEST_ASSERT_TRUE(strstr(conn.error, "unknown command") != NULL);
     read_status();
 }

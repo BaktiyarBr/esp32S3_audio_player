@@ -42,8 +42,7 @@ static void play(double left_hz, double right_hz, size_t frames)
         const size_t n = frames - at < 480 ? frames - at : 480;
         for (size_t i = 0; i < n; i++) {
             block[2 * i] = (int32_t)(peak * sin(TWO_PI * left_hz * (double)(at + i) / RATE));
-            block[2 * i + 1] =
-                (int32_t)(peak * sin(TWO_PI * right_hz * (double)(at + i) / RATE));
+            block[2 * i + 1] = (int32_t)(peak * sin(TWO_PI * right_hz * (double)(at + i) / RATE));
         }
         aka_extra_ring_push(&ring, block, n);
         at += n;

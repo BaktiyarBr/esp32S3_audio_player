@@ -34,13 +34,9 @@ void aka_browse_port_free(void *pointer)
     free(pointer);
 }
 
-void aka_browse_port_lock(void)
-{
-}
+void aka_browse_port_lock(void) {}
 
-void aka_browse_port_unlock(void)
-{
-}
+void aka_browse_port_unlock(void) {}
 
 void test_card_new(void)
 {

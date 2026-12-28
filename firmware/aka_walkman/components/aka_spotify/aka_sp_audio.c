@@ -66,10 +66,9 @@ static chunk_t *find(aka_sp_audio_t *audio, int64_t index)
 // The first chunk from the reader's on that is not there, or NO_CHUNK.
 static int64_t next_wanted(aka_sp_audio_t *audio)
 {
-    const int64_t end = audio->total > 0
-                            ? (int64_t)((audio->total + AKA_SP_CHUNK_BYTES - 1)
-                                        / AKA_SP_CHUNK_BYTES)
-                            : 1; // the first one tells the size
+    const int64_t end =
+        audio->total > 0 ? (int64_t)((audio->total + AKA_SP_CHUNK_BYTES - 1) / AKA_SP_CHUNK_BYTES)
+                         : 1; // the first one tells the size
     for (int64_t i = audio->want; i < end && i <= audio->want + AKA_SP_CHUNKS_AHEAD; i++) {
         if (find(audio, i) == NULL) {
             return i;
@@ -116,8 +115,7 @@ bool aka_sp_audio_step(aka_sp_audio_t *audio)
     const uint64_t offset = (uint64_t)index * AKA_SP_CHUNK_BYTES;
     size_t got = 0;
     uint64_t total = 0;
-    esp_err_t err =
-        audio->io.fetch(audio->io.ctx, offset, data, AKA_SP_CHUNK_BYTES, &got, &total);
+    esp_err_t err = audio->io.fetch(audio->io.ctx, offset, data, AKA_SP_CHUNK_BYTES, &got, &total);
     uint8_t iv[16];
     counter(offset, iv);
     // A reply that is shorter than the file says would leave a hole.
@@ -154,8 +152,8 @@ esp_err_t aka_sp_audio_ready(aka_sp_audio_t *audio, uint32_t timeout_ms)
         const bool there = first != NULL && first->state == READY;
         bool ogg = false;
         if (there && first->len > AKA_SP_OGG_AT + 4) {
-            const uint8_t *data =
-                audio->data + (size_t)(first - audio->chunks) * AKA_SP_CHUNK_BYTES;
+            const uint8_t *data = audio->data
+                                  + (size_t)(first - audio->chunks) * AKA_SP_CHUNK_BYTES;
             ogg = memcmp(data + AKA_SP_OGG_AT, "OggS", 4) == 0;
         }
         const bool failed = audio->failed;
@@ -186,8 +184,7 @@ static size_t copy(aka_sp_audio_t *audio, void *out, size_t len)
         return 0;
     }
     const size_t n = len < chunk->len - within ? len : chunk->len - within;
-    memcpy(out,
-           audio->data + (size_t)(chunk - audio->chunks) * AKA_SP_CHUNK_BYTES + within, n);
+    memcpy(out, audio->data + (size_t)(chunk - audio->chunks) * AKA_SP_CHUNK_BYTES + within, n);
     chunk->used = ++audio->clock;
     audio->offset += n;
     return n;
@@ -264,8 +261,7 @@ static void src_close(aka_src_t *src)
     aka_sp_audio_release(audio);
 }
 
-aka_sp_audio_t *aka_sp_audio_new(const aka_sp_audio_io_t *io,
-                                 const uint8_t key[AKA_SP_KEY_BYTES])
+aka_sp_audio_t *aka_sp_audio_new(const aka_sp_audio_io_t *io, const uint8_t key[AKA_SP_KEY_BYTES])
 {
     aka_sp_audio_t *audio = aka_sp_calloc(1, sizeof(*audio));
     uint8_t *data = aka_sp_malloc((size_t)AKA_SP_CHUNKS * AKA_SP_CHUNK_BYTES); // PSRAM, by size
@@ -275,8 +271,12 @@ aka_sp_audio_t *aka_sp_audio_new(const aka_sp_audio_io_t *io,
         return NULL;
     }
     *audio = (aka_sp_audio_t){
-        .base = {.read = src_read, .seek = src_seek, .tell = src_tell, .size = src_size,
-                 .close = src_close, .seekable = true},
+        .base = {.read = src_read,
+                 .seek = src_seek,
+                 .tell = src_tell,
+                 .size = src_size,
+                 .close = src_close,
+                 .seekable = true},
         .io = *io,
         .data = data,
         .offset = AKA_SP_OGG_AT,

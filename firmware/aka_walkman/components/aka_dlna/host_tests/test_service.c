@@ -40,8 +40,14 @@ static void give(void *memory)
     free(memory);
 }
 
-static uint32_t now_ms(void) { return fake.now; }
-static uint32_t any_number(void) { return 41; }
+static uint32_t now_ms(void)
+{
+    return fake.now;
+}
+static uint32_t any_number(void)
+{
+    return 41;
+}
 
 static bool job(void *ctx, const aka_dlna_job_t *wanted)
 {
@@ -51,8 +57,16 @@ static bool job(void *ctx, const aka_dlna_job_t *wanted)
     return true;
 }
 
-static int volume(void *ctx) { (void)ctx; return fake.volume; }
-static void set_volume(void *ctx, int percent) { (void)ctx; fake.volume = percent; }
+static int volume(void *ctx)
+{
+    (void)ctx;
+    return fake.volume;
+}
+static void set_volume(void *ctx, int percent)
+{
+    (void)ctx;
+    fake.volume = percent;
+}
 
 static bool position(void *ctx, uint32_t *at, uint32_t *duration)
 {
@@ -66,12 +80,17 @@ void setUp(void)
 {
     memset(&fake, 0, sizeof(fake));
     fake.volume = 30;
-    const aka_dlna_config_t config = {
-        .address = inet_addr("127.0.0.1"), .netmask = inet_addr("255.0.0.0"), .port = 0,
-        .udn = UDN, .name = "aka_walkman", .alloc = take, .release = give, .now_ms = now_ms,
-        .random = any_number};
-    const aka_dlna_ports_t ports = {.job = job, .volume = volume, .set_volume = set_volume,
-                                    .position = position};
+    const aka_dlna_config_t config = {.address = inet_addr("127.0.0.1"),
+                                      .netmask = inet_addr("255.0.0.0"),
+                                      .port = 0,
+                                      .udn = UDN,
+                                      .name = "aka_walkman",
+                                      .alloc = take,
+                                      .release = give,
+                                      .now_ms = now_ms,
+                                      .random = any_number};
+    const aka_dlna_ports_t ports = {
+        .job = job, .volume = volume, .set_volume = set_volume, .position = position};
     dlna = aka_dlna_open(&config, &ports);
     TEST_ASSERT_NOT_NULL(dlna);
 }
@@ -134,8 +153,8 @@ static const char *host(void)
 static int ask(const char *method, const char *path, const char *headers)
 {
     char request[1024];
-    snprintf(request, sizeof(request), "%s %s HTTP/1.1\r\nHost: %s\r\n%s\r\n", method, path,
-             host(), headers);
+    snprintf(request, sizeof(request), "%s %s HTTP/1.1\r\nHost: %s\r\n%s\r\n", method, path, host(),
+             headers);
     const int fd = dial();
     say(fd, request);
     const int status = heard(fd);

@@ -82,8 +82,7 @@ static void test_a_broken_upload_leaves_nothing(void)
 
 static void test_upload_needs_a_folder_and_a_name(void)
 {
-    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_NO_PARENT,
-                          aka_web_upload_begin(&upload, "work/none/a.bin"));
+    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_NO_PARENT, aka_web_upload_begin(&upload, "work/none/a.bin"));
     TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_EXISTS, aka_web_upload_begin(&upload, "work"));
     TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_NOT_ALLOWED,
                           aka_web_upload_begin(&upload, "work/.aka-upload.part"));
@@ -150,9 +149,9 @@ static void test_never_moves_a_folder_into_itself_or_over_its_holder(void)
                           aka_web_fs_move("work/d", "work/d/e/f", true, &created));
     TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_NOT_ALLOWED,
                           aka_web_fs_move("work/d/e", "work/d", true, &created));
-    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_NOT_ALLOWED,
-                          aka_web_fs_copy("work/d", "work/D/e", true, false, &created, buffer,
-                                          sizeof(buffer)));
+    TEST_ASSERT_EQUAL_INT(
+        AKA_WEB_FS_NOT_ALLOWED,
+        aka_web_fs_copy("work/d", "work/D/e", true, false, &created, buffer, sizeof(buffer)));
     TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_NOT_ALLOWED,
                           aka_web_fs_move("work/d", "work/d", true, &created));
     TEST_ASSERT_TRUE(there("work/d/e"));
@@ -164,18 +163,15 @@ static void test_copies_a_tree(void)
     TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_OK, aka_web_fs_mkdir("work/d"));
     TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_OK, aka_web_fs_mkdir("work/d/e"));
     put("work/d/e/f", "longer than the buffer");
-    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_OK,
-                          aka_web_fs_copy("work/d", "work/g", false, false, &created, buffer,
-                                          sizeof(buffer)));
+    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_OK, aka_web_fs_copy("work/d", "work/g", false, false, &created,
+                                                         buffer, sizeof(buffer)));
     TEST_ASSERT_TRUE(created);
     holds("work/g/e/f", "longer than the buffer");
     holds("work/d/e/f", "longer than the buffer");
-    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_EXISTS,
-                          aka_web_fs_copy("work/d", "work/g", false, false, &created, buffer,
-                                          sizeof(buffer)));
-    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_OK,
-                          aka_web_fs_copy("work/d", "work/g", true, true, &created, buffer,
-                                          sizeof(buffer)));
+    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_EXISTS, aka_web_fs_copy("work/d", "work/g", false, false,
+                                                             &created, buffer, sizeof(buffer)));
+    TEST_ASSERT_EQUAL_INT(AKA_WEB_FS_OK, aka_web_fs_copy("work/d", "work/g", true, true, &created,
+                                                         buffer, sizeof(buffer)));
     TEST_ASSERT_FALSE(there("work/g/e")); // shallow: the folder alone
     TEST_ASSERT_FALSE(there("work/.aka-upload.part"));
 }
@@ -183,8 +179,8 @@ static void test_copies_a_tree(void)
 // Like FAT: opens ".aka" as "~1.aka" too, and a long name by its short one.
 static bool fat_exists(const char *path)
 {
-    return there(path) || strcmp(path, "work/~1.aka") == 0
-           || strcmp(path, "work/LONGSO~1.FLA") == 0 || strcmp(path, "work/MYMUSI~1") == 0;
+    return there(path) || strcmp(path, "work/~1.aka") == 0 || strcmp(path, "work/LONGSO~1.FLA") == 0
+           || strcmp(path, "work/MYMUSI~1") == 0;
 }
 
 static void test_a_name_has_to_be_spelled_as_listed(void)

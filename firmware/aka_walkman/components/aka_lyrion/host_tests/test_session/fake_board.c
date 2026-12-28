@@ -36,10 +36,22 @@ static uint64_t now_us(void)
     return (uint64_t)t.tv_sec * 1000000 + (uint64_t)t.tv_nsec / 1000;
 }
 
-uint32_t lyrion_port_now_ms(void) { return (uint32_t)(now_us() / 1000); }
-void lyrion_decode_port_lock(void) { pthread_mutex_lock(&shared); }
-void lyrion_decode_port_unlock(void) { pthread_mutex_unlock(&shared); }
-void lyrion_decode_port_sleep(uint32_t ms) { usleep(ms * 1000); }
+uint32_t lyrion_port_now_ms(void)
+{
+    return (uint32_t)(now_us() / 1000);
+}
+void lyrion_decode_port_lock(void)
+{
+    pthread_mutex_lock(&shared);
+}
+void lyrion_decode_port_unlock(void)
+{
+    pthread_mutex_unlock(&shared);
+}
+void lyrion_decode_port_sleep(uint32_t ms)
+{
+    usleep(ms * 1000);
+}
 
 // Lock held: what has been heard by now.
 static void advance(void)
@@ -116,7 +128,10 @@ esp_err_t aka_audio_pause(bool pause)
     return ESP_OK;
 }
 
-bool aka_audio_is_open(void) { return audio.open; }
+bool aka_audio_is_open(void)
+{
+    return audio.open;
+}
 
 esp_err_t aka_audio_stats(aka_audio_stats_t *stats)
 {
@@ -131,7 +146,10 @@ esp_err_t aka_audio_stats(aka_audio_stats_t *stats)
     return ESP_OK;
 }
 
-esp_err_t aka_dsd_output_release(void) { return ESP_OK; }
+esp_err_t aka_dsd_output_release(void)
+{
+    return ESP_OK;
+}
 
 void fake_board_reset(void)
 {

@@ -39,8 +39,7 @@ typedef struct {
 // Up to `max` rows from `offset`. Errors of aka_library_query(), and of the
 // files for the lists that come from them.
 esp_err_t aka_browse_fetch(const aka_browse_query_t *query, size_t offset,
-                           aka_library_item_t *items, size_t max,
-                           aka_library_result_t *result);
+                           aka_library_item_t *items, size_t max, aka_library_result_t *result);
 
 // Gives the untitled rows among `items` the title, artist and album that the
 // library has for their path. One it does not know keeps its file name.

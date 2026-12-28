@@ -164,12 +164,19 @@ void setUp(void)
     board.volume_limit = 100;
     heap_fail_at = 0;
     aka_host_log_reset();
-    const aka_snap_out_t out = {.busy = out_busy, .open = out_open, .write = out_write,
-                                .flush = out_flush, .drain = out_drain,
-                                .underruns = out_underruns, .now_us = out_now};
-    const aka_snap_host_t host = {.send = host_send, .volume = host_volume,
-                                  .set_volume = host_set_volume, .notice = host_notice,
-                                  .changed = host_changed, .new_stream = host_new_stream};
+    const aka_snap_out_t out = {.busy = out_busy,
+                                .open = out_open,
+                                .write = out_write,
+                                .flush = out_flush,
+                                .drain = out_drain,
+                                .underruns = out_underruns,
+                                .now_us = out_now};
+    const aka_snap_host_t host = {.send = host_send,
+                                  .volume = host_volume,
+                                  .set_volume = host_set_volume,
+                                  .notice = host_notice,
+                                  .changed = host_changed,
+                                  .new_stream = host_new_stream};
     aka_snap_session_init(&session, &out, &host);
     TEST_ASSERT_EQUAL(ESP_OK, aka_snap_session_connected(&session, MAC, "1.0"));
 }
@@ -182,8 +189,8 @@ void tearDown(void)
 static esp_err_t receive(const char *name)
 {
     fixture_t message = fixture(name);
-    const esp_err_t err =
-        aka_snap_session_message(&session, &message.header, message.payload, board.now);
+    const esp_err_t err = aka_snap_session_message(&session, &message.header, message.payload,
+                                                   board.now);
     free(message.payload);
     return err;
 }
@@ -209,11 +216,11 @@ static void sync_clock(int64_t ahead)
             payload[b] = (uint8_t)(sec >> (8 * b));
             payload[4 + b] = (uint8_t)(usec >> (8 * b));
         }
-        const aka_snap_header_t header = {.type = AKA_SNAP_TIME, .size = 8,
+        const aka_snap_header_t header = {.type = AKA_SNAP_TIME,
+                                          .size = 8,
                                           .refers_to = session.time_id,
                                           .sent_us = board.now + ahead - 2000};
-        TEST_ASSERT_EQUAL(ESP_OK,
-                          aka_snap_session_message(&session, &header, payload, board.now));
+        TEST_ASSERT_EQUAL(ESP_OK, aka_snap_session_message(&session, &header, payload, board.now));
         board.now += 20000;
     }
 }
@@ -589,8 +596,8 @@ static void test_a_cut_message_ends_the_connection(void)
 {
     fixture_t message = fixture("chunk_pcm.bin");
     message.header.size -= 100;
-    TEST_ASSERT_NOT_EQUAL(ESP_OK, aka_snap_session_message(&session, &message.header,
-                                                           message.payload, board.now));
+    TEST_ASSERT_NOT_EQUAL(
+        ESP_OK, aka_snap_session_message(&session, &message.header, message.payload, board.now));
     free(message.payload);
 }
 

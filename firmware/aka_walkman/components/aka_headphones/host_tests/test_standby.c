@@ -33,9 +33,18 @@ static struct {
     int locked;
 } fake;
 
-void aka_cs43131_port_lock(void) { fake.locked++; }
-void aka_cs43131_port_unlock(void) { fake.locked--; }
-void aka_cs43131_port_delay_ms(uint32_t ms) { (void)ms; }
+void aka_cs43131_port_lock(void)
+{
+    fake.locked++;
+}
+void aka_cs43131_port_unlock(void)
+{
+    fake.locked--;
+}
+void aka_cs43131_port_delay_ms(uint32_t ms)
+{
+    (void)ms;
+}
 esp_err_t aka_cs43131_port_set_reset(bool asserted)
 {
     (void)asserted;
@@ -52,8 +61,14 @@ esp_err_t cs43131_write_mute(bool mute)
     (void)mute;
     return fake.mute_fails ? ESP_FAIL : ESP_OK;
 }
-esp_err_t cs43131_output_stop(void) { return ESP_OK; }
-esp_err_t cs43131_use_rc_clock(void) { return ESP_OK; }
+esp_err_t cs43131_output_stop(void)
+{
+    return ESP_OK;
+}
+esp_err_t cs43131_use_rc_clock(void)
+{
+    return ESP_OK;
+}
 esp_err_t cs43131_write_list(const cs43131_reg_t *list, size_t count)
 {
     (void)list;
@@ -110,10 +125,19 @@ esp_err_t __real_aka_pm_dac_up(void)
     return ESP_OK;
 }
 
-bool aka_pm_dac_is_down(void) { return fake.down && !cs43131_state.on; }
+bool aka_pm_dac_is_down(void)
+{
+    return fake.down && !cs43131_state.on;
+}
 
-bool aka_hp_task_wake_busy(void) { return false; }
-bool aka_hp_task_wake_begin(void) { return true; }
+bool aka_hp_task_wake_busy(void)
+{
+    return false;
+}
+bool aka_hp_task_wake_begin(void)
+{
+    return true;
+}
 void aka_hp_task_wake_end(void) {}
 void aka_hp_task_wake(bool same_plug)
 {
@@ -121,9 +145,15 @@ void aka_hp_task_wake(bool same_plug)
     fake.same = same_plug;
 }
 
-bool aka_hp_task_polled_lately(void) { return !fake.task_busy; }
+bool aka_hp_task_polled_lately(void)
+{
+    return !fake.task_busy;
+}
 
-void aka_shutdown_register(aka_shutdown_t *node) { (void)node; }
+void aka_shutdown_register(aka_shutdown_t *node)
+{
+    (void)node;
+}
 
 static void sleep_and(bool headphones_known)
 {
@@ -132,7 +162,10 @@ static void sleep_and(bool headphones_known)
     TEST_ASSERT_FALSE(cs43131_state.on); // off to everybody else
 }
 
-static void wake(void) { TEST_ASSERT_EQUAL(ESP_OK, __wrap_aka_pm_dac_up()); }
+static void wake(void)
+{
+    TEST_ASSERT_EQUAL(ESP_OK, __wrap_aka_pm_dac_up());
+}
 
 void setUp(void)
 {
@@ -145,7 +178,10 @@ void setUp(void)
     cs43131_state = (cs43131_state_t){.on = true, .output_on = true};
 }
 
-void tearDown(void) { TEST_ASSERT_EQUAL(0, fake.locked); }
+void tearDown(void)
+{
+    TEST_ASSERT_EQUAL(0, fake.locked);
+}
 
 static void test_headphones_in_keep_the_rail_on(void)
 {

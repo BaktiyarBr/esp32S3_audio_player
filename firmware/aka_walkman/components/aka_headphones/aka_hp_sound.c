@@ -48,8 +48,7 @@ static bool in_force(void)
 
 static void set_name(const char *name, float preamp_db)
 {
-    failed("save preamp",
-           aka_settings_set_int("hp_preamp", (int32_t)lroundf(preamp_db * TENTHS)));
+    failed("save preamp", aka_settings_set_int("hp_preamp", (int32_t)lroundf(preamp_db * TENTHS)));
     failed("save profile", aka_settings_set_str("hp_profile", name));
 }
 

@@ -39,7 +39,7 @@ void lyrion_report_stat(lyrion_core_t *core, const char *event, uint32_t server_
         .jiffies = lyrion_port_now_ms(),
         // Of the track heard: the next one may be on its way already.
         .elapsed_ms = core->heard && decode.heard_serial == core->heard_serial ? decode.elapsed_ms
-                                                                                : 0,
+                                                                               : 0,
     };
     uint8_t packet[LYRION_PACKET_MAX];
     lyrion_port_send(packet, lyrion_proto_stat(packet, sizeof(packet), &stat));
@@ -93,11 +93,11 @@ static void describe(lyrion_core_t *core, const lyrion_decode_t *decode)
     const unsigned khz = (unsigned)(decode->rate / 1000);
     const unsigned tenth = (unsigned)(decode->rate % 1000 / 100);
     if (tenth != 0) {
-        snprintf(info->format, sizeof(info->format), "%s %u/%u.%u",
-                 codec_name(core->format.format), decode->bits, khz, tenth);
+        snprintf(info->format, sizeof(info->format), "%s %u/%u.%u", codec_name(core->format.format),
+                 decode->bits, khz, tenth);
     } else {
-        snprintf(info->format, sizeof(info->format), "%s %u/%u",
-                 codec_name(core->format.format), decode->bits, khz);
+        snprintf(info->format, sizeof(info->format), "%s %u/%u", codec_name(core->format.format),
+                 decode->bits, khz);
     }
 }
 

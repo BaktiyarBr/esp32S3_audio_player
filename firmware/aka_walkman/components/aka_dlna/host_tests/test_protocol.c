@@ -50,8 +50,9 @@ static void test_xml_finds_by_local_name_and_resolves_references(void)
 
 static void test_xml_survives_broken_documents(void)
 {
-    static const char *const BROKEN[] = {"<a>", "<a", "<", "<a><a></a>", "</a>", "<!--",
-                                         "<![CDATA[", "<a x=\"", "<a>&#", "<a>&#xfffffffff;"};
+    static const char *const BROKEN[] = {
+        "<a>",  "<a",        "<",       "<a><a></a>", "</a>",
+        "<!--", "<![CDATA[", "<a x=\"", "<a>&#",      "<a>&#xfffffffff;"};
     for (size_t i = 0; i < sizeof(BROKEN) / sizeof(BROKEN[0]); i++) {
         // Exactly sized, so that a read past the end is found.
         const size_t len = strlen(BROKEN[i]);
@@ -137,13 +138,11 @@ static void test_requests_that_are_refused(void)
         {"GET /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
          " HTTP/1.1\r\n\r\n",
          404},
-        {"SUBSCRIBE /a HTTP/1.1\r\nNT: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\n\r\n",
-         400},
+        {"SUBSCRIBE /a HTTP/1.1\r\nNT: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\n\r\n", 400},
     };
     aka_dlna_request_t request;
     for (size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); i++) {
-        TEST_ASSERT_EQUAL_MESSAGE(CASES[i].status, parse(CASES[i].text, &request),
-                                  CASES[i].text);
+        TEST_ASSERT_EQUAL_MESSAGE(CASES[i].status, parse(CASES[i].text, &request), CASES[i].text);
     }
     static char endless[AKA_DLNA_HEAD_MAX + 8];
     memset(endless, 'a', sizeof(endless));
@@ -183,8 +182,8 @@ static void test_ssdp(void)
     TEST_ASSERT_EQUAL(0, aka_dlna_ssdp_search(notify, strlen(notify), UDN, &mx));
 
     char out[AKA_DLNA_SSDP_BYTES];
-    TEST_ASSERT_TRUE(aka_dlna_ssdp_reply(out, sizeof(out), 2, UDN,
-                                         "http://192.0.2.1:49152/dlna/desc.xml") > 0);
+    TEST_ASSERT_TRUE(
+        aka_dlna_ssdp_reply(out, sizeof(out), 2, UDN, "http://192.0.2.1:49152/dlna/desc.xml") > 0);
     TEST_ASSERT_NOT_NULL(strstr(out, "LOCATION: http://192.0.2.1:49152/dlna/desc.xml\r\n"));
     TEST_ASSERT_NOT_NULL(strstr(out, "ST: urn:schemas-upnp-org:device:MediaRenderer:1\r\n"));
     TEST_ASSERT_NOT_NULL(strstr(out, "USN: " UDN "::urn:schemas-upnp-org:device:Media"));
@@ -208,8 +207,8 @@ static void test_the_descriptions_name_the_services_and_the_player(void)
 
 // ---------------- subscriptions ----------------
 
-static int subscribe(aka_dlna_gena_t *gena, const char *callback, const char *sid,
-                     uint32_t now, char *extra)
+static int subscribe(aka_dlna_gena_t *gena, const char *callback, const char *sid, uint32_t now,
+                     char *extra)
 {
     aka_dlna_request_t request = {.method = AKA_DLNA_SUBSCRIBE};
     snprintf(request.callback, sizeof(request.callback), "%s", callback);

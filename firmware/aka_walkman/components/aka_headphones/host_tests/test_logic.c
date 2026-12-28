@@ -66,8 +66,14 @@ aka_hp_read_t aka_hp_port_read(void)
     return fake.read;
 }
 
-bool aka_hp_port_waking(void) { return fake.waking; }
-unsigned aka_hp_port_power_ups(void) { return fake.power_ups; }
+bool aka_hp_port_waking(void)
+{
+    return fake.waking;
+}
+unsigned aka_hp_port_power_ups(void)
+{
+    return fake.power_ups;
+}
 
 void aka_hp_port_lift(void)
 {
@@ -81,7 +87,10 @@ bool aka_hp_port_wake_missed(void)
     fake.missed = false;
     return missed;
 }
-void aka_hp_port_wait_ms(uint32_t ms) { fake.now += ms; }
+void aka_hp_port_wait_ms(uint32_t ms)
+{
+    fake.now += ms;
+}
 
 esp_err_t aka_hp_port_measure_load(float *ohm)
 {
@@ -121,8 +130,14 @@ esp_err_t aka_hp_port_set_gain(aka_cs43131_gain_t gain)
     return fake.dac_on ? ESP_OK : ESP_ERR_INVALID_STATE;
 }
 
-int aka_hp_port_start_volume(void) { return VOL_SAFE; }
-int aka_hp_port_volume(void) { return fake.volume; }
+int aka_hp_port_start_volume(void)
+{
+    return VOL_SAFE;
+}
+int aka_hp_port_volume(void)
+{
+    return fake.volume;
+}
 
 esp_err_t aka_hp_port_set_volume(int volume)
 {
@@ -134,8 +149,14 @@ esp_err_t aka_hp_port_set_volume(int volume)
     return ESP_OK;
 }
 
-bool aka_hp_port_auto(void) { return fake.auto_gain; }
-aka_cs43131_gain_t aka_hp_port_manual_gain(void) { return fake.manual; }
+bool aka_hp_port_auto(void)
+{
+    return fake.auto_gain;
+}
+aka_cs43131_gain_t aka_hp_port_manual_gain(void)
+{
+    return fake.manual;
+}
 
 bool aka_hp_port_pause(void)
 {
@@ -157,7 +178,10 @@ void aka_hp_port_resume(void)
     }
 }
 
-bool aka_hp_port_playing(void) { return fake.playing; }
+bool aka_hp_port_playing(void)
+{
+    return fake.playing;
+}
 
 bool aka_hp_port_profile_find(float ohm, aka_cs43131_gain_t *gain)
 {
@@ -176,7 +200,10 @@ void aka_hp_port_profile_apply(void)
     }
 }
 
-bool aka_hp_port_profile_louder(void) { return fake.profile_louder; }
+bool aka_hp_port_profile_louder(void)
+{
+    return fake.profile_louder;
+}
 
 void aka_hp_port_toast(const char *text)
 {
@@ -602,16 +629,13 @@ static void test_shown_gain_is_the_gain_in_force(void)
                       aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_HIGH)); // nothing in
     plug();
     run(2000); // 250 ohm
-    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH,
-                      aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_HIGH));
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_HIGH, aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_HIGH));
     // The DAC stayed lower than what was picked: that is what is heard.
-    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW,
-                      aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_LOW));
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_LOW));
     unplug();
     run(500);
     // A gain the user has just set is not taken for Auto's.
-    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW,
-                      aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_MID));
+    TEST_ASSERT_EQUAL(AKA_CS43131_GAIN_LOW, aka_hp_logic_shown_gain(&hp, AKA_CS43131_GAIN_MID));
 }
 
 // ---------------- the DAC back from an idle power-down ----------------

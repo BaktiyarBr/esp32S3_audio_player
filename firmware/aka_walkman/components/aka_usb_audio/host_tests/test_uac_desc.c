@@ -158,8 +158,7 @@ static void test_unknown_requests_are_refused(void)
     const aka_uac_host_t host = aka_uac_host_default();
     TEST_ASSERT_EQUAL_UINT(
         0, aka_uac_ctrl_get(f, host, request(CUR, AKA_UAC_ID_FEATURE, 2, 1), out, sizeof(out)));
-    TEST_ASSERT_EQUAL_UINT(
-        0, aka_uac_ctrl_get(f, host, request(CUR, 9, 1, 0), out, sizeof(out)));
+    TEST_ASSERT_EQUAL_UINT(0, aka_uac_ctrl_get(f, host, request(CUR, 9, 1, 0), out, sizeof(out)));
     TEST_ASSERT_EQUAL_UINT(
         0, aka_uac_ctrl_get(f, host, request(RANGE, AKA_UAC_ID_CLOCK, 1, 0), out, 8));
 }

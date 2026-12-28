@@ -28,9 +28,8 @@ aka_power_sample_t aka_power_gauge_read(aka_power_read_fn read, void *context)
     uint16_t vcell = 0;
     uint16_t soc = 0;
     uint16_t crate = 0;
-    if (!read_word(read, context, REG_VCELL, &vcell) ||
-        !read_word(read, context, REG_SOC, &soc) ||
-        !read_word(read, context, REG_CRATE, &crate)) {
+    if (!read_word(read, context, REG_VCELL, &vcell) || !read_word(read, context, REG_SOC, &soc)
+        || !read_word(read, context, REG_CRATE, &crate)) {
         return no_answer;
     }
     // The gauge's estimate can run past 100 %.

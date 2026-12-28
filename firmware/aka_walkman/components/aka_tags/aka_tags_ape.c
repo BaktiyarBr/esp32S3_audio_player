@@ -30,8 +30,7 @@ static bool find_footer(aka_file_t *file, uint64_t end, ape_t *ape, aka_tags_t *
         tags->corrupt = true;
         return false;
     }
-    *ape = (ape_t){.start = end - size, .end = end - FOOTER_BYTES,
-                   .count = aka_le32(footer + 16)};
+    *ape = (ape_t){.start = end - size, .end = end - FOOTER_BYTES, .count = aka_le32(footer + 16)};
     return true;
 }
 
@@ -82,8 +81,7 @@ void aka_ape_parse(aka_file_t *file, aka_tags_t *tags)
     ape_t ape;
     // At the very end, or before an ID3v1 tag.
     if (!find_footer(file, file->size, &ape, tags)
-        && (file->size < ID3V1_BYTES
-            || !find_footer(file, file->size - ID3V1_BYTES, &ape, tags))) {
+        && (file->size < ID3V1_BYTES || !find_footer(file, file->size - ID3V1_BYTES, &ape, tags))) {
         return;
     }
     aka_region_t items;

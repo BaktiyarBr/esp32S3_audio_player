@@ -173,8 +173,7 @@ static void up_level(void)
 
 static void play(unsigned entry)
 {
-    const esp_err_t err =
-        aka_mpd_play_album(&level()->query, level()->query.offset + entry);
+    const esp_err_t err = aka_mpd_play_album(&level()->query, level()->query.offset + entry);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "play rc=%s", esp_err_to_name(err));
         (void)aka_ui_toast("MPD failed");
@@ -264,8 +263,7 @@ static void draw(void)
     take_answer();
     char number[PAGE_TEXT_BYTES] = "";
     if (level()->query.offset > 0) {
-        snprintf(number, sizeof(number), "%u",
-                 level()->query.offset / AKA_MPD_PAGE + 1);
+        snprintf(number, sizeof(number), "%u", level()->query.offset / AKA_MPD_PAGE + 1);
     }
     aka_ui_header(0, heading(), number[0] != '\0' ? number : NULL);
     if (shown->state == WAITING) {

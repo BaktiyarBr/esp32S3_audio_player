@@ -48,19 +48,11 @@ DRESULT ff_disk_ioctl(BYTE pdrv, BYTE command, void *buffer)
     (void)pdrv;
     switch (command) {
     case CTRL_SYNC:
-    case CTRL_TRIM:
-        return RES_OK;
-    case GET_SECTOR_COUNT:
-        *(LBA_t *)buffer = RAM_DISK_SECTORS;
-        return RES_OK;
-    case GET_SECTOR_SIZE:
-        *(WORD *)buffer = RAM_DISK_SECTOR_BYTES;
-        return RES_OK;
-    case GET_BLOCK_SIZE:
-        *(DWORD *)buffer = 1;
-        return RES_OK;
-    default:
-        return RES_PARERR;
+    case CTRL_TRIM: return RES_OK;
+    case GET_SECTOR_COUNT: *(LBA_t *)buffer = RAM_DISK_SECTORS; return RES_OK;
+    case GET_SECTOR_SIZE: *(WORD *)buffer = RAM_DISK_SECTOR_BYTES; return RES_OK;
+    case GET_BLOCK_SIZE: *(DWORD *)buffer = 1; return RES_OK;
+    default: return RES_PARERR;
     }
 }
 

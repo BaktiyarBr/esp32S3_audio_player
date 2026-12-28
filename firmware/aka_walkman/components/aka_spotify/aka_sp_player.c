@@ -102,11 +102,10 @@ static void closed(void *ctx, bool ended, bool starved)
         aka_wifi_streaming(false);
     }
     const bool at_end =
-        ended && (track->duration_ms == 0
-                  || position_now() + END_SLACK_MS >= track->duration_ms);
-    event_out(starved    ? AKA_SP_EVENT_STARVED
-              : at_end   ? AKA_SP_EVENT_ENDED
-                         : AKA_SP_EVENT_TAKEN,
+        ended && (track->duration_ms == 0 || position_now() + END_SLACK_MS >= track->duration_ms);
+    event_out(starved  ? AKA_SP_EVENT_STARVED
+              : at_end ? AKA_SP_EVENT_ENDED
+                       : AKA_SP_EVENT_TAKEN,
               track->generation);
 }
 
@@ -142,9 +141,15 @@ static track_t *track_new(const char *url, const uint8_t key[AKA_SP_KEY_BYTES])
     }
     track->lock = xSemaphoreCreateMutexStatic(&track->lock_memory);
     track->range = aka_sp_range_open(url);
-    const aka_sp_audio_io_t io = {.fetch = fetch, .wait = pause_ms, .now_ms = now_ms,
-                                  .quit = quitting, .lock = lock, .unlock = unlock, .closed = closed,
-                                  .freed = freed, .ctx = track};
+    const aka_sp_audio_io_t io = {.fetch = fetch,
+                                  .wait = pause_ms,
+                                  .now_ms = now_ms,
+                                  .quit = quitting,
+                                  .lock = lock,
+                                  .unlock = unlock,
+                                  .closed = closed,
+                                  .freed = freed,
+                                  .ctx = track};
     track->audio = track->range != NULL ? aka_sp_audio_new(&io, key) : NULL;
     if (track->audio == NULL) {
         aka_sp_range_close(track->range);

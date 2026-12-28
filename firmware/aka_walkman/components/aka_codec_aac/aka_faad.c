@@ -50,9 +50,9 @@ static void call_init(void *arg)
     }
     unsigned long rate = 0;
     unsigned char channels = 0;
-    const bool ready =
-        call->adts ? NeAACDecInit(handle, call->data, call->len, &rate, &channels) >= 0
-                   : NeAACDecInit2(handle, call->data, call->len, &rate, &channels) == 0;
+    const bool ready = call->adts
+                           ? NeAACDecInit(handle, call->data, call->len, &rate, &channels) >= 0
+                           : NeAACDecInit2(handle, call->data, call->len, &rate, &channels) == 0;
     call->err = ready && rate > 0 ? ESP_OK : ESP_ERR_NOT_SUPPORTED;
 }
 
@@ -64,8 +64,7 @@ static void call_decode(void *arg)
                     SAMPLES_BYTES);
 }
 
-esp_err_t aka_faad_open(uint8_t *config, size_t len, bool adts, bool implicit_sbr,
-                        aka_faad_t **out)
+esp_err_t aka_faad_open(uint8_t *config, size_t len, bool adts, bool implicit_sbr, aka_faad_t **out)
 {
     *out = NULL;
     void *headroom = aka_aac_alloc(HEADROOM_BYTES);
@@ -84,8 +83,8 @@ esp_err_t aka_faad_open(uint8_t *config, size_t len, bool adts, bool implicit_sb
     };
     esp_err_t err = ESP_ERR_NO_MEM;
     if (faad->stack != NULL && faad->handle != NULL && faad->samples != NULL) {
-        call_t call = {.faad = faad, .data = config, .len = len, .adts = adts,
-                       .implicit_sbr = implicit_sbr};
+        call_t call = {
+            .faad = faad, .data = config, .len = len, .adts = adts, .implicit_sbr = implicit_sbr};
         aka_stack_run(faad->stack, call_init, &call);
         err = call.err;
     }

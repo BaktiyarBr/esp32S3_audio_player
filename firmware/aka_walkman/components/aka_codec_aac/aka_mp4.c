@@ -221,7 +221,9 @@ static esp_err_t parse_stsd(span_t box, aka_mp4_track_t *track)
     }
     const unsigned version = (unsigned)(entry.data[8] << 8 | entry.data[9]);
     const size_t start = SAMPLE_ENTRY_BYTES
-                         + (version == 1 ? QT_V1_EXTRA : version == 2 ? QT_V2_EXTRA : 0);
+                         + (version == 1   ? QT_V1_EXTRA
+                            : version == 2 ? QT_V2_EXTRA
+                                           : 0);
     if (start > entry.len) {
         return ESP_FAIL;
     }
@@ -287,11 +289,11 @@ static esp_err_t parse_stbl(span_t stbl, aka_mp4_track_t *track)
     if (!find_box(stbl, "stsz", &stsz)) {
         return ESP_ERR_NOT_SUPPORTED; // the compact "stz2"
     }
-    const bool complete =
-        table_of(stts, FULL_BOX, 8, &track->stts, &track->stts_count)
-        && table_of(stsc, FULL_BOX, 12, &track->stsc, &track->stsc_count)
-        && table_of(stco, FULL_BOX, track->co64 ? 8 : 4, &track->chunks, &track->chunk_count)
-        && parse_sizes(stsz, track);
+    const bool complete = table_of(stts, FULL_BOX, 8, &track->stts, &track->stts_count)
+                          && table_of(stsc, FULL_BOX, 12, &track->stsc, &track->stsc_count)
+                          && table_of(stco, FULL_BOX, track->co64 ? 8 : 4, &track->chunks,
+                                      &track->chunk_count)
+                          && parse_sizes(stsz, track);
     if (!complete) {
         return ESP_FAIL;
     }
@@ -379,8 +381,7 @@ static uint32_t samples_per_chunk(const aka_mp4_track_t *track, uint32_t run)
 // The stsc run that holds `chunk`, starting the search at `run`.
 static uint32_t run_of(const aka_mp4_track_t *track, uint32_t run, uint32_t chunk)
 {
-    while (run + 1 < track->stsc_count
-           && be32(track->stsc + (size_t)(run + 1) * 12) <= chunk + 1) {
+    while (run + 1 < track->stsc_count && be32(track->stsc + (size_t)(run + 1) * 12) <= chunk + 1) {
         run++;
     }
     return run;
@@ -401,7 +402,7 @@ static uint64_t bytes_between(const aka_mp4_track_t *track, uint32_t from, uint3
 }
 
 esp_err_t aka_aac_mp4_cursor_seek(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
-                              uint64_t index)
+                                  uint64_t index)
 {
     if (index >= track->sample_count) {
         *cursor = (aka_mp4_cursor_t){.sample = track->sample_count};
@@ -430,7 +431,7 @@ esp_err_t aka_aac_mp4_cursor_seek(const aka_mp4_track_t *track, aka_mp4_cursor_t
 }
 
 esp_err_t aka_aac_mp4_cursor_next(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
-                              uint64_t *offset, uint32_t *size)
+                                  uint64_t *offset, uint32_t *size)
 {
     *size = 0;
     *offset = 0;

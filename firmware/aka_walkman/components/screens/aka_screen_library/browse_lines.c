@@ -97,14 +97,13 @@ static const char *after_bom(const char *line)
 
 // One pass over `in`: each line goes to `fn`, or to `out` if `keep` wants it. A
 // line too long for the buffer is not passed on, but stays in a rewrite.
-static void pass(FILE *in, FILE *out, char *line, aka_browse_line_fn fn,
-                 aka_browse_keep_fn keep, void *ctx)
+static void pass(FILE *in, FILE *out, char *line, aka_browse_line_fn fn, aka_browse_keep_fn keep,
+                 void *ctx)
 {
     bool continued = false;
     while (fgets(line, LINE_BYTES, in) != NULL) {
         const size_t length = strlen(line);
-        const bool whole =
-            !continued && (length + 1 < LINE_BYTES || line[length - 1] == '\n');
+        const bool whole = !continued && (length + 1 < LINE_BYTES || line[length - 1] == '\n');
         const bool ended = trim_end(line);
         continued = !ended && !whole;
         if (fn != NULL) {
@@ -144,8 +143,8 @@ esp_err_t aka_browse_lines_read(const char *path, aka_browse_line_fn fn, void *c
 }
 
 // The new content of `path`, in `temp`.
-static esp_err_t write_temp(const char *path, const char *temp, aka_browse_keep_fn keep,
-                            void *ctx, const char *add)
+static esp_err_t write_temp(const char *path, const char *temp, aka_browse_keep_fn keep, void *ctx,
+                            const char *add)
 {
     FILE *in = fopen(path, "r");
     if (in == NULL && errno != ENOENT) {

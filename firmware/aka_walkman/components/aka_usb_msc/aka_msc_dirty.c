@@ -21,8 +21,8 @@ static bool boot_sector_is(const uint8_t *sector, int at, const char *name)
            && memcmp(sector + at, name, strlen(name)) == 0;
 }
 
-static aka_msc_dirty_t clear_exfat(const aka_msc_blocks_t *blocks,
-                                   const aka_msc_volume_t *volume, uint8_t *sector)
+static aka_msc_dirty_t clear_exfat(const aka_msc_blocks_t *blocks, const aka_msc_volume_t *volume,
+                                   uint8_t *sector)
 {
     if (!blocks->read(blocks->ctx, sector, volume->boot_sector)
         || !boot_sector_is(sector, EXFAT_NAME_AT, "EXFAT   ")) {
@@ -50,8 +50,8 @@ static aka_msc_dirty_t clean_fat(const aka_msc_blocks_t *blocks, uint32_t lba, u
 }
 
 // The boot sector last: a cut in between leaves the volume marked.
-static aka_msc_dirty_t clear_fat32(const aka_msc_blocks_t *blocks,
-                                   const aka_msc_volume_t *volume, uint8_t *sector)
+static aka_msc_dirty_t clear_fat32(const aka_msc_blocks_t *blocks, const aka_msc_volume_t *volume,
+                                   uint8_t *sector)
 {
     if (!blocks->read(blocks->ctx, sector, volume->boot_sector)
         || !boot_sector_is(sector, FAT32_NAME_AT, "FAT32")) {
@@ -81,8 +81,8 @@ static aka_msc_dirty_t clear_fat32(const aka_msc_blocks_t *blocks,
     return AKA_MSC_CLEARED;
 }
 
-aka_msc_dirty_t aka_msc_dirty_clear(const aka_msc_blocks_t *blocks,
-                                    const aka_msc_volume_t *volume, uint8_t *sector)
+aka_msc_dirty_t aka_msc_dirty_clear(const aka_msc_blocks_t *blocks, const aka_msc_volume_t *volume,
+                                    uint8_t *sector)
 {
     return volume->exfat ? clear_exfat(blocks, volume, sector)
                          : clear_fat32(blocks, volume, sector);

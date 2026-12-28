@@ -41,12 +41,9 @@ static bool parse_channels(const char *text, unsigned *channels)
 static esp_err_t started(esp_err_t err)
 {
     switch (err) {
-    case ESP_OK:
-        return ESP_OK;
-    case ESP_ERR_INVALID_STATE:
-        return aka_console_fail("audio is busy");
-    default:
-        return aka_console_fail("%s", esp_err_to_name(err));
+    case ESP_OK: return ESP_OK;
+    case ESP_ERR_INVALID_STATE: return aka_console_fail("audio is busy");
+    default: return aka_console_fail("%s", esp_err_to_name(err));
     }
 }
 
@@ -57,9 +54,9 @@ static esp_err_t cmd_tone(int argc, char **argv)
     int bits = 0;
     int seconds = 0;
     unsigned channels = 3u;
-    if (argc < 5 || argc > 6 || !parse_int(argv[1], &hz) || !parse_int(argv[2], &rate) ||
-        !parse_int(argv[3], &bits) || !parse_int(argv[4], &seconds) ||
-        seconds > TONE_SECONDS_MAX || (argc == 6 && !parse_channels(argv[5], &channels))) {
+    if (argc < 5 || argc > 6 || !parse_int(argv[1], &hz) || !parse_int(argv[2], &rate)
+        || !parse_int(argv[3], &bits) || !parse_int(argv[4], &seconds) || seconds > TONE_SECONDS_MAX
+        || (argc == 6 && !parse_channels(argv[5], &channels))) {
         return aka_console_fail(TONE_USAGE);
     }
     if (!audio_format_supported(rate, bits)) {

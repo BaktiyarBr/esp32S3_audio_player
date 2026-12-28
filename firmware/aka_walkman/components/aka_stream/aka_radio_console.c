@@ -11,8 +11,7 @@
 static aka_station_t *load(size_t *count)
 {
     aka_station_t *list = aka_radio_port_alloc(AKA_RADIO_STATIONS_MAX * sizeof(*list));
-    *count = list != NULL ? aka_stations_load(AKA_RADIO_STATIONS_FILE, list,
-                                              AKA_RADIO_STATIONS_MAX)
+    *count = list != NULL ? aka_stations_load(AKA_RADIO_STATIONS_FILE, list, AKA_RADIO_STATIONS_MAX)
                           : 0;
     return list;
 }

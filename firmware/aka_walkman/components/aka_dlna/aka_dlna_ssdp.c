@@ -68,8 +68,7 @@ unsigned aka_dlna_ssdp_search(const char *data, size_t len, const char *udn, uns
     }
     unsigned mx = 0;
     if (header(data, len, "MX", value)) {
-        for (const char *at = value; *at >= '0' && *at <= '9' && mx <= AKA_DLNA_SSDP_MX_MAX;
-             at++) {
+        for (const char *at = value; *at >= '0' && *at <= '9' && mx <= AKA_DLNA_SSDP_MX_MAX; at++) {
             mx = mx * 10 + (unsigned)(*at - '0');
         }
     }
@@ -128,8 +127,7 @@ size_t aka_dlna_ssdp_notify(char *out, size_t size, unsigned target, const char 
         return written(snprintf(out, size,
                                 "NOTIFY * HTTP/1.1\r\nHOST: %s:%d\r\nNT: %s\r\n"
                                 "NTS: ssdp:byebye\r\nUSN: %s\r\n\r\n",
-                                AKA_DLNA_SSDP_GROUP, AKA_DLNA_SSDP_PORT, type_of(target, udn),
-                                usn),
+                                AKA_DLNA_SSDP_GROUP, AKA_DLNA_SSDP_PORT, type_of(target, udn), usn),
                        size);
     }
     return written(snprintf(out, size,

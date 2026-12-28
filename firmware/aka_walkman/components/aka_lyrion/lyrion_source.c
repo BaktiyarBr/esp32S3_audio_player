@@ -71,11 +71,14 @@ static void source_close(aka_src_t *src)
 
 void lyrion_source_init(lyrion_source_t *source, lyrion_ring_t *ring, const atomic_bool *abort)
 {
-    *source = (lyrion_source_t){
-        .src = {.read = source_read, .seek = source_seek, .tell = source_tell,
-                .size = source_size, .close = source_close, .seekable = false},
-        .ring = ring,
-        .abort = abort};
+    *source = (lyrion_source_t){.src = {.read = source_read,
+                                        .seek = source_seek,
+                                        .tell = source_tell,
+                                        .size = source_size,
+                                        .close = source_close,
+                                        .seekable = false},
+                                .ring = ring,
+                                .abort = abort};
 }
 
 bool lyrion_source_has_header(lyrion_source_t *source)
@@ -121,8 +124,7 @@ static int32_t sample(const uint8_t *p, const lyrion_pcm_t *pcm)
     return (int32_t)value;
 }
 
-int lyrion_pcm_read(lyrion_source_t *source, const lyrion_pcm_t *pcm, int32_t *frames,
-                    size_t max)
+int lyrion_pcm_read(lyrion_source_t *source, const lyrion_pcm_t *pcm, int32_t *frames, size_t max)
 {
     const size_t frame_bytes = (size_t)pcm->bytes * pcm->channels;
     // The bytes go to the end of `frames` and are widened from the front: a
@@ -137,8 +139,7 @@ int lyrion_pcm_read(lyrion_source_t *source, const lyrion_pcm_t *pcm, int32_t *f
         have += (size_t)got;
     }
     while (have % frame_bytes != 0) { // finish the last frame
-        const int got =
-            source_read(&source->src, raw + have, frame_bytes - have % frame_bytes);
+        const int got = source_read(&source->src, raw + have, frame_bytes - have % frame_bytes);
         if (got <= 0) {
             break;
         }
@@ -147,8 +148,8 @@ int lyrion_pcm_read(lyrion_source_t *source, const lyrion_pcm_t *pcm, int32_t *f
     const size_t count = have / frame_bytes;
     for (size_t i = 0; i < count; i++) {
         const int32_t left = sample(raw + i * frame_bytes, pcm);
-        const int32_t right =
-            pcm->channels == 2 ? sample(raw + i * frame_bytes + pcm->bytes, pcm) : left;
+        const int32_t right = pcm->channels == 2 ? sample(raw + i * frame_bytes + pcm->bytes, pcm)
+                                                 : left;
         frames[2 * i] = left;
         frames[2 * i + 1] = right;
     }

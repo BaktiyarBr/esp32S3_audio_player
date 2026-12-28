@@ -62,9 +62,7 @@ void setUp(void)
     aka_host_log_reset();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void test_pack_m3u8(void)
 {
@@ -98,13 +96,13 @@ static void test_cue_with_two_files_and_frames(void)
 {
     write_text("one.wav", "");
     write_text("two.wav", "");
-    const char *cue = write_text("two.cue",
-                                 "\xEF\xBB\xBF" "FILE \"one.wav\" WAVE\r\n"
-                                 "  TRACK 01 AUDIO\r\n    INDEX 01 00:00:00\r\n"
-                                 "  TRACK 02 AUDIO\r\n    INDEX 00 00:59:00\r\n"
-                                 "    INDEX 01 01:02:37\r\n"
-                                 "file two.wav wave\r\n"
-                                 "  TRACK 03 AUDIO\r\n    INDEX 01 00:00:01\r\n");
+    const char *cue = write_text("two.cue", "\xEF\xBB\xBF"
+                                            "FILE \"one.wav\" WAVE\r\n"
+                                            "  TRACK 01 AUDIO\r\n    INDEX 01 00:00:00\r\n"
+                                            "  TRACK 02 AUDIO\r\n    INDEX 00 00:59:00\r\n"
+                                            "    INDEX 01 01:02:37\r\n"
+                                            "file two.wav wave\r\n"
+                                            "  TRACK 03 AUDIO\r\n    INDEX 01 00:00:01\r\n");
     TEST_ASSERT_EQUAL_INT(ESP_OK, load(cue));
     TEST_ASSERT_EQUAL_UINT32(3, got_count);
     assert_entry(0, "one.wav", 0, 62493, 1); // 37 frames are 493 ms
@@ -115,9 +113,8 @@ static void test_cue_with_two_files_and_frames(void)
 static void test_missing_entries_are_logged_and_skipped(void)
 {
     write_text("here.wav", "");
-    const char *list = write_text("some.m3u",
-                                  "#EXTM3U\n\ngone.wav\n#EXTINF:1,x\nhere.wav\n"
-                                  "http://example.com/radio.mp3\n");
+    const char *list = write_text("some.m3u", "#EXTM3U\n\ngone.wav\n#EXTINF:1,x\nhere.wav\n"
+                                              "http://example.com/radio.mp3\n");
     TEST_ASSERT_EQUAL_INT(ESP_OK, load(list));
     TEST_ASSERT_EQUAL_UINT32(1, result.added);
     TEST_ASSERT_EQUAL_UINT32(2, result.missing);

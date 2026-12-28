@@ -40,8 +40,8 @@ bool aka_clock_parse_time(const char *text, uint8_t *hour, uint8_t *minute)
     memcpy(hours, text, (size_t)(colon - text));
     int h = 0;
     int m = 0;
-    if (!aka_clock_parse_number(hours, 0, HOUR_MAX, &h) ||
-        !aka_clock_parse_number(colon + 1, 0, MINUTE_MAX, &m)) {
+    if (!aka_clock_parse_number(hours, 0, HOUR_MAX, &h)
+        || !aka_clock_parse_number(colon + 1, 0, MINUTE_MAX, &m)) {
         return false;
     }
     *hour = (uint8_t)h;
@@ -135,8 +135,8 @@ bool aka_clock_source_valid(const char *source)
     if (strncmp(source, AKA_CLOCK_RADIO_PREFIX, radio) == 0) {
         return source[radio] != '\0';
     }
-    return strncmp(source, "/sdcard/", 8) == 0 && source[8] != '\0' &&
-           strstr(source, "/../") == NULL;
+    return strncmp(source, "/sdcard/", 8) == 0 && source[8] != '\0'
+           && strstr(source, "/../") == NULL;
 }
 
 // The next field up to ';' into `out`; NULL if there is none.
@@ -168,14 +168,18 @@ bool aka_clock_decode(const char *record, aka_clock_alarm_t *out)
     int volume = 0;
     uint8_t hour = 0;
     uint8_t minute = 0;
-    if (!aka_clock_parse_number(text[0], 0, 1, &on) ||
-        !aka_clock_parse_time(text[1], &hour, &minute) ||
-        !aka_clock_parse_number(text[2], 1, AKA_CLOCK_ALL_DAYS, &days) ||
-        !aka_clock_parse_number(text[3], 1, 100, &volume)) {
+    if (!aka_clock_parse_number(text[0], 0, 1, &on)
+        || !aka_clock_parse_time(text[1], &hour, &minute)
+        || !aka_clock_parse_number(text[2], 1, AKA_CLOCK_ALL_DAYS, &days)
+        || !aka_clock_parse_number(text[3], 1, 100, &volume)) {
         return false;
     }
-    *out = (aka_clock_alarm_t){.used = true, .on = on != 0, .hour = hour, .minute = minute,
-                               .days = (uint8_t)days, .volume = (uint8_t)volume};
+    *out = (aka_clock_alarm_t){.used = true,
+                               .on = on != 0,
+                               .hour = hour,
+                               .minute = minute,
+                               .days = (uint8_t)days,
+                               .volume = (uint8_t)volume};
     snprintf(out->source, sizeof(out->source), "%s", at);
     return true;
 }

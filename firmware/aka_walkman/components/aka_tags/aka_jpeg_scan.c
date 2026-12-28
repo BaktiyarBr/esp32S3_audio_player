@@ -108,7 +108,8 @@ static bool decode_ac_first(aka_jpeg_t *jpeg, const aka_huff_t *table, int16_t *
             if (k > 63) {
                 return false;
             }
-            block[aka_jpeg_zigzag[k]] = (int16_t)(aka_bits_value(&jpeg->bits, size) * (1 << jpeg->al));
+            block[aka_jpeg_zigzag[k]] =
+                (int16_t)(aka_bits_value(&jpeg->bits, size) * (1 << jpeg->al));
         } else if (run == 15) {
             k += 15;
         } else { // this block and eob_run more end here
@@ -220,8 +221,7 @@ static bool decode_mcu(aka_jpeg_t *jpeg, uint32_t x, uint32_t y)
         aka_jpeg_component_t *component = jpeg->scan[i];
         for (uint32_t v = 0; v < component->v; v++) {
             for (uint32_t h = 0; h < component->h; h++) {
-                if (!decode_block(jpeg, component, x * component->h + h,
-                                  y * component->v + v)) {
+                if (!decode_block(jpeg, component, x * component->h + h, y * component->v + v)) {
                     return false;
                 }
             }

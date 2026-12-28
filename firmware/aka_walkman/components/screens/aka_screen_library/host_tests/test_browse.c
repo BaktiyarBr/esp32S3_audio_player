@@ -37,8 +37,7 @@ esp_err_t aka_library_query(const aka_library_query_t *query, aka_library_item_t
                             size_t max_items, aka_library_result_t *result)
 {
     queries.calls++;
-    queries.largest_page =
-        max_items > queries.largest_page ? max_items : queries.largest_page;
+    queries.largest_page = max_items > queries.largest_page ? max_items : queries.largest_page;
     if (query->kind == AKA_LIBRARY_SEARCH && query->text[0] != '\0') {
         queries.searches++;
         snprintf(queries.search_text, sizeof(queries.search_text), "%s", query->text);
@@ -50,15 +49,21 @@ esp_err_t aka_library_query(const aka_library_query_t *query, aka_library_item_t
     return aka_lib_run_query(library, aka_browse_port_root(), query, items, max_items, result);
 }
 
-static void add_track(const char *folder, const char *file, const char *title,
-                      const char *artist, const char *album, uint16_t number)
+static void add_track(const char *folder, const char *file, const char *title, const char *artist,
+                      const char *album, uint16_t number)
 {
     char name[AKA_LIBRARY_PATH_BYTES];
     snprintf(name, sizeof(name), "%s%s%s", folder, folder[0] != '\0' ? "/" : "", file);
     test_file(name, "x");
     const aka_lib_entry_t entry = {
-        .folder = folder, .file = file, .title = title, .artist = artist, .album = album,
-        .album_artist = artist, .genre = "Rock", .track = number,
+        .folder = folder,
+        .file = file,
+        .title = title,
+        .artist = artist,
+        .album = album,
+        .album_artist = artist,
+        .genre = "Rock",
+        .track = number,
     };
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_lib_builder_add(builder, &entry));
 }
@@ -154,8 +159,7 @@ uint32_t aka_player_port_random(void)
 
 // ---- reading the screen ----
 
-static bool cell_is(const aka_lcd_fb_t *screen, int x, int y, aka_lcd_font_t font,
-                    const char *text)
+static bool cell_is(const aka_lcd_fb_t *screen, int x, int y, aka_lcd_font_t font, const char *text)
 {
     const int width = font == AKA_LCD_FONT_6X8 ? 6 : 4;
     const int height = font == AKA_LCD_FONT_6X8 ? 8 : 6;

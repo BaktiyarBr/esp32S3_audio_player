@@ -197,7 +197,8 @@ static void ring_draw(void)
     char right[TITLE_BYTES] = "";
     if (status.ring == AKA_CLOCK_RING_SNOOZED) {
         snprintf(title, sizeof(title), "SNOOZE");
-        snprintf(right, sizeof(right), "%u:%02u", (unsigned)(status.snooze_left_s / S_PER_MIN) % 100u,
+        snprintf(right, sizeof(right), "%u:%02u",
+                 (unsigned)(status.snooze_left_s / S_PER_MIN) % 100u,
                  (unsigned)(status.snooze_left_s % S_PER_MIN));
     } else {
         snprintf(title, sizeof(title), "ALARM %02u:%02u", status.ring_hour % 24u,

@@ -124,8 +124,8 @@ static void from_utf16(writer_t *w, const uint8_t *data, size_t len, bool big_en
 static void from_utf16_marked(writer_t *w, const uint8_t *data, size_t len)
 {
     bool big_endian = len >= 2 && data[0] == 0 && data[1] != 0;
-    if (len >= 2 && ((data[0] == 0xfe && data[1] == 0xff)
-                     || (data[0] == 0xff && data[1] == 0xfe))) {
+    if (len >= 2
+        && ((data[0] == 0xfe && data[1] == 0xff) || (data[0] == 0xff && data[1] == 0xfe))) {
         big_endian = data[0] == 0xfe;
         data += 2;
         len -= 2;
@@ -138,18 +138,10 @@ void aka_text_decode(aka_text_encoding_t encoding, const uint8_t *data, size_t l
 {
     writer_t w = {.out = out};
     switch (encoding) {
-    case AKA_TEXT_UTF16:
-        from_utf16_marked(&w, data, len);
-        break;
-    case AKA_TEXT_UTF16BE:
-        from_utf16(&w, data, len, true);
-        break;
-    case AKA_TEXT_UTF8:
-        from_utf8(&w, data, len);
-        break;
-    default:
-        from_latin1(&w, data, len);
-        break;
+    case AKA_TEXT_UTF16: from_utf16_marked(&w, data, len); break;
+    case AKA_TEXT_UTF16BE: from_utf16(&w, data, len, true); break;
+    case AKA_TEXT_UTF8: from_utf8(&w, data, len); break;
+    default: from_latin1(&w, data, len); break;
     }
     while (w.used > 0 && out[w.used - 1] == ' ') {
         w.used--;

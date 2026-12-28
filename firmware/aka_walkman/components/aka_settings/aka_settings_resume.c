@@ -23,8 +23,7 @@ static aka_session_info_t session;
 static bool is_saved_entry(int index)
 {
     return index >= 0 && aka_queue_get((size_t)index, &entry) == ESP_OK
-           && strcmp(entry.path, path) == 0
-           && entry.cue_track == aka_settings_int("cue", 0)
+           && strcmp(entry.path, path) == 0 && entry.cue_track == aka_settings_int("cue", 0)
            && entry.start_ms == (uint32_t)aka_settings_int("start_ms", 0);
 }
 
@@ -144,6 +143,5 @@ void aka_settings_resume(void)
         return;
     }
     ESP_LOGI(TAG, "resume file=%s pos_ms=%" PRIu32, path, session.position_ms);
-    ESP_LOGI(TAG, "resume state=%s",
-             session.state == AKA_SESSION_PAUSED ? "paused" : "not paused");
+    ESP_LOGI(TAG, "resume state=%s", session.state == AKA_SESSION_PAUSED ? "paused" : "not paused");
 }

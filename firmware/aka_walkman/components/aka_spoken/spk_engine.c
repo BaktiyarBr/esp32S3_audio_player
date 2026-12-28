@@ -478,8 +478,7 @@ esp_err_t aka_spoken_set_speed(float speed)
     } else if (SPEEDS[i] != spk_chain_speed()) {
         spk_chain_set_speed(SPEEDS[i]);
         const aka_session_info_t *info = local();
-        const bool spoken = info != NULL && engine.open
-                            && told_serial() == engine.track.serial;
+        const bool spoken = info != NULL && engine.open && told_serial() == engine.track.serial;
         if (spoken) {
             // Again from here: what is buffered is at the old speed, and the
             // position is only right for one speed.
@@ -608,8 +607,7 @@ esp_err_t aka_spoken_chapter_step(int step)
         const uint32_t from = going ? engine.go_ms : engine.track.start_ms + info->position_ms;
         spk_port_lock(SPK_LOCK_VIEW);
         const bool chapters = view.count > 0 && (followed || going);
-        const int to =
-            chapters ? spk_chapter_step(view.chapters, view.count, from, step) : -1;
+        const int to = chapters ? spk_chapter_step(view.chapters, view.count, from, step) : -1;
         const uint32_t start_ms = to >= 0 ? view.chapters[to].start_ms : 0;
         spk_port_unlock(SPK_LOCK_VIEW);
         if (!chapters) {

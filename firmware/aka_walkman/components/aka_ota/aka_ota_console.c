@@ -14,8 +14,7 @@
 static esp_err_t run_sd(bool force)
 {
     const aka_ota_result_t result = aka_ota_app_install(force);
-    return result == AKA_OTA_OK ? ESP_OK
-                                : aka_console_fail("%s", aka_ota_result_text(result));
+    return result == AKA_OTA_OK ? ESP_OK : aka_console_fail("%s", aka_ota_result_text(result));
 }
 
 static esp_err_t run_status(void)

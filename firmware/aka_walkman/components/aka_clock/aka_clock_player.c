@@ -56,8 +56,7 @@ bool aka_clock_port_set_volume(int volume)
 int aka_clock_port_start_volume(void)
 {
     int32_t value = 0;
-    return aka_settings_get_int("start_vol", &value) == ESP_OK ? (int)value
-                                                              : START_VOLUME_DEFAULT;
+    return aka_settings_get_int("start_vol", &value) == ESP_OK ? (int)value : START_VOLUME_DEFAULT;
 }
 
 int aka_clock_port_headphones(void)
@@ -148,8 +147,8 @@ static bool is_radio(const char *source)
 bool aka_clock_port_ready(const char *source)
 {
     const char *mode = aka_mode_current();
-    if (is_radio(source) || strcmp(mode, AKA_MODE_LOCAL) == 0 ||
-        strcmp(mode, USB_STORAGE_MODE) == 0) {
+    if (is_radio(source) || strcmp(mode, AKA_MODE_LOCAL) == 0
+        || strcmp(mode, USB_STORAGE_MODE) == 0) {
         return true;
     }
     request_local();
@@ -186,8 +185,8 @@ static esp_err_t start_tone(void)
 static esp_err_t start_last(void)
 {
     struct stat info;
-    if (aka_settings_get_str("path", last_path, sizeof(last_path)) != ESP_OK ||
-        last_path[0] == '\0' || stat(last_path, &info) != 0 || !S_ISREG(info.st_mode)) {
+    if (aka_settings_get_str("path", last_path, sizeof(last_path)) != ESP_OK || last_path[0] == '\0'
+        || stat(last_path, &info) != 0 || !S_ISREG(info.st_mode)) {
         return ESP_ERR_NOT_FOUND;
     }
     return aka_player_play(last_path);
@@ -201,15 +200,14 @@ static int find_station(const char *wanted)
     if (stations == NULL) {
         return -1;
     }
-    const size_t count =
-        aka_stations_load(AKA_RADIO_STATIONS_FILE, stations, AKA_RADIO_STATIONS_MAX);
+    const size_t count = aka_stations_load(AKA_RADIO_STATIONS_FILE, stations,
+                                           AKA_RADIO_STATIONS_MAX);
     int found = -1;
     for (size_t i = 0; found < 0 && i < count; i++) {
         found = strcmp(stations[i].name, wanted) == 0 ? (int)i : -1;
     }
     int number = 0;
-    if (found < 0 && count > 0 &&
-        aka_clock_parse_number(wanted, 0, (int)count - 1, &number)) {
+    if (found < 0 && count > 0 && aka_clock_parse_number(wanted, 0, (int)count - 1, &number)) {
         found = number;
     }
     aka_clock_port_free(stations);

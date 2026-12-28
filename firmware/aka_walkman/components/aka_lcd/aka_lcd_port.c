@@ -158,9 +158,9 @@ static void wait_for_console_room(size_t size)
 {
     const TickType_t start = xTaskGetTickCount();
     size_t room = 0;
-    while (uart_get_tx_buffer_free_size(CONFIG_ESP_CONSOLE_UART_NUM, &room) == ESP_OK &&
-           room < size + CONSOLE_LOG_HEADROOM_BYTES &&
-           xTaskGetTickCount() - start < pdMS_TO_TICKS(CONSOLE_ROOM_WAIT_MS)) {
+    while (uart_get_tx_buffer_free_size(CONFIG_ESP_CONSOLE_UART_NUM, &room) == ESP_OK
+           && room < size + CONSOLE_LOG_HEADROOM_BYTES
+           && xTaskGetTickCount() - start < pdMS_TO_TICKS(CONSOLE_ROOM_WAIT_MS)) {
         vTaskDelay(1);
     }
 }

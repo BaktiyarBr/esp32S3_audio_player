@@ -39,9 +39,8 @@ static void print_page(const aka_mpd_query_t *query, const aka_mpd_page_t *page,
 {
     static const char *const PLURAL[] = {"artists", "albums", "tracks", "tracks"};
     static const char *const SINGLE[] = {"artist", "album", "track", "track"};
-    printf("mpd: %s=%u ms=%u%s\n", PLURAL[query->kind],
-           page->total > 0 ? page->total : page->count, (unsigned)ms,
-           page->more ? " more=1" : "");
+    printf("mpd: %s=%u ms=%u%s\n", PLURAL[query->kind], page->total > 0 ? page->total : page->count,
+           (unsigned)ms, page->more ? " more=1" : "");
     for (unsigned i = 0; i < page->count; i++) {
         const aka_mpd_entry_t *entry = &page->entries[i];
         if (entry->uri[0] != '\0') {

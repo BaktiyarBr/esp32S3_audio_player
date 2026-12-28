@@ -12,10 +12,9 @@
 #define RES_MAX 8 // of the resources of one item, this many are looked at
 
 static const char *const PLAYABLE[] = {
-    "audio/flac", "audio/x-flac", "audio/mpeg",      "audio/mp3",  "audio/mp4",
-    "audio/x-m4a", "audio/m4a",   "audio/aac",       "audio/aacp", "audio/l16",
-    "audio/wav",  "audio/x-wav",  "audio/wave",      "audio/vnd.wave",
-    "audio/ogg",  "audio/opus",   "application/ogg", "audio/x-mpeg"};
+    "audio/flac", "audio/x-flac",   "audio/mpeg", "audio/mp3",  "audio/mp4",       "audio/x-m4a",
+    "audio/m4a",  "audio/aac",      "audio/aacp", "audio/l16",  "audio/wav",       "audio/x-wav",
+    "audio/wave", "audio/vnd.wave", "audio/ogg",  "audio/opus", "application/ogg", "audio/x-mpeg"};
 
 bool aka_dlna_mime_playable(const char *mime)
 {
@@ -82,8 +81,7 @@ void aka_dlna_log_url(const char *url, char *out, size_t size)
     while (name_len < host_len && host[name_len] != ':') {
         name_len++;
     }
-    const bool address =
-        (host_len > 0 && host[0] == '[') || aka_dlna_ipv4(host, name_len, NULL);
+    const bool address = (host_len > 0 && host[0] == '[') || aka_dlna_ipv4(host, name_len, NULL);
     snprintf(out, size, "%.*s%.*s", address ? 3 : (int)name_len, address ? "***" : host,
              (int)strcspn(path, "?#"), path);
 }

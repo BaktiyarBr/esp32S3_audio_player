@@ -35,7 +35,9 @@ esp_err_t aka_file_open(const char *path, aka_file_t *file)
         close(fd);
         return ESP_ERR_NO_MEM;
     }
-    *file = (aka_file_t){.fd = fd, .size = (uint64_t)info.st_size, .block = block,
+    *file = (aka_file_t){.fd = fd,
+                         .size = (uint64_t)info.st_size,
+                         .block = block,
                          .paused_at = esp_timer_get_time()};
     return ESP_OK;
 }

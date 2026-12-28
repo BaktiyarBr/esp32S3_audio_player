@@ -108,5 +108,5 @@ typedef struct {
 // Checks `sig` against the whole image before anything is erased, writes the
 // slot, reads it back and only then activates it. `info` (may be NULL) gets the
 // parsed .sig when it could be parsed.
-aka_ota_result_t aka_ota_install(const aka_ota_install_t *job, const uint8_t *sig,
-                                 size_t sig_len, aka_ota_sig_t *info);
+aka_ota_result_t aka_ota_install(const aka_ota_install_t *job, const uint8_t *sig, size_t sig_len,
+                                 aka_ota_sig_t *info);

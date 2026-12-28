@@ -153,8 +153,7 @@ static esp_err_t measure_channel(int channel, float *ohm)
     // The flag alone is not enough: a half-inserted plug reads a few ohm with
     // no error.
     if (err == ESP_OK && (*ohm < OHM_MIN || *ohm > OHM_MAX)) {
-        ESP_LOGW(TAG, "load out of range ch=%c ohm=%.1f", channel == 0 ? 'a' : 'b',
-                 (double)*ohm);
+        ESP_LOGW(TAG, "load out of range ch=%c ohm=%.1f", channel == 0 ? 'a' : 'b', (double)*ohm);
         err = ESP_ERR_INVALID_RESPONSE;
     }
     return err;

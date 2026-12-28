@@ -83,8 +83,8 @@ static bool parse_header(const flac_t *flac, const uint8_t *data, size_t len,
     } else {
         return false;
     }
-    *header = (frame_header_t){
-        .number = numbers_samples ? number : number * flac->block_frames, .block = block};
+    *header = (frame_header_t){.number = numbers_samples ? number : number * flac->block_frames,
+                               .block = block};
     return true;
 }
 
@@ -118,11 +118,10 @@ static void flac_take(aka_vbs_codec_t *codec, int32_t *stereo, uint32_t count)
     while (done < count) {
         const uint32_t left = count - done;
         const size_t got =
-            stereo != NULL
-                ? aka_flac_frames_read(flac->frames, stereo + (size_t)done * AKA_VBS_OUT_CHANNELS,
-                                       left)
-                : aka_flac_frames_read(flac->frames, scratch,
-                                       left < SCRATCH_FRAMES ? left : SCRATCH_FRAMES);
+            stereo != NULL ? aka_flac_frames_read(
+                                 flac->frames, stereo + (size_t)done * AKA_VBS_OUT_CHANNELS, left)
+                           : aka_flac_frames_read(flac->frames, scratch,
+                                                  left < SCRATCH_FRAMES ? left : SCRATCH_FRAMES);
         if (got == 0) {
             break;
         }
@@ -157,16 +156,20 @@ static void flac_close(aka_vbs_codec_t *codec)
     heap_caps_free(flac);
 }
 
-static const struct aka_vbs_codec_ops ops = {
-    .decode = flac_decode, .available = flac_available, .take = flac_take,
-    .measure = flac_measure, .number = flac_number, .reset = flac_reset, .close = flac_close};
+static const struct aka_vbs_codec_ops ops = {.decode = flac_decode,
+                                             .available = flac_available,
+                                             .take = flac_take,
+                                             .measure = flac_measure,
+                                             .number = flac_number,
+                                             .reset = flac_reset,
+                                             .close = flac_close};
 
 esp_err_t aka_vbs_flac_open(const aka_vbs_setup_t *setup, aka_vbs_codec_t **out)
 {
     const uint8_t *head = setup->head;
     // STREAMINFO is always the first block.
-    if (setup->head_len < STREAMINFO_AT + STREAMINFO_BYTES
-        || memcmp(head, "fLaC", MAGIC_BYTES) != 0 || (head[4] & 0x7f) != 0) {
+    if (setup->head_len < STREAMINFO_AT + STREAMINFO_BYTES || memcmp(head, "fLaC", MAGIC_BYTES) != 0
+        || (head[4] & 0x7f) != 0) {
         return ESP_FAIL;
     }
     flac_t *flac = aka_vbs_zalloc(sizeof(*flac));

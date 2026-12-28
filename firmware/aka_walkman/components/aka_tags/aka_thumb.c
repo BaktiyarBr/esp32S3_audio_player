@@ -58,8 +58,8 @@ void aka_thumb_add(aka_thumb_t *thumb, uint32_t x, uint32_t y, uint8_t gray)
 
 // Errors are kept in sixteenths of a gray level. Row y goes right for even y,
 // left for odd; `below` collects the errors for the next row.
-static void dither_row(const aka_thumb_t *thumb, uint32_t y, int32_t *carried,
-                       int32_t *below, uint8_t *black)
+static void dither_row(const aka_thumb_t *thumb, uint32_t y, int32_t *carried, int32_t *below,
+                       uint8_t *black)
 {
     const uint32_t area = thumb->width * thumb->height;
     const int width = (int)thumb->out_width;

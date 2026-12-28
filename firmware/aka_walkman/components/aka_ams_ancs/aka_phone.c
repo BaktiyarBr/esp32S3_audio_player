@@ -68,8 +68,8 @@ static esp_err_t phone_set_volume(void *ctx, int percent)
         return ESP_OK;
     }
     const int count = abs(steps) < VOLUME_STEPS_MAX ? abs(steps) : VOLUME_STEPS_MAX;
-    return aka_phone_link_command(
-        steps > 0 ? AKA_AMS_CMD_VOLUME_UP : AKA_AMS_CMD_VOLUME_DOWN, count);
+    return aka_phone_link_command(steps > 0 ? AKA_AMS_CMD_VOLUME_UP : AKA_AMS_CMD_VOLUME_DOWN,
+                                  count);
 }
 
 static const aka_session_ops_t OPS = {.play_pause = phone_play_pause,
@@ -99,8 +99,8 @@ esp_err_t aka_phone_show(void)
 static void back_to_the_player(void)
 {
     aka_session_info_t *info = malloc(sizeof(*info)); // too large for a stack
-    const bool phones = info == NULL || aka_session_info(info) != ESP_OK ||
-                        strcmp(info->source, AKA_AMS_SOURCE) == 0;
+    const bool phones = info == NULL || aka_session_info(info) != ESP_OK
+                        || strcmp(info->source, AKA_AMS_SOURCE) == 0;
     free(info);
     if (!phones) {
         return;

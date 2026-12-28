@@ -68,8 +68,7 @@ size_t aka_sp_mercury_request(uint8_t *out, size_t size, uint64_t sequence, cons
 
 // The slot of a split message with that id, or a free one (the oldest if all are
 // taken).
-static aka_sp_mercury_slot_t *slot_for(aka_sp_mercury_t *mercury, const uint8_t *id,
-                                       size_t id_len)
+static aka_sp_mercury_slot_t *slot_for(aka_sp_mercury_t *mercury, const uint8_t *id, size_t id_len)
 {
     aka_sp_mercury_slot_t *free_slot = NULL;
     aka_sp_mercury_slot_t *oldest = &mercury->slots[0];

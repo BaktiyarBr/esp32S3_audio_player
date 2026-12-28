@@ -107,8 +107,8 @@ static esp_err_t create(opus_t *opus, const opus_head_t *head)
             result = opus_decoder_ctl(opus->single, OPUS_SET_GAIN(head->gain));
         }
     } else {
-        const opus_int32 bytes =
-            opus_multistream_decoder_get_size((int)head->streams, (int)head->coupled);
+        const opus_int32 bytes = opus_multistream_decoder_get_size((int)head->streams,
+                                                                   (int)head->coupled);
         if (bytes <= 0) {
             return ESP_FAIL;
         }
@@ -151,8 +151,8 @@ static esp_err_t opus_codec_decode(aka_vbs_codec_t *codec, const uint8_t *data, 
     }
     const int got = opus->single != NULL
                         ? opus_decode(opus->single, data, (opus_int32)len, opus->pcm, wanted, 0)
-                        : opus_multistream_decode(opus->multiple, data, (opus_int32)len,
-                                                  opus->pcm, wanted, 0);
+                        : opus_multistream_decode(opus->multiple, data, (opus_int32)len, opus->pcm,
+                                                  wanted, 0);
     if (got < 0) {
         return ESP_FAIL;
     }
@@ -207,9 +207,12 @@ static void opus_codec_close(aka_vbs_codec_t *codec)
     heap_caps_free(opus);
 }
 
-static const struct aka_vbs_codec_ops ops = {
-    .decode = opus_codec_decode, .available = opus_codec_available, .take = opus_codec_take,
-    .measure = opus_codec_measure, .reset = opus_codec_reset, .close = opus_codec_close};
+static const struct aka_vbs_codec_ops ops = {.decode = opus_codec_decode,
+                                             .available = opus_codec_available,
+                                             .take = opus_codec_take,
+                                             .measure = opus_codec_measure,
+                                             .reset = opus_codec_reset,
+                                             .close = opus_codec_close};
 
 esp_err_t aka_vbs_opus_open(const aka_vbs_setup_t *setup, aka_vbs_codec_t **out)
 {

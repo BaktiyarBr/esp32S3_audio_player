@@ -347,11 +347,11 @@ static void do_start(uint32_t serial, const lyrion_format_t *format)
     shared.status.opened = true;
     shared.status.rate = info.sample_rate;
     shared.status.bits = bits;
-    shared.status.duration_ms =
-        frames > work.first ? (uint32_t)((frames - work.first) * 1000 / info.sample_rate) : 0;
+    shared.status.duration_ms = frames > work.first
+                                    ? (uint32_t)((frames - work.first) * 1000 / info.sample_rate)
+                                    : 0;
     shared.before = shared.current;
-    shared.current =
-        (mark_t){.serial = serial, .rate = info.sample_rate, .start = shared.pushed};
+    shared.current = (mark_t){.serial = serial, .rate = info.sample_rate, .start = shared.pushed};
     lyrion_decode_port_unlock();
 }
 
@@ -362,8 +362,7 @@ static int decode(void)
         return lyrion_pcm_read(&work.source, &work.pcm, work.chunk, LYRION_CHUNK_FRAMES);
     }
     size_t got = 0;
-    const esp_err_t err =
-        aka_codec_read(work.codec, work.chunk, LYRION_CHUNK_FRAMES, &got);
+    const esp_err_t err = aka_codec_read(work.codec, work.chunk, LYRION_CHUNK_FRAMES, &got);
     if (got == 0) {
         return err == ESP_OK ? 0 : -1;
     }

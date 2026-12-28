@@ -253,23 +253,17 @@ esp_err_t aka_hp_command(aka_hp_logic_t *hp, aka_hp_cmd_t cmd, const char *arg, 
 {
     aka_hp_import_t result;
     switch (cmd) {
-    case AKA_HP_CMD_STATUS:
-        status(hp);
-        return ESP_OK;
+    case AKA_HP_CMD_STATUS: status(hp); return ESP_OK;
     case AKA_HP_CMD_MEASURE:
         if (!aka_hp_logic_measure(hp, now_ms)) {
             return fail(why, why_size, "nothing plugged in");
         }
         status(hp);
         return ESP_OK;
-    case AKA_HP_CMD_LIST:
-        return show_list(why, why_size);
-    case AKA_HP_CMD_USE:
-        return use(hp, arg, why, why_size);
-    case AKA_HP_CMD_OFF:
-        return off(hp);
-    case AKA_HP_CMD_IMPORT:
-        return import_one(arg, why, why_size);
+    case AKA_HP_CMD_LIST: return show_list(why, why_size);
+    case AKA_HP_CMD_USE: return use(hp, arg, why, why_size);
+    case AKA_HP_CMD_OFF: return off(hp);
+    case AKA_HP_CMD_IMPORT: return import_one(arg, why, why_size);
     case AKA_HP_CMD_IMPORT_ALL: {
         const esp_err_t err = aka_hp_command_import_all(&result, why, why_size);
         if (err == ESP_OK) {
@@ -278,7 +272,6 @@ esp_err_t aka_hp_command(aka_hp_logic_t *hp, aka_hp_cmd_t cmd, const char *arg, 
         }
         return err;
     }
-    default:
-        return ESP_ERR_INVALID_ARG;
+    default: return ESP_ERR_INVALID_ARG;
     }
 }

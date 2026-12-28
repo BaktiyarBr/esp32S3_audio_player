@@ -58,8 +58,7 @@ static void test_the_slider_maps_to_percent_and_back(void)
     TEST_ASSERT_EQUAL_FLOAT(-15.0f, aka_ap_volume_airplay_db(50));
     TEST_ASSERT_EQUAL_FLOAT(0.0f, aka_ap_volume_airplay_db(100));
     for (int percent = 1; percent <= 100; percent++) {
-        TEST_ASSERT_EQUAL_INT(percent,
-                              aka_ap_volume_percent(aka_ap_volume_airplay_db(percent)));
+        TEST_ASSERT_EQUAL_INT(percent, aka_ap_volume_percent(aka_ap_volume_airplay_db(percent)));
     }
 }
 

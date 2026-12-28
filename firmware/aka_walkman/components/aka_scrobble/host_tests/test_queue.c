@@ -81,9 +81,13 @@ static void test_a_line_survives_writing_and_reading(void)
 
 static void test_the_longest_entry_fits_a_line(void)
 {
-    aka_scrobble_entry_t made = {.duration_s = UINT32_MAX, .start = INT64_MIN,
-                                 .boot = UINT32_MAX, .up_s = UINT32_MAX,
-                                 .played_s = UINT32_MAX, .done = 255, .time_unknown = true};
+    aka_scrobble_entry_t made = {.duration_s = UINT32_MAX,
+                                 .start = INT64_MIN,
+                                 .boot = UINT32_MAX,
+                                 .up_s = UINT32_MAX,
+                                 .played_s = UINT32_MAX,
+                                 .done = 255,
+                                 .time_unknown = true};
     memset(made.artist, 1, sizeof(made.artist) - 1);
     memset(made.title, 1, sizeof(made.title) - 1);
     memset(made.album, 1, sizeof(made.album) - 1);
@@ -135,8 +139,7 @@ static void test_5001_entries_drop_the_oldest(void)
         append(title);
     }
     uint32_t gone = 0;
-    TEST_ASSERT_EQUAL(ESP_OK,
-                      aka_scrobble_queue_trim(&queue, AKA_SCROBBLE_QUEUE_MAX, &gone));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_scrobble_queue_trim(&queue, AKA_SCROBBLE_QUEUE_MAX, &gone));
     TEST_ASSERT_EQUAL_UINT32(1, gone);
     TEST_ASSERT_EQUAL_UINT32(AKA_SCROBBLE_QUEUE_MAX, queue.count);
     TEST_ASSERT_EQUAL_UINT32(1, queue.dropped);

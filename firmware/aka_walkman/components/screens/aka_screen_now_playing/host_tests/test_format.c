@@ -111,8 +111,8 @@ static void put(const void *bytes, size_t size)
 
 static void put32(uint32_t value)
 {
-    const uint8_t bytes[] = {(uint8_t)(value >> 24), (uint8_t)(value >> 16),
-                             (uint8_t)(value >> 8), (uint8_t)value};
+    const uint8_t bytes[] = {(uint8_t)(value >> 24), (uint8_t)(value >> 16), (uint8_t)(value >> 8),
+                             (uint8_t)value};
     put(bytes, sizeof(bytes));
 }
 
@@ -217,7 +217,9 @@ static void test_sniff_ogg(void)
 {
     TEST_ASSERT_EQUAL(AKA_NP_KIND_OPUS, sniff_ogg("OpusHead", 8));
     TEST_ASSERT_EQUAL(AKA_NP_KIND_VORBIS, sniff_ogg("\x01vorbis", 7));
-    TEST_ASSERT_EQUAL(AKA_NP_KIND_FLAC, sniff_ogg("\x7f" "FLAC", 5));
+    TEST_ASSERT_EQUAL(AKA_NP_KIND_FLAC, sniff_ogg("\x7f"
+                                                  "FLAC",
+                                                  5));
     TEST_ASSERT_EQUAL(AKA_NP_KIND_UNKNOWN, sniff_ogg("Speex   ", 8));
 }
 

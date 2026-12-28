@@ -28,10 +28,10 @@ static void test_valid_headers_are_recognised_by_extension_and_magic(void)
         size_t len;
         const char *hint;
     } files[] = {
-        {vorbis_ogg, sizeof(vorbis_ogg), "ogg"},   {vorbis_ogg, sizeof(vorbis_ogg), "OGG"},
-        {vorbis_ogg, sizeof(vorbis_ogg), NULL},    {vorbis_ogg, sizeof(vorbis_ogg), "audio/ogg"},
-        {opus_ogg, sizeof(opus_ogg), "opus"},      {opus_ogg, sizeof(opus_ogg), "audio/opus"},
-        {flac_mka, sizeof(flac_mka), "mka"},       {flac_mka, sizeof(flac_mka), NULL},
+        {vorbis_ogg, sizeof(vorbis_ogg), "ogg"}, {vorbis_ogg, sizeof(vorbis_ogg), "OGG"},
+        {vorbis_ogg, sizeof(vorbis_ogg), NULL},  {vorbis_ogg, sizeof(vorbis_ogg), "audio/ogg"},
+        {opus_ogg, sizeof(opus_ogg), "opus"},    {opus_ogg, sizeof(opus_ogg), "audio/opus"},
+        {flac_mka, sizeof(flac_mka), "mka"},     {flac_mka, sizeof(flac_mka), NULL},
     };
     for (size_t i = 0; i < sizeof(files) / sizeof(files[0]); i++) {
         aka_codec_t *codec = opened(files[i].data, files[i].len, files[i].hint);
@@ -89,8 +89,7 @@ static void test_vorbis_decodes_to_the_source(void)
 {
     size_t frames = 0;
     aka_codec_info_t info;
-    TEST_ASSERT_EQUAL_INT(ESP_OK,
-                          decode(vorbis_ogg, sizeof(vorbis_ogg), "ogg", &frames, &info));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, decode(vorbis_ogg, sizeof(vorbis_ogg), "ogg", &frames, &info));
     TEST_ASSERT_EQUAL_UINT(44100, info.sample_rate);
     TEST_ASSERT_EQUAL_UINT(0, info.encoder_delay);
     TEST_ASSERT_EQUAL_UINT64(VORBIS_FRAMES, info.total_frames);
@@ -121,8 +120,7 @@ static void test_flac_in_matroska_is_bit_exact(void)
     for (size_t f = 0; f < 2; f++) { // and as written live, the segment without a size
         size_t frames = 0;
         aka_codec_info_t info;
-        TEST_ASSERT_EQUAL_INT(ESP_OK,
-                              decode(files[f].data, files[f].len, "mka", &frames, &info));
+        TEST_ASSERT_EQUAL_INT(ESP_OK, decode(files[f].data, files[f].len, "mka", &frames, &info));
         TEST_ASSERT_EQUAL_UINT(FLAC_FRAMES, frames);
         for (size_t i = 0; i < frames; i++) {
             TEST_ASSERT_EQUAL_INT32(left_at((int)i), out[2 * i]);
@@ -132,8 +130,7 @@ static void test_flac_in_matroska_is_bit_exact(void)
 }
 
 // Remuxed without re-encoding, so that it decodes to the same samples.
-static void same_as_in_ogg(const uint8_t *ogg, size_t ogg_len, const uint8_t *mka,
-                           size_t mka_len)
+static void same_as_in_ogg(const uint8_t *ogg, size_t ogg_len, const uint8_t *mka, size_t mka_len)
 {
     size_t frames = 0;
     size_t in_mka = 0;
@@ -160,8 +157,7 @@ static void test_mono_comes_out_on_both_channels(void)
                  {opus_mono_ogg, sizeof(opus_mono_ogg)}};
     for (size_t f = 0; f < 2; f++) {
         size_t frames = 0;
-        TEST_ASSERT_EQUAL_INT(ESP_OK,
-                              decode(files[f].data, files[f].len, "ogg", &frames, NULL));
+        TEST_ASSERT_EQUAL_INT(ESP_OK, decode(files[f].data, files[f].len, "ogg", &frames, NULL));
         TEST_ASSERT_TRUE(frames >= 4410);
         for (size_t i = 0; i < frames; i++) {
             TEST_ASSERT_EQUAL_INT32(out[2 * i], out[2 * i + 1]);
@@ -175,8 +171,8 @@ static void test_mono_comes_out_on_both_channels(void)
 static void test_more_than_two_channels_play_the_first_two(void)
 {
     size_t frames = 0;
-    TEST_ASSERT_EQUAL_INT(
-        ESP_OK, decode(vorbis_six_ogg, sizeof(vorbis_six_ogg), "ogg", &frames, NULL));
+    TEST_ASSERT_EQUAL_INT(ESP_OK,
+                          decode(vorbis_six_ogg, sizeof(vorbis_six_ogg), "ogg", &frames, NULL));
     TEST_ASSERT_TRUE(logged("codec: warn downmix"));
     TEST_ASSERT_TRUE(snr_db(out, 0, frames, left_at, 0) > 15);
     for (size_t i = 0; i < frames; i++) {
@@ -197,7 +193,7 @@ static void check_seeks(const uint8_t *data, size_t len, int32_t tolerance)
     aka_codec_t *codec = opened(data, len, NULL);
     const size_t frames = drain(codec, out, 4096, &err);
     TEST_ASSERT_EQUAL_INT(ESP_OK, err);
-    const size_t targets[] = {frames / 2, 0, 1, 1023, 1024, 4999, frames - 1,
+    const size_t targets[] = {frames / 2,   0,      1,          1023, 1024, 4999, frames - 1,
                               frames - 700, frames, frames / 3, 37};
     for (size_t t = 0; t < sizeof(targets) / sizeof(targets[0]); t++) {
         uint64_t got = 0;
@@ -314,8 +310,8 @@ static size_t appended(uint8_t *into)
         }
         time += APPENDED_AT_MS;
         // The cluster grows by the byte that the longer timestamp takes.
-        const unsigned size =
-            ((flac_live_mka[at + 4] & 0x3f) << 8 | flac_live_mka[at + 5]) + 2 - bytes;
+        const unsigned size = ((flac_live_mka[at + 4] & 0x3f) << 8 | flac_live_mka[at + 5]) + 2
+                              - bytes;
         memcpy(into + len, flac_live_mka + at, 12);
         into[len + 4] = (uint8_t)(0x40 | size >> 8);
         into[len + 5] = (uint8_t)size;
@@ -402,8 +398,8 @@ static void test_running_out_of_memory_is_an_error(void)
             heap_calls = 0;
             heap_fail_at = nth;
             aka_codec_t *codec = NULL;
-            const esp_err_t err = aka_codec_open_src(
-                memory(files[f].data, files[f].len, true), NULL, &codec);
+            const esp_err_t err = aka_codec_open_src(memory(files[f].data, files[f].len, true),
+                                                     NULL, &codec);
             heap_fail_at = 0;
             if (err == ESP_OK) {
                 aka_codec_close(codec);

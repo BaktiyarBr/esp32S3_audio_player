@@ -16,9 +16,7 @@ void setUp(void)
     aka_host_log_reset();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void the_tone_is_a_sine_at_minus_12_dbfs(void)
 {
@@ -51,8 +49,7 @@ static void the_tone_continues_across_blocks(void)
 static void a_10s_tone_gives_exactly_its_frames(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, audio_tone_start(1000, 44100, 16, 10, 3));
-    TEST_ASSERT_NOT_NULL(
-        strstr(aka_host_log_text(), "audio: tone done frames=441000 underruns=0"));
+    TEST_ASSERT_NOT_NULL(strstr(aka_host_log_text(), "audio: tone done frames=441000 underruns=0"));
     TEST_ASSERT_FALSE(audio_state.open);
 }
 

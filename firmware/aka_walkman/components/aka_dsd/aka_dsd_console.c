@@ -39,8 +39,9 @@ static esp_err_t cmd_dsd(int argc, char **argv)
     if (err != ESP_OK) {
         return fail(err, why);
     }
-    if (xTaskCreatePinnedToCore(play_task, "dsd_play", PLAY_STACK_BYTES, NULL, PLAY_PRIORITY,
-                                NULL, PLAY_CORE) != pdPASS) {
+    if (xTaskCreatePinnedToCore(play_task, "dsd_play", PLAY_STACK_BYTES, NULL, PLAY_PRIORITY, NULL,
+                                PLAY_CORE)
+        != pdPASS) {
         aka_dsd_play_cancel();
         return aka_console_fail("no memory");
     }

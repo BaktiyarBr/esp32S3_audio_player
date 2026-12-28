@@ -70,9 +70,9 @@ static uint8_t crc8(const uint8_t *data, size_t len)
 
 static uint16_t crc16_add(uint16_t crc, uint8_t byte)
 {
-    static const uint16_t NIBBLE[16] = {
-        0x0000, 0x8005, 0x800f, 0x000a, 0x801b, 0x001e, 0x0014, 0x8011,
-        0x8033, 0x0036, 0x003c, 0x8039, 0x0028, 0x802d, 0x8027, 0x0022};
+    static const uint16_t NIBBLE[16] = {0x0000, 0x8005, 0x800f, 0x000a, 0x801b, 0x001e,
+                                        0x0014, 0x8011, 0x8033, 0x0036, 0x003c, 0x8039,
+                                        0x0028, 0x802d, 0x8027, 0x0022};
     crc = (uint16_t)((crc << 4) ^ NIBBLE[((crc >> 12) ^ (byte >> 4)) & 0x0f]);
     return (uint16_t)((crc << 4) ^ NIBBLE[((crc >> 12) ^ byte) & 0x0f]);
 }
@@ -143,12 +143,12 @@ static int parse_header(const uint8_t *p, size_t len, header_t *header)
         return 0;
     }
     const uint32_t samples = block_samples(size_code, p + 4 + number_bytes);
-    *header = (header_t){.bytes = bytes,
-                         .number_bytes = number_bytes,
-                         .samples = samples,
-                         .bound = bytes + CRC16_BYTES
-                                  + frame_bound(p[3] >> 4, (p[3] >> 1) & 7, samples),
-                         .by_sample = p[1] & 1};
+    *header =
+        (header_t){.bytes = bytes,
+                   .number_bytes = number_bytes,
+                   .samples = samples,
+                   .bound = bytes + CRC16_BYTES + frame_bound(p[3] >> 4, (p[3] >> 1) & 7, samples),
+                   .by_sample = p[1] & 1};
     return 1;
 }
 
@@ -415,8 +415,12 @@ esp_err_t aka_mpd_flac_wrap(aka_src_t *inner, aka_src_t **out)
         return ESP_ERR_NO_MEM;
     }
     memset(flac, 0, offsetof(flac_t, data));
-    flac->base = (aka_src_t){.read = flac_read, .seek = flac_seek, .tell = flac_tell,
-                             .size = flac_size, .close = flac_close, .seekable = false};
+    flac->base = (aka_src_t){.read = flac_read,
+                             .seek = flac_seek,
+                             .tell = flac_tell,
+                             .size = flac_size,
+                             .close = flac_close,
+                             .seekable = false};
     flac->inner = inner;
     flac->meta_left = MAGIC_BYTES;
     *out = &flac->base;

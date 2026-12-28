@@ -9,9 +9,10 @@
 bool aka_playlist_is(const char *content_type, const aka_url_t *url)
 {
     static const char *const TYPES[] = {
-        "audio/x-mpegurl",      "audio/mpegurl",   "application/x-mpegurl",
-        "application/mpegurl",  "audio/x-scpls",   "application/pls+xml",
-        "application/pls",      "application/vnd.apple.mpegurl",
+        "audio/x-mpegurl",       "audio/mpegurl",
+        "application/x-mpegurl", "application/mpegurl",
+        "audio/x-scpls",         "application/pls+xml",
+        "application/pls",       "application/vnd.apple.mpegurl",
     };
     for (size_t i = 0; i < sizeof(TYPES) / sizeof(TYPES[0]); i++) {
         if (strcmp(content_type, TYPES[i]) == 0) {
@@ -21,8 +22,9 @@ bool aka_playlist_is(const char *content_type, const aka_url_t *url)
     // Served as plain text or bytes by some: the name tells.
     const bool vague = content_type[0] == '\0' || strncmp(content_type, "text/plain", 10) == 0
                        || strcmp(content_type, "application/octet-stream") == 0;
-    return vague && (aka_url_has_extension(url, "m3u") || aka_url_has_extension(url, "m3u8")
-                     || aka_url_has_extension(url, "pls"));
+    return vague
+           && (aka_url_has_extension(url, "m3u") || aka_url_has_extension(url, "m3u8")
+               || aka_url_has_extension(url, "pls"));
 }
 
 // An M3U line that is an address, or the value of a PLS "FileN=" line.

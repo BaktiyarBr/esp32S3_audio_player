@@ -63,8 +63,7 @@ static void test_unterminated_quote_is_rejected(void)
 
 static void test_eight_arguments_are_accepted(void)
 {
-    expect_args("1 2 3 4 5 6 7 8", 8,
-                (const char *[]){"1", "2", "3", "4", "5", "6", "7", "8"});
+    expect_args("1 2 3 4 5 6 7 8", 8, (const char *[]){"1", "2", "3", "4", "5", "6", "7", "8"});
 }
 
 static void test_nine_arguments_are_rejected(void)

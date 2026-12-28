@@ -84,8 +84,8 @@ void aka_ble_gatt_notify(const aka_ble_dfu_status_t *status)
     portEXIT_CRITICAL(&mux);
     // Statuses go only to a device that may also read them.
     struct ble_gap_conn_desc desc;
-    if (to == AKA_BLE_NO_CONNECTION || ble_gap_conn_find(to, &desc) != 0 ||
-        !desc.sec_state.authenticated) {
+    if (to == AKA_BLE_NO_CONNECTION || ble_gap_conn_find(to, &desc) != 0
+        || !desc.sec_state.authenticated) {
         return;
     }
     struct os_mbuf *buffer = ble_hs_mbuf_from_flat(bytes, sizeof(bytes));
@@ -151,8 +151,8 @@ static void on_control(const uint8_t *bytes, size_t len)
 {
     const aka_ble_dfu_phase_t before = session->dfu.phase;
     bool install = false;
-    aka_ble_dfu_status_t status =
-        aka_ble_dfu_control(&session->dfu, &PORT, bytes, len, now_ms(), &install);
+    aka_ble_dfu_status_t status = aka_ble_dfu_control(&session->dfu, &PORT, bytes, len, now_ms(),
+                                                      &install);
     log_control(&status, before);
     if (!install) {
         send(&status);
@@ -221,17 +221,17 @@ static const struct ble_gatt_chr_def CHARACTERISTICS[] = {
         .uuid = &CONTROL_UUID.u,
         .access_cb = access_update,
         .val_handle = &control_handle,
-        .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_READ_ENC | BLE_GATT_CHR_F_READ_AUTHEN |
-                 BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_ENC | BLE_GATT_CHR_F_WRITE_AUTHEN |
-                 BLE_GATT_CHR_F_NOTIFY | BLE_GATT_CHR_F_NOTIFY_INDICATE_ENC |
-                 BLE_GATT_CHR_F_NOTIFY_INDICATE_AUTHEN,
+        .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_READ_ENC | BLE_GATT_CHR_F_READ_AUTHEN
+                 | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_ENC | BLE_GATT_CHR_F_WRITE_AUTHEN
+                 | BLE_GATT_CHR_F_NOTIFY | BLE_GATT_CHR_F_NOTIFY_INDICATE_ENC
+                 | BLE_GATT_CHR_F_NOTIFY_INDICATE_AUTHEN,
     },
     {
         .uuid = &DATA_UUID.u,
         .access_cb = access_update,
         .arg = (void *)1,
-        .flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP | BLE_GATT_CHR_F_WRITE_ENC |
-                 BLE_GATT_CHR_F_WRITE_AUTHEN,
+        .flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP | BLE_GATT_CHR_F_WRITE_ENC
+                 | BLE_GATT_CHR_F_WRITE_AUTHEN,
     },
     {0},
 };

@@ -21,7 +21,10 @@ static struct {
     int rejects;
 } ble;
 
-bool aka_ble_enabled(void) { return ble.enabled; }
+bool aka_ble_enabled(void)
+{
+    return ble.enabled;
+}
 
 esp_err_t aka_ble_enable(bool on)
 {
@@ -30,9 +33,18 @@ esp_err_t aka_ble_enable(bool on)
     return ESP_OK;
 }
 
-aka_ble_state_t aka_ble_state(void) { return ble.enabled ? AKA_BLE_VISIBLE : AKA_BLE_OFF; }
-uint32_t aka_ble_passkey(void) { return ble.passkey; }
-void aka_ble_reject_pairing(void) { ble.rejects++; }
+aka_ble_state_t aka_ble_state(void)
+{
+    return ble.enabled ? AKA_BLE_VISIBLE : AKA_BLE_OFF;
+}
+uint32_t aka_ble_passkey(void)
+{
+    return ble.passkey;
+}
+void aka_ble_reject_pairing(void)
+{
+    ble.rejects++;
+}
 
 int aka_ble_bonds(aka_ble_addr_t *out, int max)
 {

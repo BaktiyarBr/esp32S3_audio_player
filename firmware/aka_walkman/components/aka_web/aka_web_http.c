@@ -195,12 +195,9 @@ static esp_err_t refuse(httpd_req_t *req, aka_web_access_t why)
     case AKA_WEB_PAUSED:
         return turn_down(req, "429 Too Many Requests", "too many wrong passwords, wait");
     case AKA_WEB_NO_PASSWORD:
-        return turn_down(req, "403 Forbidden",
-                         "read only: set a web password on the player first");
-    case AKA_WEB_CROSS_SITE:
-        return turn_down(req, "403 Forbidden", "sent by another web page");
-    default:
-        return turn_down(req, "403 Forbidden", "unknown host name");
+        return turn_down(req, "403 Forbidden", "read only: set a web password on the player first");
+    case AKA_WEB_CROSS_SITE: return turn_down(req, "403 Forbidden", "sent by another web page");
+    default: return turn_down(req, "403 Forbidden", "unknown host name");
     }
 }
 
@@ -215,13 +212,12 @@ bool aka_web_admit(httpd_req_t *req, bool write, esp_err_t *result)
     const bool has_host = aka_web_header(req, "Host", host, sizeof(host));
     const bool has_origin = aka_web_header(req, "Origin", origin, sizeof(origin));
     const bool has_site = aka_web_header(req, "Sec-Fetch-Site", site, sizeof(site));
-    const bool has_auth =
-        aka_web_header(req, "Authorization", authorization, sizeof(authorization));
+    const bool has_auth = aka_web_header(req, "Authorization", authorization,
+                                         sizeof(authorization));
     aka_web_net_read(&net);
     const char *const addresses[] = {net.station, net.access_point};
     // Unreadable: nothing may be changed, rather than anything.
-    const bool known =
-        aka_settings_get_str("web_password", password, sizeof(password)) == ESP_OK;
+    const bool known = aka_settings_get_str("web_password", password, sizeof(password)) == ESP_OK;
     const aka_web_request_t request = {
         .host = has_host ? host : NULL,
         .origin = has_origin ? origin : NULL,
@@ -234,8 +230,8 @@ bool aka_web_admit(httpd_req_t *req, bool write, esp_err_t *result)
         .addresses = addresses,
         .address_count = 2,
     };
-    const aka_web_access_t access =
-        aka_web_access(&request, &guard, (uint32_t)(esp_timer_get_time() / US_PER_MS));
+    const aka_web_access_t access = aka_web_access(&request, &guard,
+                                                   (uint32_t)(esp_timer_get_time() / US_PER_MS));
     memset(password, 0, sizeof(password));
     memset(authorization, 0, sizeof(authorization));
     if (access == AKA_WEB_ALLOW) {
@@ -334,9 +330,8 @@ static bool made(httpd_req_t *req, aka_web_path_t got, esp_err_t *result)
     if (got == AKA_WEB_PATH_OK) {
         return true;
     }
-    *result = got == AKA_WEB_PATH_FORBIDDEN
-                  ? turn_down(req, "403 Forbidden", "not allowed")
-                  : turn_down(req, "400 Bad Request", "bad file name");
+    *result = got == AKA_WEB_PATH_FORBIDDEN ? turn_down(req, "403 Forbidden", "not allowed")
+                                            : turn_down(req, "400 Bad Request", "bad file name");
     return false;
 }
 
@@ -354,10 +349,8 @@ bool aka_web_uri_path(httpd_req_t *req, size_t prefix, char path[AKA_WEB_PATH_MA
 {
     static char decoded[AKA_WEB_PATH_MAX];
     const char *rest = req->uri + prefix;
-    const bool sound =
-        aka_web_url_decode(rest, strcspn(rest, "?#"), decoded, sizeof(decoded));
-    return made(req,
-                sound ? aka_web_path_make(decoded, path, AKA_WEB_PATH_MAX) : AKA_WEB_PATH_BAD,
+    const bool sound = aka_web_url_decode(rest, strcspn(rest, "?#"), decoded, sizeof(decoded));
+    return made(req, sound ? aka_web_path_make(decoded, path, AKA_WEB_PATH_MAX) : AKA_WEB_PATH_BAD,
                 result)
            && aka_web_card(req, result) && aka_web_spelled(req, path, result);
 }
@@ -372,6 +365,5 @@ bool aka_web_json_path(httpd_req_t *req, const char *rel, char path[AKA_WEB_PATH
 bool aka_web_playing(const char *path)
 {
     static char now[AKA_WEB_PATH_MAX];
-    return aka_player_current_path(now, sizeof(now)) == ESP_OK
-           && aka_web_path_within(now, path);
+    return aka_player_current_path(now, sizeof(now)) == ESP_OK && aka_web_path_within(now, path);
 }

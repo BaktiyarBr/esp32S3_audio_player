@@ -25,8 +25,8 @@ uint16_t aka_ble_dfu_crc16(uint16_t crc, const uint8_t *data, size_t len)
 
 static uint32_t read_u32(const uint8_t *bytes)
 {
-    return (uint32_t)bytes[0] | (uint32_t)bytes[1] << 8 | (uint32_t)bytes[2] << 16 |
-           (uint32_t)bytes[3] << 24;
+    return (uint32_t)bytes[0] | (uint32_t)bytes[1] << 8 | (uint32_t)bytes[2] << 16
+           | (uint32_t)bytes[3] << 24;
 }
 
 void aka_ble_dfu_status_bytes(const aka_ble_dfu_status_t *status,
@@ -73,8 +73,8 @@ static void parse_start(const uint8_t *bytes, aka_ble_dfu_start_t *out)
 
 static bool same_image(const aka_ble_dfu_start_t *a, const aka_ble_dfu_start_t *b)
 {
-    return a->size == b->size && memcmp(a->sha256, b->sha256, sizeof(a->sha256)) == 0 &&
-           strcmp(a->version, b->version) == 0 && memcmp(a->sig, b->sig, sizeof(a->sig)) == 0;
+    return a->size == b->size && memcmp(a->sha256, b->sha256, sizeof(a->sha256)) == 0
+           && strcmp(a->version, b->version) == 0 && memcmp(a->sig, b->sig, sizeof(a->sig)) == 0;
 }
 
 // The same image as before goes on where it was; another one replaces it.
@@ -215,8 +215,7 @@ void aka_ble_dfu_disconnected(aka_ble_dfu_t *dfu, uint32_t now_ms)
 
 bool aka_ble_dfu_tick(aka_ble_dfu_t *dfu, const aka_ble_dfu_port_t *port, uint32_t now_ms)
 {
-    if (dfu->phase != AKA_BLE_DFU_RECEIVING ||
-        now_ms - dfu->progress_ms < AKA_BLE_DFU_TIMEOUT_MS) {
+    if (dfu->phase != AKA_BLE_DFU_RECEIVING || now_ms - dfu->progress_ms < AKA_BLE_DFU_TIMEOUT_MS) {
         return false;
     }
     aka_ble_dfu_reset(dfu, port);

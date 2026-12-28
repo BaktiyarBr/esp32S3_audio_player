@@ -105,15 +105,17 @@ void setUp(void)
     memset(&sim, 0, sizeof(sim));
     sim.now = 10000000;
     sim.real_rate = RATE;
-    const aka_snap_out_t out = {.busy = out_busy, .open = out_open, .write = out_write,
-                                .flush = out_flush, .drain = out_drain,
-                                .underruns = out_underruns, .now_us = out_now};
+    const aka_snap_out_t out = {.busy = out_busy,
+                                .open = out_open,
+                                .write = out_write,
+                                .flush = out_flush,
+                                .drain = out_drain,
+                                .underruns = out_underruns,
+                                .now_us = out_now};
     aka_snap_play_init(&play, &out);
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 // When the frame at position `at` of the output's stream is heard.
 static double heard_us(uint64_t at)
@@ -175,8 +177,8 @@ static void run(const stream_t *stream, uint32_t first_chunk)
             chunk[2 * i] = (int32_t)(frame % PERIOD) * GAIN;
             chunk[2 * i + 1] = chunk[2 * i];
         }
-        TEST_ASSERT_EQUAL(ESP_OK, aka_snap_play_push(&play, chunk, CHUNK, RATE, 16,
-                                                     target + jitter));
+        TEST_ASSERT_EQUAL(ESP_OK,
+                          aka_snap_play_push(&play, chunk, CHUNK, RATE, 16, target + jitter));
         if (sim.scanned_open != sim.opens) {
             sim.scanned_open = sim.opens;
             sim.scanned = AROUND;
@@ -276,13 +278,11 @@ static void test_a_stall_is_an_underrun_and_a_pause_is_not(void)
     TEST_ASSERT_EQUAL(1, sim.drains);
     // The stream goes on where it was: that was too long to wait.
     static int32_t chunk[CHUNK * 2];
-    TEST_ASSERT_EQUAL(ESP_OK,
-                      aka_snap_play_push(&play, chunk, CHUNK, RATE, 16, last + CHUNK_US));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_snap_play_push(&play, chunk, CHUNK, RATE, 16, last + CHUNK_US));
     TEST_ASSERT_EQUAL(1, aka_snap_play_underruns(&play));
     // Later it stops and starts with new stamps: no underrun.
     aka_snap_play_stop(&play);
-    TEST_ASSERT_EQUAL(ESP_OK,
-                      aka_snap_play_push(&play, chunk, CHUNK, RATE, 16, sim.now + LEAD_US));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_snap_play_push(&play, chunk, CHUNK, RATE, 16, sim.now + LEAD_US));
     TEST_ASSERT_EQUAL(1, aka_snap_play_underruns(&play));
 }
 
@@ -295,8 +295,7 @@ static void test_a_held_output_starts_anew(void)
     for (int k = 500; k < 800 && sim.opens == 1; k++) {
         const int64_t target = sim.first_target + (int64_t)k * CHUNK_US;
         sim.now = target - LEAD_US; // and no tap
-        TEST_ASSERT_EQUAL(ESP_OK,
-                          aka_snap_play_push(&play, chunk, CHUNK, RATE, 16, target));
+        TEST_ASSERT_EQUAL(ESP_OK, aka_snap_play_push(&play, chunk, CHUNK, RATE, 16, target));
     }
     TEST_ASSERT_EQUAL(2, sim.opens);
     TEST_ASSERT_EQUAL(1, sim.flushes);

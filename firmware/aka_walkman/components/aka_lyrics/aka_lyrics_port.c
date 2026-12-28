@@ -64,8 +64,8 @@ static void lyrics_task(void *arg)
     (void)arg;
     for (;;) {
         const uint32_t wait_ms = aka_lyrics_step(now_ms());
-        const TickType_t ticks =
-            wait_ms == AKA_LYRICS_WAIT_FOREVER ? portMAX_DELAY : pdMS_TO_TICKS(wait_ms);
+        const TickType_t ticks = wait_ms == AKA_LYRICS_WAIT_FOREVER ? portMAX_DELAY
+                                                                    : pdMS_TO_TICKS(wait_ms);
         (void)ulTaskNotifyTake(pdTRUE, ticks);
     }
 }
@@ -76,16 +76,11 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)base;
     (void)data;
     switch (id) {
-    case AKA_EVENT_PLAY_TRACK_CHANGED:
-        aka_lyrics_changed(true);
-        break;
+    case AKA_EVENT_PLAY_TRACK_CHANGED: aka_lyrics_changed(true); break;
     case AKA_EVENT_PLAY_STARTED:
     case AKA_EVENT_PLAY_STOPPED:
-    case AKA_EVENT_SESSION_CHANGED:
-        aka_lyrics_changed(false);
-        break;
-    default:
-        break;
+    case AKA_EVENT_SESSION_CHANGED: aka_lyrics_changed(false); break;
+    default: break;
     }
 }
 
@@ -97,12 +92,12 @@ static esp_err_t lyrics_init(void)
     }
     if (xTaskCreatePinnedToCoreWithCaps(lyrics_task, AKA_LYRICS_TAG, TASK_STACK_BYTES, NULL,
                                         TASK_PRIORITY, &task, TASK_CORE,
-                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        != pdPASS) {
         task = NULL;
         return ESP_ERR_NO_MEM;
     }
-    const esp_err_t err =
-        esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
+    const esp_err_t err = esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
     if (err != ESP_OK) {
         ESP_LOGE(AKA_LYRICS_TAG, "event handler rc=%s", esp_err_to_name(err));
     }

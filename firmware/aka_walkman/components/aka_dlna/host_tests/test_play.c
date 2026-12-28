@@ -82,7 +82,10 @@ static void sign_of_life(void)
     fake.alive_at = fake.now;
 }
 
-void aka_dlna_get_alive(void) { sign_of_life(); }
+void aka_dlna_get_alive(void)
+{
+    sign_of_life();
+}
 
 aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, uint32_t wait_ms,
                                   aka_dlna_answer_t *answer)
@@ -91,8 +94,8 @@ aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, uint32_t wait_
     (void)wait_ms;
     fake.gets++;
     fake.from = from;
-    *answer = (aka_dlna_answer_t){.status = fake.status, .total = fake.total,
-                                  .ranges = fake.ranges};
+    *answer =
+        (aka_dlna_answer_t){.status = fake.status, .total = fake.total, .ranges = fake.ranges};
     snprintf(answer->type, sizeof(answer->type), "%s", fake.type);
     if (fake.refuses || (from > 0 && !fake.ranges)) {
         return NULL;
@@ -127,7 +130,10 @@ bool aka_dlna_get_skip(aka_dlna_get_t *get, size_t len)
     return true;
 }
 
-void aka_dlna_get_close(aka_dlna_get_t *get) { aka_dlna_get_release(get); }
+void aka_dlna_get_close(aka_dlna_get_t *get)
+{
+    aka_dlna_get_release(get);
+}
 
 void *aka_dlna_get_alloc(size_t bytes)
 {
@@ -190,8 +196,10 @@ esp_err_t aka_stream_wait(aka_stream_t *stream, uint32_t timeout_ms)
 void aka_stream_info(aka_stream_t *stream, aka_stream_info_t *out)
 {
     (void)stream;
-    *out = (aka_stream_info_t){.state = fake.state, .error = fake.error,
-                               .http_status = fake.http_status, .hint = fake.hint};
+    *out = (aka_stream_info_t){.state = fake.state,
+                               .error = fake.error,
+                               .http_status = fake.http_status,
+                               .hint = fake.hint};
 }
 
 esp_err_t aka_stream_source(aka_stream_t *stream, aka_stream_closed_fn closed, void *ctx,
@@ -337,7 +345,10 @@ static void let_go(void *ctx, unsigned serial, bool ran_out)
     fake.let_go_waits = true;
 }
 
-static uint32_t now_ms(void) { return fake.now; }
+static uint32_t now_ms(void)
+{
+    return fake.now;
+}
 
 // What the play task does between jobs.
 static void take_notices(void)
@@ -358,9 +369,13 @@ void setUp(void)
     fake.state = AKA_STREAM_READY;
     fake.opened_code = -1;
     fake.sought_code = -1;
-    const aka_dlna_play_ports_t ports = {
-        .opened = opened, .sought = sought, .closed = closed, .overtaken = overtaken,
-        .toast = toast, .let_go = let_go, .now_ms = now_ms};
+    const aka_dlna_play_ports_t ports = {.opened = opened,
+                                         .sought = sought,
+                                         .closed = closed,
+                                         .overtaken = overtaken,
+                                         .toast = toast,
+                                         .let_go = let_go,
+                                         .now_ms = now_ms};
     aka_dlna_play_init(&play, &ports);
     aka_host_log_reset();
 }
@@ -657,8 +672,7 @@ static void test_the_ranged_source_reads_and_seeks(void)
 {
     aka_src_t *src = NULL;
     aka_dlna_answer_t answer;
-    TEST_ASSERT_EQUAL(ESP_OK,
-                      aka_dlna_range_open("http://x/a", NULL, NULL, &src, &answer));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_dlna_range_open("http://x/a", NULL, NULL, &src, &answer));
     uint8_t buffer[16];
     TEST_ASSERT_EQUAL(16, src->read(src, buffer, sizeof(buffer)));
     TEST_ASSERT_EQUAL(15, buffer[15]);
@@ -689,8 +703,7 @@ static void test_l16_becomes_wav(void)
 
     aka_src_t *inner = NULL;
     aka_dlna_answer_t answer;
-    TEST_ASSERT_EQUAL(ESP_OK,
-                      aka_dlna_range_open("http://x/a", NULL, NULL, &inner, &answer));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_dlna_range_open("http://x/a", NULL, NULL, &inner, &answer));
     aka_src_t *wav = aka_dlna_l16_wrap(inner, 44100, 2);
     TEST_ASSERT_NOT_NULL(wav);
     TEST_ASSERT_EQUAL(FILE_BYTES + 44, wav->size(wav));

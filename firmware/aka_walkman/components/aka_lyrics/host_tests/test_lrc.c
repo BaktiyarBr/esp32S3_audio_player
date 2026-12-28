@@ -83,15 +83,16 @@ static void test_utf16_with_a_byte_order_mark(void)
     parse_fixture("utf16.lrc");
 
     TEST_ASSERT_EQUAL_size_t(2, lyrics.count);
-    assert_line(0, 1000, "Gr\xc3\xbc\xc3\x9f"
-                         "e");
+    assert_line(0, 1000,
+                "Gr\xc3\xbc\xc3\x9f"
+                "e");
     assert_line(1, 2000, "\xd0\x9f\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82");
 }
 
 static void test_utf16_big_endian_and_utf8_with_a_mark(void)
 {
-    static const uint8_t big[] = {0xfe, 0xff, 0, '[', 0, '0', 0, ':', 0, '0', 0, '1',
-                                  0, ']', 0, 'x'};
+    static const uint8_t big[] = {0xfe, 0xff, 0, '[', 0, '0', 0, ':',
+                                  0,    '0',  0, '1', 0, ']', 0, 'x'};
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_lyrics_parse_lrc(big, sizeof(big), &lyrics));
     assert_line(0, 1000, "x");
     aka_lyrics_free(&lyrics);

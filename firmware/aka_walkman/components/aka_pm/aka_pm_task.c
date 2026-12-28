@@ -128,8 +128,8 @@ static void poke(void)
 static void take_step(aka_pm_battery_step_t step)
 {
     inbox.battery = step.battery;
-    inbox.actions |= (step.limit ? DO_LIMIT : 0) | (step.warn ? DO_WARN : 0) |
-                     (step.cancel ? DO_CANCEL : 0) | (step.power_off ? DO_POWER_OFF : 0);
+    inbox.actions |= (step.limit ? DO_LIMIT : 0) | (step.warn ? DO_WARN : 0)
+                     | (step.cancel ? DO_CANCEL : 0) | (step.power_off ? DO_POWER_OFF : 0);
 }
 
 void aka_pm_on_reading(aka_pm_reading_t reading)
@@ -177,9 +177,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     case AKA_EVENT_LOCKED_KEY:
     case AKA_EVENT_PWR_KEY_DOWN:
     case AKA_EVENT_PWR_KEY_UP:
-    case AKA_EVENT_LOCK_CHANGED:
-        user_input();
-        break;
+    case AKA_EVENT_LOCK_CHANGED: user_input(); break;
     case AKA_EVENT_BATT_LOW:
     case AKA_EVENT_BATT_CRITICAL:
         on_battery_event((aka_event_id_t)id, data);
@@ -198,8 +196,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     case AKA_EVENT_PLAY_STOPPED:
         atomic_store(&underran, false); // the next track starts low again
         break;
-    case AKA_EVENT_PLAY_STARTED:
-        break;
+    case AKA_EVENT_PLAY_STARTED: break;
     case AKA_EVENT_WIFI_UP:
     case AKA_EVENT_WIFI_DOWN:
         portENTER_CRITICAL(&mux);
@@ -221,8 +218,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         inbox.relight = true;
         portEXIT_CRITICAL(&mux);
         break;
-    default:
-        return;
+    default: return;
     }
     poke();
 }
@@ -317,8 +313,8 @@ static void follow_frequency(uint32_t now)
     // Once more if the output started or stopped meanwhile: what was set may be
     // over what the engine has just chosen.
     for (;;) {
-        const bool streaming = on || (atomic_load(&had_output) &&
-                                      now - atomic_load(&output_off_ms) < FREQ_HOLD_MS);
+        const bool streaming =
+            on || (atomic_load(&had_output) && now - atomic_load(&output_off_ms) < FREQ_HOLD_MS);
         apply_frequency(streaming, run.working);
         if (on == aka_pm_dac_output_on()) {
             return;
@@ -437,9 +433,7 @@ static void apply_light(aka_pm_light_t light, bool relight)
 {
     const int full = (int)setting("backlight", AKA_LCD_BACKLIGHT_DEFAULT);
     const int dim = full / DIM_DIVIDER > 0 || full == 0 ? full / DIM_DIVIDER : 1;
-    const int percent = light == AKA_PM_LIGHT_FULL ? full
-                        : light == AKA_PM_LIGHT_DIM ? dim
-                                                    : 0;
+    const int percent = light == AKA_PM_LIGHT_FULL ? full : light == AKA_PM_LIGHT_DIM ? dim : 0;
     if (percent != run.light_percent || relight) {
         run.light_percent = percent;
         (void)aka_lcd_set_backlight(percent); // logged by the driver
@@ -500,8 +494,7 @@ static aka_pm_view_t step_machine(uint32_t now)
 // Paused or stopped long enough: the DAC and its rail go off.
 static void dac_down_if_idle(uint32_t now)
 {
-    if (!run.playing && !aka_pm_dac_is_down() &&
-        now - aka_pm_dac_used_ms() >= AKA_PM_DAC_OFF_MS) {
+    if (!run.playing && !aka_pm_dac_is_down() && now - aka_pm_dac_used_ms() >= AKA_PM_DAC_OFF_MS) {
         (void)aka_pm_dac_down(); // refuses if it is off already
     }
 }
@@ -585,8 +578,7 @@ static bool keep_sleeping(void)
 {
     const uint32_t now = now_ms();
     portENTER_CRITICAL(&mux);
-    const bool news =
-        inbox.inputs != run.inputs_seen || inbox.actions != 0 || inbox.charge_changed;
+    const bool news = inbox.inputs != run.inputs_seen || inbox.actions != 0 || inbox.charge_changed;
     const uint32_t autooff_at = shown.autooff_at_ms;
     portEXIT_CRITICAL(&mux);
     const bool due = autooff_at != AKA_PM_NEVER && (int32_t)(now - autooff_at) >= 0;
@@ -731,14 +723,14 @@ static esp_err_t pm_init(void)
         return ESP_ERR_NO_MEM;
     }
     if (xTaskCreatePinnedToCore(pm_task, "pm", TASK_STACK_BYTES, NULL, TASK_PRIORITY, &task,
-                                TASK_CORE) != pdPASS) {
+                                TASK_CORE)
+        != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     esp_err_t err = esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
 #if CONFIG_AKA_BLE
     if (err == ESP_OK) {
-        err = esp_event_handler_register(AKA_BLE_EVENT, AKA_BLE_EVENT_UPDATE, on_ble_update,
-                                         NULL);
+        err = esp_event_handler_register(AKA_BLE_EVENT, AKA_BLE_EVENT_UPDATE, on_ble_update, NULL);
     }
 #endif
     if (err != ESP_OK) {

@@ -104,8 +104,7 @@ static void test_server_addresses(void)
     TEST_ASSERT_FALSE(aka_mpd_address("server:abc", host, &port));
     TEST_ASSERT_FALSE(aka_mpd_address("[fe80::1", host, &port));
     TEST_ASSERT_FALSE(aka_mpd_address(
-        "a-name-that-is-much-too-long-for-the-buffer-that-holds-the-host-name.local", host,
-        &port));
+        "a-name-that-is-much-too-long-for-the-buffer-that-holds-the-host-name.local", host, &port));
 }
 
 static void test_status_and_song(void)

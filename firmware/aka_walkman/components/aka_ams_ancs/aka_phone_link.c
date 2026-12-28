@@ -70,8 +70,8 @@ static void forget_phone(void)
 static bool trusted(void)
 {
     struct ble_gap_conn_desc desc;
-    if (connection == NO_CONNECTION || ble_gap_conn_find(connection, &desc) != 0 ||
-        !desc.sec_state.encrypted || !desc.sec_state.authenticated) {
+    if (connection == NO_CONNECTION || ble_gap_conn_find(connection, &desc) != 0
+        || !desc.sec_state.encrypted || !desc.sec_state.authenticated) {
         return false;
     }
     aka_ble_addr_t bonds[AKA_BLE_BONDS_MAX];
@@ -118,8 +118,8 @@ void aka_phone_written(aka_phone_write_tag_t tag, int status)
     ESP_LOGW(TAG, "write tag=%d rc=%d", (int)tag, status);
     if (tag == AKA_PHONE_WRITE_REQUEST) {
         aka_phone_ancs_failed(phone);
-    } else if (tag != AKA_PHONE_WRITE_COMMAND && connection != NO_CONNECTION &&
-               retries < RETRIES_MAX && !ble_npl_callout_is_active(&start_timer)) {
+    } else if (tag != AKA_PHONE_WRITE_COMMAND && connection != NO_CONNECTION
+               && retries < RETRIES_MAX && !ble_npl_callout_is_active(&start_timer)) {
         retries++;
         arm(&start_timer, RETRY_MS);
     }
@@ -159,8 +159,8 @@ static void on_notification(uint16_t from, uint16_t handle, struct os_mbuf *om)
     uint16_t length = 0;
     // Any device that is connected can send one, paired or not, and for handle
     // 0 too, which is what a characteristic that was not found reads as here.
-    if (phone == NULL || handle == 0 || known == NO_CONNECTION || from != known ||
-        ble_hs_mbuf_to_flat(om, phone->packet, sizeof(phone->packet), &length) != 0) {
+    if (phone == NULL || handle == 0 || known == NO_CONNECTION || from != known
+        || ble_hs_mbuf_to_flat(om, phone->packet, sizeof(phone->packet), &length) != 0) {
         return;
     }
     const uint8_t *data = phone->packet;
@@ -201,8 +201,7 @@ static int on_gap(struct ble_gap_event *event, void *arg)
         on_notification(event->notify_rx.conn_handle, event->notify_rx.attr_handle,
                         event->notify_rx.om);
         break;
-    default:
-        break;
+    default: break;
     }
     return 0;
 }
@@ -255,9 +254,9 @@ static void reconcile(void)
 
 static void send_command(uint8_t command)
 {
-    if (phone != NULL &&
-        !aka_phone_gatt_write(phone->gatt.chr[AKA_PHONE_AMS_COMMAND].value,
-                              AKA_PHONE_WRITE_COMMAND, &command, 1)) {
+    if (phone != NULL
+        && !aka_phone_gatt_write(phone->gatt.chr[AKA_PHONE_AMS_COMMAND].value,
+                                 AKA_PHONE_WRITE_COMMAND, &command, 1)) {
         ESP_LOGW(TAG, "command=%u dropped", (unsigned)command);
     }
 }

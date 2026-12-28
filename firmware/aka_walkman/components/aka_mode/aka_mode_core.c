@@ -139,13 +139,11 @@ static bool fits(const aka_mode_stack_t *next, const aka_mode_needs_t *freed)
     const aka_mode_needs_t *back = freed != NULL ? freed : &none;
     const size_t psram = (size_t)next->needs.psram_mb * BYTES_PER_MB;
     const size_t internal = (size_t)next->needs.internal_kb * BYTES_PER_KB;
-    if (psram > 0
-        && aka_mode_port_free_psram() + (size_t)back->psram_mb * BYTES_PER_MB < psram) {
+    if (psram > 0 && aka_mode_port_free_psram() + (size_t)back->psram_mb * BYTES_PER_MB < psram) {
         return false;
     }
     return internal == 0
-           || aka_mode_port_free_internal() + (size_t)back->internal_kb * BYTES_PER_KB
-                  >= internal;
+           || aka_mode_port_free_internal() + (size_t)back->internal_kb * BYTES_PER_KB >= internal;
 }
 
 static aka_mode_result_t start(aka_mode_stack_t *stack)
@@ -243,8 +241,8 @@ aka_mode_result_t aka_mode_switch(aka_mode_stack_t *next, bool remember)
     const char *old_name = running()->name;
     const aka_mode_result_t result = change(next, remember);
     if (result != AKA_MODE_OK) {
-        ESP_LOGE(TAG, "%s -> %s failed: %s, now %s", old_name, next->name,
-                 aka_mode_reason(result), running()->name);
+        ESP_LOGE(TAG, "%s -> %s failed: %s, now %s", old_name, next->name, aka_mode_reason(result),
+                 running()->name);
     }
     aka_mode_port_unlock();
     return result;

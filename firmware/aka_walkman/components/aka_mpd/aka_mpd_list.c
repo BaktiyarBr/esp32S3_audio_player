@@ -26,8 +26,7 @@ bool aka_mpd_list_command(const aka_mpd_query_t *query, char *out, size_t size)
     char window[WINDOW_BYTES];
     window_text(window, sizeof(window), query->offset);
     switch (query->kind) {
-    case AKA_MPD_ARTISTS:
-        return aka_mpd_command(out, size, "list artist", NULL, 0, NULL);
+    case AKA_MPD_ARTISTS: return aka_mpd_command(out, size, "list artist", NULL, 0, NULL);
     case AKA_MPD_ALBUMS: {
         const char *args[] = {query->artist};
         return query->any_artist ? aka_mpd_command(out, size, "list album", NULL, 0, NULL)
@@ -115,7 +114,7 @@ aka_mpd_result_t aka_mpd_list(aka_mpd_conn_t *conn, const aka_mpd_query_t *query
     reading_t reading = {
         .page = page,
         .tracks = tracks,
-        .tag = tracks                             ? "file"
+        .tag = tracks                           ? "file"
                : query->kind == AKA_MPD_ARTISTS ? "Artist"
                                                 : "Album",
     };

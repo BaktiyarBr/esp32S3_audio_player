@@ -64,8 +64,7 @@ static void expect_state(fake_gauge_t gauge, aka_charge_state_t state, int event
     TEST_ASSERT_EQUAL_INT(state, battery.status.state);
     TEST_ASSERT_EQUAL_INT(events_so_far, count_events(AKA_EVENT_CHARGE_CHANGED));
     if (events_so_far > 0) {
-        TEST_ASSERT_EQUAL_INT(state,
-                              fake_event(fake_event_count() - 1).payload.charge.state);
+        TEST_ASSERT_EQUAL_INT(state, fake_event(fake_event_count() - 1).payload.charge.state);
     }
 }
 
@@ -101,18 +100,34 @@ static void test_charging_near_full_is_not_full_yet(void)
 static void test_low_and_critical_fire_once_per_crossing(void)
 {
     // soc, then the events expected from that reading
-    static const struct { int soc; int low; int critical; } steps[] = {
-        {12, 0, 0}, {10, 1, 0}, {9, 0, 0}, {3, 0, 1}, {2, 0, 0},
-        {5, 0, 0},  {6, 0, 0},  {11, 0, 0},
+    static const struct {
+        int soc;
+        int low;
+        int critical;
+    } steps[] = {
+        {12, 0, 0},
+        {10, 1, 0},
+        {9, 0, 0},
+        {3, 0, 1},
+        {2, 0, 0},
+        {5, 0, 0},
+        {6, 0, 0},
+        {11, 0, 0},
         // LOW re-arms only above 12, CRITICAL above 5 (6 re-armed it).
-        {3, 0, 1},  {12, 0, 0}, {10, 0, 0}, {13, 0, 0}, {10, 1, 0},
-        {4, 0, 0},  {3, 0, 1},  {5, 0, 0},  {3, 0, 0},
+        {3, 0, 1},
+        {12, 0, 0},
+        {10, 0, 0},
+        {13, 0, 0},
+        {10, 1, 0},
+        {4, 0, 0},
+        {3, 0, 1},
+        {5, 0, 0},
+        {3, 0, 0},
     };
     for (size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); i++) {
         fake_port_reset();
         read_gauge(fake_gauge(steps[i].soc, -5));
-        TEST_ASSERT_EQUAL_INT_MESSAGE(steps[i].low, count_events(AKA_EVENT_BATT_LOW),
-                                      "BATT_LOW");
+        TEST_ASSERT_EQUAL_INT_MESSAGE(steps[i].low, count_events(AKA_EVENT_BATT_LOW), "BATT_LOW");
         TEST_ASSERT_EQUAL_INT_MESSAGE(steps[i].critical, count_events(AKA_EVENT_BATT_CRITICAL),
                                       "BATT_CRITICAL");
     }

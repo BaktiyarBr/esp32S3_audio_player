@@ -66,12 +66,12 @@ bool aka_web_dav_response(const aka_web_dav_item_t *item, char *out, size_t size
                  "<D:quota-used-bytes>%" PRIu64 "</D:quota-used-bytes>",
                  item->unused, item->used);
     }
-    const int len = snprintf(
-        out, size,
-        "<D:response><D:href>" PREFIX "%s%s</D:href><D:propstat><D:prop>"
-        "<D:displayname>%s</D:displayname>%s<D:getlastmodified>%s</D:getlastmodified>%s"
-        "</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>",
-        href, item->folder && !root ? "/" : "", name, kind, date, room);
+    const int len =
+        snprintf(out, size,
+                 "<D:response><D:href>" PREFIX "%s%s</D:href><D:propstat><D:prop>"
+                 "<D:displayname>%s</D:displayname>%s<D:getlastmodified>%s</D:getlastmodified>%s"
+                 "</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>",
+                 href, item->folder && !root ? "/" : "", name, kind, date, room);
     return len > 0 && (size_t)len < size;
 }
 
@@ -89,8 +89,7 @@ bool aka_web_dav_destination(const char *header, const char *host, char path[AKA
         header += strlen(SCHEME);
         const size_t len = strcspn(header, "/");
         const size_t named = without_port_80(header, len);
-        if (without_port_80(host, strlen(host)) != named
-            || strncasecmp(header, host, named) != 0) {
+        if (without_port_80(host, strlen(host)) != named || strncasecmp(header, host, named) != 0) {
             return false;
         }
         header += len;

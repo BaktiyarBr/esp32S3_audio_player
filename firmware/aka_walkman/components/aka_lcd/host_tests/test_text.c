@@ -75,8 +75,10 @@ static void test_unknown_and_broken_input_is_a_box(void)
 
 static void test_text_after_a_cut_sequence_survives(void)
 {
-    const aka_lcd_fb_t cut = render(AKA_LCD_FONT_6X8, "\xD0""A");
-    const aka_lcd_fb_t expected = render(AKA_LCD_FONT_6X8, "\x01""A");
+    const aka_lcd_fb_t cut = render(AKA_LCD_FONT_6X8, "\xD0"
+                                                      "A");
+    const aka_lcd_fb_t expected = render(AKA_LCD_FONT_6X8, "\x01"
+                                                           "A");
 
     TEST_ASSERT_TRUE(same(&cut, &expected));
 }

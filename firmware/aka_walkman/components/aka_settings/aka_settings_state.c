@@ -105,8 +105,8 @@ static void save_queue(void)
     if (state.queue_written && hash == state.queue_hash) {
         return;
     }
-    state.queue_written =
-        aka_settings_queue_write(aka_settings_port_queue_dir(), state.queue_first) == ESP_OK;
+    state.queue_written = aka_settings_queue_write(aka_settings_port_queue_dir(), state.queue_first)
+                          == ESP_OK;
     state.queue_hash = hash;
 }
 
@@ -151,10 +151,10 @@ static void save_position(void)
                                 && (size_t)current - state.queue_first
                                        < AKA_SETTINGS_QUEUE_SAVED_MAX;
     const int index = saved_in_queue ? current - (int)state.queue_first : -1;
-    const uint32_t position =
-        session.position_ms < INT32_MAX ? session.position_ms : (uint32_t)INT32_MAX;
-    const bool another =
-        !state.complete || index != state.saved_index || !same(&state.saved, &playing);
+    const uint32_t position = session.position_ms < INT32_MAX ? session.position_ms
+                                                              : (uint32_t)INT32_MAX;
+    const bool another = !state.complete || index != state.saved_index
+                         || !same(&state.saved, &playing);
     // The queue moves on before the player has opened the file: until a track
     // was there at two ticks, the position may still be the one before.
     if (!same(&state.saved, &playing) && !same(&state.stable, &playing)) {
@@ -200,10 +200,9 @@ void aka_settings_state_tick(uint32_t now_ms)
 {
     aka_settings_port_lock(AKA_SETTINGS_LOCK_STATE);
     const bool is_new = new_track();
-    const aka_session_state_t current =
-        aka_session_info(&session) == ESP_OK ? session.state : AKA_SESSION_STOPPED;
-    const bool paused_now =
-        current == AKA_SESSION_PAUSED && state.last_state != AKA_SESSION_PAUSED;
+    const aka_session_state_t current = aka_session_info(&session) == ESP_OK ? session.state
+                                                                             : AKA_SESSION_STOPPED;
+    const bool paused_now = current == AKA_SESSION_PAUSED && state.last_state != AKA_SESSION_PAUSED;
     state.last_state = current;
     if (is_new || paused_now || now_ms - state.saved_ms >= SAVE_EVERY_MS) {
         state.saved_ms = now_ms;

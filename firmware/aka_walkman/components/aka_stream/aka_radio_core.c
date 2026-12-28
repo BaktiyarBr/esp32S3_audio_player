@@ -74,8 +74,8 @@ static void format_text(char *out, size_t size)
 static void publish(aka_session_state_t state, const char *note)
 {
     aka_session_info_t *info = &radio.session;
-    *info = (aka_session_info_t){.source = AKA_RADIO_SOURCE, .state = state,
-                                 .position_ms = radio.heard_ms};
+    *info = (aka_session_info_t){
+        .source = AKA_RADIO_SOURCE, .state = state, .position_ms = radio.heard_ms};
     const char *title = radio.title[0] != '\0' ? radio.title : radio.entry.name;
     snprintf(info->title, sizeof(info->title), "%s", note != NULL ? note : title);
     snprintf(info->artist, sizeof(info->artist), "%s", radio.entry.name);
@@ -138,8 +138,8 @@ static bool look_up(size_t index, aka_station_t *out)
     if (list == NULL) {
         return false;
     }
-    const size_t count =
-        aka_stations_load(aka_radio_port_list_path(), list, AKA_RADIO_STATIONS_MAX);
+    const size_t count = aka_stations_load(aka_radio_port_list_path(), list,
+                                           AKA_RADIO_STATIONS_MAX);
     const bool found = index < count;
     if (found) {
         *out = list[index];
@@ -154,8 +154,8 @@ static size_t station_count(void)
     if (list == NULL) {
         return 0;
     }
-    const size_t count =
-        aka_stations_load(aka_radio_port_list_path(), list, AKA_RADIO_STATIONS_MAX);
+    const size_t count = aka_stations_load(aka_radio_port_list_path(), list,
+                                           AKA_RADIO_STATIONS_MAX);
     aka_radio_port_free(list);
     return count;
 }
@@ -243,9 +243,7 @@ void aka_radio_core_command(const aka_radio_cmd_t *command)
             publish(radio.held ? AKA_SESSION_PAUSED : AKA_SESSION_PLAYING, NULL);
         }
         break;
-    case AKA_RADIO_PLAYER_FAILED:
-        radio.errored = radio.phase == AKA_RADIO_PLAYING;
-        break;
+    case AKA_RADIO_PLAYER_FAILED: radio.errored = radio.phase == AKA_RADIO_PLAYING; break;
     }
 }
 
@@ -278,8 +276,7 @@ static void start_sound(void)
 {
     aka_src_t *src = NULL;
     const unsigned generation = ++radio.generation;
-    if (aka_stream_source(radio.stream, on_closed, (void *)(uintptr_t)generation, &src)
-        != ESP_OK) {
+    if (aka_stream_source(radio.stream, on_closed, (void *)(uintptr_t)generation, &src) != ESP_OK) {
         return; // the last one is not closed yet: at the next step
     }
     atomic_store(&closed_generation, 0);
@@ -288,8 +285,7 @@ static void start_sound(void)
     const esp_err_t err = aka_radio_port_play(src, radio.info.hint, &radio.session);
     if (err == ESP_OK) {
         if (!radio.sounded) {
-            ESP_LOGI(TAG, "playing ms=%u",
-                     (unsigned)(aka_radio_port_now_ms() - radio.asked_at));
+            ESP_LOGI(TAG, "playing ms=%u", (unsigned)(aka_radio_port_now_ms() - radio.asked_at));
         }
         radio.sounded = true;
         radio.held = false;

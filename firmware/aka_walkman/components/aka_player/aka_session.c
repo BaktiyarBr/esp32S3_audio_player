@@ -57,8 +57,11 @@ static esp_err_t local_set_volume(void *ctx, int percent)
 // Behind AKA_PLAYER_LOCK_SESSION.
 static aka_session_t sessions[AKA_SESSION_MAX] = {
     [LOCAL] = {.used = true,
-               .ops = {.play_pause = local_play_pause, .next = local_next, .prev = local_prev,
-                       .seek = local_seek, .set_volume = local_set_volume},
+               .ops = {.play_pause = local_play_pause,
+                       .next = local_next,
+                       .prev = local_prev,
+                       .seek = local_seek,
+                       .set_volume = local_set_volume},
                .info = {.source = AKA_PLAYER_LOCAL_SOURCE}},
 };
 static size_t active = LOCAL;
@@ -213,10 +216,8 @@ static esp_err_t run(const aka_session_ops_t *ops, aka_session_cmd_t cmd, int32_
         }
         return ops->seek != NULL ? ops->seek(ops->ctx, (uint32_t)value) : ESP_ERR_NOT_SUPPORTED;
     case AKA_SESSION_CMD_VOLUME:
-        return ops->set_volume != NULL ? ops->set_volume(ops->ctx, value)
-                                       : ESP_ERR_NOT_SUPPORTED;
-    default:
-        return ESP_ERR_INVALID_ARG;
+        return ops->set_volume != NULL ? ops->set_volume(ops->ctx, value) : ESP_ERR_NOT_SUPPORTED;
+    default: return ESP_ERR_INVALID_ARG;
     }
 }
 

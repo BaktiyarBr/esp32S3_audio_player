@@ -112,8 +112,10 @@ static void test_damaged_messages_are_refused(void)
     const struct {
         const uint8_t *data;
         size_t len;
-    } cases[] = {{PAST_THE_END, sizeof(PAST_THE_END)}, {HUGE_LENGTH, sizeof(HUGE_LENGTH)},
-                 {ENDLESS, sizeof(ENDLESS)}, {GROUP, sizeof(GROUP)},
+    } cases[] = {{PAST_THE_END, sizeof(PAST_THE_END)},
+                 {HUGE_LENGTH, sizeof(HUGE_LENGTH)},
+                 {ENDLESS, sizeof(ENDLESS)},
+                 {GROUP, sizeof(GROUP)},
                  {SHORT_FIXED, sizeof(SHORT_FIXED)}};
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
         aka_sp_pb_reader_t reader;
@@ -250,7 +252,8 @@ static void test_a_made_up_blob_opens(void)
     blob[40] = blob[40] == 'A' ? 'B' : 'A';
     TEST_ASSERT_FALSE(
         aka_sp_blob_decode(shared, sizeof(shared), blob, "listener", DEVICE_ID, &creds));
-    TEST_ASSERT_FALSE(aka_sp_blob_decode(shared, sizeof(shared), "", "listener", DEVICE_ID, &creds));
+    TEST_ASSERT_FALSE(
+        aka_sp_blob_decode(shared, sizeof(shared), "", "listener", DEVICE_ID, &creds));
     TEST_ASSERT_FALSE(
         aka_sp_blob_decode(shared, sizeof(shared), "AAAA", "listener", DEVICE_ID, &creds));
     char too_long[AKA_SP_BLOB_TEXT_MAX + 64];
@@ -314,8 +317,8 @@ static void test_damaged_and_oversized_replies_are_dropped(void)
 static void test_the_best_vorbis_file_is_picked(void)
 {
     uint8_t data[1024];
-    const size_t len = sp_fake_track(data, sizeof(data), "A title", "An artist", "An album",
-                                     180000, NULL);
+    const size_t len = sp_fake_track(data, sizeof(data), "A title", "An artist", "An album", 180000,
+                                     NULL);
     aka_sp_meta_t meta;
     TEST_ASSERT_EQUAL(AKA_SP_META_OK, aka_sp_meta_read(data, len, false, "DE", &meta));
     TEST_ASSERT_EQUAL_STRING("A title", meta.title);
@@ -330,8 +333,8 @@ static void test_the_best_vorbis_file_is_picked(void)
 static void test_a_track_kept_from_the_country_is_unavailable(void)
 {
     uint8_t data[1024];
-    const size_t len =
-        sp_fake_track(data, sizeof(data), "T", "A", "B", 1000, "DEFR"); // forbidden there
+    const size_t len = sp_fake_track(data, sizeof(data), "T", "A", "B", 1000,
+                                     "DEFR"); // forbidden there
     aka_sp_meta_t meta;
     TEST_ASSERT_EQUAL(AKA_SP_META_UNAVAILABLE, aka_sp_meta_read(data, len, false, "FR", &meta));
     TEST_ASSERT_EQUAL(AKA_SP_META_OK, aka_sp_meta_read(data, len, false, "US", &meta));

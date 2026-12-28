@@ -21,8 +21,8 @@ static bool usable_peak(const aka_tags_gain_t *tag)
            && tag->peak <= TAG_PEAK_MAX;
 }
 
-aka_dsp_rg_t aka_dsp_rg_gain(aka_dsp_rg_mode_t mode, float preamp_db,
-                             const aka_tags_gain_t *track, const aka_tags_gain_t *album)
+aka_dsp_rg_t aka_dsp_rg_gain(aka_dsp_rg_mode_t mode, float preamp_db, const aka_tags_gain_t *track,
+                             const aka_tags_gain_t *album)
 {
     const aka_dsp_rg_t none = {.gain = 1.0f, .db = 0.0f, .source = AKA_DSP_RG_FROM_NONE};
     if (mode != AKA_DSP_RG_TRACK && mode != AKA_DSP_RG_ALBUM) {
@@ -74,8 +74,7 @@ static void advance(aka_dsp_gain_t *gain)
     gain->now = gain->left == 0 ? gain->target : gain->now + gain->step;
 }
 
-void aka_dsp_gain_apply(aka_dsp_gain_t *gain, const int32_t *in, int32_t *out, size_t n,
-                        int bits)
+void aka_dsp_gain_apply(aka_dsp_gain_t *gain, const int32_t *in, int32_t *out, size_t n, int bits)
 {
     if (gain->left == 0 && gain->now == 1.0f) {
         memcpy(out, in, n * CHANNELS * sizeof(*out));

@@ -28,8 +28,7 @@ static bool read_at(FILE *file, uint64_t offset, void *out, size_t size)
 
 static uint32_t be32(const uint8_t *bytes)
 {
-    return (uint32_t)bytes[0] << 24 | (uint32_t)bytes[1] << 16 | (uint32_t)bytes[2] << 8
-           | bytes[3];
+    return (uint32_t)bytes[0] << 24 | (uint32_t)bytes[1] << 16 | (uint32_t)bytes[2] << 8 | bytes[3];
 }
 
 // The box that starts at `at` inside `parent`: its type and content.
@@ -145,7 +144,12 @@ static aka_np_kind_t ogg_kind(FILE *file)
     if (holds(head, length, "\x01vorbis", 7)) {
         return AKA_NP_KIND_VORBIS;
     }
-    return holds(head, length, "\x7f" "FLAC", 5) ? AKA_NP_KIND_FLAC : AKA_NP_KIND_UNKNOWN;
+    return holds(head, length,
+                 "\x7f"
+                 "FLAC",
+                 5)
+               ? AKA_NP_KIND_FLAC
+               : AKA_NP_KIND_UNKNOWN;
 }
 
 // Matroska names the codec of a track in its track list.
@@ -201,9 +205,7 @@ aka_np_kind_t aka_np_sniff(const char *path)
     if (file == NULL) {
         return AKA_NP_KIND_UNKNOWN;
     }
-    const aka_np_kind_t kind = mp4   ? mp4_kind(file)
-                               : ogg ? ogg_kind(file)
-                                     : mka_kind(file);
+    const aka_np_kind_t kind = mp4 ? mp4_kind(file) : ogg ? ogg_kind(file) : mka_kind(file);
     fclose(file);
     return kind;
 }

@@ -112,8 +112,8 @@ static bool resolve(const char *playlist, const char *ref, char *out, size_t siz
     }
     // "/Music/a.flac" written on a computer means the root of the card.
     char on_card[AKA_QUEUE_PATH_MAX];
-    if (path[0] != '/' || (size_t)snprintf(on_card, sizeof(on_card), CARD_ROOT "%s", out)
-                              >= sizeof(on_card)
+    if (path[0] != '/'
+        || (size_t)snprintf(on_card, sizeof(on_card), CARD_ROOT "%s", out) >= sizeof(on_card)
         || !is_file(on_card)) {
         return false;
     }
@@ -277,9 +277,9 @@ static esp_err_t cue_line(load_t *load, cue_t *cue, const char *text)
         return ESP_OK;
     }
     // To the nearest millisecond.
-    const uint32_t start_ms =
-        (minutes * SECONDS_PER_MINUTE + seconds) * MS_PER_SECOND
-        + (frames * MS_PER_SECOND + CUE_FRAMES_PER_SECOND / 2) / CUE_FRAMES_PER_SECOND;
+    const uint32_t start_ms = (minutes * SECONDS_PER_MINUTE + seconds) * MS_PER_SECOND
+                              + (frames * MS_PER_SECOND + CUE_FRAMES_PER_SECOND / 2)
+                                    / CUE_FRAMES_PER_SECOND;
     return cue_start(load, cue, start_ms);
 }
 
@@ -302,8 +302,7 @@ static parser_t parser_for(const char *path)
     static const struct {
         const char *extension;
         parser_t parse;
-    } formats[] = {{".m3u", load_m3u}, {".m3u8", load_m3u}, {".pls", load_pls},
-                   {".cue", load_cue}};
+    } formats[] = {{".m3u", load_m3u}, {".m3u8", load_m3u}, {".pls", load_pls}, {".cue", load_cue}};
     const char *dot = strrchr(path, '.');
     for (size_t i = 0; dot != NULL && i < sizeof(formats) / sizeof(formats[0]); i++) {
         if (strcasecmp(dot, formats[i].extension) == 0) {

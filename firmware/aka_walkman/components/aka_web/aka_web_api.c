@@ -123,8 +123,7 @@ static esp_err_t send_system(httpd_req_t *req)
     uint64_t unused = 0;
     char card[96] = "null";
     if (esp_vfs_fat_info(AKA_WEB_ROOT, &total, &unused) == ESP_OK) {
-        snprintf(card, sizeof(card), "{\"total\":%" PRIu64 ",\"free\":%" PRIu64 "}", total,
-                 unused);
+        snprintf(card, sizeof(card), "{\"total\":%" PRIu64 ",\"free\":%" PRIu64 "}", total, unused);
     }
     (void)aka_web_json_escape(esp_app_get_description()->version, escaped, sizeof(escaped));
     snprintf(piece, sizeof(piece),
@@ -228,8 +227,8 @@ static const char *unfit(const aka_setting_t *setting)
         if (length > (size_t)setting->max || length < (size_t)setting->min) {
             return "text too long or too short";
         }
-        if (strcmp(setting->key, PASSWORD_KEY) == 0 && length > 0
-            && length < AKA_WEB_PASSWORD_MIN && !echoed(setting)) {
+        if (strcmp(setting->key, PASSWORD_KEY) == 0 && length > 0 && length < AKA_WEB_PASSWORD_MIN
+            && !echoed(setting)) {
             return "a password has at least 8 characters";
         }
         return NULL;
@@ -272,10 +271,11 @@ static const char *each_member(bool set)
             continue;
         }
         int32_t number = 0;
-        const esp_err_t err =
-            setting->type == AKA_SETTING_STRING ? aka_settings_set_str(member.key, member.value)
-            : whole_number(member.value, &number) ? aka_settings_set_int(member.key, number)
-                                                  : ESP_ERR_INVALID_ARG;
+        const esp_err_t err = setting->type == AKA_SETTING_STRING
+                                  ? aka_settings_set_str(member.key, member.value)
+                              : whole_number(member.value, &number)
+                                  ? aka_settings_set_int(member.key, number)
+                                  : ESP_ERR_INVALID_ARG;
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "set key=%s rc=%s", member.key, esp_err_to_name(err));
             return "not accepted";
@@ -362,8 +362,7 @@ static esp_err_t set_eq(httpd_req_t *req)
         aka_dsp_set_eq_enabled(strcmp(member.value, "0") != 0);
     }
     if (aka_web_json_find(body, "preset", &member)) {
-        good = whole_number(member.value, &number) && number >= 0
-               && number < AKA_DSP_PRESET_COUNT
+        good = whole_number(member.value, &number) && number >= 0 && number < AKA_DSP_PRESET_COUNT
                && aka_dsp_set_eq_preset((aka_dsp_preset_t)number) == ESP_OK;
     }
     if (good && aka_web_json_find(body, "band", &member)) {

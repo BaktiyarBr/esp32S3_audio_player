@@ -72,8 +72,7 @@ static void mercury_reply(uint8_t command, uint64_t sequence, const char *uri, c
                           size_t len)
 {
     static uint8_t buffer[70000];
-    packet(command, buffer,
-           sp_fake_mercury(buffer, sizeof(buffer), sequence, uri, 200, body, len));
+    packet(command, buffer, sp_fake_mercury(buffer, sizeof(buffer), sequence, uri, 200, body, len));
 }
 
 void sp_server_frame(const void *frame, size_t len)
@@ -106,8 +105,7 @@ static void hello(void)
         return;
     }
     aka_sp_pb_field_t field;
-    if (link.in[0] != 0 || link.in[1] != 4
-        || !aka_sp_pb_find(link.in + 6, size - 6, 50, &field)
+    if (link.in[0] != 0 || link.in[1] != 4 || !aka_sp_pb_find(link.in + 6, size - 6, 50, &field)
         || !aka_sp_pb_find(field.data, field.len, 10, &field)
         || !aka_sp_pb_find(field.data, field.len, 10, &field)) {
         sp_server.broken = true;

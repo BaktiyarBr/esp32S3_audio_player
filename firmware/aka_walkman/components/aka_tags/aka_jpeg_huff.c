@@ -106,8 +106,7 @@ int aka_bits_value(aka_bits_t *bits, int size)
     return value < (1 << (size - 1)) ? value - (1 << size) + 1 : value;
 }
 
-bool aka_huff_build(aka_huff_t *table, const uint8_t counts[16], const uint8_t *symbols,
-                    int total)
+bool aka_huff_build(aka_huff_t *table, const uint8_t counts[16], const uint8_t *symbols, int total)
 {
     if (total > (int)sizeof(table->symbols)) {
         return false;

@@ -181,16 +181,9 @@ static void expect_sense(uint8_t key, uint8_t code)
 
 static void rw10(uint8_t operation, uint32_t lba, uint16_t count, uint32_t expected, bool to_host)
 {
-    const uint8_t cb[10] = {operation,
-                            0,
-                            (uint8_t)(lba >> 24),
-                            (uint8_t)(lba >> 16),
-                            (uint8_t)(lba >> 8),
-                            (uint8_t)lba,
-                            0,
-                            (uint8_t)(count >> 8),
-                            (uint8_t)count,
-                            0};
+    const uint8_t cb[10] = {
+        operation,    0, (uint8_t)(lba >> 24),  (uint8_t)(lba >> 16), (uint8_t)(lba >> 8),
+        (uint8_t)lba, 0, (uint8_t)(count >> 8), (uint8_t)count,       0};
     command(cb, sizeof(cb), expected, to_host);
 }
 

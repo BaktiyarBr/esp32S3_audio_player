@@ -88,8 +88,8 @@ static esp_err_t run_stats(void)
     }
     printf("stats: loaded=%d scanning=%d tracks=%" PRIu32 " albums=%" PRIu32 " artists=%" PRIu32
            " genres=%" PRIu32 " folders=%" PRIu32 " psram_bytes=%u\n",
-           stats.loaded, stats.scanning, stats.tracks, stats.albums, stats.artists,
-           stats.genres, stats.folders, (unsigned)stats.memory_bytes);
+           stats.loaded, stats.scanning, stats.tracks, stats.albums, stats.artists, stats.genres,
+           stats.folders, (unsigned)stats.memory_bytes);
     return ESP_OK;
 }
 
@@ -101,15 +101,11 @@ static esp_err_t cmd_lib(int argc, char **argv)
         return aka_console_fail(USAGE);
     }
     switch (command.kind) {
-    case AKA_LIB_CMD_QUERY:
-        return run_query(&command.query);
-    case AKA_LIB_CMD_SCAN:
-        return run_scan();
-    case AKA_LIB_CMD_STATS:
-        return run_stats();
+    case AKA_LIB_CMD_QUERY: return run_query(&command.query);
+    case AKA_LIB_CMD_SCAN: return run_scan();
+    case AKA_LIB_CMD_STATS: return run_stats();
     case AKA_LIB_CMD_CLEAR:
-        return aka_library_clear() == ESP_OK ? ESP_OK
-                                             : aka_console_fail("cannot delete the index");
+        return aka_library_clear() == ESP_OK ? ESP_OK : aka_console_fail("cannot delete the index");
     }
     return aka_console_fail(USAGE);
 }

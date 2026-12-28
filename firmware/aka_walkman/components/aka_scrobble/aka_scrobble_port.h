@@ -19,8 +19,8 @@ typedef struct {
 // A POST. ESP_OK: an answer came, its status in `*status` and as much of it as
 // fits in `answer`, terminated. ESP_ERR_NO_MEM: not enough memory just now.
 // Anything else: no answer.
-esp_err_t aka_scrobble_port_post(const aka_scrobble_request_t *request, int *status,
-                                 char *answer, size_t size);
+esp_err_t aka_scrobble_port_post(const aka_scrobble_request_t *request, int *status, char *answer,
+                                 size_t size);
 
 // Around everything that touches the queue file.
 void aka_scrobble_port_lock(void);

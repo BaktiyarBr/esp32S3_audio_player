@@ -43,8 +43,8 @@ aka_mpd_result_t aka_mpd_conn_open(aka_mpd_conn_t *conn, const char *host, uint1
                                    const char *password);
 // Sends a command line and reads the reply; `pair` may be NULL. Ends an idle
 // first.
-aka_mpd_result_t aka_mpd_conn_run(aka_mpd_conn_t *conn, const char *command,
-                                  aka_mpd_pair_fn pair, void *ctx);
+aka_mpd_result_t aka_mpd_conn_run(aka_mpd_conn_t *conn, const char *command, aka_mpd_pair_fn pair,
+                                  void *ctx);
 // Asks the server to say when something changes; returns at once.
 aka_mpd_result_t aka_mpd_conn_idle(aka_mpd_conn_t *conn);
 // Without waiting: true once the idle is over (something changed, or the

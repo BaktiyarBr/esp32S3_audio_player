@@ -364,7 +364,7 @@ static void test_a_failed_save_never_pairs_an_old_path_with_a_new_position(void)
     static const struct {
         const char *key;
         int after; // writes of it that still work
-    } faults[] = {{"path", 0}, {"path", 1}, {"cue", 0}, {"start_ms", 0},
+    } faults[] = {{"path", 0},   {"path", 1},  {"cue", 0},   {"start_ms", 0},
                   {"end_ms", 0}, {"track", 0}, {"pos_ms", 0}};
     for (size_t i = 0; i < sizeof(faults) / sizeof(faults[0]); i++) {
         TEST_ASSERT_EQUAL(ESP_OK, aka_player_play(files[0]));

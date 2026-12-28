@@ -13,8 +13,7 @@
 #define CONTRAST_MENU_MIN 30
 #define CONTRAST_MENU_MAX 90
 
-static const char *const PRESETS[] = {"eq.flat", "eq.warm", "eq.bass", "eq.vocal",
-                                      "eq.custom"};
+static const char *const PRESETS[] = {"eq.flat", "eq.warm", "eq.bass", "eq.vocal", "eq.custom"};
 static const char *const GAINS[] = {"value.low", "value.mid", "value.high"};
 static const char *const RG_MODES[] = {"value.off", "value.rg_track", "value.rg_album"};
 static const int32_t AUTOOFF_MINUTES[] = {0, 5, 15, 30, 60};
@@ -104,8 +103,7 @@ int32_t aka_screen_settings_step(const aka_setting_t *setting, int32_t value, in
         return step_autooff(value, steps);
     }
     if (strcmp(setting->key, "backlight") == 0) {
-        return clamp((int64_t)value + (int64_t)steps * BACKLIGHT_STEP, setting->min,
-                     setting->max);
+        return clamp((int64_t)value + (int64_t)steps * BACKLIGHT_STEP, setting->min, setting->max);
     }
     if (strcmp(setting->key, "contrast") == 0) {
         return clamp((int64_t)value + (int64_t)steps * CONTRAST_STEP, CONTRAST_MENU_MIN,

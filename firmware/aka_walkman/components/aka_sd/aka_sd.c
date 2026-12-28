@@ -66,9 +66,7 @@ static void report(esp_err_t err, const aka_sd_card_info_t *info)
                  info->exfat ? "exFAT" : "FAT", info->size_mb, info->bus_width, info->khz);
         aka_sd_post(AKA_EVENT_SD_MOUNTED, ESP_OK);
         break;
-    case OUTCOME_NO_CARD:
-        ESP_LOGW(AKA_SD_TAG, "no card");
-        break;
+    case OUTCOME_NO_CARD: ESP_LOGW(AKA_SD_TAG, "no card"); break;
     case OUTCOME_UNSUPPORTED:
         ESP_LOGE(AKA_SD_TAG, "unsupported fs");
         aka_sd_post(AKA_EVENT_SD_ERROR, err);

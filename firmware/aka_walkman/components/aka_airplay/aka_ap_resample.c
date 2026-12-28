@@ -21,14 +21,14 @@ struct aka_ap_resample {
 esp_err_t aka_ap_resample_create(aka_ap_resample_t **out)
 {
     *out = NULL;
-    aka_ap_resample_t *resample = heap_caps_calloc_prefer(
-        1, sizeof(*resample), 2, MALLOC_CAP_SPIRAM, MALLOC_CAP_DEFAULT);
+    aka_ap_resample_t *resample = heap_caps_calloc_prefer(1, sizeof(*resample), 2,
+                                                          MALLOC_CAP_SPIRAM, MALLOC_CAP_DEFAULT);
     if (resample == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    resample->filter = resampleFixedRatioInit(
-        CHANNELS, TAPS, FILTERS, IN_RATE, OUT_RATE, 0,
-        SUBSAMPLE_INTERPOLATE | INCLUDE_LOWPASS | BLACKMAN_HARRIS);
+    resample->filter = resampleFixedRatioInit(CHANNELS, TAPS, FILTERS, IN_RATE, OUT_RATE, 0,
+                                              SUBSAMPLE_INTERPOLATE | INCLUDE_LOWPASS
+                                                  | BLACKMAN_HARRIS);
     if (resample->filter == NULL) {
         heap_caps_free(resample);
         return ESP_ERR_NO_MEM;
@@ -45,16 +45,15 @@ static int32_t to_s32(float sample)
     return sample > -1.0f ? (int32_t)(sample * S32_SCALE) : INT32_MIN;
 }
 
-size_t aka_ap_resample_run(aka_ap_resample_t *resample, const int16_t *in, size_t n,
-                           int32_t *out)
+size_t aka_ap_resample_run(aka_ap_resample_t *resample, const int16_t *in, size_t n, int32_t *out)
 {
     const size_t taken = n < AKA_AP_RESAMPLE_IN_MAX ? n : AKA_AP_RESAMPLE_IN_MAX;
     for (size_t i = 0; i < taken * CHANNELS; i++) {
         resample->in[i] = (float)in[i] / S16_SCALE;
     }
-    const ResampleResult done = resampleProcessInterleaved(
-        resample->filter, resample->in, (int)taken, resample->out, AKA_AP_RESAMPLE_OUT_MAX,
-        OUT_RATE / IN_RATE);
+    const ResampleResult done =
+        resampleProcessInterleaved(resample->filter, resample->in, (int)taken, resample->out,
+                                   AKA_AP_RESAMPLE_OUT_MAX, OUT_RATE / IN_RATE);
     for (size_t i = 0; i < done.output_generated * CHANNELS; i++) {
         out[i] = to_s32(resample->out[i]);
     }

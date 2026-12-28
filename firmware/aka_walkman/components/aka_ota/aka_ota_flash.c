@@ -23,8 +23,8 @@ static bool on_trial;
 int aka_ota_flash_running_slot(void)
 {
     const esp_partition_t *running = esp_ota_get_running_partition();
-    if (running == NULL || running->subtype < ESP_PARTITION_SUBTYPE_APP_OTA_0 ||
-        running->subtype >= ESP_PARTITION_SUBTYPE_APP_OTA_0 + AKA_OTA_SLOTS) {
+    if (running == NULL || running->subtype < ESP_PARTITION_SUBTYPE_APP_OTA_0
+        || running->subtype >= ESP_PARTITION_SUBTYPE_APP_OTA_0 + AKA_OTA_SLOTS) {
         return AKA_OTA_SLOT_NONE;
     }
     return running->subtype - ESP_PARTITION_SUBTYPE_APP_OTA_0;
@@ -35,14 +35,13 @@ const esp_partition_t *aka_ota_flash_slot(int slot)
     if (slot < 0 || slot >= AKA_OTA_SLOTS) {
         return NULL;
     }
-    return esp_partition_find_first(ESP_PARTITION_TYPE_APP,
-                                    ESP_PARTITION_SUBTYPE_APP_OTA_0 + slot, NULL);
+    return esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0 + slot,
+                                    NULL);
 }
 
 static const esp_partition_t *otadata_partition(void)
 {
-    return esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_OTA,
-                                    NULL);
+    return esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_OTA, NULL);
 }
 
 esp_err_t aka_ota_flash_read_otadata(aka_otadata_t *out)
@@ -101,14 +100,13 @@ static void start_of_image(void)
         }
         data = aka_otadata_apply(data, &restored);
     }
-    const aka_otadata_changes_t trial =
-        aka_otadata_begin_trial(&data, aka_ota_flash_running_slot());
+    const aka_otadata_changes_t trial = aka_otadata_begin_trial(&data,
+                                                                aka_ota_flash_running_slot());
     if (trial.count > 0) {
         err = aka_ota_flash_write_otadata(&trial);
         on_trial = err == ESP_OK;
         if (err != ESP_OK) {
-            ESP_EARLY_LOGE(TAG, "otadata trial rc=0x%x, no rollback for this image",
-                           (unsigned)err);
+            ESP_EARLY_LOGE(TAG, "otadata trial rc=0x%x, no rollback for this image", (unsigned)err);
         }
     }
 }
@@ -132,8 +130,8 @@ esp_err_t aka_ota_flash_confirm(void)
     aka_otadata_t data;
     esp_err_t err = aka_ota_flash_read_otadata(&data);
     if (err == ESP_OK) {
-        const aka_otadata_changes_t changes =
-            aka_otadata_confirm(&data, aka_ota_flash_running_slot());
+        const aka_otadata_changes_t changes = aka_otadata_confirm(&data,
+                                                                  aka_ota_flash_running_slot());
         err = aka_ota_flash_write_otadata(&changes);
     }
     if (err == ESP_OK) {
@@ -150,8 +148,8 @@ bool aka_ota_flash_take_rollback(void)
         ESP_LOGE(TAG, "otadata rc=%s", esp_err_to_name(err));
         return false;
     }
-    const aka_otadata_changes_t changes =
-        aka_otadata_take_rollback(&data, aka_ota_flash_running_slot());
+    const aka_otadata_changes_t changes = aka_otadata_take_rollback(&data,
+                                                                    aka_ota_flash_running_slot());
     if (changes.count == 0) {
         return false;
     }
@@ -164,11 +162,10 @@ bool aka_ota_flash_take_rollback(void)
 
 esp_err_t aka_ota_flash_select_recovery(void)
 {
-    const esp_partition_t *factory = esp_partition_find_first(
-        ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, NULL);
+    const esp_partition_t *factory =
+        esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, NULL);
     esp_app_desc_t description;
-    if (factory == NULL ||
-        esp_ota_get_partition_description(factory, &description) != ESP_OK) {
+    if (factory == NULL || esp_ota_get_partition_description(factory, &description) != ESP_OK) {
         return ESP_ERR_NOT_FOUND;
     }
     aka_otadata_t data;
@@ -176,6 +173,7 @@ esp_err_t aka_ota_flash_select_recovery(void)
     if (err != ESP_OK) {
         return err;
     }
-    const aka_otadata_changes_t changes = aka_otadata_set_aside(&data, aka_ota_flash_running_slot());
+    const aka_otadata_changes_t changes = aka_otadata_set_aside(&data,
+                                                                aka_ota_flash_running_slot());
     return aka_ota_flash_write_otadata(&changes);
 }

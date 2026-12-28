@@ -27,8 +27,7 @@ void tearDown(void) {}
 
 static aka_scrobble_now_t now(void)
 {
-    return (aka_scrobble_now_t){
-        .now_ms = clock_ms, .unix_now = NOW + clock_ms / S, .fast = fast};
+    return (aka_scrobble_now_t){.now_ms = clock_ms, .unix_now = NOW + clock_ms / S, .fast = fast};
 }
 
 static void step(bool playing)
@@ -205,9 +204,12 @@ static void test_missing_tags_come_from_the_file_name(void)
 
 static aka_scrobble_facts_t facts(void)
 {
-    return (aka_scrobble_facts_t){
-        .now_ms = S, .local_mode = true, .queued = true, .may_wake = true, .configured = 1,
-        .ready = 1};
+    return (aka_scrobble_facts_t){.now_ms = S,
+                                  .local_mode = true,
+                                  .queued = true,
+                                  .may_wake = true,
+                                  .configured = 1,
+                                  .ready = 1};
 }
 
 static void test_wifi_up_submits_on_a_trigger(void)

@@ -377,13 +377,13 @@ static bool allocate(void)
 static bool start_tasks(void)
 {
     if (xTaskCreatePinnedToCoreWithCaps(decode_task, "lyrion_dec", DECODE_STACK_BYTES, NULL,
-                                        DECODE_PRIORITY, &client->decode_task, DECODE_CORE,
-                                        PSRAM) != pdPASS) {
+                                        DECODE_PRIORITY, &client->decode_task, DECODE_CORE, PSRAM)
+        != pdPASS) {
         return false;
     }
-    if (xTaskCreatePinnedToCoreWithCaps(net_task, "lyrion_net", NET_STACK_BYTES, NULL,
-                                        NET_PRIORITY, &client->net_task, NET_CORE,
-                                        PSRAM) != pdPASS) {
+    if (xTaskCreatePinnedToCoreWithCaps(net_task, "lyrion_net", NET_STACK_BYTES, NULL, NET_PRIORITY,
+                                        &client->net_task, NET_CORE, PSRAM)
+        != pdPASS) {
         atomic_store(&client->decode_stopping, true);
         xSemaphoreTake(client->decode_done, portMAX_DELAY);
         return false;

@@ -50,8 +50,7 @@ __attribute__((format(printf, 4, 5))) static void add(char *out, size_t size, si
     *used += wrote > 0 ? (size_t)wrote : 0;
 }
 
-size_t aka_diag_crash_format(const aka_diag_crash_t *crash, uint32_t number, char *out,
-                             size_t size)
+size_t aka_diag_crash_format(const aka_diag_crash_t *crash, uint32_t number, char *out, size_t size)
 {
     size_t used = 0;
     if (size == 0) {

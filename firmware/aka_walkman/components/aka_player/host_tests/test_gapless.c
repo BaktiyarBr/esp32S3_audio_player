@@ -91,9 +91,7 @@ void setUp(void)
     fake_reset();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 // ---------------- the join ----------------
 
@@ -467,15 +465,13 @@ static esp_err_t take_volume(void *ctx, int percent)
 
 static void test_volume_goes_to_the_registered_handler(void)
 {
-    TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_SUPPORTED,
-                          aka_session_cmd(AKA_SESSION_CMD_VOLUME, 40));
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_SUPPORTED, aka_session_cmd(AKA_SESSION_CMD_VOLUME, 40));
     aka_player_set_volume_handler(take_volume, &volume_seen);
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_session_cmd(AKA_SESSION_CMD_VOLUME, 40));
     TEST_ASSERT_EQUAL_INT(40, volume_seen);
     TEST_ASSERT_EQUAL_INT(ESP_ERR_INVALID_ARG, aka_session_cmd(AKA_SESSION_CMD_VOLUME, 101));
     aka_player_set_volume_handler(NULL, NULL);
-    TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_SUPPORTED,
-                          aka_session_cmd(AKA_SESSION_CMD_VOLUME, 50));
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_SUPPORTED, aka_session_cmd(AKA_SESSION_CMD_VOLUME, 50));
     TEST_ASSERT_EQUAL_INT(101, volume_seen);
 }
 

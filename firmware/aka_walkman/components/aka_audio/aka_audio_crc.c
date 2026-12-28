@@ -58,9 +58,7 @@ void audio_crc_report(void)
 
 #else
 
-void audio_crc_reset(void)
-{
-}
+void audio_crc_reset(void) {}
 
 void audio_crc_add(const int32_t *frames, size_t n)
 {
@@ -68,8 +66,6 @@ void audio_crc_add(const int32_t *frames, size_t n)
     (void)n;
 }
 
-void audio_crc_report(void)
-{
-}
+void audio_crc_report(void) {}
 
 #endif

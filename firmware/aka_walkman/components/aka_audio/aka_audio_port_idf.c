@@ -166,9 +166,8 @@ esp_err_t aka_audio_port_start_tasks(void)
     if (feed != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
-    BaseType_t monitor =
-        xTaskCreatePinnedToCore(monitor_task, "audio_mon", MONITOR_STACK_BYTES, NULL,
-                                MONITOR_PRIORITY, NULL, MONITOR_CORE);
+    BaseType_t monitor = xTaskCreatePinnedToCore(monitor_task, "audio_mon", MONITOR_STACK_BYTES,
+                                                 NULL, MONITOR_PRIORITY, NULL, MONITOR_CORE);
     return monitor == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }
 

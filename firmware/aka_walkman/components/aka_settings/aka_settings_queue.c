@@ -71,11 +71,10 @@ static bool write_entries(FILE *file, size_t first)
         if (aka_queue_get(first + i, &entry) != ESP_OK) {
             break;
         }
-        const int written =
-            entry.cue_track == 0
-                ? fprintf(file, "%s\n", entry.path)
-                : fprintf(file, "%s\t%u\t%" PRIu32 "\t%" PRIu32 "\n", entry.path,
-                          (unsigned)entry.cue_track, entry.start_ms, entry.end_ms);
+        const int written = entry.cue_track == 0
+                                ? fprintf(file, "%s\n", entry.path)
+                                : fprintf(file, "%s\t%u\t%" PRIu32 "\t%" PRIu32 "\n", entry.path,
+                                          (unsigned)entry.cue_track, entry.start_ms, entry.end_ms);
         if (written < 0) {
             return false;
         }
@@ -130,8 +129,8 @@ static bool parse(char *text)
     memcpy(entry.path, text, length + 1);
     if (fields != NULL) {
         unsigned track = 0;
-        if (sscanf(fields, "%u\t%" SCNu32 "\t%" SCNu32, &track, &entry.start_ms,
-                   &entry.end_ms) != 3 || track > UINT16_MAX) {
+        if (sscanf(fields, "%u\t%" SCNu32 "\t%" SCNu32, &track, &entry.start_ms, &entry.end_ms) != 3
+            || track > UINT16_MAX) {
             return false;
         }
         entry.cue_track = (uint16_t)track;

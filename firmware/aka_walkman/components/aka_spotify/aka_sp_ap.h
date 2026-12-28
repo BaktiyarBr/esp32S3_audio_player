@@ -60,15 +60,14 @@ typedef struct {
 
 // Exchanges keys over a fresh connection. false if the server answers anything
 // else than a challenge; *error_code then holds its code, or -1.
-bool aka_sp_ap_handshake(aka_sp_ap_t *ap, const aka_sp_io_t *io, uint8_t *buffer,
-                         int *error_code);
+bool aka_sp_ap_handshake(aka_sp_ap_t *ap, const aka_sp_io_t *io, uint8_t *buffer, int *error_code);
 
 bool aka_sp_ap_send(aka_sp_ap_t *ap, uint8_t command, const void *data, size_t len);
 
 // 1: a packet (*data is valid until the next call), 0: none within `wait_ms`,
 // -1: the connection is lost or a packet does not check out.
-int aka_sp_ap_receive(aka_sp_ap_t *ap, uint32_t wait_ms, uint8_t *command,
-                      const uint8_t **data, size_t *len);
+int aka_sp_ap_receive(aka_sp_ap_t *ap, uint32_t wait_ms, uint8_t *command, const uint8_t **data,
+                      size_t *len);
 
 bool aka_sp_ap_login(aka_sp_ap_t *ap, const aka_sp_creds_t *creds, const char *device_id);
 

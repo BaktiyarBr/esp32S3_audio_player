@@ -76,8 +76,8 @@ void aka_snap_play_init(aka_snap_play_t *play, const aka_snap_out_t *out);
 // `target_us`. Frames whose time has passed are dropped.
 // ESP_ERR_INVALID_STATE: the output belongs to somebody else. Other errors are
 // those of the output, which is closed then.
-esp_err_t aka_snap_play_push(aka_snap_play_t *play, const int32_t *frames, size_t n,
-                             uint32_t rate, uint8_t bits, int64_t target_us);
+esp_err_t aka_snap_play_push(aka_snap_play_t *play, const int32_t *frames, size_t n, uint32_t rate,
+                             uint8_t bits, int64_t target_us);
 // From the tap: at `at_us` a block of `n` frames went to the output, `before`
 // frames had gone before it since it was opened.
 void aka_snap_play_measure(aka_snap_play_t *play, int64_t at_us, uint64_t before, size_t n);

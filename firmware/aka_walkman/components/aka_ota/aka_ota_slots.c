@@ -31,13 +31,14 @@ uint32_t aka_otadata_crc(uint32_t seq)
 
 static bool readable(const aka_otadata_entry_t *entry)
 {
-    return entry->seq != ERASED_WORD && entry->seq != 0 && entry->crc == aka_otadata_crc(entry->seq);
+    return entry->seq != ERASED_WORD && entry->seq != 0
+           && entry->crc == aka_otadata_crc(entry->seq);
 }
 
 static bool bootable(const aka_otadata_entry_t *entry)
 {
-    return readable(entry) && entry->state != AKA_OTA_STATE_INVALID &&
-           entry->state != AKA_OTA_STATE_ABORTED;
+    return readable(entry) && entry->state != AKA_OTA_STATE_INVALID
+           && entry->state != AKA_OTA_STATE_ABORTED;
 }
 
 static int slot_of(const aka_otadata_entry_t *entry)
@@ -49,8 +50,8 @@ int aka_otadata_active(const aka_otadata_t *data)
 {
     int active = -1;
     for (int i = 0; i < AKA_OTADATA_ENTRIES; i++) {
-        if (bootable(&data->entry[i]) &&
-            (active < 0 || data->entry[i].seq > data->entry[active].seq)) {
+        if (bootable(&data->entry[i])
+            && (active < 0 || data->entry[i].seq > data->entry[active].seq)) {
             active = i;
         }
     }
@@ -95,8 +96,8 @@ static int newest_for(const aka_otadata_t *data, int slot)
 {
     int found = -1;
     for (int i = 0; i < AKA_OTADATA_ENTRIES; i++) {
-        if (bootable(&data->entry[i]) && slot_of(&data->entry[i]) == slot &&
-            (found < 0 || data->entry[i].seq > data->entry[found].seq)) {
+        if (bootable(&data->entry[i]) && slot_of(&data->entry[i]) == slot
+            && (found < 0 || data->entry[i].seq > data->entry[found].seq)) {
             found = i;
         }
     }
@@ -148,8 +149,7 @@ aka_otadata_changes_t aka_otadata_activate(const aka_otadata_t *data, int slot, 
         newest = seq_after(newest, keep);
         add_change(&changes, way_back, make_entry(newest, AKA_OTA_STATE_UNDEFINED));
     }
-    add_change(&changes, 1 - way_back,
-               make_entry(seq_after(newest, slot), AKA_OTA_STATE_NEW));
+    add_change(&changes, 1 - way_back, make_entry(seq_after(newest, slot), AKA_OTA_STATE_NEW));
     return changes;
 }
 
@@ -162,8 +162,8 @@ aka_otadata_changes_t aka_otadata_begin_trial(const aka_otadata_t *data, int run
     }
     const aka_otadata_entry_t *entry = &data->entry[active];
     // PENDING: only a bootloader with ESP-IDF rollback writes it.
-    if (slot_of(entry) == running &&
-        (entry->state == AKA_OTA_STATE_NEW || entry->state == AKA_OTA_STATE_PENDING)) {
+    if (slot_of(entry) == running
+        && (entry->state == AKA_OTA_STATE_NEW || entry->state == AKA_OTA_STATE_PENDING)) {
         add_change(&changes, active, with_state(*entry, AKA_OTA_STATE_ABORTED));
     }
     return changes;
@@ -175,8 +175,8 @@ aka_otadata_changes_t aka_otadata_confirm(const aka_otadata_t *data, int running
     int found = -1;
     for (int i = 0; i < AKA_OTADATA_ENTRIES; i++) {
         const aka_otadata_entry_t *entry = &data->entry[i];
-        if (readable(entry) && entry->state == AKA_OTA_STATE_ABORTED &&
-            slot_of(entry) == running && (found < 0 || entry->seq > data->entry[found].seq)) {
+        if (readable(entry) && entry->state == AKA_OTA_STATE_ABORTED && slot_of(entry) == running
+            && (found < 0 || entry->seq > data->entry[found].seq)) {
             found = i;
         }
     }
@@ -188,8 +188,8 @@ aka_otadata_changes_t aka_otadata_confirm(const aka_otadata_t *data, int running
 
 static bool tried(const aka_otadata_entry_t *entry)
 {
-    return entry->state == AKA_OTA_STATE_ABORTED || entry->state == AKA_OTA_STATE_NEW ||
-           entry->state == AKA_OTA_STATE_PENDING;
+    return entry->state == AKA_OTA_STATE_ABORTED || entry->state == AKA_OTA_STATE_NEW
+           || entry->state == AKA_OTA_STATE_PENDING;
 }
 
 aka_otadata_changes_t aka_otadata_take_rollback(const aka_otadata_t *data, int running)
@@ -204,8 +204,8 @@ aka_otadata_changes_t aka_otadata_take_rollback(const aka_otadata_t *data, int r
     }
     for (int i = 0; i < AKA_OTADATA_ENTRIES; i++) {
         const aka_otadata_entry_t *entry = &data->entry[i];
-        if (readable(entry) && tried(entry) && slot_of(entry) != running &&
-            entry->seq > running_seq) {
+        if (readable(entry) && tried(entry) && slot_of(entry) != running
+            && entry->seq > running_seq) {
             add_change(&changes, i, with_state(*entry, AKA_OTA_STATE_INVALID));
         }
     }
@@ -256,8 +256,8 @@ aka_otadata_changes_t aka_otadata_restore(const aka_otadata_t *data)
     // Newest first, for the same reason as above.
     for (int i = AKA_OTADATA_ENTRIES - 1; i >= 0; i--) {
         const aka_otadata_entry_t *entry = &data->entry[order[i]];
-        if (!readable(entry) || entry->state != AKA_OTA_STATE_INVALID ||
-            memcmp(entry->label, ASIDE_LABEL, sizeof(ASIDE_LABEL)) != 0) {
+        if (!readable(entry) || entry->state != AKA_OTA_STATE_INVALID
+            || memcmp(entry->label, ASIDE_LABEL, sizeof(ASIDE_LABEL)) != 0) {
             continue;
         }
         aka_otadata_entry_t back = with_state(*entry, AKA_OTA_STATE_UNDEFINED);

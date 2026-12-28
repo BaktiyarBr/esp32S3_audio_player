@@ -165,8 +165,8 @@ static esp_err_t make_search(aka_lib_index_t *index)
             length = UINT16_MAX;
             title[length] = '\0';
         }
-        const aka_lib_search_t entry = {.album = t->album, .artist = t->artist,
-                                        .length = (uint16_t)length};
+        const aka_lib_search_t entry = {
+            .album = t->album, .artist = t->artist, .length = (uint16_t)length};
         memcpy(at, &entry, sizeof(entry));
         at = (uint8_t *)title + length + 1;
     }
@@ -194,13 +194,13 @@ static esp_err_t make_names(aka_lib_index_t *index)
     uint32_t used = 0;
     for (uint32_t i = 0; i < albums; i++) {
         index->album_folded[i] = used;
-        used += (uint32_t)aka_lib_fold(index->folded + used,
-                                       index->pool + index->albums[i].name) + 1;
+        used += (uint32_t)aka_lib_fold(index->folded + used, index->pool + index->albums[i].name)
+                + 1;
     }
     for (uint32_t i = 0; i < artists; i++) {
         index->artist_folded[i] = used;
-        used += (uint32_t)aka_lib_fold(index->folded + used,
-                                       index->pool + index->artists[i].name) + 1;
+        used += (uint32_t)aka_lib_fold(index->folded + used, index->pool + index->artists[i].name)
+                + 1;
     }
     return ESP_OK;
 }
@@ -213,8 +213,8 @@ esp_err_t aka_lib_index_open(uint8_t *image, size_t bytes, aka_lib_index_t **out
         aka_lib_free(image);
         return ESP_ERR_NO_MEM;
     }
-    *index = (aka_lib_index_t){.image = image, .image_bytes = bytes,
-                               .memory_bytes = sizeof(*index) + bytes};
+    *index = (aka_lib_index_t){
+        .image = image, .image_bytes = bytes, .memory_bytes = sizeof(*index) + bytes};
     esp_err_t err = check(index);
     if (err == ESP_OK) {
         err = make_search(index);
@@ -351,8 +351,8 @@ esp_err_t aka_lib_index_write(const char *root, const uint8_t *image, size_t byt
     }
     // FAT cannot rename over a file, so the old index goes first: a power cut in
     // between leaves no index, which means a rescan, never a partial one.
-    const bool ok = write_file(temp, image, bytes)
-                    && (unlink(final) == 0 || errno == ENOENT) && rename(temp, final) == 0;
+    const bool ok = write_file(temp, image, bytes) && (unlink(final) == 0 || errno == ENOENT)
+                    && rename(temp, final) == 0;
     if (!ok) {
         ESP_LOGE(AKA_LIB_TAG, "index write errno=%d", errno);
         (void)unlink(temp); // fails too if the card is gone; the next scan reuses it

@@ -212,9 +212,8 @@ static uint32_t backtrace_of(TaskHandle_t task, uint32_t *out, uint32_t max)
         // It gave up the core by itself. The registers of the function that
         // did were spilled just below the saved frame.
         const uint32_t *below = (const uint32_t *)saved;
-        frame = (esp_backtrace_frame_t){.pc = ((const XtSolFrame *)saved)->pc,
-                                        .sp = below[-3],
-                                        .next_pc = below[-4]};
+        frame = (esp_backtrace_frame_t){
+            .pc = ((const XtSolFrame *)saved)->pc, .sp = below[-3], .next_pc = below[-4]};
     }
     uint32_t depth = 0;
     out[depth++] = esp_cpu_process_stack_pc(frame.pc);
@@ -253,8 +252,8 @@ static void __attribute__((noreturn)) stop_for(watch_t which)
 
 static bool is_running(TaskHandle_t task)
 {
-    return task == xTaskGetCurrentTaskHandleForCore(0) ||
-           task == xTaskGetCurrentTaskHandleForCore(1);
+    return task == xTaskGetCurrentTaskHandleForCore(0)
+           || task == xTaskGetCurrentTaskHandleForCore(1);
 }
 
 // Called by the watchdog interrupt for any entry that is late, the idle tasks

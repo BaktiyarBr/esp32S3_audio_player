@@ -57,7 +57,7 @@ static bool take(tag_t *tag, uint8_t *out, size_t n)
     }
     if (!tag->unsync) {
         if ((out != NULL
-                && (fseek(tag->file, tag->at, SEEK_SET) != 0 || fread(out, 1, n, tag->file) != n))) {
+             && (fseek(tag->file, tag->at, SEEK_SET) != 0 || fread(out, 1, n, tag->file) != n))) {
             return false;
         }
         tag->at += (long)n;
@@ -151,8 +151,8 @@ size_t spk_chapters_id3(FILE *file, spk_chapter_t *out, size_t max)
     while (data != NULL && count < max && take(&tag, head, sizeof(head)) && head[0] != 0) {
         const uint32_t size = tag.version == 4 ? syncsafe(head + 4) : be32(head + 4);
         const uint8_t flags = head[9];
-        const bool unreadable =
-            flags & (tag.version == 4 ? FRAME_FLAGS_UNREADABLE : FRAME_V3_UNREADABLE);
+        const bool unreadable = flags
+                                & (tag.version == 4 ? FRAME_FLAGS_UNREADABLE : FRAME_V3_UNREADABLE);
         size_t wanted = 0;
         if (memcmp(head, "CHAP", 4) == 0 && !unreadable) {
             wanted = size < CHAP_MAX_BYTES ? size : CHAP_MAX_BYTES;

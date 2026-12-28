@@ -24,12 +24,30 @@ void fake_play_reset(void)
 
 // ---------------- what aka_queue.c needs ----------------
 
-void aka_player_port_lock(aka_player_lock_t lock) { (void)lock; }
-void aka_player_port_unlock(aka_player_lock_t lock) { (void)lock; }
-void *aka_player_port_alloc(size_t bytes) { return malloc(bytes); }
-void aka_player_port_free(void *memory) { free(memory); }
-uint32_t aka_player_port_random(void) { return 1234; }
-uint32_t aka_settings_port_random(void) { return 4321; }
+void aka_player_port_lock(aka_player_lock_t lock)
+{
+    (void)lock;
+}
+void aka_player_port_unlock(aka_player_lock_t lock)
+{
+    (void)lock;
+}
+void *aka_player_port_alloc(size_t bytes)
+{
+    return malloc(bytes);
+}
+void aka_player_port_free(void *memory)
+{
+    free(memory);
+}
+uint32_t aka_player_port_random(void)
+{
+    return 1234;
+}
+uint32_t aka_settings_port_random(void)
+{
+    return 4321;
+}
 
 // ---------------- player ----------------
 

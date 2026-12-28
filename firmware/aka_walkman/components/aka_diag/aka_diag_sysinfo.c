@@ -60,8 +60,8 @@ static void dac_line(const aka_diag_sysinfo_t *info, char *out, size_t size)
         snprintf(out, size, "sysinfo: dac=off");
         return;
     }
-    snprintf(out, size, "sysinfo: dac=on rate=%d bits=%d gain=%s volume_db=%.1f hp=%s",
-             info->rate, info->bits, info->gain, (double)info->volume_db,
+    snprintf(out, size, "sysinfo: dac=on rate=%d bits=%d gain=%s volume_db=%.1f hp=%s", info->rate,
+             info->bits, info->gain, (double)info->volume_db,
              info->headphones ? "plugged" : "unplugged");
 }
 
@@ -74,8 +74,7 @@ bool aka_diag_sysinfo_line(const aka_diag_sysinfo_t *info, int index, char *out,
     case 3: number(out, size, "batt_mv", info->batt_mv); return true;
     case 4: number(out, size, "batt_pct", info->batt_pct); return true;
     case 5:
-        snprintf(out, size, "sysinfo: chip=ESP32-S3 rev=%u.%u", info->chip_major,
-                 info->chip_minor);
+        snprintf(out, size, "sysinfo: chip=ESP32-S3 rev=%u.%u", info->chip_major, info->chip_minor);
         return true;
     case 6: snprintf(out, size, "sysinfo: flash_mb=%" PRIu32, info->flash_mb); return true;
     case 7: snprintf(out, size, "sysinfo: psram_mb=%" PRIu32, info->psram_mb); return true;
@@ -93,8 +92,7 @@ static void battery_row(const aka_diag_sysinfo_t *info, char *out, size_t size)
     } else if (info->batt_pct == AKA_DIAG_UNKNOWN) {
         snprintf(out, size, "Battery %.2fV", info->batt_mv / 1000.0);
     } else {
-        snprintf(out, size, "Battery %.2fV %" PRId32 "%%", info->batt_mv / 1000.0,
-                 info->batt_pct);
+        snprintf(out, size, "Battery %.2fV %" PRId32 "%%", info->batt_mv / 1000.0, info->batt_pct);
     }
 }
 

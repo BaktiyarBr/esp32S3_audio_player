@@ -21,8 +21,7 @@ void put_chunk_le(blob_t *blob, const char *id, const void *body, size_t len, ui
 void put_chunk_be(blob_t *blob, const char *id, const void *body, size_t len);
 
 // A canonical PCM WAV (format tag 1) holding `len` bytes of samples.
-void make_wav(blob_t *blob, int channels, uint32_t rate, int bits, const void *samples,
-              size_t len);
+void make_wav(blob_t *blob, int channels, uint32_t rate, int bits, const void *samples, size_t len);
 // AIFF, or AIFC if `compression` is not NULL.
 void make_aiff(blob_t *blob, int channels, uint32_t rate, int bits, const char *compression,
                const void *samples, size_t len, uint32_t frames);

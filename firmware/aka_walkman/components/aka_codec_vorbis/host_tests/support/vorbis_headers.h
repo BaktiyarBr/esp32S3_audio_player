@@ -94,8 +94,7 @@ static inline size_t vorbis_stream(uint8_t *into, unsigned dimensions, unsigned 
     pack(&setup, 0, 8);
     pack(&setup, 1, 1);
 
-    static const uint8_t comment[] = {3, 'v', 'o', 'r', 'b', 'i', 's',
-                                      0, 0,   0,   0,   0,   0,   0, 0, 1};
+    static const uint8_t comment[] = {3, 'v', 'o', 'r', 'b', 'i', 's', 0, 0, 0, 0, 0, 0, 0, 0, 1};
     static const uint8_t audio[] = {0};
     ogg_writer_t ogg = {.data = into, .serial = 3};
     ogg_packet_pages(&ogg, id.data, (id.bits + 7) / 8, OGG_BOS, 0);

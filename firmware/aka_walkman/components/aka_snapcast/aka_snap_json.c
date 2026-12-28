@@ -192,8 +192,7 @@ static char unescape(const char **at, const char *end)
     case 'r':
     case 't':
     case 'b':
-    case 'f':
-        return ' ';
+    case 'f': return ' ';
     case 'u': {
         unsigned code = 0;
         for (int i = 0; i < 4 && *at < end; i++, (*at)++) {
@@ -206,8 +205,7 @@ static char unescape(const char **at, const char *end)
         }
         return code >= 0x20 && code < 0x7f ? (char)code : '?';
     }
-    default:
-        return c; // '"', '\\' and '/'
+    default: return c; // '"', '\\' and '/'
     }
 }
 

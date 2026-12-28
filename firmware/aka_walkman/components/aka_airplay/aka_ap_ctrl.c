@@ -106,17 +106,10 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)data;
     aka_ap_msg_t msg = {0};
     switch (id) {
-    case AKA_EVENT_WIFI_UP:
-        msg.type = AKA_AP_MSG_WIFI_UP;
-        break;
-    case AKA_EVENT_WIFI_DOWN:
-        msg.type = AKA_AP_MSG_WIFI_DOWN;
-        break;
-    case AKA_EVENT_SETTING_CHANGED:
-        msg.type = AKA_AP_MSG_SETTINGS;
-        break;
-    default:
-        return;
+    case AKA_EVENT_WIFI_UP: msg.type = AKA_AP_MSG_WIFI_UP; break;
+    case AKA_EVENT_WIFI_DOWN: msg.type = AKA_AP_MSG_WIFI_DOWN; break;
+    case AKA_EVENT_SETTING_CHANGED: msg.type = AKA_AP_MSG_SETTINGS; break;
+    default: return;
     }
     aka_ap_ctrl_post(&msg);
 }
@@ -405,21 +398,11 @@ static void read_settings(void)
 static void handle(const aka_ap_msg_t *msg)
 {
     switch (msg->type) {
-    case AKA_AP_MSG_WIFI_UP:
-        network_up();
-        break;
-    case AKA_AP_MSG_WIFI_DOWN:
-        network_down();
-        break;
-    case AKA_AP_MSG_LOCAL_PLAY:
-        on_local_play();
-        break;
-    case AKA_AP_MSG_SENDER:
-        guard_volume();
-        break;
-    case AKA_AP_MSG_VOLUME:
-        on_sender_volume(msg->value);
-        break;
+    case AKA_AP_MSG_WIFI_UP: network_up(); break;
+    case AKA_AP_MSG_WIFI_DOWN: network_down(); break;
+    case AKA_AP_MSG_LOCAL_PLAY: on_local_play(); break;
+    case AKA_AP_MSG_SENDER: guard_volume(); break;
+    case AKA_AP_MSG_VOLUME: on_sender_volume(msg->value); break;
     case AKA_AP_MSG_USER_VOLUME:
         state.volume = aka_ap_volume_set_by_user(state.volume, msg->value);
         aka_ap_wrap_volume(msg->value, msg->value);
@@ -427,35 +410,16 @@ static void handle(const aka_ap_msg_t *msg)
             dacp_send_volume((float)msg->value);
         }
         break;
-    case AKA_AP_MSG_PLAYING:
-        on_playing();
-        break;
-    case AKA_AP_MSG_PAUSED:
-        on_paused();
-        break;
-    case AKA_AP_MSG_DISCONNECTED:
-        on_disconnected();
-        break;
-    case AKA_AP_MSG_METADATA:
-        aka_ap_session_metadata(&msg->meta, now_ms());
-        break;
-    case AKA_AP_MSG_COVER:
-        aka_ap_session_cover(msg->cover, now_ms());
-        break;
-    case AKA_AP_MSG_PLAY_PAUSE:
-        on_play_pause();
-        break;
-    case AKA_AP_MSG_NEXT:
-        skip(true);
-        break;
-    case AKA_AP_MSG_PREV:
-        skip(false);
-        break;
-    case AKA_AP_MSG_SETTINGS:
-        read_settings();
-        break;
-    default:
-        break;
+    case AKA_AP_MSG_PLAYING: on_playing(); break;
+    case AKA_AP_MSG_PAUSED: on_paused(); break;
+    case AKA_AP_MSG_DISCONNECTED: on_disconnected(); break;
+    case AKA_AP_MSG_METADATA: aka_ap_session_metadata(&msg->meta, now_ms()); break;
+    case AKA_AP_MSG_COVER: aka_ap_session_cover(msg->cover, now_ms()); break;
+    case AKA_AP_MSG_PLAY_PAUSE: on_play_pause(); break;
+    case AKA_AP_MSG_NEXT: skip(true); break;
+    case AKA_AP_MSG_PREV: skip(false); break;
+    case AKA_AP_MSG_SETTINGS: read_settings(); break;
+    default: break;
     }
 }
 
@@ -674,7 +638,8 @@ esp_err_t aka_ap_ctrl_start(void)
     }
     if (queue == NULL || answered == NULL
         || xTaskCreateWithCaps(control_task, "airplay", STACK_BYTES, NULL, PRIORITY, &task,
-                               MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+                               MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+               != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     xSemaphoreTake(answered, portMAX_DELAY);

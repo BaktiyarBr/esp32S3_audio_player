@@ -13,8 +13,8 @@
 
 // As `input inject` names them.
 static const char *const ACTIONS[] = {
-    [AKA_KEY_PRESS] = "press",   [AKA_KEY_RELEASE] = "release", [AKA_KEY_PUSH] = "push",
-    [AKA_KEY_LONG] = "long",     [AKA_KEY_DOUBLE] = "double",   [AKA_KEY_REPEAT] = "repeat",
+    [AKA_KEY_PRESS] = "press", [AKA_KEY_RELEASE] = "release", [AKA_KEY_PUSH] = "push",
+    [AKA_KEY_LONG] = "long",   [AKA_KEY_DOUBLE] = "double",   [AKA_KEY_REPEAT] = "repeat",
     [AKA_KEY_ROTATE] = "rot",
 };
 
@@ -59,8 +59,8 @@ static bool parse_steps(const char *text, int16_t *steps)
     char *end = NULL;
     errno = 0;
     const long number = strtol(text, &end, 10);
-    if (end == text || *end != '\0' || errno != 0 || number == 0 || number < INT16_MIN ||
-        number > INT16_MAX) {
+    if (end == text || *end != '\0' || errno != 0 || number == 0 || number < INT16_MIN
+        || number > INT16_MAX) {
         return false;
     }
     *steps = (int16_t)number;
@@ -113,5 +113,4 @@ static esp_err_t cmd_ui(int argc, char **argv)
     return aka_console_fail(USAGE);
 }
 
-AKA_CONSOLE_CMD(ui, "screens: show <name>, back, key <name> <evt> [val], toast <text>",
-                cmd_ui);
+AKA_CONSOLE_CMD(ui, "screens: show <name>, back, key <name> <evt> [val], toast <text>", cmd_ui);

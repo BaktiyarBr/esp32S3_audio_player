@@ -194,10 +194,9 @@ static void start_load(aka_sp_core_t *core, uint32_t position_ms, bool paused)
     char hex[2 * AKA_SP_GID_BYTES + 1];
     aka_sp_hex(gid, sizeof(gid), hex);
     char uri[AKA_SP_MERCURY_URI_MAX];
-    snprintf(uri, sizeof(uri), "hm://metadata/3/%s/%s", core->episode ? "episode" : "track",
-             hex);
-    core->meta_sequence =
-        aka_sp_core_request(core, AKA_SP_CMD_MERCURY_REQUEST, uri, "GET", NULL, 0);
+    snprintf(uri, sizeof(uri), "hm://metadata/3/%s/%s", core->episode ? "episode" : "track", hex);
+    core->meta_sequence = aka_sp_core_request(core, AKA_SP_CMD_MERCURY_REQUEST, uri, "GET", NULL,
+                                              0);
     if (core->meta_sequence == 0) {
         give_up(core, "Spotify: not connected");
         return;
@@ -213,8 +212,7 @@ static bool plain(const char *text)
 {
     const size_t len = strlen(text);
     return len > 0
-           && strspn(text, "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-                  == len;
+           && strspn(text, "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") == len;
 }
 
 // A token of the user's own developer application. NULL on success, else why not.
@@ -226,13 +224,13 @@ static const char *fetch_token(aka_sp_core_t *core)
     core->token[0] = '\0';
     char id[APP_TEXT_MAX] = "";
     char secret[APP_TEXT_MAX] = "";
-    if (!core->port.app_key(core->port.ctx, id, sizeof(id), secret, sizeof(secret))
-        || !plain(id) || !plain(secret)) {
+    if (!core->port.app_key(core->port.ctx, id, sizeof(id), secret, sizeof(secret)) || !plain(id)
+        || !plain(secret)) {
         return "Spotify: set spotify_id and spotify_secret";
     }
     char body[2 * APP_TEXT_MAX + 80];
-    snprintf(body, sizeof(body), "grant_type=client_credentials&client_id=%s&client_secret=%s",
-             id, secret);
+    snprintf(body, sizeof(body), "grant_type=client_credentials&client_id=%s&client_secret=%s", id,
+             secret);
     memset(secret, 0, sizeof(secret));
     const aka_sp_https_t request = {.post = true, .url = TOKEN_URL, .body = body};
     int status = 0;
@@ -304,11 +302,9 @@ static void fetch_cover(aka_sp_core_t *core)
     const aka_sp_https_t request = {.url = url};
     int status = 0;
     size_t len = 0;
-    if (core->port.https(core->port.ctx, &request, &status, core->reply, AKA_SP_REPLY_BYTES,
-                         &len)
+    if (core->port.https(core->port.ctx, &request, &status, core->reply, AKA_SP_REPLY_BYTES, &len)
         && status == 200) {
-        core->info.has_cover =
-            core->port.cover(core->port.ctx, core->reply, len, core->info.cover);
+        core->info.has_cover = core->port.cover(core->port.ctx, core->reply, len, core->info.cover);
     }
 }
 
@@ -342,9 +338,8 @@ static void start_track(aka_sp_core_t *core)
         notify(core);
         return;
     }
-    const aka_sp_play_result_t result =
-        core->port.play(core->port.ctx, core->url, core->key, &core->info, core->position_ms,
-                        may_start, core);
+    const aka_sp_play_result_t result = core->port.play(
+        core->port.ctx, core->url, core->key, &core->info, core->position_ms, may_start, core);
     memset(core->url, 0, sizeof(core->url));
     if (result == AKA_SP_PLAY_TAKEN) {
         core->stale = STALE_STEPS;
@@ -411,8 +406,8 @@ void aka_sp_play_meta(aka_sp_core_t *core, const aka_sp_mercury_message_t *messa
     core->load = AKA_SP_LOAD_NONE;
     aka_sp_meta_t meta;
     if (message->status >= 400 || message->parts == 0
-        || aka_sp_meta_read(message->part[0], message->part_len[0], core->episode,
-                            core->country, &meta)
+        || aka_sp_meta_read(message->part[0], message->part_len[0], core->episode, core->country,
+                            &meta)
                != AKA_SP_META_OK) {
         skip(core);
         return;
@@ -637,9 +632,7 @@ void aka_sp_play_frame(aka_sp_core_t *core, const uint8_t *data, size_t len)
     aka_sp_volume_sync(&core->volume, core->port.volume(core->port.ctx));
     switch (frame.type) {
     case AKA_SP_FRAME_HELLO:
-    case AKA_SP_FRAME_PROBE:
-        aka_sp_play_notify(core, frame.ident, AKA_SP_FRAME_NOTIFY);
-        break;
+    case AKA_SP_FRAME_PROBE: aka_sp_play_notify(core, frame.ident, AKA_SP_FRAME_NOTIFY); break;
     case AKA_SP_FRAME_NOTIFY:
         if (core->active && frame.sender_active
             && frame.sender_active_since >= core->active_since) {
@@ -663,9 +656,7 @@ void aka_sp_play_frame(aka_sp_core_t *core, const uint8_t *data, size_t len)
         hush_to_restart(core, core->index > 0);
         previous(core);
         break;
-    case AKA_SP_FRAME_VOLUME:
-        remote_volume(core, aka_sp_volume_from_wire(frame.volume));
-        break;
+    case AKA_SP_FRAME_VOLUME: remote_volume(core, aka_sp_volume_from_wire(frame.volume)); break;
     case AKA_SP_FRAME_VOLUME_UP:
         remote_volume(core, aka_sp_volume_shown(&core->volume) + VOLUME_KEY_STEP);
         break;
@@ -754,8 +745,8 @@ static void volume_step(aka_sp_core_t *core)
     const uint32_t now = now_ms(core);
     const bool heard = core->loaded && core->status == AKA_SP_STATUS_PLAY
                        && now - core->moved_at < HEARD_MS;
-    const int level = aka_sp_volume_step(&core->volume, core->port.volume(core->port.ctx),
-                                         heard, now);
+    const int level = aka_sp_volume_step(&core->volume, core->port.volume(core->port.ctx), heard,
+                                         now);
     if (level >= 0) {
         set_level(core, level);
     }

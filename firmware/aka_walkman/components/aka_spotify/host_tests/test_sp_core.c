@@ -46,8 +46,16 @@ static struct {
 
 static aka_sp_core_t *core;
 
-static uint32_t port_now(void *ctx) { (void)ctx; return fake.now; }
-static int64_t port_unix(void *ctx) { (void)ctx; return 1700000000000 + fake.now; }
+static uint32_t port_now(void *ctx)
+{
+    (void)ctx;
+    return fake.now;
+}
+static int64_t port_unix(void *ctx)
+{
+    (void)ctx;
+    return 1700000000000 + fake.now;
+}
 
 static bool port_connect(void *ctx, const char *host, aka_sp_io_t *io)
 {
@@ -57,7 +65,11 @@ static bool port_connect(void *ctx, const char *host, aka_sp_io_t *io)
     return true;
 }
 
-static void port_disconnect(void *ctx) { (void)ctx; sp_server_drop(); }
+static void port_disconnect(void *ctx)
+{
+    (void)ctx;
+    sp_server_drop();
+}
 
 static bool answer(const char *json, int *status, uint8_t *out, size_t size, size_t *len)
 {
@@ -83,8 +95,8 @@ static bool port_https(void *ctx, const aka_sp_https_t *request, int *status, ui
     if (strstr(request->url, "accounts.spotify.com/api/token") != NULL) {
         TEST_ASSERT_TRUE(request->post);
         TEST_ASSERT_NOT_NULL(strstr(request->body, "client_id=myid"));
-        const bool ok = answer("{\"access_token\":\"tok\",\"expires_in\":3600}", status, out,
-                               size, len);
+        const bool ok = answer("{\"access_token\":\"tok\",\"expires_in\":3600}", status, out, size,
+                               len);
         *status = fake.token_status;
         return ok;
     }
@@ -129,8 +141,17 @@ static aka_sp_play_result_t port_play(void *ctx, const char *url,
     return fake.play_result;
 }
 
-static void port_hush(void *ctx) { (void)ctx; fake.hushes++; fake.local = false; }
-static bool port_local_file(void *ctx) { (void)ctx; return fake.local; }
+static void port_hush(void *ctx)
+{
+    (void)ctx;
+    fake.hushes++;
+    fake.local = false;
+}
+static bool port_local_file(void *ctx)
+{
+    (void)ctx;
+    return fake.local;
+}
 
 static bool port_pause(void *ctx, bool pause)
 {
@@ -146,8 +167,17 @@ static bool port_seek(void *ctx, uint32_t ms)
     return fake.loaded;
 }
 
-static void port_stop(void *ctx) { (void)ctx; fake.stops++; fake.loaded = false; }
-static uint32_t port_position(void *ctx) { (void)ctx; return fake.position; }
+static void port_stop(void *ctx)
+{
+    (void)ctx;
+    fake.stops++;
+    fake.loaded = false;
+}
+static uint32_t port_position(void *ctx)
+{
+    (void)ctx;
+    return fake.position;
+}
 
 static void port_publish(void *ctx, const aka_session_info_t *info)
 {
@@ -184,7 +214,11 @@ static bool port_app_key(void *ctx, char *id, size_t id_size, char *secret, size
     return !fake.no_app_key;
 }
 
-static int port_volume(void *ctx) { (void)ctx; return fake.volume; }
+static int port_volume(void *ctx)
+{
+    (void)ctx;
+    return fake.volume;
+}
 
 static void port_set_volume(void *ctx, int level)
 {
@@ -194,8 +228,7 @@ static void port_set_volume(void *ctx, int level)
     fake.loudest = level > fake.loudest ? level : fake.loudest;
 }
 
-static bool port_cover(void *ctx, const uint8_t *jpeg, size_t len,
-                       uint8_t bits[AKA_SP_COVER_BYTES])
+static bool port_cover(void *ctx, const uint8_t *jpeg, size_t len, uint8_t bits[AKA_SP_COVER_BYTES])
 {
     (void)ctx;
     (void)jpeg;
@@ -204,11 +237,25 @@ static bool port_cover(void *ctx, const uint8_t *jpeg, size_t len,
 }
 
 static const aka_sp_port_t PORT = {
-    .now_ms = port_now, .unix_ms = port_unix, .connect = port_connect,
-    .disconnect = port_disconnect, .https = port_https, .play = port_play,
-    .hush = port_hush, .local_file = port_local_file, .pause = port_pause, .seek = port_seek, .stop = port_stop, .position_ms = port_position,
-    .publish = port_publish, .toast = port_toast, .save = port_save, .app_key = port_app_key,
-    .volume = port_volume, .set_volume = port_set_volume, .cover = port_cover,
+    .now_ms = port_now,
+    .unix_ms = port_unix,
+    .connect = port_connect,
+    .disconnect = port_disconnect,
+    .https = port_https,
+    .play = port_play,
+    .hush = port_hush,
+    .local_file = port_local_file,
+    .pause = port_pause,
+    .seek = port_seek,
+    .stop = port_stop,
+    .position_ms = port_position,
+    .publish = port_publish,
+    .toast = port_toast,
+    .save = port_save,
+    .app_key = port_app_key,
+    .volume = port_volume,
+    .set_volume = port_set_volume,
+    .cover = port_cover,
 };
 
 static void run(unsigned steps)
@@ -224,18 +271,17 @@ static void run(unsigned steps)
 
 static void log_in(void)
 {
-    aka_sp_creds_t creds = {.user = SP_SERVER_USER, .auth_type = 4, .auth = {1, 2, 3},
-                            .auth_len = 3};
+    aka_sp_creds_t creds = {
+        .user = SP_SERVER_USER, .auth_type = 4, .auth = {1, 2, 3}, .auth_len = 3};
     aka_sp_core_login(core, &creds);
     run(5);
 }
 
-static void send(uint32_t type, unsigned tracks, uint32_t index, uint32_t position,
-                 uint32_t status)
+static void send(uint32_t type, unsigned tracks, uint32_t index, uint32_t position, uint32_t status)
 {
     uint8_t frame[1024];
-    sp_server_frame(frame, sp_fake_frame(frame, sizeof(frame), "the-app", type, DEVICE_ID,
-                                         tracks, index, position, status));
+    sp_server_frame(frame, sp_fake_frame(frame, sizeof(frame), "the-app", type, DEVICE_ID, tracks,
+                                         index, position, status));
     run(8);
 }
 
@@ -427,8 +473,8 @@ static void test_the_controls_of_the_app(void)
     send(AKA_SP_FRAME_PLAY, 0, 0, 0, 0);
     TEST_ASSERT_FALSE(fake.paused);
     uint8_t frame[256];
-    size_t n = sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_SEEK, DEVICE_ID, 0, 0,
-                             0, 0);
+    size_t n = sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_SEEK, DEVICE_ID, 0, 0, 0,
+                             0);
     frame[n++] = 13 << 3; // the seek position, 60000
     frame[n++] = 0xe0;
     frame[n++] = 0xd4;
@@ -500,8 +546,8 @@ static void test_the_app_cannot_make_it_suddenly_loud(void)
     TEST_ASSERT_EQUAL(30, fake.volume);
     TEST_ASSERT_EQUAL_UINT32(19661, sp_server.volume);
     uint8_t frame[256];
-    size_t n = sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_VOLUME, DEVICE_ID, 0,
-                             0, 0, 0);
+    size_t n = sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_VOLUME, DEVICE_ID, 0, 0,
+                             0, 0);
     frame[n++] = 14 << 3; // full volume
     frame[n++] = 0xff;
     frame[n++] = 0xff;
@@ -537,10 +583,11 @@ static void test_another_device_takes_over(void)
     log_in();
     load(1);
     uint8_t frame[256];
-    size_t n = sp_fake_frame(frame, sizeof(frame), "a-phone", AKA_SP_FRAME_NOTIFY, NULL, 0, 0, 0, 0);
+    size_t n = sp_fake_frame(frame, sizeof(frame), "a-phone", AKA_SP_FRAME_NOTIFY, NULL, 0, 0, 0,
+                             0);
     // Its device state: active since far in the future.
-    static const uint8_t ACTIVE[] = {0x3a, 11, 0x50, 1, 0x78, 0x80, 0x80, 0x80, 0x80, 0x80,
-                                     0x80, 0x80, 0x01};
+    static const uint8_t ACTIVE[] = {0x3a, 11,   0x50, 1,    0x78, 0x80, 0x80,
+                                     0x80, 0x80, 0x80, 0x80, 0x80, 0x01};
     memcpy(frame + n, ACTIVE, sizeof(ACTIVE));
     sp_server_frame(frame, n + sizeof(ACTIVE));
     run(8);
@@ -581,8 +628,8 @@ static void test_forget_logs_out(void)
 static void app_volume(uint32_t wire)
 {
     uint8_t frame[256];
-    size_t n = sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_VOLUME, DEVICE_ID, 0,
-                             0, 0, 0);
+    size_t n = sp_fake_frame(frame, sizeof(frame), "the-app", AKA_SP_FRAME_VOLUME, DEVICE_ID, 0, 0,
+                             0, 0);
     frame[n++] = 14 << 3;
     for (; wire >= 0x80; wire >>= 7) {
         frame[n++] = (uint8_t)(wire | 0x80);
@@ -622,8 +669,7 @@ static void test_a_track_handed_over_paused_makes_no_sound(void)
 
 static void test_a_refused_newcomer_leaves_the_stored_login(void)
 {
-    const aka_sp_creds_t owner = {.user = "the-owner", .auth_type = 1, .auth = {9},
-                                  .auth_len = 1};
+    const aka_sp_creds_t owner = {.user = "the-owner", .auth_type = 1, .auth = {9}, .auth_len = 1};
     aka_sp_core_resume(core, &owner);
     // The server names another user in its welcome, one without Premium.
     sp_server.product = "free";
@@ -635,8 +681,7 @@ static void test_a_refused_newcomer_leaves_the_stored_login(void)
 
 static void test_another_premium_user_is_stored(void)
 {
-    const aka_sp_creds_t owner = {.user = "the-owner", .auth_type = 1, .auth = {9},
-                                  .auth_len = 1};
+    const aka_sp_creds_t owner = {.user = "the-owner", .auth_type = 1, .auth = {9}, .auth_len = 1};
     aka_sp_core_resume(core, &owner);
     sp_server.product = "premium";
     run(20);

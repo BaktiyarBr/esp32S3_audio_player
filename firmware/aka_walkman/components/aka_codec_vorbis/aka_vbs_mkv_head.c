@@ -146,18 +146,12 @@ static esp_err_t on_track_field(aka_src_t *src, const aka_vbs_element_t *child, 
 {
     entry_t *entry = context;
     switch (child->id) {
-    case ID_TRACK_NUMBER:
-        return aka_vbs_ebml_uint(src, child, &entry->number);
-    case ID_TRACK_TYPE:
-        return aka_vbs_ebml_uint(src, child, &entry->type);
-    case ID_CODEC_ID:
-        return read_name(src, child, entry->codec);
-    case ID_CODEC_PRIVATE:
-        return read_setup(src, child, entry);
-    case ID_CONTENT_ENCODINGS:
-        return for_each_child(src, child, on_encodings, entry);
-    default:
-        return ESP_OK;
+    case ID_TRACK_NUMBER: return aka_vbs_ebml_uint(src, child, &entry->number);
+    case ID_TRACK_TYPE: return aka_vbs_ebml_uint(src, child, &entry->type);
+    case ID_CODEC_ID: return read_name(src, child, entry->codec);
+    case ID_CODEC_PRIVATE: return read_setup(src, child, entry);
+    case ID_CONTENT_ENCODINGS: return for_each_child(src, child, on_encodings, entry);
+    default: return ESP_OK;
     }
 }
 
@@ -316,7 +310,7 @@ static esp_err_t vorbis_setup(const aka_vbs_mkv_head_t *head, aka_vbs_setup_t *s
 
 esp_err_t aka_vbs_mkv_setup(const aka_vbs_mkv_head_t *head, aka_vbs_setup_t *setup)
 {
-    *setup = (aka_vbs_setup_t){
-        .format = head->format, .head = head->setup, .head_len = head->setup_len};
+    *setup =
+        (aka_vbs_setup_t){.format = head->format, .head = head->setup, .head_len = head->setup_len};
     return head->format == AKA_VBS_VORBIS ? vorbis_setup(head, setup) : ESP_OK;
 }

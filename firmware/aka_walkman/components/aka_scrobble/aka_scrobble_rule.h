@@ -21,8 +21,7 @@ aka_scrobble_play_t aka_scrobble_play_start(uint32_t duration_ms, int64_t now_ms
 // Counts the time since the last step if it was playing then, and notes whether
 // it is now. True once per run: when a track over 30 s has been played for half
 // its length or 4 minutes. `fast` (tests): over 5 s, for 5 s.
-bool aka_scrobble_play_step(aka_scrobble_play_t *play, bool playing_now, int64_t now_ms,
-                            bool fast);
+bool aka_scrobble_play_step(aka_scrobble_play_t *play, bool playing_now, int64_t now_ms, bool fast);
 
 typedef struct {
     int64_t now_ms;

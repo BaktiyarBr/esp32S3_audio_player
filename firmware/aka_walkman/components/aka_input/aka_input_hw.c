@@ -67,8 +67,8 @@ static esp_err_t ladder_init(int index)
         .atten = LADDER_ATTEN,
         .bitwidth = LADDER_BITS,
     };
-    const esp_err_t cali_err =
-        adc_cali_create_scheme_curve_fitting(&calibration, &ladders[index].calibration);
+    const esp_err_t cali_err = adc_cali_create_scheme_curve_fitting(&calibration,
+                                                                    &ladders[index].calibration);
     if (cali_err != ESP_OK) {
         ladders[index].calibration = NULL;
         ESP_LOGW(TAG, "ladder %d uncalibrated rc=%s", index, esp_err_to_name(cali_err));

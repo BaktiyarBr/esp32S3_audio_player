@@ -181,8 +181,8 @@ esp_err_t aka_asf_read_header(aka_src_t *src, aka_asf_t *asf)
     if (err != ESP_OK) {
         return err;
     }
-    if (memcmp(head, data_guid, AKA_ASF_GUID_BYTES) != 0 || asf->rate == 0
-        || asf->packet_size == 0 || asf->packet_size > AKA_ASF_PACKET_MAX) {
+    if (memcmp(head, data_guid, AKA_ASF_GUID_BYTES) != 0 || asf->rate == 0 || asf->packet_size == 0
+        || asf->packet_size > AKA_ASF_PACKET_MAX) {
         return ESP_ERR_NOT_SUPPORTED;
     }
     asf->data_offset = src->tell(src);
@@ -308,8 +308,8 @@ static esp_err_t next_payload(aka_asf_packet_t *walk, aka_asf_payload_t *payload
         return ESP_FAIL;
     }
     walk->left--;
-    *payload = (aka_asf_payload_t){.stream = (uint8_t)(stream & 0x7f), .object = object,
-                                   .offset = offset};
+    *payload =
+        (aka_asf_payload_t){.stream = (uint8_t)(stream & 0x7f), .object = object, .offset = offset};
     uint32_t delta = 0;
     if (replicated == REPLICATED_COMPRESSED) {
         take(walk, 1, &delta);

@@ -44,8 +44,8 @@ append_if_fits(aka_log_buffer_t *buffer, int *length, const char *format, va_lis
 }
 
 // Text longer than the whole buffer goes out on its own.
-static __attribute__((format(printf, 2, 0))) void
-emit_long(aka_log_emit_fn emit, const char *format, va_list args)
+static __attribute__((format(printf, 2, 0))) void emit_long(aka_log_emit_fn emit,
+                                                            const char *format, va_list args)
 {
     char *text = NULL;
     va_list copy;
@@ -61,8 +61,8 @@ emit_long(aka_log_emit_fn emit, const char *format, va_list args)
     free(text);
 }
 
-int aka_console_log_append(aka_log_buffer_t *buffer, const void *writer,
-                           aka_log_emit_fn emit, const char *format, va_list args)
+int aka_console_log_append(aka_log_buffer_t *buffer, const void *writer, aka_log_emit_fn emit,
+                           const char *format, va_list args)
 {
     if (buffer->writer != writer) {
         end_line(buffer, emit);

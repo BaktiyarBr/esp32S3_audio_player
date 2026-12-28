@@ -70,8 +70,8 @@ static void test_24_bit_of_every_length(void)
         TEST_ASSERT_EQUAL_size_t(count, decode());
         for (size_t i = 0; i < count; i++) {
             const uint8_t *in = samples + i * 3;
-            const uint32_t expected =
-                (uint32_t)in[0] << 8 | (uint32_t)in[1] << 16 | (uint32_t)in[2] << 24;
+            const uint32_t expected = (uint32_t)in[0] << 8 | (uint32_t)in[1] << 16
+                                      | (uint32_t)in[2] << 24;
             TEST_ASSERT_EQUAL_HEX32(expected, (uint32_t)out[i]);
         }
     }
@@ -230,8 +230,8 @@ static void test_more_than_two_channels_keeps_the_first_two(void)
     TEST_ASSERT_EQUAL_UINT8(2, info.channels);
     for (size_t i = 0; i < 100 * 2; i++) {
         const uint8_t *in = samples + i / 2 * 18 + i % 2 * 3;
-        const uint32_t expected =
-            (uint32_t)in[0] << 8 | (uint32_t)in[1] << 16 | (uint32_t)in[2] << 24;
+        const uint32_t expected = (uint32_t)in[0] << 8 | (uint32_t)in[1] << 16
+                                  | (uint32_t)in[2] << 24;
         TEST_ASSERT_EQUAL_HEX32(expected, (uint32_t)out[i]);
     }
 }

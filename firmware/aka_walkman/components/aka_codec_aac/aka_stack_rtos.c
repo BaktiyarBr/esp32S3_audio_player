@@ -34,10 +34,10 @@ aka_stack_t *aka_stack_create(size_t bytes)
     }
     *stack = (aka_stack_t){.start = xSemaphoreCreateBinary(), .done = xSemaphoreCreateBinary()};
     if (stack->start == NULL || stack->done == NULL
-        || xTaskCreatePinnedToCoreWithCaps(stack_task, "aac", bytes, stack,
-                                           uxTaskPriorityGet(NULL), &stack->task,
-                                           xPortGetCoreID(),
-                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+        || xTaskCreatePinnedToCoreWithCaps(stack_task, "aac", bytes, stack, uxTaskPriorityGet(NULL),
+                                           &stack->task, xPortGetCoreID(),
+                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+               != pdPASS) {
         ESP_LOGE(AKA_AAC_TAG, "no memory for the decoder stack");
         stack->task = NULL;
         aka_stack_destroy(stack);

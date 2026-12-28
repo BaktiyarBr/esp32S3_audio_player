@@ -45,9 +45,7 @@ void setUp(void)
     fake_reset();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 // ---------------- transport and queue ----------------
 
@@ -271,8 +269,7 @@ static void test_play_pause_after_giving_up_tries_five_again(void)
 static void test_an_output_that_does_not_start_is_an_error(void)
 {
     fake_audio.start_fails = true;
-    TEST_ASSERT_NOT_EQUAL(ESP_OK,
-                          aka_player_play(fake_wav("a.wav", 2, RATE, 10 * SECOND)));
+    TEST_ASSERT_NOT_EQUAL(ESP_OK, aka_player_play(fake_wav("a.wav", 2, RATE, 10 * SECOND)));
     logged("play: error file=player_a.wav\n");
     TEST_ASSERT_EQUAL_INT(AKA_SESSION_STOPPED, now_playing().state);
     TEST_ASSERT_TRUE(fake_audio.written <= AKA_PLAYER_CHUNK_FRAMES);
@@ -496,9 +493,14 @@ static void test_published_information_is_read_back(void)
     const aka_session_ops_t ops = {0};
     aka_session_t *session = NULL;
     aka_session_register("dlna", &ops, &session);
-    aka_session_info_t info = {.title = "T", .artist = "A", .album = "B", .format = "MP3",
-                               .duration_ms = 1000, .position_ms = 10,
-                               .state = AKA_SESSION_PLAYING, .has_cover = true};
+    aka_session_info_t info = {.title = "T",
+                               .artist = "A",
+                               .album = "B",
+                               .format = "MP3",
+                               .duration_ms = 1000,
+                               .position_ms = 10,
+                               .state = AKA_SESSION_PLAYING,
+                               .has_cover = true};
     info.cover[AKA_SESSION_COVER_BYTES - 1] = 0x5a;
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_session_publish(session, &info));
     aka_session_activate(session);
@@ -529,8 +531,8 @@ static void test_shutdown_pauses(void)
 static void test_play_is_refused_while_another_stream_is_open(void)
 {
     const char *path = fake_wav("a.wav", 2, RATE, SHORT_FRAMES);
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_audio_open(192000, 24, AKA_AUDIO_CHANNELS,
-                                                 AKA_AUDIO_BITPERFECT));
+    TEST_ASSERT_EQUAL_INT(ESP_OK,
+                          aka_audio_open(192000, 24, AKA_AUDIO_CHANNELS, AKA_AUDIO_BITPERFECT));
     TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_ALLOWED, aka_player_play(path));
     logged("play: audio is busy\n");
     TEST_ASSERT_TRUE(fake_audio.open); // the other stream is left alone

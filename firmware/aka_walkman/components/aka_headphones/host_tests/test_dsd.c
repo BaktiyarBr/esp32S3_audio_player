@@ -25,8 +25,14 @@ uint8_t aka_hp_gate_value(uint32_t reg, uint8_t value)
     return value;
 }
 
-void aka_cs43131_port_lock(void) { fake.locked++; }
-void aka_cs43131_port_unlock(void) { fake.locked--; }
+void aka_cs43131_port_lock(void)
+{
+    fake.locked++;
+}
+void aka_cs43131_port_unlock(void)
+{
+    fake.locked--;
+}
 
 esp_err_t __real_cs43131_write_list(const cs43131_reg_t *list, size_t count)
 {
@@ -67,7 +73,10 @@ void setUp(void)
     aka_hp_preamp_set(0.0f);
 }
 
-void tearDown(void) { TEST_ASSERT_EQUAL(0, fake.locked); }
+void tearDown(void)
+{
+    TEST_ASSERT_EQUAL(0, fake.locked);
+}
 
 static void test_no_preamp_changes_nothing(void)
 {

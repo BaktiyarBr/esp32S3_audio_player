@@ -31,7 +31,9 @@ void tearDown(void) {}
 static audio_decoder_t *decoder_for(const char *codec, int frame_size)
 {
     audio_decoder_config_t config = {
-        .format = {.sample_rate = 44100, .channels = 2, .bits_per_sample = 16,
+        .format = {.sample_rate = 44100,
+                   .channels = 2,
+                   .bits_per_sample = 16,
                    .frame_size = frame_size},
     };
     snprintf(config.format.codec, sizeof(config.format.codec), "%s", codec);
@@ -124,8 +126,8 @@ static void test_pcm_is_big_endian(void)
     audio_decoder_t *decoder = decoder_for("L16", 352);
     static const uint8_t packet[] = {0x12, 0x34, 0xff, 0xfe, 0x00, 0x01, 0x80, 0x00};
     audio_decode_info_t info = {0};
-    TEST_ASSERT_EQUAL_INT(2, audio_decoder_decode(decoder, packet, sizeof(packet), out, OUT_MAX,
-                                                  &info));
+    TEST_ASSERT_EQUAL_INT(
+        2, audio_decoder_decode(decoder, packet, sizeof(packet), out, OUT_MAX, &info));
     TEST_ASSERT_EQUAL_INT16(0x1234, out[0]);
     TEST_ASSERT_EQUAL_INT16(-2, out[1]);
     TEST_ASSERT_EQUAL_INT16(1, out[2]);
@@ -139,8 +141,8 @@ static void check_unsupported(const char *codec, int frame_size)
     audio_decoder_t *decoder = decoder_for(codec, frame_size);
     TEST_ASSERT_EQUAL_STRING(codec, unsupported);
     static const uint8_t packet[16];
-    TEST_ASSERT_EQUAL_INT(-1, audio_decoder_decode(decoder, packet, sizeof(packet), out, OUT_MAX,
-                                                   NULL));
+    TEST_ASSERT_EQUAL_INT(
+        -1, audio_decoder_decode(decoder, packet, sizeof(packet), out, OUT_MAX, NULL));
     audio_decoder_destroy(decoder);
 }
 

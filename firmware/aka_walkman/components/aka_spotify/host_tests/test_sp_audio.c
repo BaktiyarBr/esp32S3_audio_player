@@ -56,9 +56,21 @@ static void wait_ms(void *ctx, uint32_t ms)
     }
 }
 
-static uint32_t now_ms(void *ctx) { (void)ctx; return fake.now; }
-static void lock(void *ctx) { (void)ctx; TEST_ASSERT_EQUAL(0, fake.locked++); }
-static void unlock(void *ctx) { (void)ctx; fake.locked--; }
+static uint32_t now_ms(void *ctx)
+{
+    (void)ctx;
+    return fake.now;
+}
+static void lock(void *ctx)
+{
+    (void)ctx;
+    TEST_ASSERT_EQUAL(0, fake.locked++);
+}
+static void unlock(void *ctx)
+{
+    (void)ctx;
+    fake.locked--;
+}
 
 static void closed(void *ctx, bool ended, bool starved)
 {
@@ -68,12 +80,20 @@ static void closed(void *ctx, bool ended, bool starved)
     fake.starved = starved;
 }
 
-static void freed(void *ctx) { (void)ctx; fake.freed++; }
+static void freed(void *ctx)
+{
+    (void)ctx;
+    fake.freed++;
+}
 
 static aka_sp_audio_t *make(const uint8_t key[16])
 {
-    const aka_sp_audio_io_t io = {.fetch = fetch, .wait = wait_ms, .now_ms = now_ms,
-                                  .lock = lock, .unlock = unlock, .closed = closed,
+    const aka_sp_audio_io_t io = {.fetch = fetch,
+                                  .wait = wait_ms,
+                                  .now_ms = now_ms,
+                                  .lock = lock,
+                                  .unlock = unlock,
+                                  .closed = closed,
                                   .freed = freed};
     fake.audio = aka_sp_audio_new(&io, key);
     TEST_ASSERT_NOT_NULL(fake.audio);

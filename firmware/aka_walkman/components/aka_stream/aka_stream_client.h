@@ -23,5 +23,4 @@ typedef struct {
 // when it says so the connection is given up. On success `url` becomes the
 // address of the stream; else `status` holds the server's, if it was that.
 aka_stream_error_t aka_client_open(aka_client_t *client, char url[AKA_STREAM_URL_MAX],
-                                   uint64_t from, bool (*stop)(void *ctx), void *ctx,
-                                   int *status);
+                                   uint64_t from, bool (*stop)(void *ctx), void *ctx, int *status);

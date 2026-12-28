@@ -219,8 +219,7 @@ static bool within(float value, float min, float max)
 
 esp_err_t aka_dsp_set_eq_band(size_t index, const aka_dsp_band_t *band)
 {
-    if (index >= AKA_DSP_BANDS || band == NULL
-        || !within(band->hz, AKA_DSP_HZ_MIN, AKA_DSP_HZ_MAX)
+    if (index >= AKA_DSP_BANDS || band == NULL || !within(band->hz, AKA_DSP_HZ_MIN, AKA_DSP_HZ_MAX)
         || !within(band->gain_db, -AKA_DSP_GAIN_MAX_DB, AKA_DSP_GAIN_MAX_DB)
         || !within(band->q, AKA_DSP_Q_MIN, AKA_DSP_Q_MAX)) {
         return ESP_ERR_INVALID_ARG;
@@ -253,8 +252,8 @@ esp_err_t aka_dsp_eq_band(size_t index, aka_dsp_band_t *out)
 const char *aka_dsp_preset_name(aka_dsp_preset_t preset)
 {
     static const char *const NAMES[AKA_DSP_PRESET_COUNT] = {
-        [AKA_DSP_PRESET_FLAT] = "Flat",    [AKA_DSP_PRESET_WARM] = "Warm",
-        [AKA_DSP_PRESET_BASS] = "Bass+",   [AKA_DSP_PRESET_VOCAL] = "Vocal",
+        [AKA_DSP_PRESET_FLAT] = "Flat",     [AKA_DSP_PRESET_WARM] = "Warm",
+        [AKA_DSP_PRESET_BASS] = "Bass+",    [AKA_DSP_PRESET_VOCAL] = "Vocal",
         [AKA_DSP_PRESET_CUSTOM] = "Custom",
     };
     return (unsigned)preset < AKA_DSP_PRESET_COUNT ? NAMES[preset] : "?";

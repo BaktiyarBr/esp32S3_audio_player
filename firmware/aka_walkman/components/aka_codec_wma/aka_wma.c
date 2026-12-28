@@ -75,9 +75,9 @@ static esp_err_t init_decoder(wma_t *wma)
 {
     const aka_asf_t *asf = &wma->asf;
     if ((asf->codec_id != ASF_CODEC_ID_WMAV1 && asf->codec_id != ASF_CODEC_ID_WMAV2)
-        || asf->channels < 1 || asf->channels > AKA_CODEC_CHANNELS_MAX
-        || asf->block_align == 0 || asf->block_align > MAX_CODED_SUPERFRAME_SIZE
-        || asf->byte_rate == 0 || asf->byte_rate > UINT32_MAX / 8) {
+        || asf->channels < 1 || asf->channels > AKA_CODEC_CHANNELS_MAX || asf->block_align == 0
+        || asf->block_align > MAX_CODED_SUPERFRAME_SIZE || asf->byte_rate == 0
+        || asf->byte_rate > UINT32_MAX / 8) {
         return ESP_ERR_NOT_SUPPORTED; // WMA Pro, Lossless and Voice too
     }
     wma->dec = large_alloc(sizeof(*wma->dec));
@@ -266,8 +266,8 @@ static esp_err_t next_frame(wma_t *wma)
     if (err != ESP_OK) {
         return err;
     }
-    const int count =
-        wma_decode_superframe_frame(wma->dec, wma->superframe, (int)wma->superframe_len);
+    const int count = wma_decode_superframe_frame(wma->dec, wma->superframe,
+                                                  (int)wma->superframe_len);
     if (count < 0) {
         wma->frames_left = 0;
         return ESP_FAIL;
@@ -295,9 +295,8 @@ static size_t take_frames(wma_t *wma, int32_t *out, size_t room)
     const size_t left = (size_t)(wma->frame_count - wma->frame_at);
     const size_t count = left < room ? left : room;
     const fixed32 *first = (*wma->dec->frame_out)[0] + wma->frame_at;
-    const fixed32 *second = wma->asf.channels == 1
-                                ? first
-                                : (*wma->dec->frame_out)[1] + wma->frame_at;
+    const fixed32 *second = wma->asf.channels == 1 ? first
+                                                   : (*wma->dec->frame_out)[1] + wma->frame_at;
     for (size_t i = 0; i < count; i++) {
         out[2 * i] = to_s32(first[i]);
         out[2 * i + 1] = to_s32(second[i]);
@@ -442,8 +441,7 @@ static esp_err_t restart_at(wma_t *wma, uint64_t packet)
     }
     // Times are whole milliseconds; frames start on a multiple of their length.
     const uint64_t frame_len = (uint64_t)wma->dec->frame_len;
-    const uint64_t sample =
-        without_preroll(wma, wma->object_time_ms) * wma->asf.rate / MS_PER_S;
+    const uint64_t sample = without_preroll(wma, wma->object_time_ms) * wma->asf.rate / MS_PER_S;
     wma->position = (sample + frame_len / 2) / frame_len * frame_len;
     return ESP_OK;
 }
@@ -465,8 +463,8 @@ static esp_err_t wma_seek(void *state, uint64_t frame, uint64_t *got)
     // In decoded samples, so one frame later.
     const uint64_t target = frame - frame % frame_len + frame_len;
     const uint64_t target_ms = target * MS_PER_S / wma->asf.rate;
-    const uint64_t margin_ms = (uint64_t)SEEK_MARGIN_SUPERFRAMES * MS_PER_S
-                               * wma->asf.block_align / wma->asf.byte_rate;
+    const uint64_t margin_ms = (uint64_t)SEEK_MARGIN_SUPERFRAMES * MS_PER_S * wma->asf.block_align
+                               / wma->asf.byte_rate;
     uint64_t packet = 0;
     esp_err_t err = ESP_OK;
     if (target_ms > margin_ms) {

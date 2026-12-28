@@ -209,13 +209,12 @@ static bool body(esp_http_client_handle_t client, uint8_t *out, size_t size, siz
     return true;
 }
 
-static bool exchange(esp_http_client_handle_t client, const aka_sp_https_t *request,
-                     int *status, uint8_t *out, size_t size, size_t *len)
+static bool exchange(esp_http_client_handle_t client, const aka_sp_https_t *request, int *status,
+                     uint8_t *out, size_t size, size_t *len)
 {
     const size_t send = request->body != NULL ? strlen(request->body) : 0;
     if (request->post
-        && esp_http_client_set_header(client, "Content-Type",
-                                      "application/x-www-form-urlencoded")
+        && esp_http_client_set_header(client, "Content-Type", "application/x-www-form-urlencoded")
                != ESP_OK) {
         return false;
     }
@@ -230,8 +229,7 @@ static bool exchange(esp_http_client_handle_t client, const aka_sp_https_t *requ
         }
     }
     if (esp_http_client_open(client, (int)send) != ESP_OK
-        || (send > 0
-            && esp_http_client_write(client, request->body, (int)send) != (int)send)
+        || (send > 0 && esp_http_client_write(client, request->body, (int)send) != (int)send)
         || esp_http_client_fetch_headers(client) < 0) {
         return false;
     }
@@ -247,8 +245,8 @@ bool aka_sp_net_https(const aka_sp_https_t *request, int *status, uint8_t *out, 
     if (!may_start() || !https_url(request->url)) {
         return false;
     }
-    esp_http_client_handle_t client = client_new(
-        request->url, request->post ? HTTP_METHOD_POST : HTTP_METHOD_GET, NULL, NULL);
+    esp_http_client_handle_t client =
+        client_new(request->url, request->post ? HTTP_METHOD_POST : HTTP_METHOD_GET, NULL, NULL);
     if (client == NULL) {
         return false;
     }

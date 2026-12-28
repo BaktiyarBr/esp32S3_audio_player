@@ -83,9 +83,18 @@ void *aka_stream_port_mutex_new(void)
     return &mutex;
 }
 
-void aka_stream_port_mutex_delete(void *mutex) { (void)mutex; }
-void aka_stream_port_lock(void *mutex) { (void)mutex; }
-void aka_stream_port_unlock(void *mutex) { (void)mutex; }
+void aka_stream_port_mutex_delete(void *mutex)
+{
+    (void)mutex;
+}
+void aka_stream_port_lock(void *mutex)
+{
+    (void)mutex;
+}
+void aka_stream_port_unlock(void *mutex)
+{
+    (void)mutex;
+}
 
 bool aka_stream_port_start(aka_stream_t *stream)
 {
@@ -420,8 +429,8 @@ static void test_a_file_is_resumed_and_ends(void)
     const size_t received = (size_t)(20 * MP3 - 100);
     static char resumed[160];
     snprintf(resumed, sizeof(resumed),
-             "HTTP/1.1 206 Partial\r\nContent-Range: bytes %u-%d/%d\r\n\r\n",
-             (unsigned)received, count * MP3 - 1, count * MP3);
+             "HTTP/1.1 206 Partial\r\nContent-Range: bytes %u-%d/%d\r\n\r\n", (unsigned)received,
+             count * MP3 - 1, count * MP3);
     static uint8_t whole[30 * MP3];
     frames(whole, count, 0);
     memcpy(replies[1], resumed, strlen(resumed));

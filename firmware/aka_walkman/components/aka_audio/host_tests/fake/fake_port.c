@@ -182,13 +182,9 @@ void aka_audio_port_wake_feed(void)
     fake_step(preempt_steps);
 }
 
-void aka_audio_port_signal_idle(void)
-{
-}
+void aka_audio_port_signal_idle(void) {}
 
-void aka_audio_port_signal_space(void)
-{
-}
+void aka_audio_port_signal_space(void) {}
 
 static void wait_a_step(uint32_t timeout_ms)
 {

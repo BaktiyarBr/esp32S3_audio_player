@@ -50,8 +50,7 @@ void aka_np_draw_restart(void)
     }
 }
 
-static void scrolling(line_id_t id, int x, int y, int width, aka_lcd_font_t font,
-                      const char *text)
+static void scrolling(line_id_t id, int x, int y, int width, aka_lcd_font_t font, const char *text)
 {
     line_t *line = &lines[id];
     if (!line->started || strncmp(line->text, text, sizeof(line->text) - 1) != 0) {
@@ -69,8 +68,7 @@ static void right_aligned(int y, aka_lcd_font_t font, int cell, const char *text
 
 static void centered(int y, const char *text)
 {
-    aka_lcd_text((AKA_LCD_WIDTH - (int)strlen(text) * CELL_6X8) / 2, y, AKA_LCD_FONT_6X8,
-                 text);
+    aka_lcd_text((AKA_LCD_WIDTH - (int)strlen(text) * CELL_6X8) / 2, y, AKA_LCD_FONT_6X8, text);
 }
 
 static const char *state_icon(const aka_np_view_t *view)
@@ -107,8 +105,7 @@ static void controls_4x6(const aka_np_view_t *view)
 
 // The elapsed time on the left, and on the right the length of the track, or
 // with `remaining` what is left of it.
-static void times(const aka_np_view_t *view, int y, aka_lcd_font_t font, int cell,
-                  bool remaining)
+static void times(const aka_np_view_t *view, int y, aka_lcd_font_t font, int cell, bool remaining)
 {
     const uint32_t position = view->session.position_ms / MS_PER_S;
     const uint32_t duration = view->session.duration_ms / MS_PER_S;

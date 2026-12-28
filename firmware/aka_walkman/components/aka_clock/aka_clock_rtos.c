@@ -100,9 +100,9 @@ time_t aka_clock_port_time(void)
 bool aka_clock_port_alarm(size_t index, aka_clock_alarm_t *out)
 {
     char record[AKA_CLOCK_RECORD_MAX];
-    return index < AKA_CLOCK_ALARMS &&
-           aka_settings_get_str(ALARM_KEYS[index], record, sizeof(record)) == ESP_OK &&
-           aka_clock_decode(record, out);
+    return index < AKA_CLOCK_ALARMS
+           && aka_settings_get_str(ALARM_KEYS[index], record, sizeof(record)) == ESP_OK
+           && aka_clock_decode(record, out);
 }
 
 bool aka_clock_port_sleep_power_off(void)
@@ -192,10 +192,10 @@ static void lock(void)
 
 static bool differs(const aka_clock_status_t *a, const aka_clock_status_t *b)
 {
-    return a->ring != b->ring || a->sleep != b->sleep || a->time_set != b->time_set ||
-           a->syncing != b->syncing || a->next_alarm != b->next_alarm ||
-           a->snooze_left_s != b->snooze_left_s ||
-           (a->sleep_left_s + 59) / 60 != (b->sleep_left_s + 59) / 60;
+    return a->ring != b->ring || a->sleep != b->sleep || a->time_set != b->time_set
+           || a->syncing != b->syncing || a->next_alarm != b->next_alarm
+           || a->snooze_left_s != b->snooze_left_s
+           || (a->sleep_left_s + 59) / 60 != (b->sleep_left_s + 59) / 60;
 }
 
 // The engine lock held. Returns whether something of it has changed.
@@ -216,9 +216,9 @@ static bool alarm_waits(void)
         return true;
     }
     int32_t auto_off_min = 0;
-    return aka_clock_core_status().ring == AKA_CLOCK_RING_SNOOZED &&
-           aka_settings_get_int("autooff", &auto_off_min) == ESP_OK && auto_off_min > 0 &&
-           auto_off_min <= AKA_CLOCK_SNOOZE_MIN;
+    return aka_clock_core_status().ring == AKA_CLOCK_RING_SNOOZED
+           && aka_settings_get_int("autooff", &auto_off_min) == ESP_OK && auto_off_min > 0
+           && auto_off_min <= AKA_CLOCK_SNOOZE_MIN;
 }
 
 // Publishes the status, lets go of the engine and tells the listener.
@@ -277,20 +277,15 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     case AKA_EVENT_LOCKED_KEY:
         msg = (msg_t){.type = MSG_KEY, .key = *(const aka_event_key_t *)data};
         break;
-    case AKA_EVENT_TIME_SYNCED:
-        msg.type = MSG_SYNCED;
-        break;
-    case AKA_EVENT_PLAY_TRACK_CHANGED:
-        msg.type = MSG_TRACK;
-        break;
+    case AKA_EVENT_TIME_SYNCED: msg.type = MSG_SYNCED; break;
+    case AKA_EVENT_PLAY_TRACK_CHANGED: msg.type = MSG_TRACK; break;
     case AKA_EVENT_SETTING_CHANGED:
         if (!is_ours(((const aka_event_setting_t *)data)->key)) {
             return;
         }
         msg.type = MSG_CHANGED;
         break;
-    default:
-        return;
+    default: return;
     }
     send(&msg);
 }
@@ -298,21 +293,14 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 static void handle(const msg_t *msg)
 {
     switch (msg->type) {
-    case MSG_KEY:
-        aka_clock_core_key(&msg->key);
-        break;
-    case MSG_SYNCED:
-        aka_clock_core_synced();
-        break;
-    case MSG_TRACK:
-        aka_clock_core_track_changed();
-        break;
+    case MSG_KEY: aka_clock_core_key(&msg->key); break;
+    case MSG_SYNCED: aka_clock_core_synced(); break;
+    case MSG_TRACK: aka_clock_core_track_changed(); break;
     case MSG_CHANGED:
         apply_time_zone();
         aka_clock_core_changed();
         break;
-    case MSG_TICK:
-        break;
+    case MSG_TICK: break;
     }
     aka_clock_core_tick();
 }
@@ -361,9 +349,10 @@ esp_err_t aka_clock_alarm_set(size_t index, const aka_clock_alarm_t *alarm)
     if (index >= AKA_CLOCK_ALARMS || alarm == NULL || engine == NULL) {
         return ESP_ERR_INVALID_ARG;
     }
-    if (alarm->used &&
-        (alarm->hour > 23 || alarm->minute > 59 || (alarm->days & AKA_CLOCK_ALL_DAYS) == 0 ||
-         alarm->volume < 1 || alarm->volume > 100 || !aka_clock_source_valid(alarm->source))) {
+    if (alarm->used
+        && (alarm->hour > 23 || alarm->minute > 59 || (alarm->days & AKA_CLOCK_ALL_DAYS) == 0
+            || alarm->volume < 1 || alarm->volume > 100
+            || !aka_clock_source_valid(alarm->source))) {
         return ESP_ERR_INVALID_ARG;
     }
     if (alarm->used && alarm->on && !aka_clock_time_set(time(NULL))) {
@@ -464,9 +453,9 @@ static esp_err_t clock_init(void)
     }
     apply_time_zone();
     aka_clock_core_reset();
-    if (xTaskCreatePinnedToCoreWithCaps(clock_task, "clock", TASK_STACK_BYTES, NULL,
-                                        TASK_PRIORITY, NULL, TASK_CORE,
-                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+    if (xTaskCreatePinnedToCoreWithCaps(clock_task, "clock", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
+                                        NULL, TASK_CORE, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     const esp_timer_create_args_t args = {

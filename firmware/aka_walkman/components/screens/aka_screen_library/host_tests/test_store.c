@@ -150,8 +150,7 @@ static void test_remove_takes_the_extinf_line_with_the_entry(void)
 {
     test_file("Playlists/pc.m3u8", "#EXTM3U\n#EXTINF:1,a\na.mp3\n#EXTINF:2,b\nb.mp3");
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_browse_pl_remove("pc", 0));
-    TEST_ASSERT_EQUAL_STRING("#EXTM3U\n#EXTINF:2,b\nb.mp3\n",
-                             test_content("Playlists/pc.m3u8"));
+    TEST_ASSERT_EQUAL_STRING("#EXTM3U\n#EXTINF:2,b\nb.mp3\n", test_content("Playlists/pc.m3u8"));
     TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_FOUND, aka_browse_pl_remove("pc", 1));
 }
 

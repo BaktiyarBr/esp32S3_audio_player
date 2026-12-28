@@ -125,8 +125,7 @@ static bool readable(const aka_net_t *net, uint32_t timeout_ms)
     fd_set set;
     FD_ZERO(&set);
     FD_SET(net->socket, &set);
-    struct timeval wait = {.tv_sec = timeout_ms / 1000,
-                           .tv_usec = (timeout_ms % 1000) * 1000};
+    struct timeval wait = {.tv_sec = timeout_ms / 1000, .tv_usec = (timeout_ms % 1000) * 1000};
     // An error shows as readable: the read then says what it is.
     return select(net->socket + 1, &set, NULL, NULL, &wait) != 0;
 }

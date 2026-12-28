@@ -61,8 +61,7 @@ static bool vorbis_probe(const uint8_t *head, size_t len)
 // The position a packet's own number gives it. Frames that are missing in front
 // of it are damage; numbers that start again belong to an appended stream, which
 // only counting from the start can place: its timestamps disagree.
-static esp_err_t place_numbered(decoder_t *decoder, const aka_vbs_packet_t *packet,
-                                int64_t number)
+static esp_err_t place_numbered(decoder_t *decoder, const aka_vbs_packet_t *packet, int64_t number)
 {
     if (!decoder->numbered) {
         decoder->number_first = number;
@@ -238,8 +237,7 @@ static esp_err_t vorbis_read(void *state, int32_t *frames, size_t max_frames, si
             // Position 0 may lie inside a stream; what is before it is dropped.
             const bool before = decoder->position < 0;
             const uint64_t wanted = before ? (uint64_t)-decoder->position : max_frames - done;
-            const uint32_t count =
-                wanted < decoder->usable ? (uint32_t)wanted : decoder->usable;
+            const uint32_t count = wanted < decoder->usable ? (uint32_t)wanted : decoder->usable;
             hand_out(decoder, before ? NULL : frames + done * AKA_VBS_OUT_CHANNELS, count);
             done += before ? 0 : count;
             continue;
@@ -434,8 +432,10 @@ static esp_err_t vorbis_open(aka_src_t *src, void **state)
     return ESP_OK;
 }
 
-static const struct aka_decoder_ops vorbis_ops = {
-    .open = vorbis_open, .info = vorbis_info_get, .read = vorbis_read,
-    .seek = vorbis_seek, .close = vorbis_close_state};
+static const struct aka_decoder_ops vorbis_ops = {.open = vorbis_open,
+                                                  .info = vorbis_info_get,
+                                                  .read = vorbis_read,
+                                                  .seek = vorbis_seek,
+                                                  .close = vorbis_close_state};
 
 AKA_DECODER(vorbis, "ogg opus mka", "audio/ogg audio/opus", vorbis_probe, &vorbis_ops);

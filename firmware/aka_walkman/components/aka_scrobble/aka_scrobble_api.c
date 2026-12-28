@@ -32,8 +32,7 @@ const char *aka_scrobble_service_name(unsigned service)
     return service == AKA_SCROBBLE_LB ? "lb" : "lastfm";
 }
 
-void aka_scrobble_url(const aka_scrobble_config_t *config, unsigned service, char *out,
-                      size_t size)
+void aka_scrobble_url(const aka_scrobble_config_t *config, unsigned service, char *out, size_t size)
 {
     const bool lb = service == AKA_SCROBBLE_LB;
     const char *base = config->url[0] != '\0' ? config->url : lb ? LB_URL : LASTFM_URL;
@@ -102,8 +101,8 @@ static bool add_listen(char *out, size_t size, size_t *used, const aka_scrobble_
     if (fits && entry->album[0] != '\0') {
         fits = add_json_field(out, size, used, ",\"release_name\":", entry->album);
     }
-    fits = fits && add(out, size, used,
-                       ",\"additional_info\":{\"submission_client\":\"" CLIENT "\"");
+    fits = fits
+           && add(out, size, used, ",\"additional_info\":{\"submission_client\":\"" CLIENT "\"");
     if (fits && entry->duration_s > 0) {
         snprintf(number, sizeof(number), ",\"duration\":%" PRIu32, entry->duration_s);
         fits = add(out, size, used, number);
@@ -199,8 +198,7 @@ static size_t encode_form(const form_t *form, const char *signature, char *body,
     size_t used = 0;
     bool fits = size > 0;
     for (size_t i = 0; fits && i < form->count; i++) {
-        fits = add_encoded(body, size, &used, form->params[i].name)
-               && add(body, size, &used, "=")
+        fits = add_encoded(body, size, &used, form->params[i].name) && add(body, size, &used, "=")
                && add_encoded(body, size, &used, form->params[i].value)
                && add(body, size, &used, "&");
     }
@@ -211,8 +209,8 @@ static size_t encode_form(const form_t *form, const char *signature, char *body,
 }
 
 size_t aka_scrobble_body_lastfm(const aka_scrobble_config_t *config,
-                                const aka_scrobble_entry_t *entries, size_t count,
-                                bool now_playing, char *body, char *scratch, size_t size)
+                                const aka_scrobble_entry_t *entries, size_t count, bool now_playing,
+                                char *body, char *scratch, size_t size)
 {
     const size_t max = COMMON_PARAMS + ENTRY_PARAMS * count;
     // PSRAM: over 10 KB for a full batch.

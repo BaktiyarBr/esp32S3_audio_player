@@ -52,8 +52,8 @@ static void put_info_frame(uint32_t frames, unsigned delay, unsigned padding)
 // An ID3v2 tag with `size` bytes of body, which look like frame starts.
 static void put_id3v2(uint32_t size)
 {
-    const uint8_t header[] = {'I', 'D', '3', 4, 0, 0, 0, 0, (uint8_t)(size >> 7),
-                              (uint8_t)(size & 0x7f)};
+    const uint8_t header[] = {
+        'I', 'D', '3', 4, 0, 0, 0, 0, (uint8_t)(size >> 7), (uint8_t)(size & 0x7f)};
     put(&blob, header, sizeof(header));
     for (uint32_t i = 0; i < size; i++) {
         put(&blob, "\xff", 1);
@@ -115,8 +115,7 @@ static void test_a_valid_file_is_recognised_by_extension_and_magic(void)
     TEST_ASSERT_NOT_NULL(strstr(aka_host_log_text(), "codec: mp3 delay=0 padding=0"));
     aka_codec_close(codec);
 
-    TEST_ASSERT_EQUAL_INT(ESP_OK,
-                          aka_codec_open_src(stream_of(&blob), "audio/mpeg", &codec));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_open_src(stream_of(&blob), "audio/mpeg", &codec));
     aka_codec_close(codec);
     TEST_ASSERT_NULL(strstr(aka_host_log_text(), "ext mismatch"));
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_open(save("renamed.bin", &blob), &codec));

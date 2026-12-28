@@ -63,8 +63,7 @@ static const char *value_of(const char *json, const char *key)
         const char *name = p + 1;
         p = skip_string(name);
         const char *after = skip_space(p);
-        if (*after == ':' && (size_t)(p - name) == length + 1
-            && memcmp(name, key, length) == 0) {
+        if (*after == ':' && (size_t)(p - name) == length + 1 && memcmp(name, key, length) == 0) {
             return skip_space(after + 1);
         }
     }
@@ -120,8 +119,7 @@ static size_t next_char(const char **p, char out[UTF8_MAX])
         uint32_t code = (uint32_t)hex4(s + 2);
         s += 6;
         const bool high = code >= 0xd800 && code < 0xdc00;
-        if (high && s[0] == '\\' && s[1] == 'u' && hex4(s + 2) >= 0xdc00
-            && hex4(s + 2) < 0xe000) {
+        if (high && s[0] == '\\' && s[1] == 'u' && hex4(s + 2) >= 0xdc00 && hex4(s + 2) < 0xe000) {
             code = 0x10000 + ((code - 0xd800) << 10) + (uint32_t)(hex4(s + 2) - 0xdc00);
             s += 6;
         } else if (code >= 0xd800 && code < 0xe000) {

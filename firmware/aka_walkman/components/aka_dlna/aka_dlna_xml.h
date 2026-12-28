@@ -21,8 +21,7 @@ bool aka_xml_safe(const char *doc, size_t len);
 // content (empty for <name/>), `tag` (NULL allowed) its start tag without the
 // angle brackets. Comments and CDATA are passed over. false: there is none, or
 // it is not closed.
-bool aka_xml_find(aka_xml_span_t doc, const char *name, aka_xml_span_t *inner,
-                  aka_xml_span_t *tag);
+bool aka_xml_find(aka_xml_span_t doc, const char *name, aka_xml_span_t *inner, aka_xml_span_t *tag);
 
 // The text of `raw` with its references resolved (CDATA taken as it is), as a
 // string. false: it did not fit, and `out` is then cut at a whole character.

@@ -121,8 +121,8 @@ static size_t add_user(char *out, size_t size, bool damaged)
     uint8_t shared[AKA_SP_DH_BYTES];
     size_t shared_len = 0;
     aka_sp_dh_public(secret, public_key);
-    TEST_ASSERT_TRUE(aka_sp_dh_shared(secret, identity.public_key, AKA_SP_DH_BYTES, shared,
-                                      &shared_len));
+    TEST_ASSERT_TRUE(
+        aka_sp_dh_shared(secret, identity.public_key, AKA_SP_DH_BYTES, shared, &shared_len));
     static const uint8_t AUTH[] = {9, 8, 7, 6, 5};
     char blob[AKA_SP_BLOB_TEXT_MAX];
     sp_fake_blob(shared, shared_len, "made-up-user", identity.device_id, 1, AUTH, sizeof(AUTH),

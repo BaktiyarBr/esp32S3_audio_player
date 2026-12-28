@@ -58,13 +58,12 @@ typedef struct {
 // Room for `text_bytes` of line text. ESP_ERR_NO_MEM.
 esp_err_t aka_lyrics_builder_init(aka_lyrics_builder_t *builder, size_t text_bytes);
 // The line's text, without trailing spaces, kept in the arena; NULL when full.
-const char *aka_lyrics_builder_text(aka_lyrics_builder_t *builder,
-                                    const aka_lyrics_buffer_t *line);
+const char *aka_lyrics_builder_text(aka_lyrics_builder_t *builder, const aka_lyrics_buffer_t *line);
 // A line that shows `text`, which _text() returned. Full: dropped.
 void aka_lyrics_builder_line(aka_lyrics_builder_t *builder, uint32_t ms, const char *text);
 // Moves the result to *out: by time if synced. All zero if no line says anything.
-void aka_lyrics_builder_finish(aka_lyrics_builder_t *builder, aka_lyrics_src_t src,
-                               bool synced, aka_lyrics_t *out);
+void aka_lyrics_builder_finish(aka_lyrics_builder_t *builder, aka_lyrics_src_t src, bool synced,
+                               aka_lyrics_t *out);
 void aka_lyrics_builder_discard(aka_lyrics_builder_t *builder);
 // Breaks unsynced lyrics into rows of AKA_LYRICS_COLUMNS. ESP_ERR_NO_MEM.
 esp_err_t aka_lyrics_wrap(aka_lyrics_t *lyrics);

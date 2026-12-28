@@ -51,11 +51,11 @@ esp_err_t aka_aac_mp4_parse(const uint8_t *moov, size_t len, aka_mp4_track_t *tr
 
 // Puts the cursor on sample `index`, or at the end if there are not that many.
 esp_err_t aka_aac_mp4_cursor_seek(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
-                              uint64_t index);
+                                  uint64_t index);
 
 // The place and size of the cursor's sample; *size is 0 at the end. Moves on.
 esp_err_t aka_aac_mp4_cursor_next(const aka_mp4_track_t *track, aka_mp4_cursor_t *cursor,
-                              uint64_t *offset, uint32_t *size);
+                                  uint64_t *offset, uint32_t *size);
 
 uint32_t aka_aac_mp4_sample_size(const aka_mp4_track_t *track, uint32_t index);
 

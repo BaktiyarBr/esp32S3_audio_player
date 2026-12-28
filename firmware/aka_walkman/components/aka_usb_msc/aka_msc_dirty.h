@@ -28,5 +28,5 @@ typedef enum {
 } aka_msc_dirty_t;
 
 // `sector` is 512 bytes of scratch that the two functions can transfer.
-aka_msc_dirty_t aka_msc_dirty_clear(const aka_msc_blocks_t *blocks,
-                                    const aka_msc_volume_t *volume, uint8_t *sector);
+aka_msc_dirty_t aka_msc_dirty_clear(const aka_msc_blocks_t *blocks, const aka_msc_volume_t *volume,
+                                    uint8_t *sector);

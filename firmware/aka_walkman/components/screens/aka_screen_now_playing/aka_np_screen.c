@@ -36,18 +36,13 @@ static void turn_volume(int steps)
 static bool knob(const aka_event_key_t *key)
 {
     switch (key->action) {
-    case AKA_KEY_ROTATE:
-        turn_volume(key->value);
-        return true;
-    case AKA_KEY_PUSH:
-        command(AKA_SESSION_CMD_PLAY_PAUSE, 0);
-        return true;
+    case AKA_KEY_ROTATE: turn_volume(key->value); return true;
+    case AKA_KEY_PUSH: command(AKA_SESSION_CMD_PLAY_PAUSE, 0); return true;
     case AKA_KEY_LONG: // held for 0.7 s
         dense = !dense;
         ESP_LOGI(TAG, "layout=%s", dense ? "dense" : "text");
         return true;
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -63,16 +58,11 @@ static bool pressed(const aka_event_key_t *key, aka_session_cmd_t cmd)
 static bool on_event(const aka_event_key_t *key)
 {
     switch (key->key) {
-    case AKA_KEY_ENC:
-        return knob(key);
-    case AKA_KEY_MX1:
-        return pressed(key, AKA_SESSION_CMD_PLAY_PAUSE);
-    case AKA_KEY_MX2:
-        return pressed(key, AKA_SESSION_CMD_PREV);
-    case AKA_KEY_MX3:
-        return pressed(key, AKA_SESSION_CMD_NEXT);
-    default:
-        return false; // MX4 opens the menu
+    case AKA_KEY_ENC: return knob(key);
+    case AKA_KEY_MX1: return pressed(key, AKA_SESSION_CMD_PLAY_PAUSE);
+    case AKA_KEY_MX2: return pressed(key, AKA_SESSION_CMD_PREV);
+    case AKA_KEY_MX3: return pressed(key, AKA_SESSION_CMD_NEXT);
+    default: return false; // MX4 opens the menu
     }
 }
 

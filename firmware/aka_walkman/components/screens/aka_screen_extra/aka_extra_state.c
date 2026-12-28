@@ -70,8 +70,8 @@ void aka_extra_close(aka_extra_screen_t screen)
 {
     const uint32_t now = aka_extra_port_now_ms();
     aka_extra_port_lock();
-    const bool asked =
-        state.closing[screen] && now - state.closing_ms[screen] < AKA_EXTRA_CLOSE_RETRY_MS;
+    const bool asked = state.closing[screen]
+                       && now - state.closing_ms[screen] < AKA_EXTRA_CLOSE_RETRY_MS;
     if (!asked) {
         state.closing[screen] = true;
         state.closing_ms[screen] = now;
@@ -92,8 +92,8 @@ static void close_if_visible(aka_extra_screen_t screen)
 uint32_t aka_extra_tick_period_ms(void)
 {
     const unsigned meters = 1u << AKA_EXTRA_SPECTRUM | 1u << AKA_EXTRA_VU;
-    const unsigned animated = 1u << AKA_EXTRA_SPLASH | 1u << AKA_EXTRA_CHARGING |
-                              1u << AKA_EXTRA_LOCKED | 1u << AKA_EXTRA_PROGRESS;
+    const unsigned animated = 1u << AKA_EXTRA_SPLASH | 1u << AKA_EXTRA_CHARGING
+                              | 1u << AKA_EXTRA_LOCKED | 1u << AKA_EXTRA_PROGRESS;
     const unsigned now = atomic_load(&visible);
     if (now & meters) {
         return AKA_EXTRA_METER_PERIOD_MS;
@@ -217,8 +217,8 @@ static void set_locked(bool locked)
 // A press that the lock refused. Releases and repeats add nothing.
 static void refused_key(const aka_event_key_t *key)
 {
-    if (key->action != AKA_KEY_PRESS && key->action != AKA_KEY_PUSH &&
-        key->action != AKA_KEY_ROTATE) {
+    if (key->action != AKA_KEY_PRESS && key->action != AKA_KEY_PUSH
+        && key->action != AKA_KEY_ROTATE) {
         return;
     }
     aka_extra_port_lock();
@@ -232,8 +232,7 @@ static void refused_key(const aka_event_key_t *key)
 bool aka_extra_lock_notice_due(void)
 {
     aka_extra_port_lock();
-    const bool due =
-        state.locked && (int32_t)(state.lock_until_ms - aka_extra_port_now_ms()) > 0;
+    const bool due = state.locked && (int32_t)(state.lock_until_ms - aka_extra_port_now_ms()) > 0;
     aka_extra_port_unlock();
     return due;
 }
@@ -379,50 +378,31 @@ static void key_event(const aka_event_key_t *key)
 void aka_extra_event(aka_event_id_t id, const void *data)
 {
     switch (id) {
-    case AKA_EVENT_BATT_LOW:
-        (void)aka_ui_toast(TOAST_BATTERY_LOW);
-        break;
-    case AKA_EVENT_BATT_CRITICAL:
-        critical_battery();
-        break;
-    case AKA_EVENT_CHARGE_CHANGED:
-        set_charging(data);
-        break;
+    case AKA_EVENT_BATT_LOW: (void)aka_ui_toast(TOAST_BATTERY_LOW); break;
+    case AKA_EVENT_BATT_CRITICAL: critical_battery(); break;
+    case AKA_EVENT_CHARGE_CHANGED: set_charging(data); break;
     case AKA_EVENT_PLAY_STARTED:
     case AKA_EVENT_PLAY_PAUSED:
     case AKA_EVENT_PLAY_STOPPED:
-    case AKA_EVENT_SESSION_CHANGED:
-        charging_changed();
-        break;
-    case AKA_EVENT_SD_REMOVED:
-        (void)aka_ui_error(ERROR_NO_SD);
-        break;
+    case AKA_EVENT_SESSION_CHANGED: charging_changed(); break;
+    case AKA_EVENT_SD_REMOVED: (void)aka_ui_error(ERROR_NO_SD); break;
     case AKA_EVENT_SD_ERROR:
         // A card that is still mounted is there: a write failed.
         if (!aka_extra_port_sd_mounted()) {
             (void)aka_ui_error(ERROR_NO_SD);
         }
         break;
-    case AKA_EVENT_SD_MOUNTED:
-        card_is_back();
-        break;
+    case AKA_EVENT_SD_MOUNTED: card_is_back(); break;
     case AKA_EVENT_AUDIO_FAULT:
         // Underruns are late data, not a fault of the DAC.
         if (((const aka_event_audio_fault_t *)data)->reason == AKA_AUDIO_FAULT_CLOCK_STOPPED) {
             (void)aka_ui_error(ERROR_DAC);
         }
         break;
-    case AKA_EVENT_LOCK_CHANGED:
-        set_locked(((const aka_event_lock_t *)data)->locked);
-        break;
-    case AKA_EVENT_LOCKED_KEY:
-        refused_key(data);
-        break;
-    case AKA_EVENT_KEY:
-        key_event(data);
-        break;
-    default:
-        break;
+    case AKA_EVENT_LOCK_CHANGED: set_locked(((const aka_event_lock_t *)data)->locked); break;
+    case AKA_EVENT_LOCKED_KEY: refused_key(data); break;
+    case AKA_EVENT_KEY: key_event(data); break;
+    default: break;
     }
 }
 

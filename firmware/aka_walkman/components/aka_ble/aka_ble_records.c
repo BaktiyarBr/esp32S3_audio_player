@@ -61,15 +61,11 @@ static aka_ble_record_t record_of(int obj_type)
 {
     switch (obj_type) {
     case BLE_STORE_OBJ_TYPE_OUR_SEC:
-    case BLE_STORE_OBJ_TYPE_PEER_SEC:
-        return AKA_BLE_RECORD_KEY;
+    case BLE_STORE_OBJ_TYPE_PEER_SEC: return AKA_BLE_RECORD_KEY;
     case BLE_STORE_OBJ_TYPE_CCCD:
-    case BLE_STORE_OBJ_TYPE_CSFC:
-        return AKA_BLE_RECORD_PEER_DATA;
-    case BLE_STORE_OBJ_TYPE_PEER_ADDR:
-        return AKA_BLE_RECORD_ADDRESS;
-    default:
-        return AKA_BLE_RECORD_OWN;
+    case BLE_STORE_OBJ_TYPE_CSFC: return AKA_BLE_RECORD_PEER_DATA;
+    case BLE_STORE_OBJ_TYPE_PEER_ADDR: return AKA_BLE_RECORD_ADDRESS;
+    default: return AKA_BLE_RECORD_OWN;
     }
 }
 
@@ -78,14 +74,10 @@ static aka_ble_addr_t peer_of_value(int obj_type, const union ble_store_value *v
 {
     switch (obj_type) {
     case BLE_STORE_OBJ_TYPE_OUR_SEC:
-    case BLE_STORE_OBJ_TYPE_PEER_SEC:
-        return aka_ble_from_nimble(&value->sec.peer_addr);
-    case BLE_STORE_OBJ_TYPE_CCCD:
-        return aka_ble_from_nimble(&value->cccd.peer_addr);
-    case BLE_STORE_OBJ_TYPE_CSFC:
-        return aka_ble_from_nimble(&value->csfc.peer_addr);
-    default:
-        return (aka_ble_addr_t){0};
+    case BLE_STORE_OBJ_TYPE_PEER_SEC: return aka_ble_from_nimble(&value->sec.peer_addr);
+    case BLE_STORE_OBJ_TYPE_CCCD: return aka_ble_from_nimble(&value->cccd.peer_addr);
+    case BLE_STORE_OBJ_TYPE_CSFC: return aka_ble_from_nimble(&value->csfc.peer_addr);
+    default: return (aka_ble_addr_t){0};
     }
 }
 
@@ -93,14 +85,10 @@ static aka_ble_addr_t peer_of_key(int obj_type, const union ble_store_key *key)
 {
     switch (obj_type) {
     case BLE_STORE_OBJ_TYPE_OUR_SEC:
-    case BLE_STORE_OBJ_TYPE_PEER_SEC:
-        return aka_ble_from_nimble(&key->sec.peer_addr);
-    case BLE_STORE_OBJ_TYPE_CCCD:
-        return aka_ble_from_nimble(&key->cccd.peer_addr);
-    case BLE_STORE_OBJ_TYPE_CSFC:
-        return aka_ble_from_nimble(&key->csfc.peer_addr);
-    default:
-        return (aka_ble_addr_t){0};
+    case BLE_STORE_OBJ_TYPE_PEER_SEC: return aka_ble_from_nimble(&key->sec.peer_addr);
+    case BLE_STORE_OBJ_TYPE_CCCD: return aka_ble_from_nimble(&key->cccd.peer_addr);
+    case BLE_STORE_OBJ_TYPE_CSFC: return aka_ble_from_nimble(&key->csfc.peer_addr);
+    default: return (aka_ble_addr_t){0};
     }
 }
 
@@ -123,8 +111,8 @@ static int write_record(int obj_type, const union ble_store_value *value)
 static int delete_record(int obj_type, const union ble_store_key *key)
 {
     const aka_ble_addr_t peer = peer_of_key(obj_type, key);
-    if (!own_delete &&
-        !aka_ble_policy_delete(record_of(obj_type), &peer, aka_ble_records_trusted())) {
+    if (!own_delete
+        && !aka_ble_policy_delete(record_of(obj_type), &peer, aka_ble_records_trusted())) {
         return BLE_HS_ENOENT; // ble_store_util_delete_all() ends on this
     }
     return store_delete(obj_type, key);

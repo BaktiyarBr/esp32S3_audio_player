@@ -80,8 +80,7 @@ void __wrap_aka_player_report_describe(aka_session_info_t *info, const aka_queue
 {
     __real_aka_player_report_describe(info, entry, given, hint, codec);
     // `given`: a byte source of another component, which is no file.
-    aka_np_media_playing(given == NULL ? entry->path : NULL,
-                         given == NULL ? entry->cue_track : 0);
+    aka_np_media_playing(given == NULL ? entry->path : NULL, given == NULL ? entry->cue_track : 0);
 }
 
 static void redraw_if_changed(void)
@@ -112,8 +111,7 @@ static void ticker_task(void *arg)
         if (atomic_load(&visible)) {
             redraw_if_changed();
         }
-        const TickType_t wait =
-            atomic_load(&visible) ? pdMS_TO_TICKS(TICK_MS) : portMAX_DELAY;
+        const TickType_t wait = atomic_load(&visible) ? pdMS_TO_TICKS(TICK_MS) : portMAX_DELAY;
         (void)ulTaskNotifyTake(pdTRUE, wait);
     }
 }
@@ -129,11 +127,8 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     case AKA_EVENT_PLAY_PAUSED:
     case AKA_EVENT_PLAY_STOPPED:
     case AKA_EVENT_PLAY_TRACK_CHANGED:
-    case AKA_EVENT_SESSION_CHANGED:
-        aka_ui_redraw();
-        break;
-    default:
-        break;
+    case AKA_EVENT_SESSION_CHANGED: aka_ui_redraw(); break;
+    default: break;
     }
 }
 
@@ -143,8 +138,8 @@ static TaskHandle_t start_task(TaskFunction_t run, const char *name, uint32_t st
 {
     TaskHandle_t started = NULL;
     if (xTaskCreatePinnedToCoreWithCaps(run, name, stack_bytes, NULL, TASK_PRIORITY, &started,
-                                        TASK_CORE,
-                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+                                        TASK_CORE, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        != pdPASS) {
         ESP_LOGE(TAG, "no task %s", name);
         return NULL;
     }
@@ -155,8 +150,8 @@ static esp_err_t now_init(void)
 {
     reader = start_task(reader_task, "now_tags", READER_STACK_BYTES);
     ticker = start_task(ticker_task, "now", TICKER_STACK_BYTES);
-    const esp_err_t handler =
-        esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
+    const esp_err_t handler = esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event,
+                                                         NULL);
     if (handler != ESP_OK) {
         ESP_LOGE(TAG, "event handler rc=%s", esp_err_to_name(handler));
     }

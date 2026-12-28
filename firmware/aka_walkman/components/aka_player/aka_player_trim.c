@@ -10,8 +10,7 @@
 
 static bool is_mp3(const char *hint)
 {
-    return hint != NULL
-           && (strcasecmp(hint, "mp3") == 0 || strcasecmp(hint, "audio/mpeg") == 0);
+    return hint != NULL && (strcasecmp(hint, "mp3") == 0 || strcasecmp(hint, "audio/mpeg") == 0);
 }
 
 aka_player_trim_t aka_player_trim(const aka_codec_info_t *info, const char *hint)

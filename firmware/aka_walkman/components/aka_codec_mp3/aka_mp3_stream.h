@@ -31,8 +31,8 @@ esp_err_t aka_mp3_stream_open(aka_mp3_stream_t *stream, aka_src_t *src);
 //   ESP_ERR_INVALID_SIZE  the stream ends inside a frame
 //   ESP_ERR_NOT_FOUND     no frame within `skip_limit` bytes
 //   ESP_FAIL              read error
-esp_err_t aka_mp3_stream_next(aka_mp3_stream_t *stream, size_t skip_limit,
-                              const uint8_t **frame, aka_mp3_header_t *header);
+esp_err_t aka_mp3_stream_next(aka_mp3_stream_t *stream, size_t skip_limit, const uint8_t **frame,
+                              aka_mp3_header_t *header);
 
 // Back to the first frame. ESP_ERR_NOT_SUPPORTED if the source cannot go back.
 esp_err_t aka_mp3_stream_rewind(aka_mp3_stream_t *stream);

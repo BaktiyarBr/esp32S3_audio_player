@@ -22,7 +22,8 @@ static void test_fold_lowers_ascii_and_latin_accents(void)
                        "a");                           // éa
     assert_folds("bjork", "Bj\xc3\xb6rk");             // ö
     assert_folds("motorhead", "Mot\xc3\xb6rhead");
-    assert_folds("strasse", "Stra\xc3\x9f" "e");       // sharp s
+    assert_folds("strasse", "Stra\xc3\x9f"
+                            "e");       // sharp s
     assert_folds("aeoeolth", "\xc3\x86\xc5\x92\xc3\x98\xc5\x81\xc3\x9e");
     assert_folds("dvorak", "Dvo\xc5\x99\xc3\xa1k");    // Latin Extended-A
     assert_folds("viet", "Vi\xe1\xbb\x87t");           // Latin Extended Additional
@@ -111,9 +112,17 @@ static void test_bad_commands(void)
 {
     static aka_lib_command_t command;
     static const char *const lines[] = {
-        "lib",           "lib what",          "lib tracks",        "lib tracks x",
-        "lib tracks -1", "lib search",        "lib folder",        "lib artists 5",
-        "lib scan now",  "lib genres offset=x", "lib search offset=3",
+        "lib",
+        "lib what",
+        "lib tracks",
+        "lib tracks x",
+        "lib tracks -1",
+        "lib search",
+        "lib folder",
+        "lib artists 5",
+        "lib scan now",
+        "lib genres offset=x",
+        "lib search offset=3",
         "lib tracks 99999999999",
     };
     for (size_t i = 0; i < sizeof(lines) / sizeof(lines[0]); i++) {

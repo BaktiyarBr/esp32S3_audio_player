@@ -163,7 +163,8 @@ esp_err_t aka_settings_port_reboot(bool reset_first, void (*failed)(void))
     reboot.reset_first = reset_first;
     reboot.failed = failed;
     if (xTaskCreatePinnedToCore(reboot_task, "settings_boot", REBOOT_STACK_BYTES, NULL,
-                                TASK_PRIORITY, NULL, TASK_CORE) == pdPASS) {
+                                TASK_PRIORITY, NULL, TASK_CORE)
+        == pdPASS) {
         return ESP_OK;
     }
     atomic_store(&rebooting, false);
@@ -199,16 +200,15 @@ static esp_err_t settings_shutdown(void)
     (void)xSemaphoreTake(saved, 0); // left over from a wait that timed out
     atomic_store(&save_wanted, true);
     xTaskNotifyGive(task);
-    return xSemaphoreTake(saved, pdMS_TO_TICKS(SAVE_WAIT_MS)) == pdTRUE ? ESP_OK
-                                                                       : ESP_ERR_TIMEOUT;
+    return xSemaphoreTake(saved, pdMS_TO_TICKS(SAVE_WAIT_MS)) == pdTRUE ? ESP_OK : ESP_ERR_TIMEOUT;
 }
 
 static void load_language(void)
 {
     char code[8];
     char path[48];
-    if (aka_settings_get_str("language", code, sizeof(code)) != ESP_OK
-        || strcmp(code, "en") == 0 || strchr(code, '/') != NULL) {
+    if (aka_settings_get_str("language", code, sizeof(code)) != ESP_OK || strcmp(code, "en") == 0
+        || strchr(code, '/') != NULL) {
         return;
     }
     snprintf(path, sizeof(path), LANGUAGE_PATH, code);
@@ -244,7 +244,8 @@ static esp_err_t resume_init(void)
     if (resumed == NULL || saved == NULL
         || xTaskCreatePinnedToCoreWithCaps(settings_task, "settings", TASK_STACK_BYTES, NULL,
                                            TASK_PRIORITY, &task, TASK_CORE,
-                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+               != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     // Boot goes on when the track is back: no command meets half a queue.

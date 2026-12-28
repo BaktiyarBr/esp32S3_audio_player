@@ -32,8 +32,7 @@ static const char *dump(void)
 {
     fake.console_size = 0;
     run("lcd dump");
-    TEST_ASSERT_EQUAL(strlen(BEGIN) + AKA_LCD_HEIGHT * ROW_BYTES + strlen(END),
-                      fake.console_size);
+    TEST_ASSERT_EQUAL(strlen(BEGIN) + AKA_LCD_HEIGHT * ROW_BYTES + strlen(END), fake.console_size);
     TEST_ASSERT_EQUAL_STRING_LEN(BEGIN, fake.console, strlen(BEGIN));
     TEST_ASSERT_EQUAL_STRING(END, fake.console + fake.console_size - strlen(END));
     return fake.console + strlen(BEGIN);
@@ -103,10 +102,21 @@ static void test_backlight_and_contrast(void)
 static void test_bad_arguments_change_nothing(void)
 {
     const char *lines[] = {
-        "lcd", "lcd nosuch", "lcd clear now", "lcd bl", "lcd bl 101", "lcd bl -1",
-        "lcd bl ten", "lcd bl 5x", "lcd bl \"\"", "lcd contrast 128",
-        "lcd contrast 99999999999999999999", "lcd text 14 0 x", "lcd text 0 6 x",
-        "lcd text 0 0", "lcd text 0 0 two words",
+        "lcd",
+        "lcd nosuch",
+        "lcd clear now",
+        "lcd bl",
+        "lcd bl 101",
+        "lcd bl -1",
+        "lcd bl ten",
+        "lcd bl 5x",
+        "lcd bl \"\"",
+        "lcd contrast 128",
+        "lcd contrast 99999999999999999999",
+        "lcd text 14 0 x",
+        "lcd text 0 6 x",
+        "lcd text 0 0",
+        "lcd text 0 0 two words",
     };
     for (size_t i = 0; i < sizeof(lines) / sizeof(lines[0]); i++) {
         run(lines[i]);

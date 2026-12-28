@@ -124,8 +124,8 @@ static esp_err_t send_state(httpd_req_t *req)
     static const char *const STATES[] = {"idle", "installing", "done", "failed"};
     const int now = atomic_load(&state);
     char body[160];
-    snprintf(body, sizeof(body), "{\"state\":\"%s\",\"percent\":%d,\"result\":\"%s\"}",
-             STATES[now], atomic_load(&percent),
+    snprintf(body, sizeof(body), "{\"state\":\"%s\",\"percent\":%d,\"result\":\"%s\"}", STATES[now],
+             atomic_load(&percent),
              now == STATE_DONE     ? "update ok"
              : now == STATE_FAILED ? aka_ota_result_text((aka_ota_result_t)atomic_load(&outcome))
                                    : "");
@@ -195,8 +195,7 @@ esp_err_t aka_web_update_handle(httpd_req_t *req)
     if (put && strcmp(rest, "/" AKA_OTA_SIG_NAME) == 0) {
         return take(req, SIG_PATH, AKA_OTA_SIG_BYTES, &have_sig);
     }
-    return aka_web_error(req, "404 Not Found",
-                         "send " AKA_OTA_IMAGE_NAME " and " AKA_OTA_SIG_NAME);
+    return aka_web_error(req, "404 Not Found", "send " AKA_OTA_IMAGE_NAME " and " AKA_OTA_SIG_NAME);
 }
 
 #else // a build without updates

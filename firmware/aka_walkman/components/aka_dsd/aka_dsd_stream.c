@@ -113,8 +113,8 @@ esp_err_t aka_dsd_stream_open(aka_src_t *src, aka_dsd_stream_t **out, const char
         }
         return err;
     }
-    aka_dsd_stream_t *stream =
-        heap_caps_malloc(sizeof(*stream), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    aka_dsd_stream_t *stream = heap_caps_malloc(sizeof(*stream),
+                                                MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (stream == NULL) {
         stream = heap_caps_malloc(sizeof(*stream), MALLOC_CAP_DEFAULT);
     }
@@ -137,8 +137,7 @@ static esp_err_t load_group(aka_dsd_stream_t *stream, uint64_t group)
         return ESP_OK;
     }
     stream->group = NO_GROUP;
-    esp_err_t err =
-        aka_src_seek_to(stream->src, stream->info.data_offset + group * GROUP_BYTES);
+    esp_err_t err = aka_src_seek_to(stream->src, stream->info.data_offset + group * GROUP_BYTES);
     if (err == ESP_OK) {
         err = aka_src_read_full(stream->src, stream->data, GROUP_BYTES, &stream->filled);
     }

@@ -49,8 +49,8 @@ static int fill_rows(void)
         return 0;
     }
     int count = 0;
-    while (count < AKA_DIAG_SYSINFO_ROWS &&
-           aka_diag_sysinfo_row(&info, count, rows[count], sizeof(rows[count]))) {
+    while (count < AKA_DIAG_SYSINFO_ROWS
+           && aka_diag_sysinfo_row(&info, count, rows[count], sizeof(rows[count]))) {
         items[count] = rows[count];
         count++;
     }

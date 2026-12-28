@@ -146,8 +146,8 @@ static void test_a_lost_block_is_an_error_not_a_gap(void)
             size_t decoded = 0;
             char where[64];
             snprintf(where, sizeof(where), "%s block %zu", file->name, b);
-            TEST_ASSERT_EQUAL_INT_MESSAGE(
-                ESP_FAIL, decode(copy, file->len, "mka", &decoded, NULL), where);
+            TEST_ASSERT_EQUAL_INT_MESSAGE(ESP_FAIL, decode(copy, file->len, "mka", &decoded, NULL),
+                                          where);
             TEST_ASSERT_EQUAL_INT(ESP_OK, decode(file->data, file->len, "mka", &decoded, NULL));
             TEST_ASSERT_TRUE(seeks_are_honest(file, frames, "lost block", b) > 0);
         }
@@ -178,10 +178,8 @@ static void test_a_wrong_cluster_timestamp_is_an_error(void)
                     copy[time->data + i] = (uint8_t)(wrong[w] >> (8 * (time->len - 1 - i)));
                 }
                 size_t decoded = 0;
-                TEST_ASSERT_EQUAL_INT(ESP_FAIL,
-                                      decode(copy, file->len, "mka", &decoded, NULL));
-                TEST_ASSERT_EQUAL_INT(ESP_OK,
-                                      decode(file->data, file->len, "mka", &decoded, NULL));
+                TEST_ASSERT_EQUAL_INT(ESP_FAIL, decode(copy, file->len, "mka", &decoded, NULL));
+                TEST_ASSERT_EQUAL_INT(ESP_OK, decode(file->data, file->len, "mka", &decoded, NULL));
                 TEST_ASSERT_TRUE(seeks_are_honest(file, frames, "timestamp", c) > 0);
             }
         }
@@ -200,8 +198,7 @@ static void test_a_lost_cluster_is_an_error(void)
             copy[layout.clusters[c].id + 3] ^= 0x01;
             size_t decoded = 0;
             TEST_ASSERT_EQUAL_INT(ESP_FAIL, decode(copy, file->len, "mka", &decoded, NULL));
-            TEST_ASSERT_EQUAL_INT(ESP_OK,
-                                  decode(file->data, file->len, "mka", &decoded, NULL));
+            TEST_ASSERT_EQUAL_INT(ESP_OK, decode(file->data, file->len, "mka", &decoded, NULL));
             TEST_ASSERT_TRUE(seeks_are_honest(file, frames, "lost cluster", c) > 0);
         }
     }

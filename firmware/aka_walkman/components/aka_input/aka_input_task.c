@@ -26,7 +26,7 @@ esp_err_t aka_input_send(const aka_input_msg_t *msg)
         return ESP_ERR_INVALID_STATE;
     }
     return xQueueSend(queue, msg, pdMS_TO_TICKS(SEND_TIMEOUT_MS)) == pdTRUE ? ESP_OK
-                                                                           : ESP_ERR_TIMEOUT;
+                                                                            : ESP_ERR_TIMEOUT;
 }
 
 static void on_power_key_up(void *arg, esp_event_base_t base, int32_t id, void *data)
@@ -80,7 +80,8 @@ static esp_err_t input_init(void)
         result = first_error(result, aka_input_hw_encoder_watch(queue), "encoder interrupt");
     }
     if (xTaskCreatePinnedToCore(input_task, "input", TASK_STACK_BYTES, NULL, TASK_PRIORITY, NULL,
-                                TASK_CORE) != pdPASS) {
+                                TASK_CORE)
+        != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     const esp_err_t push = esp_event_handler_register(AKA_EVENT, AKA_EVENT_PWR_KEY_UP,

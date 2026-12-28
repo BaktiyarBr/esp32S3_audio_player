@@ -19,9 +19,9 @@ static aka_power_status_t unknown_status(void)
 
 static aka_charge_state_t charge_state(aka_power_sample_t sample, uint8_t rising_reads)
 {
-    if (sample.soc_percent >= FULL_SOC_PERCENT &&
-        sample.rate_percent_per_h >= -FULL_RATE_PERCENT_PER_H &&
-        sample.rate_percent_per_h <= FULL_RATE_PERCENT_PER_H) {
+    if (sample.soc_percent >= FULL_SOC_PERCENT
+        && sample.rate_percent_per_h >= -FULL_RATE_PERCENT_PER_H
+        && sample.rate_percent_per_h <= FULL_RATE_PERCENT_PER_H) {
         return AKA_CHARGE_FULL;
     }
     return rising_reads >= CHARGING_READS ? AKA_CHARGE_CHARGING : AKA_CHARGE_DISCHARGING;

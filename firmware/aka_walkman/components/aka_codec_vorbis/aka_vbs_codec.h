@@ -35,8 +35,7 @@ struct aka_vbs_codec_ops {
     void (*take)(aka_vbs_codec_t *codec, int32_t *stereo, uint32_t count);
     // How many frames decode() would produce, without decoding. *carry is 0
     // behind a reset() and is kept from packet to packet.
-    uint32_t (*measure)(aka_vbs_codec_t *codec, const uint8_t *data, size_t len,
-                        uint32_t *carry);
+    uint32_t (*measure)(aka_vbs_codec_t *codec, const uint8_t *data, size_t len, uint32_t *carry);
     // For packets that say where they belong: the number of the first frame.
     // NULL for the others; -1 for a packet that does not say.
     int64_t (*number)(const aka_vbs_codec_t *codec, const uint8_t *data, size_t len);

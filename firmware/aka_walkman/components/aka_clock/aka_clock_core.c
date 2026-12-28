@@ -198,8 +198,8 @@ void aka_clock_core_tick(void)
     aka_clock_state_t *state = &aka_clock_state;
     const uint64_t now_ms = aka_clock_port_now_ms();
     const time_t now = aka_clock_port_time();
-    if (state->reload || jumped(now, now_ms) ||
-        (aka_clock_time_set(now) && !aka_clock_time_set(state->wall))) {
+    if (state->reload || jumped(now, now_ms)
+        || (aka_clock_time_set(now) && !aka_clock_time_set(state->wall))) {
         reload(now);
     }
     state->wall = now;
@@ -251,8 +251,7 @@ aka_clock_status_t aka_clock_core_status(void)
             (uint32_t)((state->ring.snooze_until_ms - now_ms + MS_PER_S - 1) / MS_PER_S);
     }
     if (status.sleep == AKA_CLOCK_SLEEP_TIMED && state->sleep.end_ms > now_ms) {
-        status.sleep_left_s =
-            (uint32_t)((state->sleep.end_ms - now_ms + MS_PER_S - 1) / MS_PER_S);
+        status.sleep_left_s = (uint32_t)((state->sleep.end_ms - now_ms + MS_PER_S - 1) / MS_PER_S);
     }
     for (size_t i = 0; i < AKA_CLOCK_ALARMS; i++) {
         const time_t at = state->next_at[i];

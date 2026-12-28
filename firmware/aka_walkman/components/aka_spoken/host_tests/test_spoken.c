@@ -28,12 +28,30 @@
 
 static uint32_t now_ms = 100000;
 
-void spk_port_lock(spk_lock_t lock) { (void)lock; }
-void spk_port_unlock(spk_lock_t lock) { (void)lock; }
-void *spk_port_alloc(size_t bytes) { return malloc(bytes); }
-void spk_port_free(void *memory) { free(memory); }
-int64_t spk_port_now_us(void) { return (int64_t)now_ms * 1000; }
-void spk_port_do(spk_do_t act) { spk_hooks_act(act); }
+void spk_port_lock(spk_lock_t lock)
+{
+    (void)lock;
+}
+void spk_port_unlock(spk_lock_t lock)
+{
+    (void)lock;
+}
+void *spk_port_alloc(size_t bytes)
+{
+    return malloc(bytes);
+}
+void spk_port_free(void *memory)
+{
+    free(memory);
+}
+int64_t spk_port_now_us(void)
+{
+    return (int64_t)now_ms * 1000;
+}
+void spk_port_do(spk_do_t act)
+{
+    spk_hooks_act(act);
+}
 
 // As aka_dsp_port_idf.c does it.
 esp_err_t __real_aka_audio_open(int rate, int bits, int channels, uint32_t flags);

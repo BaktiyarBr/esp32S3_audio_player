@@ -25,7 +25,10 @@ esp_err_t aka_radio_play(size_t index)
     return ESP_OK;
 }
 
-int aka_radio_current(void) { return fake.current; }
+int aka_radio_current(void)
+{
+    return fake.current;
+}
 
 void *aka_screen_stations_port_alloc(size_t bytes)
 {
@@ -39,7 +42,10 @@ void aka_screen_stations_port_free(void *memory)
     free(memory);
 }
 
-const char *aka_screen_stations_port_path(void) { return LIST; }
+const char *aka_screen_stations_port_path(void)
+{
+    return LIST;
+}
 
 static const char *top(void)
 {

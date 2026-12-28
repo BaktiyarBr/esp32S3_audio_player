@@ -15,8 +15,7 @@ static spk_key_t event(spk_key_t key, bool next, aka_key_action_t action, uint32
                        spk_do_t *act)
 {
     switch (action) {
-    case AKA_KEY_PRESS:
-        return (spk_key_t){.down = true};
+    case AKA_KEY_PRESS: return (spk_key_t){.down = true};
     case AKA_KEY_LONG:
         key.longed = true;
         if (key.wanted && !key.done) {
@@ -33,8 +32,7 @@ static spk_key_t event(spk_key_t key, bool next, aka_key_action_t action, uint32
         key.released = true;
         key.released_ms = now_ms;
         break;
-    default:
-        break;
+    default: break;
     }
     return key;
 }

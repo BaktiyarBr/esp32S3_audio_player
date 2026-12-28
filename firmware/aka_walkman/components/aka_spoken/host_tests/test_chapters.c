@@ -19,9 +19,7 @@ void setUp(void)
     (void)remove("a.mp3");
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void bytes(const void *p, size_t n)
 {
@@ -374,8 +372,8 @@ static void test_a_sheet_of_several_files_gives_those_of_this_one(void)
 
 static void test_the_chapter_at_a_position_and_the_steps(void)
 {
-    static const spk_chapter_t list[] = {{.start_ms = 1000}, {.start_ms = 60000},
-                                         {.start_ms = 120000}};
+    static const spk_chapter_t list[] = {
+        {.start_ms = 1000}, {.start_ms = 60000}, {.start_ms = 120000}};
     TEST_ASSERT_EQUAL_INT(-1, spk_chapter_at(list, 3, 0));
     TEST_ASSERT_EQUAL_INT(1, spk_chapter_at(list, 3, 60000));
     TEST_ASSERT_EQUAL_INT(0, spk_chapter_step(list, 3, 0, 1));

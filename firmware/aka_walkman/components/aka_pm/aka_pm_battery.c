@@ -71,8 +71,8 @@ aka_pm_battery_step_t aka_pm_battery_charging(aka_pm_battery_t battery)
 
 static bool is_low(aka_pm_reading_t reading)
 {
-    return reading.soc_percent != AKA_SOC_UNKNOWN && reading.soc_percent <= CRITICAL_SOC_PERCENT &&
-           reading.millivolts >= CRITICAL_MV_MIN && reading.millivolts <= CRITICAL_MV_MAX;
+    return reading.soc_percent != AKA_SOC_UNKNOWN && reading.soc_percent <= CRITICAL_SOC_PERCENT
+           && reading.millivolts >= CRITICAL_MV_MIN && reading.millivolts <= CRITICAL_MV_MAX;
 }
 
 aka_pm_battery_step_t aka_pm_battery_reading(aka_pm_battery_t battery, aka_pm_reading_t reading,
@@ -111,8 +111,8 @@ aka_pm_battery_step_t aka_pm_battery_reading(aka_pm_battery_t battery, aka_pm_re
 aka_pm_battery_step_t aka_pm_battery_tick(aka_pm_battery_t battery, uint32_t now_ms)
 {
     aka_pm_battery_step_t step = unchanged(battery);
-    if (battery.counting && now_ms - battery.started_ms >= AKA_PM_COUNTDOWN_MS &&
-        battery.low_reads >= AKA_PM_LOW_READS) {
+    if (battery.counting && now_ms - battery.started_ms >= AKA_PM_COUNTDOWN_MS
+        && battery.low_reads >= AKA_PM_LOW_READS) {
         step.battery.counting = false;
         step.power_off = true;
     }

@@ -106,8 +106,9 @@ static esp_err_t power_init(void)
         ESP_LOGE(TAG, "gauge init rc=%s", esp_err_to_name(gauge_err));
     }
 
-    if (xTaskCreatePinnedToCore(power_task, "power", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
-                                &task, TASK_CORE) != pdPASS) {
+    if (xTaskCreatePinnedToCore(power_task, "power", TASK_STACK_BYTES, NULL, TASK_PRIORITY, &task,
+                                TASK_CORE)
+        != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     return gauge_err;

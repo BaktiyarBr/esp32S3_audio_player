@@ -62,8 +62,7 @@ static void current_line(const aka_lyrics_view_t *view)
     if (view->line < 0) {
         return;
     }
-    if (!scrolling.running || scrolling.serial != view->serial
-        || scrolling.line != view->line) {
+    if (!scrolling.running || scrolling.serial != view->serial || scrolling.line != view->line) {
         scrolling.running = true;
         scrolling.serial = view->serial;
         scrolling.line = view->line;
@@ -84,8 +83,7 @@ static void draw_unsynced(const aka_lyrics_view_t *view)
 {
     static char text[AKA_LYRICS_COLUMNS * 4 + 1];
     const int offset = scroll_offset(view);
-    for (size_t row = (size_t)(offset / AKA_UI_ROW_PIXELS); row < view->lyrics->row_count;
-         row++) {
+    for (size_t row = (size_t)(offset / AKA_UI_ROW_PIXELS); row < view->lyrics->row_count; row++) {
         const int y = (int)row * AKA_UI_ROW_PIXELS - offset;
         if (y >= AKA_LCD_HEIGHT) {
             break;
@@ -106,8 +104,8 @@ static void draw(void)
     if (view.loading) {
         // Blank for the moment it takes.
     } else if (view.lyrics->count == 0) {
-        aka_lcd_text((AKA_LCD_WIDTH - (int)strlen(none) * CELL_6X8) / 2, NONE_Y,
-                     AKA_LCD_FONT_6X8, none);
+        aka_lcd_text((AKA_LCD_WIDTH - (int)strlen(none) * CELL_6X8) / 2, NONE_Y, AKA_LCD_FONT_6X8,
+                     none);
     } else if (view.lyrics->synced) {
         draw_synced(&view);
     } else {
@@ -128,8 +126,8 @@ static void watch(void)
                            .offset = view.lyrics->count > 0 ? scroll_offset(&view) : 0};
     aka_lyrics_unlock();
     // What was seen on an earlier visit says nothing about what is drawn now.
-    if (atomic_exchange(&entered, false) || frame.serial != seen.serial
-        || frame.count != seen.count || frame.line != seen.line || frame.offset != seen.offset) {
+    if (atomic_exchange(&entered, false) || frame.serial != seen.serial || frame.count != seen.count
+        || frame.line != seen.line || frame.offset != seen.offset) {
         seen = frame;
         aka_ui_redraw();
     }

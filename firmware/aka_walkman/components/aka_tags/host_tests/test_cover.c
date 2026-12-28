@@ -80,7 +80,7 @@ static void test_bars_are_black(void)
 
 static void test_folder_pictures_in_order(void)
 {
-    const char *const names[] = {"cover.jpg", "cover.png", "folder.jpg",
+    const char *const names[] = {"cover.jpg",  "cover.png", "folder.jpg",
                                  "folder.png", "front.jpg", "front.png"};
     const image_t *jpeg = image_named("jpeg_420");
     const image_t *png = image_named("png_rgb");
@@ -91,8 +91,7 @@ static void test_folder_pictures_in_order(void)
         read_cover(NULL);
 
         TEST_ASSERT_EQUAL_INT_MESSAGE(AKA_TAGS_COVER_FOLDER, cover.source, names[i]);
-        TEST_ASSERT_EQUAL_HEX32_MESSAGE((i % 2 == 0 ? jpeg : png)->crc32, cover.crc32,
-                                        names[i]);
+        TEST_ASSERT_EQUAL_HEX32_MESSAGE((i % 2 == 0 ? jpeg : png)->crc32, cover.crc32, names[i]);
         TEST_ASSERT_EQUAL_INT(0, unlink(names[i]));
     }
     read_cover(NULL);

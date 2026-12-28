@@ -440,8 +440,9 @@ esp_err_t aka_msc_usb_start(uint32_t sectors, void (*ejected)(void))
     keep_awake(true);
     (void)xSemaphoreTake(ready, 0);
     (void)xSemaphoreTake(ended, 0);
-    if (xTaskCreatePinnedToCore(usb_task, "usb_msc", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
-                                NULL, TASK_CORE) != pdPASS) {
+    if (xTaskCreatePinnedToCore(usb_task, "usb_msc", TASK_STACK_BYTES, NULL, TASK_PRIORITY, NULL,
+                                TASK_CORE)
+        != pdPASS) {
         release_all();
         return ESP_ERR_NO_MEM;
     }

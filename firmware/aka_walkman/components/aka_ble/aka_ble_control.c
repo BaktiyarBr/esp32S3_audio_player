@@ -68,8 +68,8 @@ __attribute__((constructor)) static void create_locks(void)
 
 void aka_ble_post(aka_ble_event_id_t id, const void *data, size_t size)
 {
-    const esp_err_t err =
-        esp_event_post(AKA_BLE_EVENT, id, data, size, pdMS_TO_TICKS(POST_TIMEOUT_MS));
+    const esp_err_t err = esp_event_post(AKA_BLE_EVENT, id, data, size,
+                                         pdMS_TO_TICKS(POST_TIMEOUT_MS));
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "event %d lost rc=%s", (int)id, esp_err_to_name(err));
     }
@@ -128,8 +128,7 @@ static esp_err_t start(void)
     const unsigned before = (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
     // The controller cannot run out of memory gracefully: ask first.
     if (before < CONFIG_AKA_BLE_MIN_FREE_KB * BYTES_PER_KB) {
-        ESP_LOGE(TAG, "no memory: heap_int=%u, %d KB needed", before,
-                 CONFIG_AKA_BLE_MIN_FREE_KB);
+        ESP_LOGE(TAG, "no memory: heap_int=%u, %d KB needed", before, CONFIG_AKA_BLE_MIN_FREE_KB);
         return ESP_ERR_NO_MEM;
     }
     const esp_err_t err = aka_ble_stack_start();
@@ -176,10 +175,8 @@ static esp_err_t switch_to(bool on)
 static esp_err_t handle(const request_t *request)
 {
     switch (request->kind) {
-    case REQUEST_APPLY:
-        return switch_to(aka_ble_enabled());
-    case REQUEST_SET:
-        return switch_to(request->on);
+    case REQUEST_APPLY: return switch_to(aka_ble_enabled());
+    case REQUEST_SET: return switch_to(request->on);
     case REQUEST_FORGOTTEN:
         if (stack_is_on) {
             aka_ble_stack_list_changed();
@@ -215,10 +212,11 @@ static bool task_ready(void)
     (void)xSemaphoreTake(lock, portMAX_DELAY);
     if (queue == NULL) {
         queue = xQueueCreate(QUEUE_LENGTH, sizeof(request_t));
-        if (queue != NULL &&
-            xTaskCreatePinnedToCoreWithCaps(control_task, "ble", TASK_STACK_BYTES, NULL,
-                                            TASK_PRIORITY, NULL, TASK_CORE,
-                                            MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+        if (queue != NULL
+            && xTaskCreatePinnedToCoreWithCaps(control_task, "ble", TASK_STACK_BYTES, NULL,
+                                               TASK_PRIORITY, NULL, TASK_CORE,
+                                               MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+                   != pdPASS) {
             vQueueDelete(queue);
             queue = NULL;
         }

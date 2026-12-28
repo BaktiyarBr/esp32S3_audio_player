@@ -31,8 +31,7 @@ static aka_image_result_t decode_region(aka_file_t *file, uint64_t offset, uint6
 
 // Puts the thumbnail of one picture into *out, or notes why not.
 static void try_picture(const char *path, const aka_tags_picture_t *picture,
-                        aka_tags_cover_source_t source, aka_thumb_t *thumb,
-                        aka_tags_cover_t *out)
+                        aka_tags_cover_source_t source, aka_thumb_t *thumb, aka_tags_cover_t *out)
 {
     if (picture->length > FILE_LIMIT) {
         out->too_large = true;
@@ -42,8 +41,8 @@ static void try_picture(const char *path, const aka_tags_picture_t *picture,
     if (aka_file_open(path, &file) != ESP_OK) {
         return;
     }
-    aka_image_result_t result =
-        decode_region(&file, picture->offset, picture->length, picture->unsync, thumb);
+    aka_image_result_t result = decode_region(&file, picture->offset, picture->length,
+                                              picture->unsync, thumb);
     if (file.failed) {
         result = AKA_IMAGE_BAD;
     }
@@ -62,14 +61,13 @@ static void try_picture(const char *path, const aka_tags_picture_t *picture,
 
 static void try_folder(const char *path, aka_thumb_t *thumb, aka_tags_cover_t *out)
 {
-    static const char *const names[] = {"cover.jpg", "cover.png", "folder.jpg",
+    static const char *const names[] = {"cover.jpg",  "cover.png", "folder.jpg",
                                         "folder.png", "front.jpg", "front.png"};
     const char *slash = strrchr(path, '/');
     const int folder = slash == NULL ? 0 : (int)(slash - path) + 1;
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
         char candidate[PATH_BYTES];
-        const int length = snprintf(candidate, sizeof(candidate), "%.*s%s", folder, path,
-                                    names[i]);
+        const int length = snprintf(candidate, sizeof(candidate), "%.*s%s", folder, path, names[i]);
         struct stat info;
         if (length >= (int)sizeof(candidate) || stat(candidate, &info) != 0
             || !S_ISREG(info.st_mode) || info.st_size <= 0) {

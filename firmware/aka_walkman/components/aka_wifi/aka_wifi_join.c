@@ -198,8 +198,7 @@ void aka_wifi_join_stop(void)
     if (aka_wifi_core.phase == AKA_WIFI_PHASE_IDLE) {
         return;
     }
-    if (aka_wifi_core.phase == AKA_WIFI_PHASE_JOINING
-        || aka_wifi_core.phase == AKA_WIFI_PHASE_UP) {
+    if (aka_wifi_core.phase == AKA_WIFI_PHASE_JOINING || aka_wifi_core.phase == AKA_WIFI_PHASE_UP) {
         aka_wifi_port_leave();
     }
     if (aka_wifi_core.phase == AKA_WIFI_PHASE_UP) {
@@ -317,10 +316,9 @@ void aka_wifi_join_down(int reason, bool refused)
         return;
     }
     // Not found: a saved network tried by name because one nearby hides its own.
-    const aka_wifi_failure_t failure = refused ? AKA_WIFI_FAIL_AUTH
-                                       : reason == AKA_WIFI_JOIN_NOT_FOUND
-                                           ? AKA_WIFI_FAIL_NOT_FOUND
-                                           : AKA_WIFI_FAIL_OTHER;
+    const aka_wifi_failure_t failure = refused                             ? AKA_WIFI_FAIL_AUTH
+                                       : reason == AKA_WIFI_JOIN_NOT_FOUND ? AKA_WIFI_FAIL_NOT_FOUND
+                                                                           : AKA_WIFI_FAIL_OTHER;
     if (refused) {
         ESP_LOGW(TAG, "auth failed");
     } else {
@@ -373,18 +371,13 @@ void aka_wifi_join_timeout(void)
 {
     aka_wifi_core.deadline = AKA_WIFI_NO_DEADLINE;
     switch (aka_wifi_core.phase) {
-    case AKA_WIFI_PHASE_SCANNING:
-        aka_wifi_join_scanned();
-        break;
+    case AKA_WIFI_PHASE_SCANNING: aka_wifi_join_scanned(); break;
     case AKA_WIFI_PHASE_JOINING:
         aka_wifi_port_leave();
         aka_wifi_core.retried = true; // it took long enough
         aka_wifi_join_down(0, false);
         break;
-    case AKA_WIFI_PHASE_WAITING:
-        set_phase(AKA_WIFI_PHASE_IDLE);
-        break;
-    default:
-        break; // the access point or the radio is tried again
+    case AKA_WIFI_PHASE_WAITING: set_phase(AKA_WIFI_PHASE_IDLE); break;
+    default: break; // the access point or the radio is tried again
     }
 }

@@ -9,8 +9,7 @@
 
 aka_scrobble_play_t aka_scrobble_play_start(uint32_t duration_ms, int64_t now_ms)
 {
-    return (aka_scrobble_play_t){
-        .active = true, .duration_ms = duration_ms, .last_ms = now_ms};
+    return (aka_scrobble_play_t){.active = true, .duration_ms = duration_ms, .last_ms = now_ms};
 }
 
 // The played time that records it, or 0 for a track that is too short.
@@ -28,8 +27,7 @@ static uint32_t needed_ms(uint32_t duration_ms, bool fast)
     return fast || half > enough ? enough : half;
 }
 
-bool aka_scrobble_play_step(aka_scrobble_play_t *play, bool playing_now, int64_t now_ms,
-                            bool fast)
+bool aka_scrobble_play_step(aka_scrobble_play_t *play, bool playing_now, int64_t now_ms, bool fast)
 {
     if (!play->active) {
         return false;

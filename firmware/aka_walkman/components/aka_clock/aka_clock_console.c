@@ -43,7 +43,7 @@ static esp_err_t cmd_sleep(int argc, char **argv)
     }
     if (err != ESP_OK) {
         return aka_console_fail(aka_clock_status().ring != AKA_CLOCK_RING_OFF ? "an alarm rings"
-                                                                             : "nothing plays");
+                                                                              : "nothing plays");
     }
     print_sleep();
     return ESP_OK;
@@ -81,9 +81,8 @@ static esp_err_t list(void)
         }
         used++;
         print_alarm(i, &alarm);
-        const time_t at = alarm.on && aka_clock_time_set(now)
-                              ? aka_clock_next_after(&alarm, now)
-                              : 0;
+        const time_t at = alarm.on && aka_clock_time_set(now) ? aka_clock_next_after(&alarm, now)
+                                                              : 0;
         next = at != 0 && (next == 0 || at < next) ? at : next;
     }
     char when[LINE_BYTES];
@@ -157,8 +156,8 @@ static esp_err_t add(char **argv)
 static esp_err_t off(const char *text)
 {
     int number = 0;
-    if (!aka_clock_parse_number(text, 1, AKA_CLOCK_ALARMS, &number) ||
-        aka_clock_alarm_get((size_t)number - 1, &alarm) != ESP_OK || !alarm.used) {
+    if (!aka_clock_parse_number(text, 1, AKA_CLOCK_ALARMS, &number)
+        || aka_clock_alarm_get((size_t)number - 1, &alarm) != ESP_OK || !alarm.used) {
         return aka_console_fail("no such alarm");
     }
     alarm.on = false;

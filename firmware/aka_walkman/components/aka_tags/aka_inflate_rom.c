@@ -52,8 +52,8 @@ static bool produce(aka_inflate_t *inflate)
     const uint32_t flags = TINFL_FLAG_PARSE_ZLIB_HEADER
                            | (inflate->input_ended ? 0 : TINFL_FLAG_HAS_MORE_INPUT);
     inflate->status = tinfl_decompress(&inflate->state, inflate->in + inflate->in_at, &in_bytes,
-                                       inflate->window, inflate->window + inflate->next,
-                                       &out_bytes, flags);
+                                       inflate->window, inflate->window + inflate->next, &out_bytes,
+                                       flags);
     inflate->in_at += in_bytes;
     inflate->out_at = inflate->next;
     inflate->ready = out_bytes;

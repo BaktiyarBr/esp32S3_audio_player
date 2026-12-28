@@ -90,16 +90,14 @@ static bool would_block(void)
 
 static bool near(const aka_dlna_server_t *server, uint32_t address)
 {
-    return (address & server->config.netmask)
-           == (server->config.address & server->config.netmask);
+    return (address & server->config.netmask) == (server->config.address & server->config.netmask);
 }
 
 // ---------------- SSDP ----------------
 
 static void to_group(aka_dlna_server_t *server, const char *data, size_t len)
 {
-    struct sockaddr_in group = {.sin_family = AF_INET,
-                                .sin_port = htons(AKA_DLNA_SSDP_PORT)};
+    struct sockaddr_in group = {.sin_family = AF_INET, .sin_port = htons(AKA_DLNA_SSDP_PORT)};
     group.sin_addr.s_addr = inet_addr(AKA_DLNA_SSDP_GROUP);
     if (len > 0) {
         (void)sendto(server->ssdp, data, len, 0, (struct sockaddr *)&group, sizeof(group));
@@ -154,17 +152,17 @@ static void hear(aka_dlna_server_t *server)
     }
     message[got] = '\0';
     unsigned mx_s = 0;
-    const unsigned targets =
-        aka_dlna_ssdp_search(message, (size_t)got, server->config.udn, &mx_s);
+    const unsigned targets = aka_dlna_ssdp_search(message, (size_t)got, server->config.udn, &mx_s);
     if (targets == 0) {
         return;
     }
     for (size_t i = 0; i < AKA_DLNA_SEARCHES; i++) {
         search_t *search = &server->searches[i];
         if (!search->used) {
-            const uint32_t delay =
-                mx_s > 0 ? server->config.random() % (mx_s * 1000u) / 2 : 0;
-            *search = (search_t){.used = true, .from = from, .targets = targets,
+            const uint32_t delay = mx_s > 0 ? server->config.random() % (mx_s * 1000u) / 2 : 0;
+            *search = (search_t){.used = true,
+                                 .from = from,
+                                 .targets = targets,
                                  .due_ms = server->config.now_ms() + delay};
             return;
         }
@@ -180,11 +178,10 @@ static void answer_searches(aka_dlna_server_t *server, uint32_t now)
             continue;
         }
         for (unsigned target = 0; target < AKA_DLNA_SSDP_TARGETS; target++) {
-            const size_t len =
-                (search->targets & (1u << target)) != 0
-                    ? aka_dlna_ssdp_reply(message, sizeof(message), target, server->config.udn,
-                                          server->location)
-                    : 0;
+            const size_t len = (search->targets & (1u << target)) != 0
+                                   ? aka_dlna_ssdp_reply(message, sizeof(message), target,
+                                                         server->config.udn, server->location)
+                                   : 0;
             if (len > 0) {
                 (void)sendto(server->ssdp, message, len, 0, (struct sockaddr *)&search->from,
                              sizeof(search->from));
@@ -258,13 +255,14 @@ static void start_reply(client_t *client, size_t len, uint32_t now)
 
 static void refuse(client_t *client, int status, uint32_t now)
 {
-    start_reply(client, aka_dlna_reply_head(client->buffer, AKA_DLNA_REPLY_BYTES, status,
-                                            "text/plain", 0, NULL),
-                now);
+    start_reply(
+        client,
+        aka_dlna_reply_head(client->buffer, AKA_DLNA_REPLY_BYTES, status, "text/plain", 0, NULL),
+        now);
 }
 
-static void dispatch(aka_dlna_server_t *server, client_t *client,
-                     const aka_dlna_request_t *request, uint32_t now)
+static void dispatch(aka_dlna_server_t *server, client_t *client, const aka_dlna_request_t *request,
+                     uint32_t now)
 {
     // The reply is built in place of the request, which the handler reads.
     char *reply = server->config.alloc(AKA_DLNA_REPLY_BYTES);
@@ -292,8 +290,8 @@ static void dispatch(aka_dlna_server_t *server, client_t *client,
 
 static void read_request(aka_dlna_server_t *server, client_t *client, uint32_t now)
 {
-    const ssize_t got = recv(client->fd, client->buffer + client->len,
-                             REQUEST_BYTES - client->len, 0);
+    const ssize_t got = recv(client->fd, client->buffer + client->len, REQUEST_BYTES - client->len,
+                             0);
     if (got == 0 || (got < 0 && !would_block())) {
         drop(client);
         return;
@@ -315,8 +313,8 @@ static void read_request(aka_dlna_server_t *server, client_t *client, uint32_t n
 
 static void write_reply(client_t *client)
 {
-    const ssize_t sent = send(client->fd, client->buffer + client->done,
-                              client->len - client->done, MSG_NOSIGNAL);
+    const ssize_t sent = send(client->fd, client->buffer + client->done, client->len - client->done,
+                              MSG_NOSIGNAL);
     if (sent < 0 && !would_block()) {
         drop(client);
         return;
@@ -333,8 +331,7 @@ static void write_reply(client_t *client)
     }
 }
 
-void aka_dlna_server_reply(aka_dlna_server_t *server, unsigned wait, const char *data,
-                           size_t len)
+void aka_dlna_server_reply(aka_dlna_server_t *server, unsigned wait, const char *data, size_t len)
 {
     for (size_t i = 0; i < AKA_DLNA_SERVER_CLIENTS; i++) {
         client_t *client = &server->clients[i];
@@ -415,8 +412,7 @@ static void push(aka_dlna_server_t *server, send_t *out)
         }
         out->connected = true;
     }
-    const ssize_t sent = send(out->fd, out->buffer + out->done, out->len - out->done,
-                              MSG_NOSIGNAL);
+    const ssize_t sent = send(out->fd, out->buffer + out->done, out->len - out->done, MSG_NOSIGNAL);
     if (sent < 0 && !would_block()) {
         finish(server, out, false);
         return;

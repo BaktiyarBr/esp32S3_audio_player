@@ -9,22 +9,15 @@ void tearDown(void) {}
 static aka_event_key_t key_of(char letter)
 {
     switch (letter) {
-    case '+':
-        return (aka_event_key_t){.key = AKA_KEY_ENC, .action = AKA_KEY_ROTATE, .value = 1};
+    case '+': return (aka_event_key_t){.key = AKA_KEY_ENC, .action = AKA_KEY_ROTATE, .value = 1};
     case '-': // an accelerated notch is still one notch
         return (aka_event_key_t){.key = AKA_KEY_ENC, .action = AKA_KEY_ROTATE, .value = -4};
-    case 'L':
-        return (aka_event_key_t){.key = AKA_KEY_MX2, .action = AKA_KEY_PRESS};
-    case 'R':
-        return (aka_event_key_t){.key = AKA_KEY_MX3, .action = AKA_KEY_PRESS};
-    case 'B':
-        return (aka_event_key_t){.key = AKA_KEY_MX1, .action = AKA_KEY_PRESS};
-    case 'S':
-        return (aka_event_key_t){.key = AKA_KEY_SRC, .action = AKA_KEY_PRESS};
-    case 'M':
-        return (aka_event_key_t){.key = AKA_KEY_MX4, .action = AKA_KEY_PRESS};
-    default:
-        return (aka_event_key_t){.key = AKA_KEY_ENC, .action = AKA_KEY_PUSH};
+    case 'L': return (aka_event_key_t){.key = AKA_KEY_MX2, .action = AKA_KEY_PRESS};
+    case 'R': return (aka_event_key_t){.key = AKA_KEY_MX3, .action = AKA_KEY_PRESS};
+    case 'B': return (aka_event_key_t){.key = AKA_KEY_MX1, .action = AKA_KEY_PRESS};
+    case 'S': return (aka_event_key_t){.key = AKA_KEY_SRC, .action = AKA_KEY_PRESS};
+    case 'M': return (aka_event_key_t){.key = AKA_KEY_MX4, .action = AKA_KEY_PRESS};
+    default: return (aka_event_key_t){.key = AKA_KEY_ENC, .action = AKA_KEY_PUSH};
     }
 }
 

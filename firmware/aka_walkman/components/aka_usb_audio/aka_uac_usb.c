@@ -231,8 +231,9 @@ esp_err_t aka_uac_usb_start(const aka_uac_usb_config_t *config)
     keep_awake(true);
     (void)xSemaphoreTake(ready, 0);
     (void)xSemaphoreTake(ended, 0);
-    if (xTaskCreatePinnedToCore(usb_task, "usb_dac", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
-                                NULL, TASK_CORE) != pdPASS) {
+    if (xTaskCreatePinnedToCore(usb_task, "usb_dac", TASK_STACK_BYTES, NULL, TASK_PRIORITY, NULL,
+                                TASK_CORE)
+        != pdPASS) {
         release_all();
         return ESP_ERR_NO_MEM;
     }

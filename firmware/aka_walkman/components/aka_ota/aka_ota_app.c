@@ -78,7 +78,8 @@ static esp_err_t post(request_t request)
                  (unsigned)heap_caps_get_free_size(HEAP_CAPS),
                  (unsigned)heap_caps_get_largest_free_block(HEAP_CAPS));
         task_running = xTaskCreatePinnedToCore(update_task, "ota", TASK_STACK_BYTES, NULL,
-                                               TASK_PRIORITY, NULL, TASK_CORE) == pdPASS;
+                                               TASK_PRIORITY, NULL, TASK_CORE)
+                       == pdPASS;
     }
     esp_err_t err = task_running ? ESP_OK : ESP_ERR_NO_MEM;
     if (err == ESP_OK && xQueueSend(queue, &request, 0) != pdTRUE) {
@@ -114,8 +115,8 @@ static void show_failure(aka_ota_from_t from, aka_ota_result_t result)
 {
     // A file that is still on the card from before is not worth a screen at
     // every start.
-    const bool quiet = from == AKA_OTA_FROM_BOOT &&
-                       (result == AKA_OTA_NOT_NEWER || result == AKA_OTA_UNCONFIRMED);
+    const bool quiet = from == AKA_OTA_FROM_BOOT
+                       && (result == AKA_OTA_NOT_NEWER || result == AKA_OTA_UNCONFIRMED);
     if (result != AKA_OTA_NO_FILE && result != AKA_OTA_BUSY && !quiet) {
         (void)aka_ui_error(UI_ERROR_CODE);
     }
@@ -180,20 +181,14 @@ static void handle(request_t request)
 {
     aka_ota_result_t result = AKA_OTA_NO_FILE;
     switch (request) {
-    case REQUEST_BOOT:
-        result = boot_check();
-        break;
+    case REQUEST_BOOT: result = boot_check(); break;
     case REQUEST_CONSOLE:
     case REQUEST_CONSOLE_FORCE:
         result = update(AKA_OTA_FROM_CONSOLE, request == REQUEST_CONSOLE);
         xSemaphoreGive(console_done);
         break;
-    case REQUEST_MENU:
-        result = update(AKA_OTA_FROM_MENU, true);
-        break;
-    case REQUEST_CONFIRM:
-        confirm();
-        return;
+    case REQUEST_MENU: result = update(AKA_OTA_FROM_MENU, true); break;
+    case REQUEST_CONFIRM: confirm(); return;
     case REQUEST_RECOVERY: {
         const esp_err_t err = select_recovery();
         atomic_store(&recovery_result, err);

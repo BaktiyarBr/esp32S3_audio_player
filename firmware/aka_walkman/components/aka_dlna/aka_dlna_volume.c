@@ -40,8 +40,7 @@ aka_dlna_volume_t aka_dlna_volume_request(aka_dlna_volume_t volume, int percent,
     return volume;
 }
 
-aka_dlna_volume_t aka_dlna_volume_mute(aka_dlna_volume_t volume, bool on, int now,
-                                       uint32_t now_ms)
+aka_dlna_volume_t aka_dlna_volume_mute(aka_dlna_volume_t volume, bool on, int now, uint32_t now_ms)
 {
     volume = observe(volume, now);
     if (on && volume.before_mute < 0) {

@@ -66,23 +66,21 @@ static esp_err_t verify(void *ctx, const uint8_t digest[AKA_OTA_DIGEST_BYTES],
     psa_set_key_algorithm(&attributes, PSA_ALG_ECDSA(PSA_ALG_SHA_256));
     psa_key_id_t key = PSA_KEY_ID_NULL;
     esp_err_t err = from_psa(
-        psa_import_key(&attributes, AKA_OTA_PUBKEY, sizeof(AKA_OTA_PUBKEY), &key),
-        "public key");
+        psa_import_key(&attributes, AKA_OTA_PUBKEY, sizeof(AKA_OTA_PUBKEY), &key), "public key");
     if (err != ESP_OK) {
         return err;
     }
-    const psa_status_t status =
-        psa_verify_hash(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), digest, AKA_OTA_DIGEST_BYTES,
-                        signature, AKA_OTA_RAW_SIG_BYTES);
+    const psa_status_t status = psa_verify_hash(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), digest,
+                                                AKA_OTA_DIGEST_BYTES, signature,
+                                                AKA_OTA_RAW_SIG_BYTES);
     (void)psa_destroy_key(key);
     if (status == PSA_SUCCESS) {
         return ESP_OK;
     }
     // Tells a bad signature (-149) from a fault of the check itself, and the
     // start of the hash can be compared with the file's on a computer.
-    ESP_LOGE(TAG, "verify psa=%d digest=%02x%02x%02x%02x%02x%02x%02x%02x", (int)status,
-             digest[0], digest[1], digest[2], digest[3], digest[4], digest[5], digest[6],
-             digest[7]);
+    ESP_LOGE(TAG, "verify psa=%d digest=%02x%02x%02x%02x%02x%02x%02x%02x", (int)status, digest[0],
+             digest[1], digest[2], digest[3], digest[4], digest[5], digest[6], digest[7]);
     return ESP_ERR_INVALID_CRC;
 }
 

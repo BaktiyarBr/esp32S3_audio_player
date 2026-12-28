@@ -309,7 +309,10 @@ static void test_damaged_bodies(void)
 {
     put_frame(&frames, 3, "SYLT", 0, "\0eng\2\1\0unterminated", 19, 0);
     put_frame(&frames, 3, "SYLT", 0, "\0eng\2", 5, 0);
-    put_frame(&frames, 3, "SYLT", 0, "\x09" "eng\2\1\0a\0\0\0\0\1", 13, 0);
+    put_frame(&frames, 3, "SYLT", 0,
+              "\x09"
+              "eng\2\1\0a\0\0\0\0\1",
+              13, 0);
     put_frame(&frames, 3, "USLT", 0, "\1eng", 4, 0);
     put_frame(&frames, 3, "USLT", 0, "", 0, 0);
 

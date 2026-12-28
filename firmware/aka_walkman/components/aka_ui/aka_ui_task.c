@@ -49,8 +49,8 @@ esp_err_t aka_ui_port_send(const aka_ui_msg_t *msg)
         return ESP_ERR_INVALID_STATE;
     }
     // The UI task cannot wait for itself to make room.
-    const TickType_t wait =
-        xTaskGetCurrentTaskHandle() == task ? 0 : pdMS_TO_TICKS(SEND_TIMEOUT_MS);
+    const TickType_t wait = xTaskGetCurrentTaskHandle() == task ? 0
+                                                                : pdMS_TO_TICKS(SEND_TIMEOUT_MS);
     if (xQueueSend(queue, msg, wait) == pdTRUE) {
         return ESP_OK;
     }
@@ -73,7 +73,7 @@ esp_err_t aka_ui_port_sync(void)
         return err;
     }
     return xSemaphoreTake(synced, pdMS_TO_TICKS(SYNC_TIMEOUT_MS)) == pdTRUE ? ESP_OK
-                                                                           : ESP_ERR_TIMEOUT;
+                                                                            : ESP_ERR_TIMEOUT;
 }
 
 static void ui_task(void *arg)
@@ -112,25 +112,14 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)arg;
     (void)base;
     switch (id) {
-    case AKA_EVENT_KEY:
-        send_key(data);
-        break;
+    case AKA_EVENT_KEY: send_key(data); break;
     case AKA_EVENT_SD_MOUNTED:
     case AKA_EVENT_SD_REMOVED:
-    case AKA_EVENT_SD_ERROR:
-        aka_ui_status_set(AKA_ICON_SD, aka_sd_is_mounted());
-        break;
-    case AKA_EVENT_WIFI_UP:
-        aka_ui_status_set(AKA_ICON_WIFI, true);
-        break;
-    case AKA_EVENT_WIFI_DOWN:
-        aka_ui_status_set(AKA_ICON_WIFI, false);
-        break;
-    case AKA_EVENT_CHARGE_CHANGED:
-        aka_ui_redraw();
-        break;
-    default:
-        break;
+    case AKA_EVENT_SD_ERROR: aka_ui_status_set(AKA_ICON_SD, aka_sd_is_mounted()); break;
+    case AKA_EVENT_WIFI_UP: aka_ui_status_set(AKA_ICON_WIFI, true); break;
+    case AKA_EVENT_WIFI_DOWN: aka_ui_status_set(AKA_ICON_WIFI, false); break;
+    case AKA_EVENT_CHARGE_CHANGED: aka_ui_redraw(); break;
+    default: break;
     }
 }
 
@@ -142,11 +131,11 @@ static esp_err_t ui_init(void)
         return ESP_ERR_NO_MEM;
     }
     if (xTaskCreatePinnedToCore(ui_task, "ui", TASK_STACK_BYTES, NULL, TASK_PRIORITY, &task,
-                                TASK_CORE) != pdPASS) {
+                                TASK_CORE)
+        != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
-    const esp_err_t err =
-        esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
+    const esp_err_t err = esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "event handler rc=%s", esp_err_to_name(err));
     }

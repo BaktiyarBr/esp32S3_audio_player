@@ -77,8 +77,7 @@ static void keep(aka_sp_core_t *core)
 // login goes: anyone at home can try one of theirs.
 static void refuse_out(aka_sp_core_t *core)
 {
-    log_out(core,
-            core->kept.auth_len == 0 || strcmp(core->kept.user, core->creds.user) == 0);
+    log_out(core, core->kept.auth_len == 0 || strcmp(core->kept.user, core->creds.user) == 0);
 }
 
 // The connection is of no more use: again later, waiting longer each time. What
@@ -131,8 +130,8 @@ static bool usable_host(const char *host)
     }
     const size_t name = (size_t)(colon - host);
     const size_t port = strlen(colon + 1);
-    return strspn(host, "abcdefghijklmnopqrstuvwxyz0123456789-.") == name && port > 0
-           && port <= 5 && strspn(colon + 1, "0123456789") == port;
+    return strspn(host, "abcdefghijklmnopqrstuvwxyz0123456789-.") == name && port > 0 && port <= 5
+           && strspn(colon + 1, "0123456789") == port;
 }
 
 static void resolve(aka_sp_core_t *core)
@@ -142,8 +141,7 @@ static void resolve(aka_sp_core_t *core)
     const aka_sp_https_t request = {.url = RESOLVE_URL};
     int status = 0;
     size_t len = 0;
-    if (!core->port.https(core->port.ctx, &request, &status, core->reply, AKA_SP_REPLY_BYTES,
-                          &len)
+    if (!core->port.https(core->port.ctx, &request, &status, core->reply, AKA_SP_REPLY_BYTES, &len)
         || status != 200) {
         ESP_LOGW(TAG, "no access point list, status=%d", status);
         return;
@@ -204,8 +202,8 @@ uint64_t aka_sp_core_request(aka_sp_core_t *core, uint8_t command, const char *u
         return 0;
     }
     const uint64_t sequence = core->sequence++;
-    const size_t size = aka_sp_mercury_request(core->request, AKA_SP_AP_PAYLOAD_MAX, sequence,
-                                               uri, method, part, len);
+    const size_t size = aka_sp_mercury_request(core->request, AKA_SP_AP_PAYLOAD_MAX, sequence, uri,
+                                               method, part, len);
     if (size == 0 || !aka_sp_ap_send(&core->ap, command, core->request, size)) {
         return 0;
     }
@@ -216,8 +214,7 @@ static void subscribe(aka_sp_core_t *core)
 {
     char uri[AKA_SP_MERCURY_URI_MAX];
     snprintf(uri, sizeof(uri), "hm://remote/user/%s/", core->creds.user);
-    core->subscribed =
-        aka_sp_core_request(core, AKA_SP_CMD_MERCURY_SUBSCRIBE, uri, "SUB", NULL, 0);
+    core->subscribed = aka_sp_core_request(core, AKA_SP_CMD_MERCURY_SUBSCRIBE, uri, "SUB", NULL, 0);
 }
 
 static void welcome(aka_sp_core_t *core, const uint8_t *data, size_t len)
@@ -343,8 +340,7 @@ static void receive(aka_sp_core_t *core, uint32_t wait_ms)
     }
 }
 
-aka_sp_core_t *aka_sp_core_new(const aka_sp_port_t *port, const char *device_id,
-                               const char *name)
+aka_sp_core_t *aka_sp_core_new(const aka_sp_port_t *port, const char *device_id, const char *name)
 {
     aka_sp_core_t *core = aka_sp_calloc(1, sizeof(*core));
     if (core == NULL) {

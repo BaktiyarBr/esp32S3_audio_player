@@ -60,28 +60,18 @@ static void on_ble(void *arg, esp_event_base_t base, int32_t id, void *data)
     case AKA_BLE_EVENT_STATE:
         aka_ui_status_set(AKA_ICON_BLUETOOTH, aka_ble_state() != AKA_BLE_OFF);
         break;
-    case AKA_BLE_EVENT_PASSKEY:
-        (void)aka_ui_show("bt_pair");
-        break;
-    case AKA_BLE_EVENT_PAIRING_ENDED:
-        end_pairing(data);
-        break;
-    case AKA_BLE_EVENT_UPDATE:
-        show_update(data);
-        break;
-    case AKA_BLE_EVENT_START_FAILED:
-        (void)aka_ui_toast("Bluetooth failed");
-        break;
-    case AKA_BLE_EVENT_BONDS:
-        break;
+    case AKA_BLE_EVENT_PASSKEY: (void)aka_ui_show("bt_pair"); break;
+    case AKA_BLE_EVENT_PAIRING_ENDED: end_pairing(data); break;
+    case AKA_BLE_EVENT_UPDATE: show_update(data); break;
+    case AKA_BLE_EVENT_START_FAILED: (void)aka_ui_toast("Bluetooth failed"); break;
+    case AKA_BLE_EVENT_BONDS: break;
     }
     aka_ui_redraw();
 }
 
 static esp_err_t screen_init(void)
 {
-    const esp_err_t err =
-        esp_event_handler_register(AKA_BLE_EVENT, ESP_EVENT_ANY_ID, on_ble, NULL);
+    const esp_err_t err = esp_event_handler_register(AKA_BLE_EVENT, ESP_EVENT_ANY_ID, on_ble, NULL);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "event handler rc=%s", esp_err_to_name(err));
     }

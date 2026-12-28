@@ -56,8 +56,7 @@ void aka_dlna_server_step(aka_dlna_server_t *server, uint32_t wait_ms);
 uint16_t aka_dlna_server_port(const aka_dlna_server_t *server);
 
 // The reply that `wait` stands for. It is dropped if that connection is gone.
-void aka_dlna_server_reply(aka_dlna_server_t *server, unsigned wait, const char *data,
-                           size_t len);
+void aka_dlna_server_reply(aka_dlna_server_t *server, unsigned wait, const char *data, size_t len);
 // Whether a NOTIFY can be taken now.
 bool aka_dlna_server_can_send(const aka_dlna_server_t *server);
 // Connects to ip:port and sends `data`; `token` comes back in `sent`. false: it

@@ -20,8 +20,7 @@ static bool listed(const char *folder, const char *name, size_t len)
         return false;
     }
     bool found = false;
-    for (const struct dirent *entry = readdir(dir); entry != NULL && !found;
-         entry = readdir(dir)) {
+    for (const struct dirent *entry = readdir(dir); entry != NULL && !found; entry = readdir(dir)) {
         found = strlen(entry->d_name) == len && strncasecmp(entry->d_name, name, len) == 0;
     }
     (void)closedir(dir);

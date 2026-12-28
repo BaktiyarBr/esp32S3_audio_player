@@ -52,9 +52,8 @@ static void inner_key(const char *user, const char *device_id, uint8_t key[24])
     memcpy(key + 20, "\0\0\0\x14", 4);
 }
 
-void sp_fake_blob(const uint8_t *shared, size_t shared_len, const char *user,
-                  const char *device_id, uint32_t type, const uint8_t *auth, size_t auth_len,
-                  char *out, size_t size)
+void sp_fake_blob(const uint8_t *shared, size_t shared_len, const char *user, const char *device_id,
+                  uint32_t type, const uint8_t *auth, size_t auth_len, char *out, size_t size)
 {
     uint8_t inner[INNER_MAX] = {0};
     size_t len = 0;
@@ -131,8 +130,8 @@ size_t sp_fake_mercury_packet(uint8_t *out, uint64_t sequence, unsigned parts, c
     return len + put_part(out + len, body, strlen(body));
 }
 
-size_t sp_fake_mercury(uint8_t *out, size_t size, uint64_t sequence, const char *uri,
-                       int status, const void *body, size_t body_len)
+size_t sp_fake_mercury(uint8_t *out, size_t size, uint64_t sequence, const char *uri, int status,
+                       const void *body, size_t body_len)
 {
     if (size < body_len + 300 || body_len > UINT16_MAX) {
         abort();
@@ -188,8 +187,8 @@ size_t sp_fake_track(uint8_t *out, size_t size, const char *title, const char *a
 }
 
 size_t sp_fake_frame(uint8_t *out, size_t size, const char *ident, uint32_t type,
-                     const char *recipient, unsigned tracks, uint32_t index,
-                     uint32_t position_ms, uint32_t status)
+                     const char *recipient, unsigned tracks, uint32_t index, uint32_t position_ms,
+                     uint32_t status)
 {
     aka_sp_pb_writer_t w;
     aka_sp_pb_start(&w, out, size);

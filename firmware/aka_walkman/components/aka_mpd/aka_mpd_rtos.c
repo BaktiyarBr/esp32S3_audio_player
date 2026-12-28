@@ -115,8 +115,7 @@ void aka_mpd_port_wifi(bool wanted)
     if (atomic_exchange(&wifi_held, wanted) == wanted) {
         return;
     }
-    const esp_err_t err =
-        wanted ? aka_wifi_acquire(WIFI_REASON) : aka_wifi_release(WIFI_REASON);
+    const esp_err_t err = wanted ? aka_wifi_acquire(WIFI_REASON) : aka_wifi_release(WIFI_REASON);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "wifi rc=%s", esp_err_to_name(err));
     }
@@ -303,10 +302,9 @@ static void on_player_event(void *arg, esp_event_base_t base, int32_t id, void *
         && ((const aka_event_play_t *)data)->queue_index >= 0) {
         return;
     }
-    const aka_mpd_cmd_t command = {
-        .op = id == AKA_EVENT_PLAY_PAUSED    ? AKA_MPD_OP_PLAYER_PAUSED
-              : id == AKA_EVENT_PLAY_STARTED ? AKA_MPD_OP_PLAYER_STARTED
-                                             : AKA_MPD_OP_PLAYER_FAILED};
+    const aka_mpd_cmd_t command = {.op = id == AKA_EVENT_PLAY_PAUSED    ? AKA_MPD_OP_PLAYER_PAUSED
+                                         : id == AKA_EVENT_PLAY_STARTED ? AKA_MPD_OP_PLAYER_STARTED
+                                                                        : AKA_MPD_OP_PLAYER_FAILED};
     if (xQueueSend(queue, &command, 0) != pdTRUE) {
         ESP_LOGW(TAG, "event lost");
     }
@@ -327,8 +325,8 @@ static void on_setting(void *arg, esp_event_base_t base, int32_t id, void *data)
         && strcmp(changed->key, "mpd_password") != 0) {
         return;
     }
-    const aka_mpd_cmd_t command = {
-        .op = stream ? AKA_MPD_OP_STREAM_CHANGED : AKA_MPD_OP_SERVER_CHANGED};
+    const aka_mpd_cmd_t command = {.op = stream ? AKA_MPD_OP_STREAM_CHANGED
+                                                : AKA_MPD_OP_SERVER_CHANGED};
     if (xQueueSend(queue, &command, 0) != pdTRUE) {
         ESP_LOGW(TAG, "event lost");
     }
@@ -340,8 +338,7 @@ static void watch_player(void)
                                   AKA_EVENT_PLAY_ERROR};
     static bool watching; // the mode manager's task only
     for (size_t i = 0; !watching && i < sizeof(IDS) / sizeof(IDS[0]); i++) {
-        const esp_err_t err =
-            esp_event_handler_register(AKA_EVENT, IDS[i], on_player_event, NULL);
+        const esp_err_t err = esp_event_handler_register(AKA_EVENT, IDS[i], on_player_event, NULL);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "event handler rc=%s", esp_err_to_name(err));
         }
@@ -370,8 +367,7 @@ static void mpd_task(void *arg)
 {
     (void)arg;
     for (;;) {
-        const TickType_t wait =
-            aka_mpd_core_awake() ? pdMS_TO_TICKS(STEP_MS) : portMAX_DELAY;
+        const TickType_t wait = aka_mpd_core_awake() ? pdMS_TO_TICKS(STEP_MS) : portMAX_DELAY;
         aka_mpd_cmd_t command;
         if (xQueueReceive(queue, &command, wait) == pdTRUE) {
             if (command.op == AKA_MPD_OP_QUIT) {
@@ -459,8 +455,7 @@ bool aka_mpd_connected(void)
 
 esp_err_t aka_mpd_open(void)
 {
-    return atomic_load(&running) ? ask(AKA_MPD_OP_WAKE, 0, NULL)
-                                 : aka_mode_request(AKA_MPD_MODE);
+    return atomic_load(&running) ? ask(AKA_MPD_OP_WAKE, 0, NULL) : aka_mode_request(AKA_MPD_MODE);
 }
 
 static void *copy_of(const void *data, size_t size)
@@ -502,8 +497,7 @@ static void look_again_later(void)
     esp_err_t err = timer != NULL ? ESP_OK : esp_timer_create(&args, &timer);
     if (err == ESP_OK) {
         (void)esp_timer_stop(timer); // an error only says it was not running
-        err = esp_timer_start_once(timer,
-                                   (AKA_MPD_BROWSE_WAIT_MS + STEP_MS) * (uint64_t)US_PER_MS);
+        err = esp_timer_start_once(timer, (AKA_MPD_BROWSE_WAIT_MS + STEP_MS) * (uint64_t)US_PER_MS);
     }
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "timer rc=%s", esp_err_to_name(err));

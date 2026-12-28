@@ -168,8 +168,10 @@ static void pause_now_and_then(void *ctx)
 static void run_scan(void)
 {
     int64_t paused_at = esp_timer_get_time();
-    const aka_lib_scan_hooks_t hooks = {.cancelled = cancelled, .card_alive = card_alive,
-                                        .pause = pause_now_and_then, .ctx = &paused_at};
+    const aka_lib_scan_hooks_t hooks = {.cancelled = cancelled,
+                                        .card_alive = card_alive,
+                                        .pause = pause_now_and_then,
+                                        .ctx = &paused_at};
     aka_lib_index_t *previous = acquire();
     aka_lib_index_t *index = NULL;
     esp_err_t err = aka_lib_scan(AKA_SD_MOUNT_POINT, previous, &hooks, &index);
@@ -231,8 +233,8 @@ static esp_err_t request_locked(uint32_t job)
     }
     // Stack in PSRAM: a scan writes the card, never flash.
     if (xTaskCreatePinnedToCoreWithCaps(worker, "library", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
-                                        NULL, TASK_CORE,
-                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+                                        NULL, TASK_CORE, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        != pdPASS) {
         pending &= ~job;
         ESP_LOGE(AKA_LIB_TAG, "cannot start the library task");
         return ESP_ERR_NO_MEM;

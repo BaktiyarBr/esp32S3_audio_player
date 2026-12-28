@@ -22,8 +22,7 @@ size_t spk_chapters_read(const char *path, spk_chapter_t *out, size_t max);
 int spk_chapter_at(const spk_chapter_t *chapters, size_t count, uint32_t position_ms);
 // The chapter to go to, or -1 if there is none. A negative `step` is "previous":
 // the start of this chapter if it is more than 3 s in, else the one before.
-int spk_chapter_step(const spk_chapter_t *chapters, size_t count, uint32_t position_ms,
-                     int step);
+int spk_chapter_step(const spk_chapter_t *chapters, size_t count, uint32_t position_ms, int step);
 
 // ---- the parsers (spk_chapters_mp4.c, _id3.c, _cue.c), unsorted ----
 

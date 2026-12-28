@@ -94,8 +94,8 @@ static bool ready(const aka_dsp_shared_t *now)
 {
     follow_track();
     const unsigned speed = atomic_load(&speed_pct);
-    if (!stage.spoken || speed == SPEED_UNIT || now->rate == 0
-        || now->rate > SPK_STRETCH_RATE_MAX || (now->flags & AKA_AUDIO_BITPERFECT)) {
+    if (!stage.spoken || speed == SPEED_UNIT || now->rate == 0 || now->rate > SPK_STRETCH_RATE_MAX
+        || (now->flags & AKA_AUDIO_BITPERFECT)) {
         stage.speed = 0;
         return false;
     }

@@ -100,8 +100,7 @@ static void route(aka_filter_t *filter, const uint8_t *data, size_t len,
                          && filter->frames.searched > AKA_FILTER_SEARCH_MAX;
     } else if (filter->mode == AKA_FILTER_OGG) {
         aka_ogg_feed(&filter->ogg, data, len, &sink);
-        filter->failed =
-            filter->ogg.pages == 0 && filter->ogg.searched > AKA_FILTER_SEARCH_MAX;
+        filter->failed = filter->ogg.pages == 0 && filter->ogg.searched > AKA_FILTER_SEARCH_MAX;
     } else if (len > 0) {
         tap_data(&tap, data, len);
     }

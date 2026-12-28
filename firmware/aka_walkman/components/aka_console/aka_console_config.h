@@ -45,6 +45,6 @@
 // Starts after every feature module, so no command runs before its component.
 #define AKA_CONSOLE_MODULE_PRIORITY 900
 
-_Static_assert(AKA_CONSOLE_RX_BUFFER_BYTES >=
-                   AKA_CONSOLE_QUEUED_LINES_MIN * (AKA_CONSOLE_LINE_MAX + 2),
+_Static_assert(AKA_CONSOLE_RX_BUFFER_BYTES
+                   >= AKA_CONSOLE_QUEUED_LINES_MIN * (AKA_CONSOLE_LINE_MAX + 2),
                "the receive buffer must hold the queued lines with CR LF");

@@ -30,9 +30,7 @@ void setUp(void)
     }
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static int32_t faded(size_t i, size_t step, size_t length)
 {

@@ -347,7 +347,6 @@ static esp_err_t aac_seek(void *state, uint64_t frame, uint64_t *got)
 }
 
 static const struct aka_decoder_ops aac_ops = {
-    .open = aac_open, .info = aac_info, .read = aac_read,
-    .seek = aac_seek, .close = aac_close};
+    .open = aac_open, .info = aac_info, .read = aac_read, .seek = aac_seek, .close = aac_close};
 
 AKA_DECODER(aac, "m4a mp4 m4b aac", "audio/mp4 audio/aac", aac_probe, &aac_ops);

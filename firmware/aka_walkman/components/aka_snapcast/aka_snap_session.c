@@ -301,8 +301,8 @@ static void play_block(void *ctx, const int32_t *frames, size_t n, size_t offset
     if (now_us(session) < session->retry_us) {
         return;
     }
-    const int64_t target =
-        session->chunk_us + (int64_t)offset * US_PER_S / (int64_t)session->format.rate;
+    const int64_t target = session->chunk_us
+                           + (int64_t)offset * US_PER_S / (int64_t)session->format.rate;
     const esp_err_t err = aka_snap_play_push(&session->play, frames, n, session->format.rate,
                                              session->format.bits, target);
     const bool busy = err == ESP_ERR_INVALID_STATE;
@@ -367,23 +367,17 @@ esp_err_t aka_snap_session_message(aka_snap_session_t *session, const aka_snap_h
                                    const uint8_t *payload, int64_t received_us)
 {
     switch (header->type) {
-    case AKA_SNAP_SERVER_SETTINGS:
-        return on_settings(session, payload, header->size);
-    case AKA_SNAP_CODEC_HEADER:
-        return on_codec_header(session, payload, header->size);
-    case AKA_SNAP_WIRE_CHUNK:
-        return on_chunk(session, payload, header->size);
-    case AKA_SNAP_TIME:
-        return on_time(session, header, payload, received_us);
-    default:
-        return ESP_OK; // stream tags and whatever comes later
+    case AKA_SNAP_SERVER_SETTINGS: return on_settings(session, payload, header->size);
+    case AKA_SNAP_CODEC_HEADER: return on_codec_header(session, payload, header->size);
+    case AKA_SNAP_WIRE_CHUNK: return on_chunk(session, payload, header->size);
+    case AKA_SNAP_TIME: return on_time(session, header, payload, received_us);
+    default: return ESP_OK; // stream tags and whatever comes later
     }
 }
 
 // ---------------- the tick ----------------
 
-void aka_snap_session_measure(aka_snap_session_t *session, int64_t at_us, uint64_t before,
-                              size_t n)
+void aka_snap_session_measure(aka_snap_session_t *session, int64_t at_us, uint64_t before, size_t n)
 {
     aka_snap_play_measure(&session->play, at_us, before, n);
 }

@@ -30,8 +30,8 @@ typedef struct {
     bool out_abandoned; // by a reset: what arrives in it is a command
 } aka_msc_pipe_t;
 
-void aka_msc_pipe_init(aka_msc_pipe_t *pipe, aka_msc_queue_t queue, void *ctx,
-                       aka_msc_bot_t *bot, uint8_t *buffer);
+void aka_msc_pipe_init(aka_msc_pipe_t *pipe, aka_msc_queue_t queue, void *ctx, aka_msc_bot_t *bot,
+                       uint8_t *buffer);
 
 // For the bot's receive (in false) and send.
 void aka_msc_pipe_queue(aka_msc_pipe_t *pipe, bool in, uint8_t *data, uint32_t bytes);

@@ -73,8 +73,8 @@ __attribute__((format(printf, 1, 2))) static void say(const char *format, ...)
 
 static void reply_status(void)
 {
-    say("volume: %d\nplaylistlength: 3\nstate: %s\nsong: %d\nsongid: %d\n", fake.volume,
-        fake.state, fake.song, fake.song + 10);
+    say("volume: %d\nplaylistlength: 3\nstate: %s\nsong: %d\nsongid: %d\n", fake.volume, fake.state,
+        fake.song, fake.song + 10);
     say("elapsed: 5.000\nduration: 200.000\nOK\n");
 }
 
@@ -99,8 +99,7 @@ static void answer(const char *line)
     if (strcmp(line, "status") == 0) {
         reply_status();
     } else if (strcmp(line, "currentsong") == 0) {
-        say("file: a/%d.mp3\nTitle: %s\nArtist: Band\nAlbum: Record\nOK\n", fake.song,
-            fake.title);
+        say("file: a/%d.mp3\nTitle: %s\nArtist: Band\nAlbum: Record\nOK\n", fake.song, fake.title);
     } else if (strcmp(line, "list artist") == 0) {
         for (int i = 0; i < 120; i++) {
             say("Artist: A%03d\n", i);
@@ -236,14 +235,38 @@ const char *aka_stream_error_text(aka_stream_error_t error)
 
 // ---------------- the fake port ----------------
 
-uint32_t aka_mpd_port_now_ms(void) { return fake.now; }
-bool aka_mpd_port_quitting(void) { return false; }
-void *aka_mpd_port_alloc(size_t bytes) { return malloc(bytes); }
-void aka_mpd_port_free(void *memory) { free(memory); }
-void aka_mpd_port_wifi(bool wanted) { fake.wifi_wanted = wanted; }
-bool aka_mpd_port_wifi_up(void) { return fake.wifi_up; }
-void aka_mpd_port_busy(bool on) { (void)on; }
-bool aka_mpd_port_player_busy(void) { return fake.busy; }
+uint32_t aka_mpd_port_now_ms(void)
+{
+    return fake.now;
+}
+bool aka_mpd_port_quitting(void)
+{
+    return false;
+}
+void *aka_mpd_port_alloc(size_t bytes)
+{
+    return malloc(bytes);
+}
+void aka_mpd_port_free(void *memory)
+{
+    free(memory);
+}
+void aka_mpd_port_wifi(bool wanted)
+{
+    fake.wifi_wanted = wanted;
+}
+bool aka_mpd_port_wifi_up(void)
+{
+    return fake.wifi_up;
+}
+void aka_mpd_port_busy(bool on)
+{
+    (void)on;
+}
+bool aka_mpd_port_player_busy(void)
+{
+    return fake.busy;
+}
 
 void aka_mpd_port_settings(char server[AKA_MPD_SERVER_BYTES], char stream[AKA_STREAM_URL_MAX],
                            char password[AKA_MPD_PASSWORD_BYTES])
@@ -279,7 +302,10 @@ void aka_mpd_port_stop_player(void)
     close_source(false);
 }
 
-void aka_mpd_port_resume_player(void) { fake.resumes++; }
+void aka_mpd_port_resume_player(void)
+{
+    fake.resumes++;
+}
 
 void aka_mpd_port_session(const aka_session_info_t *info)
 {
@@ -287,14 +313,20 @@ void aka_mpd_port_session(const aka_session_info_t *info)
     fake.session_on = true;
 }
 
-void aka_mpd_port_session_end(void) { fake.session_on = false; }
+void aka_mpd_port_session_end(void)
+{
+    fake.session_on = false;
+}
 
 void aka_mpd_port_toast(const char *text)
 {
     snprintf(fake.toast, sizeof(fake.toast), "%s", text);
 }
 
-void aka_mpd_port_view(const aka_mpd_view_t *view) { fake.view = *view; }
+void aka_mpd_port_view(const aka_mpd_view_t *view)
+{
+    fake.view = *view;
+}
 
 void aka_mpd_port_page(uint32_t ticket, const aka_mpd_page_t *page)
 {
@@ -305,7 +337,10 @@ void aka_mpd_port_page(uint32_t ticket, const aka_mpd_page_t *page)
     }
 }
 
-uint32_t aka_mpd_port_latest_ticket(void) { return fake.latest; }
+uint32_t aka_mpd_port_latest_ticket(void)
+{
+    return fake.latest;
+}
 
 // ---------------- helpers ----------------
 
@@ -545,8 +580,8 @@ static void test_a_stream_that_keeps_failing_is_given_up(void)
     start("stop");
     command(AKA_MPD_OP_PLAY, 0);
     for (int i = 0; i < 40; i++) {
-        fake.info = (aka_stream_info_t){.state = AKA_STREAM_FAILED,
-                                        .error = AKA_STREAM_ERR_CONNECT, .hint = ""};
+        fake.info = (aka_stream_info_t){
+            .state = AKA_STREAM_FAILED, .error = AKA_STREAM_ERR_CONNECT, .hint = ""};
         step_after(1000);
     }
     TEST_ASSERT_EQUAL(AKA_MPD_STREAM_TRIES, fake.opens);
@@ -653,10 +688,10 @@ static void test_queue_commands(void)
     snprintf(query->album, sizeof(query->album), "Appetite");
     aka_mpd_core_command(&(aka_mpd_cmd_t){
         .op = AKA_MPD_OP_PLAY_ALBUM, .value = 1, .asked_ms = fake.now, .data = query});
-    TEST_ASSERT_NOT_NULL(strstr(
-        fake.sent,
-        "clear;noidle;findadd artist \"Guns N' \\\"Roses\\\"\" album \"Appetite\";play 1;"
-            + strlen("clear;noidle;")));
+    TEST_ASSERT_NOT_NULL(
+        strstr(fake.sent,
+               "clear;noidle;findadd artist \"Guns N' \\\"Roses\\\"\" album \"Appetite\";play 1;"
+                   + strlen("clear;noidle;")));
     command(AKA_MPD_OP_SEEK, 61500);
     command(AKA_MPD_OP_NEXT, 0);
     command(AKA_MPD_OP_PREV, 0);
