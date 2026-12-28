@@ -48,6 +48,10 @@ struct aka_dlna_get {
     bool failed;            // and not because the file ended
     bool usable;
     uint64_t from;
+    // What `store` lives in. Not xStreamBufferCreateWithCaps: ESP-IDF 6.1's delete
+    // for it frees a stream buffer twice and the player restarts.
+    StaticStreamBuffer_t store_state;
+    uint8_t store_bytes[STORE_BYTES];
     // The task's.
     esp_http_client_handle_t client;
     aka_dlna_answer_t answer;
@@ -89,7 +93,7 @@ static void part_with(aka_dlna_get_t *get)
         return;
     }
     if (get->store != NULL) {
-        vStreamBufferDeleteWithCaps(get->store);
+        vStreamBufferDelete(get->store);
     }
     if (get->head != NULL) {
         vSemaphoreDeleteWithCaps(get->head);
@@ -309,7 +313,8 @@ aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, uint32_t wait_
     strcpy(get->url, url);
     get->from = from;
     atomic_store(&get->owners, 1);
-    get->store = xStreamBufferCreateWithCaps(STORE_BYTES, 1, SPIRAM);
+    get->store = xStreamBufferCreateStatic(sizeof(get->store_bytes), 1, get->store_bytes,
+                                           &get->store_state);
     get->head = xSemaphoreCreateBinaryWithCaps(SPIRAM);
     if (get->store == NULL || get->head == NULL || !start_task(get)) {
         part_with(get);
