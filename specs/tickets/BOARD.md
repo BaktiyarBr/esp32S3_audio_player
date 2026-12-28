@@ -42,7 +42,7 @@
 | 041 | Internet radio and HTTP stream player | done | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
 | 042 | Squeezelite / Lyrion Music Server client | done | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
 | 043 | Snapcast client | done | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
-| 044 | MPD client mode | ready | solo | waits for 023, 041: needs now-playing screen, HTTP source |
+| 044 | MPD client mode | done | solo | waits for 023, 041: needs now-playing screen, HTTP source |
 | 045 | Spotify Connect receiver (optional) | ready | solo | waits for 012, 036: needs Vorbis/Opus, Wi-Fi |
 | 046 | iPhone media remote and notifications over BLE (AMS and ANCS) | done | solo | waits for 023, 030: needs now-playing screen, BLE core |
 | 047 | Scrobbling to Last.fm and ListenBrainz | done | solo | waits for 036: needs Wi-Fi |

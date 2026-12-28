@@ -1,6 +1,6 @@
 # 044: MPD client mode
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Connect to a Music Player Daemon on the home network: browse and search its library, control its queue, and play its HTTP stream output on the player.
