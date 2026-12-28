@@ -45,8 +45,7 @@ void lyrion_core_connected(lyrion_core_t *core)
     drop(core, true);
     core->connected = true;
     core->redirect_ip4 = 0;
-    core->volume =
-        lyrion_volume_connect(core->volume, lyrion_port_volume(), lyrion_port_now_ms());
+    core->volume = lyrion_volume_connect(core->volume, lyrion_port_volume(), lyrion_port_now_ms());
     lyrion_decode_t decode;
     lyrion_port_decode_status(&decode);
     core->underruns_at_start = decode.underruns;
@@ -194,9 +193,7 @@ static void handle(lyrion_core_t *core, const lyrion_msg_t *msg)
         }
         break;
     case LYRION_MSG_SERV: core->redirect_ip4 = msg->value; break;
-    case LYRION_MSG_MALFORMED:
-        ESP_LOGW(LYRION_TAG, "bad message op=%.4s", msg->opcode);
-        break;
+    case LYRION_MSG_MALFORMED: ESP_LOGW(LYRION_TAG, "bad message op=%.4s", msg->opcode); break;
     case LYRION_MSG_AUDE: // the DAC is muted by stopping
     default: break;
     }

@@ -36,9 +36,7 @@ void setUp(void)
     aka_diag_free_space_new_card();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static const aka_diag_sysinfo_t INFO = {
     .fw = "1.2.3",
@@ -114,9 +112,9 @@ static void test_missing_values(void)
 static void test_screen_rows(void)
 {
     static const char *const EXPECTED[AKA_DIAG_SYSINFO_ROWS] = {
-        "FW 1.2.3",           "Dec 27 2026 10:11:12", "SD free 12345 MB",
-        "Battery 3.91V 80%",  "ESP32-S3 rev 0.2",     "PSRAM 16M fl 32M",
-        "Up 1h 02m 05s",      "Codec FLAC 24/96",     "DAC 96000/24 -30dB",
+        "FW 1.2.3",          "Dec 27 2026 10:11:12", "SD free 12345 MB",
+        "Battery 3.91V 80%", "ESP32-S3 rev 0.2",     "PSRAM 16M fl 32M",
+        "Up 1h 02m 05s",     "Codec FLAC 24/96",     "DAC 96000/24 -30dB",
     };
     char row[AKA_DIAG_ROW_BYTES];
     for (int i = 0; i < AKA_DIAG_SYSINFO_ROWS; i++) {

@@ -18,6 +18,7 @@ float aka_dsp_volume_db(int volume)
     if (volume <= KNEE_VOLUME) {
         return SILENT_DB + (KNEE_DB - SILENT_DB) * (float)volume / (float)KNEE_VOLUME;
     }
-    return KNEE_DB + (FULL_DB - KNEE_DB) * (float)(volume - KNEE_VOLUME)
-                         / (float)(AKA_DSP_VOLUME_MAX - KNEE_VOLUME);
+    return KNEE_DB
+           + (FULL_DB - KNEE_DB) * (float)(volume - KNEE_VOLUME)
+                 / (float)(AKA_DSP_VOLUME_MAX - KNEE_VOLUME);
 }

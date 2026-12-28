@@ -73,8 +73,8 @@ uint32_t aka_player_port_now_ms(void)
 void aka_player_port_post(aka_event_id_t id, const void *payload, size_t size)
 {
     // Not for long: the event loop may be the one waiting for the player.
-    const esp_err_t err =
-        esp_event_post(AKA_EVENT, id, payload, size, pdMS_TO_TICKS(POST_TIMEOUT_MS));
+    const esp_err_t err = esp_event_post(AKA_EVENT, id, payload, size,
+                                         pdMS_TO_TICKS(POST_TIMEOUT_MS));
     if (err != ESP_OK) {
         ESP_LOGW(AKA_PLAYER_TAG, "event %d not posted rc=%s", (int)id, esp_err_to_name(err));
     }
@@ -102,8 +102,8 @@ static void player_task(void *arg)
     (void)arg;
     for (;;) {
         const uint32_t sleep_ms = aka_player_engine_step(aka_player_port_now_ms());
-        const TickType_t ticks =
-            sleep_ms == AKA_PLAYER_IDLE ? portMAX_DELAY : pdMS_TO_TICKS(sleep_ms);
+        const TickType_t ticks = sleep_ms == AKA_PLAYER_IDLE ? portMAX_DELAY
+                                                             : pdMS_TO_TICKS(sleep_ms);
         if (xSemaphoreTake(wake, ticks) == pdTRUE) {
             request_result = aka_player_engine_handle(request);
             xSemaphoreGive(done);
@@ -127,7 +127,8 @@ static esp_err_t player_init(void)
     // esp_light_sleep_start(), which refuses such a caller.
     return xTaskCreatePinnedToCoreWithCaps(player_task, "player", TASK_STACK_BYTES, NULL,
                                            TASK_PRIORITY, &task, TASK_CORE,
-                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS
+                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+                   == pdPASS
                ? ESP_OK
                : ESP_ERR_NO_MEM;
 }

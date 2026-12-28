@@ -16,21 +16,18 @@
 
 // Printed by `dac regs`.
 static const uint32_t KEY_REGISTERS[] = {
-    CS_REG_CLOCKING,  CS_REG_SPRATE,    CS_REG_SPSIZE,    CS_REG_PAD_CFG,
-    CS_REG_PDN,       CS_REG_PLL_START, CS_REG_ASP_CLOCK, CS_REG_DSD_CTL1,
-    CS_REG_DSD_CTL2,  CS_REG_HP_OUTPUT, CS_REG_PCM_VOL_B, CS_REG_PCM_VOL_A,
-    CS_REG_PCM_CTL1,  CS_REG_CLASS_H,   CS_REG_HP_DETECT, CS_REG_HP_STATUS,
+    CS_REG_CLOCKING, CS_REG_SPRATE,    CS_REG_SPSIZE,    CS_REG_PAD_CFG,
+    CS_REG_PDN,      CS_REG_PLL_START, CS_REG_ASP_CLOCK, CS_REG_DSD_CTL1,
+    CS_REG_DSD_CTL2, CS_REG_HP_OUTPUT, CS_REG_PCM_VOL_B, CS_REG_PCM_VOL_A,
+    CS_REG_PCM_CTL1, CS_REG_CLASS_H,   CS_REG_HP_DETECT, CS_REG_HP_STATUS,
 };
 
 static esp_err_t fail(esp_err_t err)
 {
     switch (err) {
-    case ESP_OK:
-        return ESP_OK;
-    case ESP_ERR_INVALID_STATE:
-        return aka_console_fail("DAC is off");
-    default:
-        return aka_console_fail("%s", esp_err_to_name(err));
+    case ESP_OK: return ESP_OK;
+    case ESP_ERR_INVALID_STATE: return aka_console_fail("DAC is off");
+    default: return aka_console_fail("%s", esp_err_to_name(err));
     }
 }
 
@@ -168,14 +165,10 @@ static esp_err_t dac_load(int argc, char **argv)
     case ESP_OK:
         printf("cs43131: load ohm_a=%.1f ohm_b=%.1f\n", (double)ohm[0], (double)ohm[1]);
         return ESP_OK;
-    case ESP_ERR_INVALID_STATE:
-        return aka_console_fail("DAC is off or playing (dac mute 1 first)");
-    case ESP_ERR_NOT_FOUND:
-        return aka_console_fail("nothing plugged in");
-    case ESP_ERR_INVALID_RESPONSE:
-        return aka_console_fail("load out of range");
-    default:
-        return fail(err);
+    case ESP_ERR_INVALID_STATE: return aka_console_fail("DAC is off or playing (dac mute 1 first)");
+    case ESP_ERR_NOT_FOUND: return aka_console_fail("nothing plugged in");
+    case ESP_ERR_INVALID_RESPONSE: return aka_console_fail("load out of range");
+    default: return fail(err);
     }
 }
 
@@ -186,10 +179,9 @@ typedef struct {
 } subcommand_t;
 
 static const subcommand_t SUBCOMMANDS[] = {
-    {"id", 2, dac_id},     {"vol", 3, dac_vol},   {"mute", 3, dac_mute},
-    {"gain", 3, dac_gain}, {"regs", 2, dac_regs}, {"fmt", 4, dac_fmt},
-    {"off", 2, dac_off},   {"on", 2, dac_on},     {"hp", 2, dac_hp},
-    {"load", 2, dac_load},
+    {"id", 2, dac_id},     {"vol", 3, dac_vol},   {"mute", 3, dac_mute}, {"gain", 3, dac_gain},
+    {"regs", 2, dac_regs}, {"fmt", 4, dac_fmt},   {"off", 2, dac_off},   {"on", 2, dac_on},
+    {"hp", 2, dac_hp},     {"load", 2, dac_load},
 };
 
 static esp_err_t cmd_dac(int argc, char **argv)

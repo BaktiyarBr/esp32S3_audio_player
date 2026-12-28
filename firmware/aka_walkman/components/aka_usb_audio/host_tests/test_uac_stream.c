@@ -98,8 +98,7 @@ void setUp(void)
     aka_uac_ring_init(&ring, ring_data, RING_BYTES);
     aka_uac_ring_mark(&ring, 1);
     aka_uac_stream_init(&stream, &PORT, &ring);
-    want = (aka_uac_format_t){
-        .on = true, .rate = RATE, .bits = 16, .subslot = 2, .generation = 1};
+    want = (aka_uac_format_t){.on = true, .rate = RATE, .bits = 16, .subslot = 2, .generation = 1};
     now_ms = 1000;
 }
 
@@ -324,8 +323,7 @@ static void test_no_data_ends_the_stream_without_counting(void)
 static void test_another_format_reopens_the_engine(void)
 {
     start_playing();
-    want = (aka_uac_format_t){
-        .on = true, .rate = 96000, .bits = 24, .subslot = 3, .generation = 2};
+    want = (aka_uac_format_t){.on = true, .rate = 96000, .bits = 24, .subslot = 3, .generation = 2};
     aka_uac_ring_mark(&ring, 2);
     tick(96, 0);
     TEST_ASSERT_EQUAL_INT(1, engine.closes);

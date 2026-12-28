@@ -10,8 +10,8 @@
 
 #define NAME_BYTES 256
 
-static const char *const AUDIO[] = {".flac", ".mp3", ".wav", ".aac",  ".m4a", ".ogg", ".opus",
-                                    ".aiff", ".aif", ".ape", ".wv",   ".wma", ".dsf", ".dff"};
+static const char *const AUDIO[] = {".flac", ".mp3", ".wav", ".aac", ".m4a", ".ogg", ".opus",
+                                    ".aiff", ".aif", ".ape", ".wv",  ".wma", ".dsf", ".dff"};
 
 static bool ends_with(const char *name, const char *end)
 {
@@ -53,8 +53,8 @@ static size_t list_folder(const char *path, aka_clock_add_fn add, void *ctx, cha
     name_t *names = aka_clock_port_alloc(AKA_CLOCK_LIST_MAX * sizeof(*names));
     DIR *dir = names != NULL ? opendir(path) : NULL;
     size_t count = 0;
-    for (struct dirent *entry; dir != NULL && count < AKA_CLOCK_LIST_MAX &&
-                               (entry = readdir(dir)) != NULL;) {
+    for (struct dirent *entry;
+         dir != NULL && count < AKA_CLOCK_LIST_MAX && (entry = readdir(dir)) != NULL;) {
         if (is_audio(entry->d_name) && strlen(entry->d_name) < NAME_BYTES) {
             strcpy(names[count++], entry->d_name);
         }
@@ -82,8 +82,8 @@ static size_t list_folder(const char *path, aka_clock_add_fn add, void *ctx, cha
 // folder; false for a comment, an address or a path that does not fit.
 static bool resolve(const char *playlist, char *line, char *full)
 {
-    if ((unsigned char)line[0] == 0xEF && (unsigned char)line[1] == 0xBB &&
-        (unsigned char)line[2] == 0xBF) {
+    if ((unsigned char)line[0] == 0xEF && (unsigned char)line[1] == 0xBB
+        && (unsigned char)line[2] == 0xBF) {
         line += 3; // a byte order mark
     }
     line[strcspn(line, "\r\n")] = '\0';
@@ -111,8 +111,8 @@ static size_t list_playlist(const char *path, aka_clock_add_fn add, void *ctx, c
     char *line = aka_clock_port_alloc(AKA_CLOCK_PATH_MAX);
     FILE *file = line != NULL ? fopen(path, "r") : NULL;
     size_t taken = 0;
-    while (file != NULL && taken < AKA_CLOCK_LIST_MAX &&
-           fgets(line, AKA_CLOCK_PATH_MAX, file) != NULL) {
+    while (file != NULL && taken < AKA_CLOCK_LIST_MAX
+           && fgets(line, AKA_CLOCK_PATH_MAX, file) != NULL) {
         if (!resolve(path, line, full) || !is_file(full)) {
             continue;
         }

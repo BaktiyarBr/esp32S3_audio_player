@@ -40,8 +40,7 @@ static const char *TAG = "console";
 // Output still in the transmit buffer is lost on a restart or a power-off.
 static esp_err_t drain_output(void)
 {
-    return uart_wait_tx_done(AKA_CONSOLE_UART_NUM,
-                             pdMS_TO_TICKS(AKA_CONSOLE_TX_DONE_TIMEOUT_MS));
+    return uart_wait_tx_done(AKA_CONSOLE_UART_NUM, pdMS_TO_TICKS(AKA_CONSOLE_TX_DONE_TIMEOUT_MS));
 }
 
 // For every esp_restart(), whoever calls it.
@@ -77,16 +76,13 @@ static void handle_byte(aka_line_t *line, uint8_t byte)
 {
     aka_line_event_t event = aka_console_line_feed(line, byte);
     switch (event) {
-    case AKA_LINE_IGNORED:
-        return;
+    case AKA_LINE_IGNORED: return;
     case AKA_LINE_ADDED: {
         const char echo[] = {(char)byte, '\0'};
         aka_console_out_input(line->text, echo);
         return;
     }
-    case AKA_LINE_ERASED:
-        aka_console_out_input(line->text, "\b \b");
-        return;
+    case AKA_LINE_ERASED: aka_console_out_input(line->text, "\b \b"); return;
     case AKA_LINE_DONE:
     case AKA_LINE_TOO_LONG:
     case AKA_LINE_BAD:
@@ -116,8 +112,7 @@ static void console_task(void *arg)
 static esp_err_t console_init(void)
 {
     esp_err_t err = uart_driver_install(AKA_CONSOLE_UART_NUM, AKA_CONSOLE_RX_BUFFER_BYTES,
-                                        AKA_CONSOLE_TX_BUFFER_BYTES, 0, NULL,
-                                        UART_INTR_FLAGS);
+                                        AKA_CONSOLE_TX_BUFFER_BYTES, 0, NULL, UART_INTR_FLAGS);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "uart driver rc=%s", esp_err_to_name(err));
         return err;
@@ -135,8 +130,8 @@ static esp_err_t console_init(void)
     }
     // No command may call esp_light_sleep_start() on a stack in PSRAM.
     BaseType_t created = xTaskCreatePinnedToCoreWithCaps(
-        console_task, "console", AKA_CONSOLE_TASK_STACK_BYTES, NULL,
-        AKA_CONSOLE_TASK_PRIORITY, NULL, AKA_CONSOLE_TASK_CORE, CONSOLE_STACK_CAPS);
+        console_task, "console", AKA_CONSOLE_TASK_STACK_BYTES, NULL, AKA_CONSOLE_TASK_PRIORITY,
+        NULL, AKA_CONSOLE_TASK_CORE, CONSOLE_STACK_CAPS);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }
 

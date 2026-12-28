@@ -3,8 +3,8 @@
 #include "aka_msc_pipe.h"
 
 #define PACKET_BYTES 64u
-void aka_msc_pipe_init(aka_msc_pipe_t *pipe, aka_msc_queue_t queue, void *ctx,
-                       aka_msc_bot_t *bot, uint8_t *buffer)
+void aka_msc_pipe_init(aka_msc_pipe_t *pipe, aka_msc_queue_t queue, void *ctx, aka_msc_bot_t *bot,
+                       uint8_t *buffer)
 {
     *pipe = (aka_msc_pipe_t){.queue = queue, .ctx = ctx, .bot = bot, .buffer = buffer};
 }

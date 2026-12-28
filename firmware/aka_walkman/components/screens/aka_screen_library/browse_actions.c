@@ -64,12 +64,10 @@ static void open_list(aka_browse_kind_t kind, const char *text, const char *titl
 
 static void open_picker(aka_browse_purpose_t purpose, const char *text)
 {
-    aka_browse_level_t *level =
-        enter_level(AKA_BROWSE_PICKER, AKA_BROWSE_PLAYLISTS, text, NULL);
+    aka_browse_level_t *level = enter_level(AKA_BROWSE_PICKER, AKA_BROWSE_PLAYLISTS, text, NULL);
     if (level != NULL) {
         level->purpose = purpose;
-        level->picker =
-            aka_browse_picker_init(purpose == AKA_BROWSE_FOR_RENAME ? text : "");
+        level->picker = aka_browse_picker_init(purpose == AKA_BROWSE_FOR_RENAME ? text : "");
     }
 }
 
@@ -170,9 +168,7 @@ static void track_menu_select(int row)
     switch ((aka_browse_track_row_t)row) {
     case AKA_BROWSE_PLAY_NEXT: queue_target(true); break;
     case AKA_BROWSE_ADD_TO_QUEUE: queue_target(false); break;
-    case AKA_BROWSE_ADD_TO_PLAYLIST:
-        open_list(AKA_BROWSE_PICK_PLAYLIST, "", "ADD TO");
-        break;
+    case AKA_BROWSE_ADD_TO_PLAYLIST: open_list(AKA_BROWSE_PICK_PLAYLIST, "", "ADD TO"); break;
     case AKA_BROWSE_FAVOURITE: toggle_favourite(); break;
     case AKA_BROWSE_PLAY_ALBUM: play_album(); break;
     case AKA_BROWSE_REMOVE: remove_entry(); break;
@@ -242,8 +238,8 @@ static void list_select(const aka_browse_level_t *level)
     case AKA_BROWSE_ALBUMS:
     case AKA_BROWSE_ARTIST_ALBUMS: {
         const uint32_t id = row->id;
-        aka_browse_level_t *tracks =
-            enter_level(AKA_BROWSE_LIST, AKA_BROWSE_ALBUM_TRACKS, "", row->name);
+        aka_browse_level_t *tracks = enter_level(AKA_BROWSE_LIST, AKA_BROWSE_ALBUM_TRACKS, "",
+                                                 row->name);
         if (tracks != NULL) {
             tracks->album_id = id;
         }

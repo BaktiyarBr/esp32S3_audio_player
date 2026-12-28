@@ -35,8 +35,7 @@ static void disconnect(range_t *range)
 // has arrived; else it is asked for anew.
 static bool reach(range_t *range, uint32_t wait_ms)
 {
-    if (range->get != NULL && range->offset > range->at
-        && range->offset - range->at <= INT32_MAX
+    if (range->get != NULL && range->offset > range->at && range->offset - range->at <= INT32_MAX
         && aka_dlna_get_skip(range->get, (size_t)(range->offset - range->at))) {
         range->at = range->offset;
     }
@@ -186,8 +185,11 @@ esp_err_t aka_dlna_range_open(const char *url, aka_dlna_source_closed_fn closed,
         return ESP_FAIL;
     }
     range->total = answer->total;
-    range->base = (aka_src_t){.read = range_read, .seek = range_seek, .tell = range_tell,
-                              .size = range_size, .close = range_close,
+    range->base = (aka_src_t){.read = range_read,
+                              .seek = range_seek,
+                              .tell = range_tell,
+                              .size = range_size,
+                              .close = range_close,
                               .seekable = answer->ranges && answer->total >= 0};
     range->closed = closed;
     range->credit_ms = AKA_DLNA_WAIT_CREDIT_MS;
@@ -247,8 +249,8 @@ static void copy_close(aka_src_t *src)
 }
 
 esp_err_t aka_dlna_copy_open(const char *url, size_t max, bool (*give_up)(void *ctx),
-                             void *give_up_ctx,
-                             aka_dlna_source_closed_fn closed, void *ctx, aka_src_t **out)
+                             void *give_up_ctx, aka_dlna_source_closed_fn closed, void *ctx,
+                             aka_src_t **out)
 {
     const uint32_t since = aka_dlna_get_now_ms();
     aka_dlna_answer_t answer;
@@ -272,8 +274,7 @@ esp_err_t aka_dlna_copy_open(const char *url, size_t max, bool (*give_up)(void *
         }
         const size_t left = (size_t)answer.total - have;
         const int got = aka_dlna_get_read(get, copy->data + have,
-                                          left < COPY_CHUNK ? left : COPY_CHUNK,
-                                          UINT32_MAX);
+                                          left < COPY_CHUNK ? left : COPY_CHUNK, UINT32_MAX);
         if (got <= 0) {
             err = ESP_FAIL;
             break;
@@ -285,8 +286,12 @@ esp_err_t aka_dlna_copy_open(const char *url, size_t max, bool (*give_up)(void *
         aka_dlna_get_release(copy);
         return err;
     }
-    copy->base = (aka_src_t){.read = copy_read, .seek = copy_seek, .tell = copy_tell,
-                             .size = copy_size, .close = copy_close, .seekable = true};
+    copy->base = (aka_src_t){.read = copy_read,
+                             .seek = copy_seek,
+                             .tell = copy_tell,
+                             .size = copy_size,
+                             .close = copy_close,
+                             .seekable = true};
     copy->len = have;
     copy->offset = 0;
     copy->closed = closed;
@@ -460,8 +465,11 @@ aka_src_t *aka_dlna_l16_wrap(aka_src_t *inner, uint32_t rate, unsigned channels)
         return NULL;
     }
     memset(l16, 0, sizeof(*l16));
-    l16->base = (aka_src_t){.read = l16_read, .seek = l16_seek, .tell = l16_tell,
-                            .size = l16_size, .close = l16_close,
+    l16->base = (aka_src_t){.read = l16_read,
+                            .seek = l16_seek,
+                            .tell = l16_tell,
+                            .size = l16_size,
+                            .close = l16_close,
                             .seekable = inner->seekable};
     l16->inner = inner;
     const int64_t size = inner->size(inner);

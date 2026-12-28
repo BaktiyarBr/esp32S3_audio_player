@@ -47,8 +47,8 @@ static void test_a_network_name_cannot_add_markup(void)
 // id 0x1234, one question for "a.io" of the given type.
 static size_t question(uint8_t *out, uint8_t type)
 {
-    const uint8_t query[] = {0x12, 0x34, 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0,
-                             1,    'a',  2,    'i',  'o', 0, 0, type, 0, 1};
+    const uint8_t query[] = {0x12, 0x34, 0x01, 0x00, 0,   1,   0, 0, 0,    0, 0,
+                             0,    1,    'a',  2,    'i', 'o', 0, 0, type, 0, 1};
     memcpy(out, query, sizeof(query));
     return sizeof(query);
 }

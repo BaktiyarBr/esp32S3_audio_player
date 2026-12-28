@@ -17,8 +17,7 @@ void tearDown(void) {}
 
 static aka_tags_gain_t tag(float gain_db, float peak)
 {
-    return (aka_tags_gain_t){.gain_db = gain_db, .peak = peak, .has_gain = true,
-                             .has_peak = true};
+    return (aka_tags_gain_t){.gain_db = gain_db, .peak = peak, .has_gain = true, .has_peak = true};
 }
 
 // A square wave at `level` of full scale.
@@ -105,8 +104,7 @@ static void test_malformed_tags_count_as_none(void)
     const float bad[] = {NAN, INFINITY, -INFINITY, 90.0f, -90.0f};
     for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
         const aka_tags_gain_t track = tag(bad[i], 0.5f);
-        TEST_ASSERT_EQUAL_FLOAT(
-            1.0f, aka_dsp_rg_gain(AKA_DSP_RG_TRACK, 0.0f, &track, NULL).gain);
+        TEST_ASSERT_EQUAL_FLOAT(1.0f, aka_dsp_rg_gain(AKA_DSP_RG_TRACK, 0.0f, &track, NULL).gain);
     }
 }
 

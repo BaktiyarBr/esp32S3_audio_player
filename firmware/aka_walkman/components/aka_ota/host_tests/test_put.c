@@ -53,8 +53,8 @@ static aka_ota_put_request_t request(const char *name, uint32_t bytes)
 {
     memset(&sender, 0, sizeof(sender));
     sender.stop_at = bytes;
-    return (aka_ota_put_request_t){.name = name, .bytes = bytes,
-                                   .crc = aka_ota_put_crc(0, data, bytes), .buffer = buffer};
+    return (aka_ota_put_request_t){
+        .name = name, .bytes = bytes, .crc = aka_ota_put_crc(0, data, bytes), .buffer = buffer};
 }
 
 static aka_ota_put_result_t put(const aka_ota_put_request_t *what)
@@ -123,8 +123,7 @@ static void a_file_it_did_not_create_stays(void)
     what.old_crc = 0x12345678;
     TEST_ASSERT_EQUAL_INT(AKA_OTA_PUT_NOT_OURS, put(&what));
     TEST_ASSERT_EQUAL_UINT32(0, sender.sent); // nothing was asked for
-    TEST_ASSERT_EQUAL_INT(AKA_OTA_PUT_NOT_OURS,
-                          aka_ota_put_remove(DIR, "bin", 0x12345678, buffer));
+    TEST_ASSERT_EQUAL_INT(AKA_OTA_PUT_NOT_OURS, aka_ota_put_remove(DIR, "bin", 0x12345678, buffer));
     TEST_ASSERT_TRUE(exists(DIR "/aka_walkman.bin"));
 
     what.old_crc = aka_ota_put_crc(0, "somebody's", 10); // now it is named
@@ -170,8 +169,7 @@ static void remove_needs_the_right_crc(void)
     TEST_ASSERT_EQUAL_INT(AKA_OTA_PUT_NOT_OURS,
                           aka_ota_put_remove(DIR, "bin.done", crc ^ 1, buffer));
     TEST_ASSERT_EQUAL_INT(AKA_OTA_PUT_OK, aka_ota_put_remove(DIR, "bin.done", crc, buffer));
-    TEST_ASSERT_EQUAL_INT(AKA_OTA_PUT_ABSENT,
-                          aka_ota_put_remove(DIR, "bin.done", crc, buffer));
+    TEST_ASSERT_EQUAL_INT(AKA_OTA_PUT_ABSENT, aka_ota_put_remove(DIR, "bin.done", crc, buffer));
 }
 
 int main(void)

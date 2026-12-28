@@ -91,8 +91,8 @@ static void clear_info(void)
 
 esp_err_t aka_ap_session_register(void)
 {
-    const aka_session_ops_t ops = {.play_pause = on_play_pause, .next = on_next,
-                                   .prev = on_prev, .set_volume = on_set_volume};
+    const aka_session_ops_t ops = {
+        .play_pause = on_play_pause, .next = on_next, .prev = on_prev, .set_volume = on_set_volume};
     clear_info();
     return aka_session_register(SOURCE, &ops, &session);
 }

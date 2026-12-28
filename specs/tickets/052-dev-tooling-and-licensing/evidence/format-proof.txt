@@ -1,0 +1,56 @@
+Formatting commit 5a82340, compared with the commit before it (2a4913d).
+
+$ git show --shortstat --format=%s 5a82340
+Format the firmware sources with the project's clang-format style (ticket 052)
+
+ 530 files changed, 4188 insertions(+), 3991 deletions(-)
+
+$ python3 ws_selftest.py ws_proof.py     # does the proof catch planted changes?
+ws_selftest: 4 white-space changes and 12 real changes, 0 judged wrongly
+rc=0
+
+$ python3 ws_proof.py <tree of 2a4913d> <tree of 5a82340>
+ws_proof: 1845 files compared, 530 changed, 711018 tokens (own tokenizer), 716062 tokens (clang), 0 differences beyond white space
+rc=0
+
+$ clang-format --version
+clang-format version 23.1.5
+
+Third check, on the compiled code: objects of main/ and components/aka_* from a
+full build before the formatting run and from a full build after it.
+$ python3 obj_compare.py <old objects> firmware/aka_walkman/build
+objects: 669 before, 669 after, 666 identical without debug information, 3 differ
+DIFFERS esp-idf/aka_web/CMakeFiles/__idf_aka_web.dir/aka_web_server.c.obj: 1746 and 1746 dump lines, 2 unequal
+    - 77:	movi	a8, 0x19b
+    + 77:	movi	a8, 0x19a
+    - b3:	movi	a8, 0x19c
+    + b3:	movi	a8, 0x19b
+DIFFERS esp-idf/aka_wifi/CMakeFiles/__idf_aka_wifi.dir/aka_wifi_driver.c.obj: 1682 and 1682 dump lines, 7 unequal
+    - 1f:	movi	a8, 113
+    + 1f:	movi	a8, 112
+    - 4f:	movi	a8, 114
+    + 4f:	movi	a8, 113
+    - 8b:	movi	a8, 115
+    + 8b:	movi	a8, 114
+    - c7:	movi	a8, 117
+    + c7:	movi	a8, 116
+    - 87:	movi	a8, 134
+    + 87:	movi	a8, 133
+    - 6f:	movi	a8, 0x12d
+    + 6f:	movi	a8, 0x12c
+    - 17:	movi	a8, 150
+    + 17:	movi	a8, 149
+DIFFERS esp-idf/aka_wifi/CMakeFiles/__idf_aka_wifi.dir/aka_wifi_task.c.obj: 1303 and 1303 dump lines, 2 unequal
+    - 9f:	movi	a8, 0x126
+    + 9f:	movi	a8, 0x125
+    - 2f:	movi	a8, 215
+    + 2f:	movi	a8, 214
+rc=0
+
+The unequal constants are source line numbers: ESP_RETURN_ON_ERROR logs __LINE__,
+and those statements are one line higher after formatting.
+
+A first formatting attempt, without SkipMacroDefinitionBody, passed both token
+comparisons and did not compile: clang-format wrote TinyUSB's include path macro
+"freertos/" as "freertos /". The style file now leaves macro bodies as written,
+and ws_proof.py now also compares the spacing inside every #define.

@@ -119,8 +119,8 @@ esp_err_t aka_spoken_play(size_t index)
     if (item == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    const esp_err_t err =
-        aka_spoken_item(index, item) ? aka_player_play(item->path) : ESP_ERR_NOT_FOUND;
+    const esp_err_t err = aka_spoken_item(index, item) ? aka_player_play(item->path)
+                                                       : ESP_ERR_NOT_FOUND;
     spk_port_free(item);
     return err;
 }
@@ -133,17 +133,12 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)arg;
     (void)base;
     switch (id) {
-    case AKA_EVENT_KEY:
-        spk_hooks_key(data);
-        break;
+    case AKA_EVENT_KEY: spk_hooks_key(data); break;
     case AKA_EVENT_PLAY_STARTED:
     case AKA_EVENT_PLAY_PAUSED:
     case AKA_EVENT_PLAY_STOPPED:
-    case AKA_EVENT_PLAY_TRACK_CHANGED:
-        post(MSG_WAKE, SPK_DO_NOTHING);
-        break;
-    default:
-        break;
+    case AKA_EVENT_PLAY_TRACK_CHANGED: post(MSG_WAKE, SPK_DO_NOTHING); break;
+    default: break;
     }
 }
 
@@ -184,7 +179,7 @@ static esp_err_t spoken_shutdown(void)
     atomic_store(&save_wanted, true);
     post(MSG_WAKE, SPK_DO_NOTHING);
     return xSemaphoreTake(saved, pdMS_TO_TICKS(SAVE_TIMEOUT_MS)) == pdTRUE ? ESP_OK
-                                                                          : ESP_ERR_TIMEOUT;
+                                                                           : ESP_ERR_TIMEOUT;
 }
 
 static esp_err_t spoken_init(void)

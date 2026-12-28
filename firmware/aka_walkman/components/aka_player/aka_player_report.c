@@ -21,8 +21,7 @@ static const char *event_name(aka_event_id_t id)
     }
 }
 
-void aka_player_report_event(aka_event_id_t id, int queue_index, esp_err_t err,
-                             const char *note)
+void aka_player_report_event(aka_event_id_t id, int queue_index, esp_err_t err, const char *note)
 {
     const aka_event_play_t payload = {.queue_index = queue_index, .err = err};
     ESP_LOGI(AKA_PLAYER_TAG, "event %s%s", event_name(id), note);
@@ -45,8 +44,8 @@ static void format_text(char *out, size_t size, const char *extension,
     } else {
         snprintf(rate, sizeof(rate), "%" PRIu32, khz);
     }
-    snprintf(out, size, "%s%s%u/%s", name, name[0] != '\0' ? " " : "",
-             (unsigned)codec->bit_depth, rate);
+    snprintf(out, size, "%s%s%u/%s", name, name[0] != '\0' ? " " : "", (unsigned)codec->bit_depth,
+             rate);
 }
 
 void aka_player_report_describe(aka_session_info_t *info, const aka_queue_entry_t *entry,

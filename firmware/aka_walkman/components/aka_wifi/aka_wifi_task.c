@@ -152,8 +152,7 @@ void aka_wifi_streaming(bool on)
 
 static void post(int32_t id, const void *payload, size_t size)
 {
-    const esp_err_t err = esp_event_post(AKA_EVENT, id, payload, size,
-                                         pdMS_TO_TICKS(POST_WAIT_MS));
+    const esp_err_t err = esp_event_post(AKA_EVENT, id, payload, size, pdMS_TO_TICKS(POST_WAIT_MS));
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "event %d not posted rc=%s", (int)id, esp_err_to_name(err));
     }

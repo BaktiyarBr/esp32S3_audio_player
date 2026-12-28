@@ -56,9 +56,8 @@ static void extension_of(const char *uri, char *out, size_t size)
 // cannot take for an address.
 static bool needs_ranged(const aka_dlna_job_t *job)
 {
-    static const char *const TYPES[] = {"audio/wav", "audio/x-wav", "audio/wave",
-                                        "audio/vnd.wave", "audio/mp4", "audio/x-m4a",
-                                        "audio/m4a", "audio/l16"};
+    static const char *const TYPES[] = {"audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave",
+                                        "audio/mp4", "audio/x-m4a", "audio/m4a",  "audio/l16"};
     static const char *const EXTENSIONS[] = {"wav", "m4a", "mp4", "l16", "pcm"};
     char extension[16];
     extension_of(job->uri, extension, sizeof(extension));
@@ -196,8 +195,8 @@ static open_t open_ranged(aka_dlna_play_t *play, aka_src_t **src, int *code)
 {
     aka_dlna_answer_t answer;
     play->serial = ++play->issued;
-    const esp_err_t err = aka_dlna_range_open(
-        play->job.uri, ranged_closed, (void *)(uintptr_t)play->serial, src, &answer);
+    const esp_err_t err = aka_dlna_range_open(play->job.uri, ranged_closed,
+                                              (void *)(uintptr_t)play->serial, src, &answer);
     if (err == ESP_ERR_NO_MEM) {
         *code = no_memory(play);
         return OPEN_FAILED;
@@ -225,8 +224,7 @@ static open_t open_ranged(aka_dlna_play_t *play, aka_src_t **src, int *code)
     extension_of(play->job.uri, extension, sizeof(extension));
     const bool named = strncasecmp(type, "audio/", 6) == 0;
     snprintf(play->hint, sizeof(play->hint), "%.*s",
-             named ? (int)strcspn(type, "; ") : (int)strlen(extension),
-             named ? type : extension);
+             named ? (int)strcspn(type, "; ") : (int)strlen(extension), named ? type : extension);
     return OPEN_DONE;
 }
 
@@ -281,8 +279,8 @@ static int hand_over(aka_dlna_play_t *play, aka_src_t *src)
         return no_memory(play);
     }
     ESP_LOGE(TAG, "play rc=%s", esp_err_to_name(err));
-    play->ports.toast(play->ports.ctx, err == ESP_ERR_NOT_ALLOWED ? "Audio is busy"
-                                                                  : "Can't play this");
+    play->ports.toast(play->ports.ctx,
+                      err == ESP_ERR_NOT_ALLOWED ? "Audio is busy" : "Can't play this");
     return AKA_DLNA_ERR_FAILED;
 }
 
@@ -345,13 +343,12 @@ static int open_seekable(aka_dlna_play_t *play, aka_src_t **src, unsigned *seria
 {
     aka_dlna_answer_t answer;
     *serial = ++play->issued;
-    esp_err_t err = aka_dlna_range_open(play->job.uri, ranged_closed,
-                                        (void *)(uintptr_t)*serial, src, &answer);
+    esp_err_t err = aka_dlna_range_open(play->job.uri, ranged_closed, (void *)(uintptr_t)*serial,
+                                        src, &answer);
     if (err == ESP_OK && !(*src)->seekable) {
         (*src)->close(*src);
         *serial = ++play->issued; // the one just closed is not to count
-        err = aka_dlna_copy_open(play->job.uri, AKA_DLNA_COPY_MAX, given_up, play,
-                                 ranged_closed,
+        err = aka_dlna_copy_open(play->job.uri, AKA_DLNA_COPY_MAX, given_up, play, ranged_closed,
                                  (void *)(uintptr_t)*serial, src);
     }
     if (err == ESP_ERR_NO_MEM) {
@@ -378,8 +375,7 @@ static int open_seekable(aka_dlna_play_t *play, aka_src_t **src, unsigned *seria
 // while something here was waiting.
 static bool player_ours(aka_dlna_play_t *play)
 {
-    return aka_session_info(&play->now) == ESP_OK
-           && strcmp(play->now.source, AKA_DLNA_SOURCE) == 0
+    return aka_session_info(&play->now) == ESP_OK && strcmp(play->now.source, AKA_DLNA_SOURCE) == 0
            && play->now.state != AKA_SESSION_STOPPED;
 }
 

@@ -16,8 +16,14 @@ static struct {
     int closed;
 } seen;
 
-void *aka_clock_port_alloc(size_t bytes) { return malloc(bytes); }
-void aka_clock_port_free(void *memory) { free(memory); }
+void *aka_clock_port_alloc(size_t bytes)
+{
+    return malloc(bytes);
+}
+void aka_clock_port_free(void *memory)
+{
+    free(memory);
+}
 
 void setUp(void)
 {
@@ -64,8 +70,13 @@ static void test_days(void)
 
 static void test_record_round_trip(void)
 {
-    const aka_clock_alarm_t alarm = {.used = true, .on = true, .hour = 6, .minute = 30,
-                                     .days = 0x3E, .volume = 30, .source = "radio:A;B station"};
+    const aka_clock_alarm_t alarm = {.used = true,
+                                     .on = true,
+                                     .hour = 6,
+                                     .minute = 30,
+                                     .days = 0x3E,
+                                     .volume = 30,
+                                     .source = "radio:A;B station"};
     char record[AKA_CLOCK_RECORD_MAX];
     TEST_ASSERT_TRUE(aka_clock_encode(&alarm, record, sizeof(record)));
     TEST_ASSERT_EQUAL_STRING("1;06:30;62;30;radio:A;B station", record);
@@ -76,10 +87,17 @@ static void test_record_round_trip(void)
 
 static void test_bad_records_are_empty_slots(void)
 {
-    static const char *const BAD[] = {
-        "", "1", "1;07:00;62;30;", "2;07:00;62;30;last", "1;25:00;62;30;last",
-        "1;07:00;0;30;last", "1;07:00;62;101;last", "1;07:00;62;30;/etc/x",
-        "1;07:00;62;30;/sdcard/../x", "1;07:00;62;30;radio:", "1;07:00;99999999999;30;last"};
+    static const char *const BAD[] = {"",
+                                      "1",
+                                      "1;07:00;62;30;",
+                                      "2;07:00;62;30;last",
+                                      "1;25:00;62;30;last",
+                                      "1;07:00;0;30;last",
+                                      "1;07:00;62;101;last",
+                                      "1;07:00;62;30;/etc/x",
+                                      "1;07:00;62;30;/sdcard/../x",
+                                      "1;07:00;62;30;radio:",
+                                      "1;07:00;99999999999;30;last"};
     for (size_t i = 0; i < sizeof(BAD) / sizeof(BAD[0]); i++) {
         aka_clock_alarm_t read;
         TEST_ASSERT_FALSE_MESSAGE(aka_clock_decode(BAD[i], &read), BAD[i]);

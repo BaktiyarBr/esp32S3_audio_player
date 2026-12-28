@@ -101,9 +101,7 @@ bool aka_mode_port_stop(aka_mode_stack_t *stack, uint32_t timeout_ms)
     return true;
 }
 
-void aka_mode_port_settle(void)
-{
-}
+void aka_mode_port_settle(void) {}
 
 void aka_mode_port_store(const char *name)
 {

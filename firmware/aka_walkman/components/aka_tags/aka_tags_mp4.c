@@ -22,8 +22,7 @@ typedef struct {
 } atom_t;
 
 // The atom at *pos inside [*pos, end), and moves *pos past it.
-static bool next_atom(aka_file_t *file, uint64_t *pos, uint64_t end, atom_t *atom,
-                      aka_tags_t *tags)
+static bool next_atom(aka_file_t *file, uint64_t *pos, uint64_t end, atom_t *atom, aka_tags_t *tags)
 {
     uint8_t header[16];
     if (*pos + ATOM_HEADER_BYTES > end
@@ -33,8 +32,7 @@ static bool next_atom(aka_file_t *file, uint64_t *pos, uint64_t end, atom_t *ato
     uint64_t size = aka_be32(header);
     uint64_t prefix = ATOM_HEADER_BYTES;
     if (size == 1) { // a 64-bit size follows
-        if (end - *pos < sizeof(header)
-            || aka_file_read(file, *pos + prefix, header + 8, 8) != 8) {
+        if (end - *pos < sizeof(header) || aka_file_read(file, *pos + prefix, header + 8, 8) != 8) {
             tags->corrupt = true;
             return false;
         }
@@ -64,8 +62,8 @@ static bool is(const atom_t *atom, const char *type)
     return memcmp(atom->type, type, sizeof(atom->type)) == 0;
 }
 
-static bool find_atom(aka_file_t *file, uint64_t pos, uint64_t end, const char *type,
-                      atom_t *found, aka_tags_t *tags)
+static bool find_atom(aka_file_t *file, uint64_t pos, uint64_t end, const char *type, atom_t *found,
+                      aka_tags_t *tags)
 {
     while (next_atom(file, &pos, end, found, tags)) {
         if (is(found, type)) {
@@ -78,8 +76,8 @@ static bool find_atom(aka_file_t *file, uint64_t pos, uint64_t end, const char *
 static const char *key_of(const atom_t *item)
 {
     static const char *const names[][2] = {
-        {"\251nam", "TITLE"},       {"\251ART", "ARTIST"}, {"\251alb", "ALBUM"},
-        {"aART", "ALBUMARTIST"},    {"\251day", "DATE"},   {"\251gen", "GENRE"},
+        {"\251nam", "TITLE"},    {"\251ART", "ARTIST"}, {"\251alb", "ALBUM"},
+        {"aART", "ALBUMARTIST"}, {"\251day", "DATE"},   {"\251gen", "GENRE"},
     };
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
         if (is(item, names[i][0])) {
@@ -115,8 +113,8 @@ static void apply_text(const char *key, const uint8_t *value, size_t len, uint8_
 }
 
 // trkn and disk: two bytes of padding, then number and total.
-static void apply_pair(const char *key, const char *total_key, const uint8_t *value,
-                       size_t len, aka_tags_t *tags)
+static void apply_pair(const char *key, const char *total_key, const uint8_t *value, size_t len,
+                       aka_tags_t *tags)
 {
     char text[8];
     if (len >= 4) {

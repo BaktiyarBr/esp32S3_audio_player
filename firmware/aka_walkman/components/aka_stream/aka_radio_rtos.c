@@ -42,8 +42,7 @@ static aka_session_t *session; // the radio task's
 // Before any module runs: the mode may be asked for at boot.
 __attribute__((constructor)) static void create_queue(void)
 {
-    queue = xQueueCreateStatic(QUEUE_LENGTH, sizeof(aka_radio_cmd_t), queue_items,
-                               &queue_memory);
+    queue = xQueueCreateStatic(QUEUE_LENGTH, sizeof(aka_radio_cmd_t), queue_items, &queue_memory);
 }
 
 // ---------------- what aka_radio_core.h asks for ----------------
@@ -73,8 +72,7 @@ void aka_radio_port_wifi(bool wanted)
     if (atomic_exchange(&wifi_held, wanted) == wanted) {
         return;
     }
-    const esp_err_t err =
-        wanted ? aka_wifi_acquire(WIFI_REASON) : aka_wifi_release(WIFI_REASON);
+    const esp_err_t err = wanted ? aka_wifi_acquire(WIFI_REASON) : aka_wifi_release(WIFI_REASON);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "wifi rc=%s", esp_err_to_name(err));
     }
@@ -146,8 +144,10 @@ static esp_err_t session_volume(void *ctx, int percent)
 
 void aka_radio_port_session(const aka_session_info_t *info)
 {
-    static const aka_session_ops_t OPS = {.play_pause = session_toggle, .next = session_next,
-                                          .prev = session_prev, .set_volume = session_volume};
+    static const aka_session_ops_t OPS = {.play_pause = session_toggle,
+                                          .next = session_next,
+                                          .prev = session_prev,
+                                          .set_volume = session_volume};
     esp_err_t err = ESP_OK;
     const bool fresh = session == NULL;
     if (fresh) {
@@ -204,10 +204,10 @@ static void on_player_event(void *arg, esp_event_base_t base, int32_t id, void *
     if (!atomic_load(&running)) {
         return;
     }
-    const aka_radio_cmd_t command = {
-        .op = id == AKA_EVENT_PLAY_PAUSED    ? AKA_RADIO_PLAYER_PAUSED
-              : id == AKA_EVENT_PLAY_STARTED ? AKA_RADIO_PLAYER_RESUMED
-                                             : AKA_RADIO_PLAYER_FAILED};
+    const aka_radio_cmd_t command = {.op = id == AKA_EVENT_PLAY_PAUSED ? AKA_RADIO_PLAYER_PAUSED
+                                           : id == AKA_EVENT_PLAY_STARTED
+                                               ? AKA_RADIO_PLAYER_RESUMED
+                                               : AKA_RADIO_PLAYER_FAILED};
     if (xQueueSend(queue, &command, 0) != pdTRUE) {
         ESP_LOGW(TAG, "event lost");
     }
@@ -219,8 +219,7 @@ static void watch_player(void)
                                   AKA_EVENT_PLAY_ERROR};
     static bool watching; // the mode manager's task only
     for (size_t i = 0; !watching && i < sizeof(IDS) / sizeof(IDS[0]); i++) {
-        const esp_err_t err =
-            esp_event_handler_register(AKA_EVENT, IDS[i], on_player_event, NULL);
+        const esp_err_t err = esp_event_handler_register(AKA_EVENT, IDS[i], on_player_event, NULL);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "event handler rc=%s", esp_err_to_name(err));
         }
@@ -262,9 +261,8 @@ static esp_err_t radio_start(void)
     }
     watch_player();
     atomic_store(&running, true);
-    if (xTaskCreatePinnedToCoreWithCaps(radio_task, "radio", TASK_STACK_BYTES, NULL,
-                                        TASK_PRIORITY, NULL, TASK_CORE,
-                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+    if (xTaskCreatePinnedToCoreWithCaps(radio_task, "radio", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
+                                        NULL, TASK_CORE, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
         != pdPASS) {
         atomic_store(&running, false);
         aka_radio_port_wifi(false);

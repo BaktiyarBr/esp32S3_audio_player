@@ -43,8 +43,8 @@ static void log_system_info(void)
         ESP_LOGE(TAG, "flash size rc=%s", esp_err_to_name(err));
     }
     ESP_LOGI(TAG, "fw=%s idf=%s chip=ESP32-S3 flash=%" PRIu32 " MB psram=%u KB",
-             esp_app_get_description()->version, esp_get_idf_version(),
-             flash_bytes / BYTES_PER_MB, (unsigned)(psram_bytes() / BYTES_PER_KB));
+             esp_app_get_description()->version, esp_get_idf_version(), flash_bytes / BYTES_PER_MB,
+             (unsigned)(psram_bytes() / BYTES_PER_KB));
 }
 
 void app_main(void)

@@ -32,8 +32,8 @@ static void post(aka_audio_fault_t reason, uint32_t underruns)
 static void check_clock(uint32_t now_ms)
 {
     aka_audio_port_lock(AKA_AUDIO_LOCK_STATE);
-    bool stopped = audio_state.active && !audio_state.clock_fault &&
-                   (int32_t)(now_ms - audio_state.last_progress_ms) >= CLOCK_STOPPED_MS;
+    bool stopped = audio_state.active && !audio_state.clock_fault
+                   && (int32_t)(now_ms - audio_state.last_progress_ms) >= CLOCK_STOPPED_MS;
     audio_state.clock_fault = audio_state.clock_fault || stopped;
     uint32_t underruns = audio_state.underruns;
     aka_audio_port_unlock(AKA_AUDIO_LOCK_STATE);
@@ -49,8 +49,8 @@ static void check_underruns(uint32_t now_ms)
     uint32_t underruns = audio_state.underruns;
     aka_audio_port_unlock(AKA_AUDIO_LOCK_STATE);
 
-    if (underruns != monitor.logged &&
-        (!monitor.has_logged || now_ms - monitor.logged_ms >= LOG_PERIOD_MS)) {
+    if (underruns != monitor.logged
+        && (!monitor.has_logged || now_ms - monitor.logged_ms >= LOG_PERIOD_MS)) {
         ESP_LOGW(TAG, "underruns=%" PRIu32, underruns);
         monitor.logged = underruns;
         monitor.logged_ms = now_ms;

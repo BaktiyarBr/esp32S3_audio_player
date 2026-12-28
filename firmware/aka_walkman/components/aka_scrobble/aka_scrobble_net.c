@@ -141,8 +141,8 @@ static void submit(unsigned services)
         unsigned left = services;
         for (int pass = 0; pass < PASSES_MAX && left != 0; pass++) {
             const aka_scrobble_clock_t clock = aka_scrobble_store_clock();
-            const aka_scrobble_outcome_t outcome = aka_scrobble_flush(
-                aka_scrobble_store_queue(), &work->config, &state, left, &clock);
+            const aka_scrobble_outcome_t outcome =
+                aka_scrobble_flush(aka_scrobble_store_queue(), &work->config, &state, left, &clock);
             left = outcome.more & ~outcome.failed;
         }
         if (!was_up) {
@@ -165,8 +165,7 @@ static bool may_wake(void)
 
 static void step(uint32_t bits)
 {
-    if (bits
-        & (AKA_SCROBBLE_NET_PLAYING | AKA_SCROBBLE_NET_FLUSH | AKA_SCROBBLE_NET_FORGIVE)) {
+    if (bits & (AKA_SCROBBLE_NET_PLAYING | AKA_SCROBBLE_NET_FLUSH | AKA_SCROBBLE_NET_FORGIVE)) {
         fruitless = 0;
     }
     if (bits & AKA_SCROBBLE_NET_FORGIVE) {
@@ -231,7 +230,8 @@ esp_err_t aka_scrobble_net_init(void)
     playing_lock = xSemaphoreCreateMutexStatic(&playing_memory);
     if (xTaskCreatePinnedToCoreWithCaps(net_task, "scrobble_net", TASK_STACK_BYTES, NULL,
                                         TASK_PRIORITY, &task, TASK_CORE,
-                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        != pdPASS) {
         task = NULL;
         return ESP_ERR_NO_MEM;
     }

@@ -86,8 +86,8 @@ static void fill_version(const esp_core_dump_summary_t *summary, aka_diag_crash_
     crash->uptime_s = AKA_DIAG_UPTIME_UNKNOWN;
     snprintf(crash->fw, sizeof(crash->fw), "unknown");
     const aka_diag_record_t *record = &records.crashed;
-    if (record->magic == AKA_DIAG_RECORD_MAGIC && length > 0 &&
-        strncmp(record->elf, crash->elf, length) == 0) {
+    if (record->magic == AKA_DIAG_RECORD_MAGIC && length > 0
+        && strncmp(record->elf, crash->elf, length) == 0) {
         crash->uptime_s = record->uptime_s;
         snprintf(crash->fw, sizeof(crash->fw), "%.*s", (int)sizeof(record->fw) - 1, record->fw);
     } else if (length > 0 && strncmp(records.current.elf, crash->elf, length) == 0) {
@@ -100,8 +100,8 @@ static void fill_version(const esp_core_dump_summary_t *summary, aka_diag_crash_
 // too; an exception leaves only its cause.
 static void fill_reason(const esp_core_dump_summary_t *summary, aka_diag_crash_t *crash)
 {
-    if (esp_core_dump_get_panic_reason(crash->reason, sizeof(crash->reason)) == ESP_OK &&
-        crash->reason[0] != '\0') {
+    if (esp_core_dump_get_panic_reason(crash->reason, sizeof(crash->reason)) == ESP_OK
+        && crash->reason[0] != '\0') {
         crash->reason[strcspn(crash->reason, "\r\n")] = '\0';
         return;
     }

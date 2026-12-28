@@ -51,8 +51,12 @@ static aka_src_t *memory(const uint8_t *data, size_t len, bool seekable)
 {
     mem_t *mem = calloc(1, sizeof(*mem));
     *mem = (mem_t){
-        .base = {.read = mem_read, .seek = mem_seek, .tell = mem_tell, .size = mem_size,
-                 .close = mem_close, .seekable = seekable},
+        .base = {.read = mem_read,
+                 .seek = mem_seek,
+                 .tell = mem_tell,
+                 .size = mem_size,
+                 .close = mem_close,
+                 .seekable = seekable},
         .data = data,
         .len = len,
         .piece = seekable ? SIZE_MAX : 7,

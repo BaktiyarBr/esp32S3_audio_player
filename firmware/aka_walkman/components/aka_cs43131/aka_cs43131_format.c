@@ -47,7 +47,7 @@ typedef struct {
 } rate_t;
 
 static const rate_t RATES[] = {
-    {44100, 1, true},  {48000, 2, false},  {88200, 3, true},   {96000, 4, false},
+    {44100, 1, true},  {48000, 2, false},  {88200, 3, true},       {96000, 4, false},
     {176400, 5, true}, {192000, 6, false}, {RATE_DOP128, 7, true},
 };
 
@@ -86,9 +86,8 @@ static esp_err_t start_pll(void)
 {
     // 24.576 MHz / 8 * 73.5 / 10 (500/512 mode off) = 22.5792 MHz
     const cs43131_reg_t setup[] = {
-        {CS_REG_PLL_REF_PREDIV, 0x03}, {CS_REG_PLL_OUT_DIV, 0x0A},
-        {CS_REG_PLL_FRAC_0, 0x00},     {CS_REG_PLL_FRAC_1, 0x00},
-        {CS_REG_PLL_FRAC_2, 0x80},     {CS_REG_PLL_DIV_INT, 0x49},
+        {CS_REG_PLL_REF_PREDIV, 0x03}, {CS_REG_PLL_OUT_DIV, 0x0A},  {CS_REG_PLL_FRAC_0, 0x00},
+        {CS_REG_PLL_FRAC_1, 0x00},     {CS_REG_PLL_FRAC_2, 0x80},   {CS_REG_PLL_DIV_INT, 0x49},
         {CS_REG_PLL_MODE, 0x03},       {CS_REG_PLL_CAL_RATIO, 118},
     };
     uint8_t stale = 0;
@@ -167,13 +166,18 @@ static esp_err_t configure_serial_port(const rate_t *rate, int bits)
         {CS_REG_SCLK_SLEW, sclk > SCLK_SLOW_MAX_HZ ? SCLK_SLEW_FAST : SCLK_SLEW_SLOW},
         {CS_REG_SPRATE, rate->code},
         {CS_REG_SPSIZE, (uint8_t)(XSP_SIZE_DEFAULT | sample_size_code(bits))},
-        {CS_REG_ASP_N_LSB, (uint8_t)n},       {CS_REG_ASP_N_MSB, (uint8_t)(n >> 8)},
-        {CS_REG_ASP_M_LSB, (uint8_t)m},       {CS_REG_ASP_M_MSB, (uint8_t)(m >> 8)},
-        {CS_REG_ASP_LCHI_LSB, (uint8_t)high}, {CS_REG_ASP_LCHI_MSB, 0},
-        {CS_REG_ASP_LCPR_LSB, (uint8_t)period}, {CS_REG_ASP_LCPR_MSB, 0},
+        {CS_REG_ASP_N_LSB, (uint8_t)n},
+        {CS_REG_ASP_N_MSB, (uint8_t)(n >> 8)},
+        {CS_REG_ASP_M_LSB, (uint8_t)m},
+        {CS_REG_ASP_M_MSB, (uint8_t)(m >> 8)},
+        {CS_REG_ASP_LCHI_LSB, (uint8_t)high},
+        {CS_REG_ASP_LCHI_MSB, 0},
+        {CS_REG_ASP_LCPR_LSB, (uint8_t)period},
+        {CS_REG_ASP_LCPR_MSB, 0},
         {CS_REG_ASP_CLOCK, ASP_MASTER_I2S_POLARITY},
         {CS_REG_ASP_FRAME, ASP_FRAME_I2S},
-        {CS_REG_ASP_CH1_LOC, 0},              {CS_REG_ASP_CH2_LOC, 0},
+        {CS_REG_ASP_CH1_LOC, 0},
+        {CS_REG_ASP_CH2_LOC, 0},
         {CS_REG_ASP_CH1_SIZE, (uint8_t)(ASP_CH1_ENABLE | size)},
         {CS_REG_ASP_CH2_SIZE, (uint8_t)(ASP_CH2_ENABLE_HIGH_PHASE | size)},
     };

@@ -81,14 +81,13 @@ static void parse_picture(aka_region_t *block, aka_tags_t *tags)
         || !aka_stream_exact(&block->base, length, sizeof(length))
         || !aka_stream_skip(&block->base, aka_be32(length))
         || !aka_stream_exact(&block->base, length, sizeof(length))
-        || !aka_stream_skip(&block->base, aka_be32(length))
-        || !aka_stream_skip(&block->base, 16)
+        || !aka_stream_skip(&block->base, aka_be32(length)) || !aka_stream_skip(&block->base, 16)
         || !aka_stream_exact(&block->base, length, sizeof(length))) {
         tags->corrupt = true;
         return;
     }
-    const aka_tags_picture_t picture = {.offset = block->pos, .length = aka_be32(length),
-                                        .type = type[3]};
+    const aka_tags_picture_t picture = {
+        .offset = block->pos, .length = aka_be32(length), .type = type[3]};
     // An oversized one is kept, so that the cover can say "too large".
     if (picture.length > block->end - block->pos && picture.length <= PICTURE_LIMIT) {
         tags->corrupt = true;

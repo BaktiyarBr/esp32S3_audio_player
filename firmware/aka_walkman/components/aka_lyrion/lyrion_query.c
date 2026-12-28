@@ -51,8 +51,7 @@ bool lyrion_net_discover(uint32_t wait_ms, lyrion_server_t *out)
                                     .sin_addr.s_addr = htonl(INADDR_BROADCAST)};
     bool found = false;
     for (uint32_t waited = 0; waited < wait_ms && !found; waited += ASK_AGAIN_MS) {
-        sendto(fd, QUESTION, sizeof(QUESTION) - 1, 0, (const struct sockaddr *)&all,
-               sizeof(all));
+        sendto(fd, QUESTION, sizeof(QUESTION) - 1, 0, (const struct sockaddr *)&all, sizeof(all));
         if (!lyrion_socket_wait(fd, ASK_AGAIN_MS)) {
             continue;
         }
@@ -75,11 +74,11 @@ bool lyrion_net_discover(uint32_t wait_ms, lyrion_server_t *out)
 static bool request(int fd, const uint8_t mac[LYRION_MAC_BYTES])
 {
     char body[192];
-    const int body_len = snprintf(
-        body, sizeof(body),
-        "{\"id\":1,\"method\":\"slim.request\",\"params\":["
-        "\"%02x:%02x:%02x:%02x:%02x:%02x\",[\"status\",\"-\",1,\"tags:aldN\"]]}",
-        mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    const int body_len =
+        snprintf(body, sizeof(body),
+                 "{\"id\":1,\"method\":\"slim.request\",\"params\":["
+                 "\"%02x:%02x:%02x:%02x:%02x:%02x\",[\"status\",\"-\",1,\"tags:aldN\"]]}",
+                 mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     char head[160];
     const int head_len = snprintf(head, sizeof(head),
                                   "POST /jsonrpc.js HTTP/1.0\r\nHost: lyrion\r\n"
@@ -113,8 +112,7 @@ bool lyrion_query_meta(const lyrion_server_t *server, const uint8_t mac[LYRION_M
     if (ok) {
         receive(fd, reply, size);
         const char *json = strstr(reply, "\r\n\r\n");
-        ok = json != NULL && lyrion_text_json_string(json, "title", out->title,
-                                                     sizeof(out->title));
+        ok = json != NULL && lyrion_text_json_string(json, "title", out->title, sizeof(out->title));
         if (ok) {
             lyrion_text_json_string(json, "artist", out->artist, sizeof(out->artist));
             lyrion_text_json_string(json, "album", out->album, sizeof(out->album));

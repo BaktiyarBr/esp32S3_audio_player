@@ -67,9 +67,8 @@ static bool read_header(png_t *png)
     char type[4];
     if (!aka_stream_exact(png->stream, signature, sizeof(signature))
         || memcmp(signature, "\x89PNG\r\n\x1a\n", sizeof(signature)) != 0
-        || !chunk_header(png, &length, type) || length != IHDR_BYTES
-        || memcmp(type, "IHDR", 4) != 0 || !aka_stream_exact(png->stream, data, sizeof(data))
-        || !aka_stream_skip(png->stream, 4)) {
+        || !chunk_header(png, &length, type) || length != IHDR_BYTES || memcmp(type, "IHDR", 4) != 0
+        || !aka_stream_exact(png->stream, data, sizeof(data)) || !aka_stream_skip(png->stream, 4)) {
         return false;
     }
     png->width = aka_be32(data);
@@ -151,8 +150,8 @@ static size_t idat_input(void *context, uint8_t *buffer, size_t size)
     while (png->idat_left == 0) {
         uint32_t length = 0;
         char type[4];
-        if (png->idat_ended || !aka_stream_skip(png->stream, 4)
-            || !chunk_header(png, &length, type) || memcmp(type, "IDAT", 4) != 0) {
+        if (png->idat_ended || !aka_stream_skip(png->stream, 4) || !chunk_header(png, &length, type)
+            || memcmp(type, "IDAT", 4) != 0) {
             png->idat_ended = true;
             return 0;
         }

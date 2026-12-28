@@ -166,8 +166,8 @@ static size_t tell(const aka_sp_identity_t *identity, char *out, size_t size)
 {
     char key[KEY_TEXT_BYTES];
     char name[ESCAPED_NAME_BYTES];
-    if (aka_sp_base64_encode(identity->public_key, sizeof(identity->public_key), key,
-                             sizeof(key)) == 0
+    if (aka_sp_base64_encode(identity->public_key, sizeof(identity->public_key), key, sizeof(key))
+            == 0
         || !aka_sp_json_escape(identity->device_name, name, sizeof(name))) {
         return 0;
     }
@@ -177,17 +177,17 @@ static size_t tell(const aka_sp_identity_t *identity, char *out, size_t size)
     }
     char *json = out + PREFIX_BYTES;
     const size_t room = size - PREFIX_BYTES;
-    const int n = snprintf(
-        json, room,
-        "{\"status\":101,\"statusString\":\"OK\",\"spotifyError\":0,\"version\":\"2.7.1\","
-        "\"libraryVersion\":\"1.0.0\",\"accountReq\":\"PREMIUM\","
-        "\"brandDisplayName\":\"aka\",\"modelDisplayName\":\"%s\",\"voiceSupport\":\"NO\","
-        "\"availability\":\"\",\"productID\":0,\"tokenType\":\"default\","
-        "\"groupStatus\":\"NONE\",\"resolverVersion\":\"0\","
-        "\"scope\":\"streaming,client-authorization-universal\",\"activeUser\":\"\","
-        "\"deviceID\":\"%s\",\"remoteName\":\"%s\",\"publicKey\":\"%s\","
-        "\"deviceType\":\"SPEAKER\"}",
-        name, identity->device_id, name, key);
+    const int n =
+        snprintf(json, room,
+                 "{\"status\":101,\"statusString\":\"OK\",\"spotifyError\":0,\"version\":\"2.7.1\","
+                 "\"libraryVersion\":\"1.0.0\",\"accountReq\":\"PREMIUM\","
+                 "\"brandDisplayName\":\"aka\",\"modelDisplayName\":\"%s\",\"voiceSupport\":\"NO\","
+                 "\"availability\":\"\",\"productID\":0,\"tokenType\":\"default\","
+                 "\"groupStatus\":\"NONE\",\"resolverVersion\":\"0\","
+                 "\"scope\":\"streaming,client-authorization-universal\",\"activeUser\":\"\","
+                 "\"deviceID\":\"%s\",\"remoteName\":\"%s\",\"publicKey\":\"%s\","
+                 "\"deviceType\":\"SPEAKER\"}",
+                 name, identity->device_id, name, key);
     if (n <= 0 || (size_t)n >= room) {
         return 0;
     }
@@ -213,8 +213,8 @@ typedef struct {
     uint8_t shared[AKA_SP_DH_BYTES];
 } form_t;
 
-static bool take_user(const aka_sp_identity_t *identity, const request_t *request,
-                      form_t *form, aka_sp_creds_t *creds)
+static bool take_user(const aka_sp_identity_t *identity, const request_t *request, form_t *form,
+                      aka_sp_creds_t *creds)
 {
     const char *body = request->body;
     const size_t len = request->body_len;
@@ -232,8 +232,8 @@ static bool take_user(const aka_sp_identity_t *identity, const request_t *reques
                                  identity->device_id, creds);
 }
 
-size_t aka_sp_zc_respond(const aka_sp_identity_t *identity, const char *data, size_t len,
-                         char *out, size_t size, aka_sp_creds_t *creds, bool *got)
+size_t aka_sp_zc_respond(const aka_sp_identity_t *identity, const char *data, size_t len, char *out,
+                         size_t size, aka_sp_creds_t *creds, bool *got)
 {
     *got = false;
     request_t request;
@@ -279,8 +279,7 @@ int aka_sp_zc_listen(uint16_t *port)
     struct sockaddr_in address = {.sin_family = AF_INET, .sin_port = htons(*port)};
     address.sin_addr.s_addr = htonl(INADDR_ANY);
     socklen_t size = sizeof(address);
-    if (bind(fd, (struct sockaddr *)&address, sizeof(address)) != 0
-        || listen(fd, BACKLOG) != 0
+    if (bind(fd, (struct sockaddr *)&address, sizeof(address)) != 0 || listen(fd, BACKLOG) != 0
         || getsockname(fd, (struct sockaddr *)&address, &size) != 0) {
         close(fd);
         return -1;
@@ -363,11 +362,11 @@ bool aka_sp_zc_serve(int listener, const aka_sp_identity_t *identity, uint32_t w
     if (len != 0) {
         char *out = aka_sp_malloc(AKA_SP_ZC_RESPONSE_MAX);
         if (out != NULL) {
-            const size_t n =
-                len > 0 ? aka_sp_zc_respond(identity, request, (size_t)len, out,
-                                            AKA_SP_ZC_RESPONSE_MAX, creds, &got)
-                        : refuse(out, AKA_SP_ZC_RESPONSE_MAX,
-                                 len == -413 ? "413 Content Too Large" : "400 Bad Request");
+            const size_t n = len > 0 ? aka_sp_zc_respond(identity, request, (size_t)len, out,
+                                                         AKA_SP_ZC_RESPONSE_MAX, creds, &got)
+                                     : refuse(out, AKA_SP_ZC_RESPONSE_MAX,
+                                              len == -413 ? "413 Content Too Large"
+                                                          : "400 Bad Request");
             send_all(fd, out, n);
             free(out);
         }

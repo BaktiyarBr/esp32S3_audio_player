@@ -30,8 +30,8 @@ static void test_reads_a_flat_object(void)
     TEST_ASSERT_EQUAL_INT(AKA_WEB_JSON_NUMBER, member.type);
     TEST_ASSERT_TRUE(aka_web_json_find("{\"a\":false,\"b\":-1.5}", "a", &member));
     TEST_ASSERT_EQUAL_STRING("0", member.value);
-    TEST_ASSERT_TRUE(aka_web_json_find(
-        "{\"p\":\"a\\\"b\\\\c\\/\\u00e9\\ud83c\\udfb5\"}", "p", &member));
+    TEST_ASSERT_TRUE(
+        aka_web_json_find("{\"p\":\"a\\\"b\\\\c\\/\\u00e9\\ud83c\\udfb5\"}", "p", &member));
     TEST_ASSERT_EQUAL_STRING("a\"b\\c/é🎵", member.value);
     TEST_ASSERT_FALSE(aka_web_json_find("{\"a\":1}", "b", &member));
 }
@@ -39,9 +39,20 @@ static void test_reads_a_flat_object(void)
 static void test_refuses_what_is_not_flat_and_sound(void)
 {
     static const char *const BAD[] = {
-        "",          "[1]",          "{",           "{\"a\":1",    "{\"a\":1,}",
-        "{\"a\" 1}", "{\"a\":{}}",   "{\"a\":[1]}", "{\"a\":null}", "{\"a\":1}x",
-        "{a:1}",     "{\"a\":\"x}",  "{\"a\":\"\\x\"}", "{\"a\":\"\\u0000\"}",
+        "",
+        "[1]",
+        "{",
+        "{\"a\":1",
+        "{\"a\":1,}",
+        "{\"a\" 1}",
+        "{\"a\":{}}",
+        "{\"a\":[1]}",
+        "{\"a\":null}",
+        "{\"a\":1}x",
+        "{a:1}",
+        "{\"a\":\"x}",
+        "{\"a\":\"\\x\"}",
+        "{\"a\":\"\\u0000\"}",
         "{\"a\":\"\\udc00\"}",
     };
     for (size_t i = 0; i < sizeof(BAD) / sizeof(BAD[0]); i++) {

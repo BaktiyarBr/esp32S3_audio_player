@@ -73,8 +73,8 @@ esp_err_t aka_dlna_range_open(const char *url, aka_dlna_source_closed_fn closed,
 // ESP_ERR_NO_MEM, ESP_ERR_INVALID_SIZE (no length, or more than `max`),
 // ESP_ERR_TIMEOUT (given up, or too slow), ESP_FAIL.
 esp_err_t aka_dlna_copy_open(const char *url, size_t max, bool (*give_up)(void *ctx),
-                             void *give_up_ctx,
-                             aka_dlna_source_closed_fn closed, void *ctx, aka_src_t **out);
+                             void *give_up_ctx, aka_dlna_source_closed_fn closed, void *ctx,
+                             aka_src_t **out);
 
 // "audio/L16;rate=48000;channels=2": false if `mime` is not L16, or one that
 // cannot be played. Rate and channels default to 44100 and 2.

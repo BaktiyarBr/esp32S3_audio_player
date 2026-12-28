@@ -104,8 +104,8 @@ static void test_amplifier_is_off_while_the_clocks_change(void)
 
     int clocks = fake_find_register(CS_REG_CLOCKING, start);
     int off = start;
-    while (off < clocks && !(fake_event(off).reg == CS_REG_PDN &&
-                             (fake_event(off).value & CS_PDN_HP))) {
+    while (off < clocks
+           && !(fake_event(off).reg == CS_REG_PDN && (fake_event(off).value & CS_PDN_HP))) {
         off++;
     }
     TEST_ASSERT_LESS_THAN(clocks, off);

@@ -200,8 +200,8 @@ static void test_the_lock_table_is_read(void)
 {
     char line[64];
     aka_pm_lock_line_t lock = {0};
-    snprintf(line, sizeof(line), "%-15.15s %-14s  %-5d  %-8d", "audio_awake", "NO_LIGHT_SLEEP",
-             0, 1);
+    snprintf(line, sizeof(line), "%-15.15s %-14s  %-5d  %-8d", "audio_awake", "NO_LIGHT_SLEEP", 0,
+             1);
     TEST_ASSERT_TRUE(aka_pm_lock_parse(line, &lock));
     TEST_ASSERT_EQUAL_STRING("audio_awake", lock.name);
     TEST_ASSERT_EQUAL_STRING("NO_LIGHT_SLEEP", lock.type);

@@ -218,8 +218,8 @@ static void connect_step(aka_stream_t *stream)
     char url[AKA_STREAM_URL_MAX];
     snprintf(url, sizeof(url), "%s", stream->url);
     int status = 0;
-    const aka_stream_error_t error =
-        aka_client_open(&stream->client, url, from, closing, stream, &status);
+    const aka_stream_error_t error = aka_client_open(&stream->client, url, from, closing, stream,
+                                                     &status);
     if (closing(stream)) {
         return;
     }
@@ -261,8 +261,7 @@ bool aka_stream_core_step(aka_stream_t *stream)
     stream->start_over = false;
     // A finished file that can only be decoded from its start may be wanted
     // again, until the stream is closed.
-    const bool stop =
-        stream->closing || stream->failed || (stream->finished && stream->resumable);
+    const bool stop = stream->closing || stream->failed || (stream->finished && stream->resumable);
     const bool resting = stream->finished && !anew;
     if (anew) {
         aka_buffer_clear(&stream->buffer);

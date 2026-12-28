@@ -35,8 +35,8 @@ bool aka_inflate_read(aka_inflate_t *inflater, uint8_t *out, size_t len)
     while (stream->avail_out > 0) {
         if (stream->avail_in == 0) {
             stream->next_in = inflater->in;
-            stream->avail_in =
-                (uInt)inflater->input(inflater->context, inflater->in, sizeof(inflater->in));
+            stream->avail_in = (uInt)inflater->input(inflater->context, inflater->in,
+                                                     sizeof(inflater->in));
         }
         const int result = inflate(stream, Z_NO_FLUSH);
         if (result == Z_STREAM_END) {

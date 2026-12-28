@@ -47,11 +47,10 @@ typedef struct {
     void (*disconnect)(void *ctx);
     // One request with the certificate checked. false if it got no answer or the
     // answer does not fit.
-    bool (*https)(void *ctx, const aka_sp_https_t *request, int *status, uint8_t *out,
-                  size_t size, size_t *len);
+    bool (*https)(void *ctx, const aka_sp_https_t *request, int *status, uint8_t *out, size_t size,
+                  size_t *len);
     // Starts the file at `position_ms`.
-    aka_sp_play_result_t (*play)(void *ctx, const char *url,
-                                 const uint8_t key[AKA_SP_KEY_BYTES],
+    aka_sp_play_result_t (*play)(void *ctx, const char *url, const uint8_t key[AKA_SP_KEY_BYTES],
                                  const aka_session_info_t *info, uint32_t position_ms,
                                  aka_sp_may_start_fn may_start, void *arg);
     // Stops a file of the player's own, if it has one: the app wants the sound.
@@ -100,8 +99,7 @@ typedef enum {
 typedef struct aka_sp_core aka_sp_core_t;
 
 // NULL without memory. `port` and the texts are copied.
-aka_sp_core_t *aka_sp_core_new(const aka_sp_port_t *port, const char *device_id,
-                               const char *name);
+aka_sp_core_t *aka_sp_core_new(const aka_sp_port_t *port, const char *device_id, const char *name);
 // Stops what plays, disconnects and frees.
 void aka_sp_core_free(aka_sp_core_t *core);
 

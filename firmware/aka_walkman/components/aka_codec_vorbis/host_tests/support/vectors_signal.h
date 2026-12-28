@@ -60,8 +60,8 @@ static inline size_t drain(aka_codec_t *codec, int32_t *into, size_t step, esp_e
 }
 
 // Opens, decodes and closes; returns the first error.
-static inline esp_err_t decode(const uint8_t *data, size_t len, const char *hint,
-                               size_t *frames, aka_codec_info_t *info)
+static inline esp_err_t decode(const uint8_t *data, size_t len, const char *hint, size_t *frames,
+                               aka_codec_info_t *info)
 {
     aka_codec_t *codec = NULL;
     *frames = 0;

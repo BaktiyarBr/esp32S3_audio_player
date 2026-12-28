@@ -155,8 +155,8 @@ static bool next_entry(entries_t *entries)
     if (left < 4 || text_bytes > left - 4) {
         return false;
     }
-    entries->text_len = aka_lyrics_decode(entries->encoding, from, text_bytes,
-                                          &entries->big_endian, entries->text);
+    entries->text_len = aka_lyrics_decode(entries->encoding, from, text_bytes, &entries->big_endian,
+                                          entries->text);
     entries->ms = be32(from + text_bytes);
     entries->at += text_bytes + 4;
     return true;
@@ -242,8 +242,11 @@ static esp_err_t parse_body(const uint8_t *body, size_t len, bool synced, aka_ly
     const uint8_t *rest = body + head + descriptor;
     const size_t rest_len = len - head - descriptor;
     if (synced) {
-        add_entries((entries_t){.encoding = encoding, .data = rest, .len = rest_len,
-                                .big_endian = big_endian, .text = text},
+        add_entries((entries_t){.encoding = encoding,
+                                .data = rest,
+                                .len = rest_len,
+                                .big_endian = big_endian,
+                                .text = text},
                     &builder);
     } else {
         (void)aka_lyrics_decode(encoding, rest, rest_len, &big_endian, text);
@@ -260,15 +263,16 @@ static esp_err_t parse_body(const uint8_t *body, size_t len, bool synced, aka_ly
 static uint32_t tag_bytes(int fd, uint32_t size)
 {
     struct stat info;
-    const off_t there =
-        fstat(fd, &info) == 0 && info.st_size > HEADER_BYTES ? info.st_size - HEADER_BYTES : 0;
+    const off_t there = fstat(fd, &info) == 0 && info.st_size > HEADER_BYTES
+                            ? info.st_size - HEADER_BYTES
+                            : 0;
     const uint32_t stated = size < TAG_BYTES_MAX ? size : TAG_BYTES_MAX;
     return (uint64_t)there < stated ? (uint32_t)there : stated;
 }
 
 // Reads the `size` bytes of a lyrics frame (as many as are kept) and parses it.
-static esp_err_t take_lyrics(tag_t *tag, uint32_t size, uint8_t flags, int version,
-                             bool tag_unsync, bool synced, aka_lyrics_t *out)
+static esp_err_t take_lyrics(tag_t *tag, uint32_t size, uint8_t flags, int version, bool tag_unsync,
+                             bool synced, aka_lyrics_t *out)
 {
     const bool v4 = version == 4;
     size_t extra = (flags & (v4 ? V4_GROUP : V3_GROUP)) != 0 ? 1 : 0;
@@ -333,8 +337,7 @@ static esp_err_t walk(tag_t *tag, int version, bool tag_unsync, aka_lyrics_t *ou
             continue;
         }
         aka_lyrics_t found = {0};
-        const esp_err_t err =
-            take_lyrics(tag, size, header[9], version, tag_unsync, sylt, &found);
+        const esp_err_t err = take_lyrics(tag, size, header[9], version, tag_unsync, sylt, &found);
         if (err != ESP_OK) {
             aka_lyrics_free(&unsynced);
             return err;
@@ -359,9 +362,7 @@ static void skip_extended_header(tag_t *tag, int version)
         return;
     }
     // 2.3 leaves the size field out of the size, 2.4 counts it.
-    const uint32_t rest = version == 3 ? be32(size)
-                          : syncsafe(size) >= 4 ? syncsafe(size) - 4
-                                                : 0;
+    const uint32_t rest = version == 3 ? be32(size) : syncsafe(size) >= 4 ? syncsafe(size) - 4 : 0;
     (void)take(tag, NULL, rest);
 }
 
@@ -375,9 +376,8 @@ esp_err_t aka_lyrics_id3_load(const char *path, aka_lyrics_t *out)
     }
     esp_err_t err = ESP_OK;
     uint8_t header[HEADER_BYTES];
-    if (read(fd, header, sizeof(header)) == (ssize_t)sizeof(header)
-        && memcmp(header, "ID3", 3) == 0 && (header[3] == 3 || header[3] == 4)
-        && is_syncsafe(header + 6)) {
+    if (read(fd, header, sizeof(header)) == (ssize_t)sizeof(header) && memcmp(header, "ID3", 3) == 0
+        && (header[3] == 3 || header[3] == 4) && is_syncsafe(header + 6)) {
         const uint32_t size = syncsafe(header + 6);
         const bool unsync = (header[5] & FLAG_UNSYNC) != 0;
         tag_t tag = {.fd = fd,

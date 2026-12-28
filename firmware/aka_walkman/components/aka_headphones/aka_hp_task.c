@@ -175,8 +175,8 @@ void aka_hp_task_wake(bool same_plug)
 // What a standby may take on trust about the plug.
 static void publish_plug(const aka_hp_logic_t *hp)
 {
-    aka_hp_standby_plugged(hp->state == AKA_HP_IN && !hp->recheck && !hp->unchecked &&
-                           !hp->unproven);
+    aka_hp_standby_plugged(hp->state == AKA_HP_IN && !hp->recheck && !hp->unchecked
+                           && !hp->unproven);
 }
 
 // The jack has just been looked at. What was found first, then how old it is:
@@ -406,7 +406,8 @@ static esp_err_t task_init(void)
     // it must not call esp_light_sleep_start().
     return xTaskCreatePinnedToCoreWithCaps(headphones_task, "hp", TASK_STACK_BYTES, NULL,
                                            TASK_PRIORITY, &task, TASK_CORE,
-                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS
+                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+                   == pdPASS
                ? ESP_OK
                : ESP_ERR_NO_MEM;
 }

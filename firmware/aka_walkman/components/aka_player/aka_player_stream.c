@@ -133,8 +133,8 @@ static void shape(size_t n)
         const size_t made = stream.transform(stream.transform_ctx, stream.chunk, n, stream.shaped,
                                              AKA_PLAYER_TRANSFORM_FRAMES);
         stream.pending = stream.shaped;
-        stream.pending_frames =
-            made < AKA_PLAYER_TRANSFORM_FRAMES ? made : AKA_PLAYER_TRANSFORM_FRAMES;
+        stream.pending_frames = made < AKA_PLAYER_TRANSFORM_FRAMES ? made
+                                                                   : AKA_PLAYER_TRANSFORM_FRAMES;
     }
 }
 
@@ -148,8 +148,7 @@ static void drain_transform(void)
     const size_t made = stream.transform(stream.transform_ctx, stream.chunk, 0, stream.shaped,
                                          AKA_PLAYER_TRANSFORM_FRAMES);
     stream.pending = stream.shaped;
-    stream.pending_frames =
-        made < AKA_PLAYER_TRANSFORM_FRAMES ? made : AKA_PLAYER_TRANSFORM_FRAMES;
+    stream.pending_frames = made < AKA_PLAYER_TRANSFORM_FRAMES ? made : AKA_PLAYER_TRANSFORM_FRAMES;
 }
 
 static void produce(esp_err_t *failed)

@@ -17,8 +17,8 @@ esp_err_t __wrap_gdma_connect(gdma_channel_handle_t channel, gdma_trigger_t trig
 esp_err_t __wrap_gdma_connect(gdma_channel_handle_t channel, gdma_trigger_t trigger)
 {
     // These two only ever connect with the channel at rest, under their lock.
-    if (trigger.instance_id == SOC_GDMA_TRIG_PERIPH_SHA0 ||
-        trigger.instance_id == SOC_GDMA_TRIG_PERIPH_AES0) {
+    if (trigger.instance_id == SOC_GDMA_TRIG_PERIPH_SHA0
+        || trigger.instance_id == SOC_GDMA_TRIG_PERIPH_AES0) {
         const esp_err_t err = gdma_reset(channel);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "crypto dma reset rc=%s", esp_err_to_name(err));

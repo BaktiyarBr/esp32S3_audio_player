@@ -238,8 +238,7 @@ static esp_err_t ogg_track_next(aka_vbs_track_t *base, aka_vbs_packet_t *packet)
 }
 
 // The last page before granule position `limit`, found by halving the file.
-static esp_err_t bisect(ogg_track_t *track, int64_t limit, aka_vbs_ogg_found_t *best,
-                        bool *have)
+static esp_err_t bisect(ogg_track_t *track, int64_t limit, aka_vbs_ogg_found_t *best, bool *have)
 {
     aka_src_t *src = track->ogg.src;
     uint64_t low = track->data.offset;
@@ -291,8 +290,7 @@ static esp_err_t find_page(ogg_track_t *track, int64_t limit, aka_vbs_ogg_found_
 // Decodes nothing, but reads on from a page to the next granule position: what
 // is before it, less the frames of the packets on the way, is where those start.
 // *start stays AKA_VBS_NO_POSITION where the position cannot be used.
-static esp_err_t measure_from(ogg_track_t *track, const aka_vbs_ogg_mark_t *mark,
-                              int64_t *start)
+static esp_err_t measure_from(ogg_track_t *track, const aka_vbs_ogg_mark_t *mark, int64_t *start)
 {
     *start = AKA_VBS_NO_POSITION;
     esp_err_t err = aka_vbs_ogg_return(&track->ogg, mark);
@@ -373,8 +371,8 @@ esp_err_t aka_vbs_ogg_track_open(aka_src_t *src, aka_vbs_track_t **out)
         err = find_start(track);
     }
     if (err == ESP_OK) {
-        track->walk = (aka_vbs_ogg_walk_t){
-            .at = track->data.offset, .end = UINT64_MAX, .sequence = -1};
+        track->walk =
+            (aka_vbs_ogg_walk_t){.at = track->data.offset, .end = UINT64_MAX, .sequence = -1};
         err = measure_length(track);
     }
     if (err != ESP_OK) {

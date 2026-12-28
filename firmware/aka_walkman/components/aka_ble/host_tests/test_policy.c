@@ -107,8 +107,7 @@ static void test_only_keys_push_out_the_oldest_device(void)
 
 static void test_a_listed_device_without_keys_leaves_the_list(void)
 {
-    const aka_ble_bonds_t list =
-        aka_ble_bonds_add(only_the_owner(), &STRANGER, NULL, NULL);
+    const aka_ble_bonds_t list = aka_ble_bonds_add(only_the_owner(), &STRANGER, NULL, NULL);
 
     const aka_ble_bonds_t kept = aka_ble_policy_with_keys(&list, &STRANGER, 1);
 

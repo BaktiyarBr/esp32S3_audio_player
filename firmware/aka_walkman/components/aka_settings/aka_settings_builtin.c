@@ -43,15 +43,39 @@ void aka_settings_gapless_was(bool on)
     atomic_store(&gapless_on, on);
 }
 
-static int get_volume(void) { return aka_dsp_volume(); }
-static int get_eq_on(void) { return aka_dsp_eq_enabled(); }
-static int get_preset(void) { return (int)aka_dsp_eq_preset(); }
-static int get_rg(void) { return (int)aka_dsp_rg_mode(); }
-static int get_shuffle(void) { return aka_queue_shuffle(); }
-static int get_repeat(void) { return (int)aka_queue_repeat(); }
-static int get_gapless(void) { return atomic_load(&gapless_on); }
+static int get_volume(void)
+{
+    return aka_dsp_volume();
+}
+static int get_eq_on(void)
+{
+    return aka_dsp_eq_enabled();
+}
+static int get_preset(void)
+{
+    return (int)aka_dsp_eq_preset();
+}
+static int get_rg(void)
+{
+    return (int)aka_dsp_rg_mode();
+}
+static int get_shuffle(void)
+{
+    return aka_queue_shuffle();
+}
+static int get_repeat(void)
+{
+    return (int)aka_queue_repeat();
+}
+static int get_gapless(void)
+{
+    return atomic_load(&gapless_on);
+}
 
-static esp_err_t set_volume(int value) { return aka_dsp_set_volume(value); }
+static esp_err_t set_volume(int value)
+{
+    return aka_dsp_set_volume(value);
+}
 static esp_err_t set_gain(int value)
 {
     return aka_cs43131_set_gain((aka_cs43131_gain_t)value);
@@ -68,7 +92,10 @@ static esp_err_t set_preset(int value)
     return aka_dsp_set_eq_preset((aka_dsp_preset_t)value);
 }
 
-static esp_err_t set_rg(int value) { return aka_dsp_set_rg_mode((aka_dsp_rg_mode_t)value); }
+static esp_err_t set_rg(int value)
+{
+    return aka_dsp_set_rg_mode((aka_dsp_rg_mode_t)value);
+}
 
 static esp_err_t set_shuffle(int value)
 {
@@ -93,8 +120,14 @@ static esp_err_t set_gapless(int value)
     return err;
 }
 
-static esp_err_t set_backlight(int value) { return aka_lcd_set_backlight(value); }
-static esp_err_t set_contrast(int value) { return aka_lcd_set_contrast(value); }
+static esp_err_t set_backlight(int value)
+{
+    return aka_lcd_set_backlight(value);
+}
+static esp_err_t set_contrast(int value)
+{
+    return aka_lcd_set_contrast(value);
+}
 
 // In the order in which they are applied at boot.
 static const struct {
@@ -205,8 +238,8 @@ static void look(size_t index, bool retry)
 static void look_at_bands(void)
 {
     static char text[AKA_SETTING_TEXT_MAX]; // behind the control lock
-    if (aka_dsp_eq_preset() != AKA_DSP_PRESET_CUSTOM
-        || !aka_settings_eq_print(text, sizeof(text)) || strcmp(text, state.bands) == 0) {
+    if (aka_dsp_eq_preset() != AKA_DSP_PRESET_CUSTOM || !aka_settings_eq_print(text, sizeof(text))
+        || strcmp(text, state.bands) == 0) {
         return;
     }
     memcpy(state.bands, text, sizeof(state.bands));

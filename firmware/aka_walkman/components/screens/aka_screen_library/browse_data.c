@@ -85,8 +85,7 @@ static esp_err_t fetch_playlists(page_t *page)
 }
 
 static esp_err_t fetch_library(const aka_browse_query_t *query, size_t offset,
-                               aka_library_item_t *items, size_t max,
-                               aka_library_result_t *result)
+                               aka_library_item_t *items, size_t max, aka_library_result_t *result)
 {
     aka_library_query_t ask = {
         .text = query->text, .album_id = query->album_id, .offset = (uint32_t)offset};
@@ -111,8 +110,7 @@ static esp_err_t fetch_library(const aka_browse_query_t *query, size_t offset,
 }
 
 esp_err_t aka_browse_fetch(const aka_browse_query_t *query, size_t offset,
-                           aka_library_item_t *items, size_t max,
-                           aka_library_result_t *result)
+                           aka_library_item_t *items, size_t max, aka_library_result_t *result)
 {
     *result = (aka_library_result_t){0};
     page_t page = {.items = items, .max = max, .offset = offset, .result = result};
@@ -135,8 +133,8 @@ static bool in_folder(const char *path, const char *folder, size_t length)
 }
 
 // Copies what a page of a folder says about the rows that are waiting.
-static void take_titles(aka_library_item_t *items, size_t count,
-                        const aka_library_item_t *found, size_t found_count)
+static void take_titles(aka_library_item_t *items, size_t count, const aka_library_item_t *found,
+                        size_t found_count)
 {
     for (size_t f = 0; f < found_count; f++) {
         for (size_t i = 0; i < count; i++) {
@@ -171,8 +169,7 @@ static void title_folder(aka_library_item_t *items, size_t count, const char *fo
 
 void aka_browse_titles(aka_library_item_t *items, size_t count)
 {
-    aka_library_item_t *scratch =
-        aka_browse_port_alloc(AKA_LIBRARY_PAGE * sizeof(*scratch));
+    aka_library_item_t *scratch = aka_browse_port_alloc(AKA_LIBRARY_PAGE * sizeof(*scratch));
     char *folder = aka_browse_port_alloc(AKA_LIBRARY_PATH_BYTES);
     if (scratch != NULL && folder != NULL) {
         for (size_t i = 0; i < count; i++) {

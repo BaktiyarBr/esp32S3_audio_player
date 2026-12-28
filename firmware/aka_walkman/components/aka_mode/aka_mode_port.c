@@ -120,8 +120,9 @@ static void stop_task(void *arg)
 bool aka_mode_port_prepare_stop(aka_mode_stack_t *stack)
 {
     TaskHandle_t task = NULL;
-    if (xTaskCreatePinnedToCore(stop_task, "mode_stop", AKA_MODE_STACK_BYTES, stack,
-                                TASK_PRIORITY, &task, TASK_CORE) != pdPASS) {
+    if (xTaskCreatePinnedToCore(stop_task, "mode_stop", AKA_MODE_STACK_BYTES, stack, TASK_PRIORITY,
+                                &task, TASK_CORE)
+        != pdPASS) {
         return false;
     }
     stack->stop_task = task;
@@ -242,8 +243,9 @@ esp_err_t aka_mode_request(const char *name)
     }
     // One task for all of them: asking often must not cost a stack each time.
     if (!aka_mode_ask(next)
-        || xTaskCreatePinnedToCore(request_task, "mode", AKA_MODE_STACK_BYTES, NULL,
-                                   TASK_PRIORITY, NULL, TASK_CORE) == pdPASS) {
+        || xTaskCreatePinnedToCore(request_task, "mode", AKA_MODE_STACK_BYTES, NULL, TASK_PRIORITY,
+                                   NULL, TASK_CORE)
+               == pdPASS) {
         return ESP_OK;
     }
     const aka_mode_stack_t *dropped = aka_mode_ask_failed();
@@ -262,8 +264,8 @@ static void on_source_select(void *arg, esp_event_base_t base, int32_t id, void 
     const aka_event_source_select_t *payload = data;
     const esp_err_t err = aka_mode_request(payload->mode);
     if (err != ESP_OK) {
-        const aka_mode_result_t why =
-            err == ESP_ERR_NOT_FOUND ? AKA_MODE_UNKNOWN : AKA_MODE_NO_MEMORY;
+        const aka_mode_result_t why = err == ESP_ERR_NOT_FOUND ? AKA_MODE_UNKNOWN
+                                                               : AKA_MODE_NO_MEMORY;
         ESP_LOGE(TAG, "source %s failed: %s", payload->mode, aka_mode_reason(why));
         show(why);
     }

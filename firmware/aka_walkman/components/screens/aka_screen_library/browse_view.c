@@ -42,9 +42,9 @@ static browser_t browser;
 static char labels[ROWS][LABEL_BYTES];
 
 static const char *const ROOT_TITLES[] = {
-    [AKA_BROWSE_ARTISTS] = "ARTISTS",     [AKA_BROWSE_ALBUMS] = "ALBUMS",
-    [AKA_BROWSE_TRACKS] = "TRACKS",       [AKA_BROWSE_GENRES] = "GENRES",
-    [AKA_BROWSE_FOLDER] = "FOLDERS",      [AKA_BROWSE_SEARCH] = "SEARCH",
+    [AKA_BROWSE_ARTISTS] = "ARTISTS",       [AKA_BROWSE_ALBUMS] = "ALBUMS",
+    [AKA_BROWSE_TRACKS] = "TRACKS",         [AKA_BROWSE_GENRES] = "GENRES",
+    [AKA_BROWSE_FOLDER] = "FOLDERS",        [AKA_BROWSE_SEARCH] = "SEARCH",
     [AKA_BROWSE_FAVOURITES] = "FAVOURITES", [AKA_BROWSE_PLAYLISTS] = "PLAYLISTS",
     [AKA_BROWSE_QUEUE] = "QUEUE",
 };
@@ -145,8 +145,7 @@ static bool from_library(aka_browse_kind_t kind)
 
 static const char *empty_message(const aka_browse_level_t *level, esp_err_t err)
 {
-    if (!from_library(level->kind) && level->kind != AKA_BROWSE_QUEUE
-        && !aka_browse_port_card()) {
+    if (!from_library(level->kind) && level->kind != AKA_BROWSE_QUEUE && !aka_browse_port_card()) {
         return "No card";
     }
     switch (level->kind) {
@@ -236,8 +235,7 @@ static size_t page_offset(const aka_list_t *list)
 
 static bool path_rows(aka_browse_kind_t kind)
 {
-    return kind == AKA_BROWSE_FAVOURITES || kind == AKA_BROWSE_PLAYLIST
-           || kind == AKA_BROWSE_QUEUE;
+    return kind == AKA_BROWSE_FAVOURITES || kind == AKA_BROWSE_PLAYLIST || kind == AKA_BROWSE_QUEUE;
 }
 
 // Others change the queue: whether the rows at hand are no longer its entries.
@@ -249,8 +247,8 @@ static bool queue_changed(const aka_list_t *list)
     static aka_queue_entry_t entry; // UI task only; off its small stack
     for (size_t i = 0; i < browser.count; i++) {
         const aka_library_item_t *row = &browser.rows[i];
-        if (aka_queue_get(browser.offset + i, &entry) != ESP_OK
-            || entry.cue_track != row->track || strcmp(entry.path, row->path) != 0) {
+        if (aka_queue_get(browser.offset + i, &entry) != ESP_OK || entry.cue_track != row->track
+            || strcmp(entry.path, row->path) != 0) {
             return true;
         }
     }
@@ -304,8 +302,7 @@ void aka_browse_view_open(aka_browse_level_type_t type, aka_browse_kind_t kind)
         browser.root_type = type;
         browser.root_kind = kind;
         browser.depth = 0;
-        aka_browse_level_t *level =
-            aka_browse_push_level(type, kind, "", ROOT_TITLES[kind]);
+        aka_browse_level_t *level = aka_browse_push_level(type, kind, "", ROOT_TITLES[kind]);
         // The queue opens where it is.
         if (kind == AKA_BROWSE_QUEUE && aka_queue_current() >= 0) {
             level->list.selected = aka_queue_current();
@@ -332,8 +329,8 @@ static int marked_entry(void)
     if (current >= 0 || aka_queue_shuffle()) {
         return current;
     }
-    const bool stopped =
-        aka_session_info(&session) != ESP_OK || session.state == AKA_SESSION_STOPPED;
+    const bool stopped = aka_session_info(&session) != ESP_OK
+                         || session.state == AKA_SESSION_STOPPED;
     return stopped ? 0 : -1;
 }
 
@@ -358,8 +355,7 @@ static void draw_list(const aka_browse_level_t *level)
 {
     char counter[24];
     const aka_list_t list = level->list;
-    snprintf(counter, sizeof(counter), "%d/%d", list.count > 0 ? list.selected + 1 : 0,
-             list.count);
+    snprintf(counter, sizeof(counter), "%d/%d", list.count > 0 ? list.selected + 1 : 0, list.count);
     aka_ui_header(0, level->title, counter);
     if (list.count == 0 || !at_hand(&list)) {
         draw_message(browser.message != NULL ? browser.message : "No music");
@@ -381,8 +377,7 @@ static void draw_menu(const aka_browse_level_t *level)
         [AKA_BROWSE_PLAY_NEXT] = "Play next",
         [AKA_BROWSE_ADD_TO_QUEUE] = "Add to queue",
         [AKA_BROWSE_ADD_TO_PLAYLIST] = "Add to playlist",
-        [AKA_BROWSE_FAVOURITE] =
-            browser.target.favourite ? "Favourite off" : "Favourite on",
+        [AKA_BROWSE_FAVOURITE] = browser.target.favourite ? "Favourite off" : "Favourite on",
         [AKA_BROWSE_PLAY_ALBUM] = "Play album",
         [AKA_BROWSE_REMOVE] = "Remove",
     };

@@ -23,7 +23,8 @@ static esp_err_t read_text(const char *path, size_t max, char **out)
     }
     esp_err_t err = ESP_OK;
     long size = 0;
-    if (fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) < 0 || fseek(file, 0, SEEK_SET) != 0) {
+    if (fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) < 0
+        || fseek(file, 0, SEEK_SET) != 0) {
         err = ESP_FAIL;
     } else if ((size_t)size > max) {
         err = ESP_ERR_NO_MEM;

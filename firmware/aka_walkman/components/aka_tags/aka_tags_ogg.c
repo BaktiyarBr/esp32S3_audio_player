@@ -25,15 +25,14 @@ static bool next_page(packet_t *packet)
 {
     for (;;) {
         uint8_t header[PAGE_HEADER_BYTES];
-        if (aka_file_read(packet->file, packet->next_page, header, sizeof(header))
-                != sizeof(header)
+        if (aka_file_read(packet->file, packet->next_page, header, sizeof(header)) != sizeof(header)
             || memcmp(header, "OggS", 4) != 0) {
             return false;
         }
         const int count = header[26];
         uint8_t segments[SEGMENT_FULL];
-        if (aka_file_read(packet->file, packet->next_page + sizeof(header), segments,
-                          (size_t)count) != (size_t)count) {
+        if (aka_file_read(packet->file, packet->next_page + sizeof(header), segments, (size_t)count)
+            != (size_t)count) {
             return false;
         }
         const uint64_t data = packet->next_page + sizeof(header) + (uint64_t)count;

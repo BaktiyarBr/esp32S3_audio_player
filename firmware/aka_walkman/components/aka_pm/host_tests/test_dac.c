@@ -83,9 +83,18 @@ void aka_pm_port_dac_unlock(void)
         (void)aka_pm_dac_down();
     }
 }
-void *aka_pm_port_task(void) { return current_task; }
-uint32_t aka_pm_port_now_ms(void) { return clock_ms; }
-aka_pm_dac_snapshot_t aka_pm_port_dac_snapshot(void) { return dac; }
+void *aka_pm_port_task(void)
+{
+    return current_task;
+}
+uint32_t aka_pm_port_now_ms(void)
+{
+    return clock_ms;
+}
+aka_pm_dac_snapshot_t aka_pm_port_dac_snapshot(void)
+{
+    return dac;
+}
 
 // As aka_dsp does it.
 static void choose_volume(int volume)
@@ -108,8 +117,8 @@ void setUp(void)
     dsp_volume = 15;
     TEST_ASSERT_EQUAL(ESP_OK, aka_pm_dac_up()); // whatever the last test left
     clock_ms += AKA_PM_DAC_OFF_MS;              // and it has been idle since
-    dac = (aka_pm_dac_snapshot_t){.on = true, .volume_steps = 120, .gain = AKA_CS43131_GAIN_LOW,
-                                  .dop = true};
+    dac = (aka_pm_dac_snapshot_t){
+        .on = true, .volume_steps = 120, .gain = AKA_CS43131_GAIN_LOW, .dop = true};
 }
 
 void tearDown(void)

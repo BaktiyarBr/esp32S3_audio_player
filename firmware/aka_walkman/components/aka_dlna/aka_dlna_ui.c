@@ -42,9 +42,10 @@ static void draw(void)
     if (on()) {
         aka_marquee_draw(marquee, 0, NAME_Y, AKA_LCD_WIDTH, AKA_LCD_FONT_6X8, aka_dlna_name());
     }
-    aka_lcd_text(0, HINT_Y, AKA_LCD_FONT_6X8, with_airplay() ? "With AirPlay"
-                                               : on()         ? "Push: off"
-                                                              : "Push: on");
+    aka_lcd_text(0, HINT_Y, AKA_LCD_FONT_6X8,
+                 with_airplay() ? "With AirPlay"
+                 : on()         ? "Push: off"
+                                : "Push: on");
 }
 
 static bool event(const aka_event_key_t *key)

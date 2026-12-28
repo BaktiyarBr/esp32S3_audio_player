@@ -71,8 +71,7 @@ static void test_pauses_after_wrong_ones(void)
         TEST_ASSERT_EQUAL_INT(AKA_WEB_ASK_PASSWORD, ask(write_of("test1234", WRONG), 1000));
     }
     TEST_ASSERT_EQUAL_INT(AKA_WEB_PAUSED, ask(write_of("test1234", RIGHT), 2000));
-    TEST_ASSERT_EQUAL_INT(AKA_WEB_ALLOW,
-                          ask(write_of("test1234", RIGHT), 1000 + AKA_WEB_PAUSE_MS));
+    TEST_ASSERT_EQUAL_INT(AKA_WEB_ALLOW, ask(write_of("test1234", RIGHT), 1000 + AKA_WEB_PAUSE_MS));
 }
 
 static void test_no_header_is_not_a_try(void)
@@ -116,10 +115,15 @@ static void test_another_page_cannot_use_the_setup_network(void)
 
 static void test_knows_its_names(void)
 {
-    static const char *const GOOD[] = {"walkman.local", "WALKMAN.local.", "walkman",
-                                       "walkman.lan:80", "192.168.1.42", "192.168.4.1:8080"};
-    static const char *const BAD[] = {"evil.example",  "walkman.evil.example", "192.168.1.43",
-                                      "walkman.local:x", "walkman.local@evil",  "?", ""};
+    static const char *const GOOD[] = {"walkman.local",  "WALKMAN.local.", "walkman",
+                                       "walkman.lan:80", "192.168.1.42",   "192.168.4.1:8080"};
+    static const char *const BAD[] = {"evil.example",
+                                      "walkman.evil.example",
+                                      "192.168.1.43",
+                                      "walkman.local:x",
+                                      "walkman.local@evil",
+                                      "?",
+                                      ""};
     for (size_t i = 0; i < sizeof(GOOD) / sizeof(GOOD[0]); i++) {
         TEST_ASSERT_TRUE_MESSAGE(aka_web_host_ok(GOOD[i], ADDRESSES, 2), GOOD[i]);
     }

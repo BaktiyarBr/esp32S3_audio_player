@@ -43,8 +43,7 @@ void aka_menu_item_register(aka_menu_item_t *item)
 int aka_menu_items(const aka_menu_item_t **items, int max)
 {
     int count = 0;
-    for (const aka_menu_item_t *item = menu_items; item != NULL && count < max;
-         item = item->next) {
+    for (const aka_menu_item_t *item = menu_items; item != NULL && count < max; item = item->next) {
         items[count++] = item;
     }
     return count;

@@ -27,15 +27,12 @@ uint8_t aka_hp_gate_value(uint32_t reg, uint8_t value)
         return value;
     }
     switch (reg) {
-    case CS_REG_HP_OUTPUT:
-        return 0; // the code of AKA_CS43131_GAIN_LOW
+    case CS_REG_HP_OUTPUT: return 0; // the code of AKA_CS43131_GAIN_LOW
     case CS_REG_PCM_VOL_A:
     case CS_REG_PCM_VOL_B:
     case CS_REG_DSD_VOL_A:
-    case CS_REG_DSD_VOL_B:
-        return value > CAP_STEPS ? value : CAP_STEPS;
-    default:
-        return value;
+    case CS_REG_DSD_VOL_B: return value > CAP_STEPS ? value : CAP_STEPS;
+    default: return value;
     }
 }
 

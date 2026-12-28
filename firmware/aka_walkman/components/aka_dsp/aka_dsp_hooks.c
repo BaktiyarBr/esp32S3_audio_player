@@ -48,15 +48,14 @@ static float wanted_gain(const aka_dsp_shared_t *now, const char *path)
     if (!rg.known) {
         return waiting_gain(now->rg_preamp_db);
     }
-    const aka_dsp_rg_t result =
-        aka_dsp_rg_gain(now->rg_mode, now->rg_preamp_db, &rg.tags.track, &rg.tags.album);
+    const aka_dsp_rg_t result = aka_dsp_rg_gain(now->rg_mode, now->rg_preamp_db, &rg.tags.track,
+                                                &rg.tags.album);
     static const char *const SOURCES[] = {
         [AKA_DSP_RG_FROM_NONE] = "none",
         [AKA_DSP_RG_FROM_TRACK] = "track",
         [AKA_DSP_RG_FROM_ALBUM] = "album",
     };
-    ESP_LOGI(AKA_DSP_TAG, "rg gain_db=%.2f source=%s", (double)result.db,
-             SOURCES[result.source]);
+    ESP_LOGI(AKA_DSP_TAG, "rg gain_db=%.2f source=%s", (double)result.db, SOURCES[result.source]);
     if (result.limited) {
         ESP_LOGI(AKA_DSP_TAG, "rg limited");
     }

@@ -116,10 +116,9 @@ static esp_err_t propfind(httpd_req_t *req)
     aka_web_headers(req);
     esp_err_t err = httpd_resp_set_status(req, "207 Multi-Status");
     err = err == ESP_OK ? httpd_resp_set_type(req, XML_TYPE) : err;
-    err = err == ESP_OK
-              ? httpd_resp_sendstr_chunk(req, "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
-                                              "<D:multistatus xmlns:D=\"DAV:\">")
-              : err;
+    err = err == ESP_OK ? httpd_resp_sendstr_chunk(req, "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+                                                        "<D:multistatus xmlns:D=\"DAV:\">")
+                        : err;
     err = err == ESP_OK ? send_item(req, path, S_ISDIR(info.st_mode)) : err;
     if (folder != NULL) {
         err = err == ESP_OK ? send_children(req, folder) : err;
@@ -248,24 +247,16 @@ esp_err_t aka_web_dav_handle(httpd_req_t *req)
         return result;
     }
     switch (req->method) {
-    case HTTP_PROPFIND:
-        return propfind(req);
+    case HTTP_PROPFIND: return propfind(req);
     case HTTP_GET:
     case HTTP_HEAD:
-        return aka_web_path_is_root(path)
-                   ? not_allowed(req)
-                   : aka_web_send_file(req, path, req->method == HTTP_HEAD);
-    case HTTP_PUT:
-        return put(req);
-    case HTTP_DELETE:
-        return remove_it(req);
-    case HTTP_MKCOL:
-        return mkcol(req);
-    case HTTP_MOVE:
-        return move_or_copy(req, true);
-    case HTTP_COPY:
-        return move_or_copy(req, false);
-    default:
-        return not_allowed(req);
+        return aka_web_path_is_root(path) ? not_allowed(req)
+                                          : aka_web_send_file(req, path, req->method == HTTP_HEAD);
+    case HTTP_PUT: return put(req);
+    case HTTP_DELETE: return remove_it(req);
+    case HTTP_MKCOL: return mkcol(req);
+    case HTTP_MOVE: return move_or_copy(req, true);
+    case HTTP_COPY: return move_or_copy(req, false);
+    default: return not_allowed(req);
     }
 }

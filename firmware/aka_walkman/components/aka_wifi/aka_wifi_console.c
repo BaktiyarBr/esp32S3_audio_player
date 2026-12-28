@@ -69,14 +69,10 @@ static esp_err_t forget(const char *which)
 static const char *why(aka_wifi_failure_t failure)
 {
     switch (failure) {
-    case AKA_WIFI_FAIL_NO_NETWORKS:
-        return "no saved network";
-    case AKA_WIFI_FAIL_NOT_FOUND:
-        return "no saved network in reach";
-    case AKA_WIFI_FAIL_AUTH:
-        return "auth failed";
-    default:
-        return "not connected";
+    case AKA_WIFI_FAIL_NO_NETWORKS: return "no saved network";
+    case AKA_WIFI_FAIL_NOT_FOUND: return "no saved network in reach";
+    case AKA_WIFI_FAIL_AUTH: return "auth failed";
+    default: return "not connected";
     }
 }
 

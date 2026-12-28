@@ -49,8 +49,7 @@ void put_chunk_be(blob_t *blob, const char *id, const void *body, size_t len)
     put_be(blob, 0, len & 1);
 }
 
-void make_wav(blob_t *blob, int channels, uint32_t rate, int bits, const void *samples,
-              size_t len)
+void make_wav(blob_t *blob, int channels, uint32_t rate, int bits, const void *samples, size_t len)
 {
     static blob_t fmt;
     fmt.len = 0;
@@ -160,7 +159,9 @@ aka_src_t *stream_of(const blob_t *blob)
     stream_t *stream = calloc(1, sizeof(*stream));
     TEST_ASSERT_NOT_NULL(stream);
     *stream = (stream_t){
-        .base = {.read = stream_read, .tell = stream_tell, .size = stream_size,
+        .base = {.read = stream_read,
+                 .tell = stream_tell,
+                 .size = stream_size,
                  .close = stream_close},
         .blob = blob,
     };

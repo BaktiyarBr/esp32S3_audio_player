@@ -15,16 +15,15 @@ aka_marquee_step_t aka_marquee_at(int text_width, int box_width, uint32_t elapse
     if (at < AKA_UI_MARQUEE_PAUSE_MS) {
         // The first pixel moves one step after the pause.
         return (aka_marquee_step_t){
-            .offset = 0,
-            .next_ms = AKA_UI_MARQUEE_PAUSE_MS + AKA_UI_MARQUEE_STEP_MS - at};
+            .offset = 0, .next_ms = AKA_UI_MARQUEE_PAUSE_MS + AKA_UI_MARQUEE_STEP_MS - at};
     }
     if (at >= end_at) {
         return (aka_marquee_step_t){.offset = (int)distance, .next_ms = cycle - at};
     }
     const uint32_t scrolled = at - AKA_UI_MARQUEE_PAUSE_MS;
-    return (aka_marquee_step_t){
-        .offset = (int)(scrolled / AKA_UI_MARQUEE_STEP_MS),
-        .next_ms = AKA_UI_MARQUEE_STEP_MS - scrolled % AKA_UI_MARQUEE_STEP_MS};
+    return (aka_marquee_step_t){.offset = (int)(scrolled / AKA_UI_MARQUEE_STEP_MS),
+                                .next_ms = AKA_UI_MARQUEE_STEP_MS
+                                           - scrolled % AKA_UI_MARQUEE_STEP_MS};
 }
 
 aka_marquee_t aka_marquee_start(void)
@@ -36,8 +35,8 @@ void aka_marquee_draw(aka_marquee_t marquee, int x, int y, int width, aka_lcd_fo
                       const char *text)
 {
     const int text_width = aka_ui_chars(text) * aka_ui_cell_width(font);
-    const aka_marquee_step_t step =
-        aka_marquee_at(text_width, width, aka_ui_now_ms() - marquee.start_ms);
+    const aka_marquee_step_t step = aka_marquee_at(text_width, width,
+                                                   aka_ui_now_ms() - marquee.start_ms);
     aka_ui_text_box(x, y, width, font, text, step.offset);
     if (step.next_ms != AKA_UI_NO_DEADLINE) {
         aka_ui_redraw_in(step.next_ms);

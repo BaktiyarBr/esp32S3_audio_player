@@ -35,8 +35,7 @@ static bool joined(int argc, char **argv, char *out, size_t size)
 {
     size_t used = 0;
     for (int i = 2; i < argc; i++) {
-        const int length =
-            snprintf(out + used, size - used, "%s%s", i > 2 ? " " : "", argv[i]);
+        const int length = snprintf(out + used, size - used, "%s%s", i > 2 ? " " : "", argv[i]);
         if (length < 0 || (size_t)length >= size - used) {
             return false;
         }

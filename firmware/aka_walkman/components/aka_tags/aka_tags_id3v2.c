@@ -103,9 +103,9 @@ static void apply_genre(aka_tags_t *tags, const char *text)
 static const char *key_of(const char *id)
 {
     static const char *const frames[][2] = {
-        {"TIT2", "TITLE"}, {"TPE1", "ARTIST"},  {"TALB", "ALBUM"}, {"TPE2", "ALBUMARTIST"},
-        {"TRCK", "TRACK"}, {"TPOS", "DISC"},    {"TYER", "YEAR"},  {"TDRC", "YEAR"},
-        {"TCON", "GENRE"},
+        {"TIT2", "TITLE"},       {"TPE1", "ARTIST"}, {"TALB", "ALBUM"},
+        {"TPE2", "ALBUMARTIST"}, {"TRCK", "TRACK"},  {"TPOS", "DISC"},
+        {"TYER", "YEAR"},        {"TDRC", "YEAR"},   {"TCON", "GENRE"},
     };
     for (size_t i = 0; i < sizeof(frames) / sizeof(frames[0]); i++) {
         if (memcmp(id, frames[i][0], 4) == 0) {
@@ -146,8 +146,8 @@ static void parse_user_text(frame_t *frame, aka_tags_t *tags)
     char name[AKA_TAGS_TEXT_BYTES];
     char value[AKA_TAGS_TEXT_BYTES];
     aka_text_decode((aka_text_encoding_t)data[0], data + 1, name_bytes, name);
-    aka_text_decode((aka_text_encoding_t)data[0], data + 1 + name_bytes,
-                    len - 1 - name_bytes, value);
+    aka_text_decode((aka_text_encoding_t)data[0], data + 1 + name_bytes, len - 1 - name_bytes,
+                    value);
     if (strncasecmp(name, "replaygain_", strlen("replaygain_")) == 0) {
         aka_field_apply(tags, name, value);
     }
@@ -192,8 +192,7 @@ static void parse_picture(frame_t *frame, const aka_region_t *raw, aka_tags_t *t
     aka_field_picture(tags, &picture);
 }
 
-static void parse_frame(frame_t *frame, const aka_region_t *raw, const char *id,
-                        aka_tags_t *tags)
+static void parse_frame(frame_t *frame, const aka_region_t *raw, const char *id, aka_tags_t *tags)
 {
     const char *key = key_of(id);
     if (key != NULL) {
@@ -268,8 +267,9 @@ static void skip_extended_header(id3_t *id3)
         return;
     }
     // 2.3 leaves the size field out of the size, 2.4 counts it.
-    const uint32_t rest = id3->version == 3 ? aka_be32(size)
-                          : syncsafe(size) >= 4 ? syncsafe(size) - 4 : 0;
+    const uint32_t rest = id3->version == 3     ? aka_be32(size)
+                          : syncsafe(size) >= 4 ? syncsafe(size) - 4
+                                                : 0;
     aka_stream_skip(&id3->tag.base, rest);
 }
 
@@ -277,8 +277,8 @@ void aka_id3v2_parse(aka_file_t *file, uint64_t offset, aka_tags_t *tags)
 {
     uint8_t header[HEADER_BYTES];
     if (aka_id3v2_size(file, offset) == 0
-        || aka_file_read(file, offset, header, sizeof(header)) != sizeof(header)
-        || header[3] < 3 || header[3] > 4) {
+        || aka_file_read(file, offset, header, sizeof(header)) != sizeof(header) || header[3] < 3
+        || header[3] > 4) {
         return;
     }
     id3_t id3 = {.version = header[3], .unsync = (header[5] & FLAG_UNSYNC) != 0};

@@ -145,8 +145,8 @@ static void test_engine_posts_rotation_events(void)
 {
     fake_reset();
     for (int quarter = 0; quarter < 4; quarter++) {
-        fake_message((aka_input_msg_t){.type = AKA_INPUT_MSG_ENCODER,
-                                       .value = COUNTERCLOCKWISE[quarter]});
+        fake_message(
+            (aka_input_msg_t){.type = AKA_INPUT_MSG_ENCODER, .value = COUNTERCLOCKWISE[quarter]});
     }
     TEST_ASSERT_EQUAL_INT(1, fake_event_count());
     fake_expect_key(0, AKA_EVENT_KEY, AKA_KEY_ENC, AKA_KEY_ROTATE);

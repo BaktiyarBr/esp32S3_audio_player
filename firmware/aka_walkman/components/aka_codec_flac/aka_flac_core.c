@@ -120,8 +120,8 @@ static size_t buffered_bytes(const aka_flac_core_t *core)
 static bool ran_out(const aka_flac_core_t *core)
 {
     const int64_t size = core->src->size(core->src);
-    const bool all_read =
-        size < 0 ? core->short_read : core->src->tell(core->src) >= (uint64_t)size;
+    const bool all_read = size < 0 ? core->short_read
+                                   : core->src->tell(core->src) >= (uint64_t)size;
     return all_read && buffered_bytes(core) < READ_BYTES_MAX;
 }
 

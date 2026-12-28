@@ -25,8 +25,7 @@ typedef struct {
 // The entry's file, at the entry's start.
 esp_err_t aka_player_track_open(aka_player_track_t *track, const aka_queue_entry_t *entry);
 // A byte source; takes it over, also on failure.
-esp_err_t aka_player_track_open_src(aka_player_track_t *track, aka_src_t *src,
-                                    const char *hint);
+esp_err_t aka_player_track_open_src(aka_player_track_t *track, aka_src_t *src, const char *hint);
 // Safe on a track that is not open.
 void aka_player_track_close(aka_player_track_t *track);
 

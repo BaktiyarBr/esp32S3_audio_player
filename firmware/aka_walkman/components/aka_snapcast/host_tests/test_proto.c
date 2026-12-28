@@ -7,18 +7,17 @@
 #include "aka_snap_session.h"
 #include "fixtures.h"
 
-void setUp(void)
-{
-}
+void setUp(void) {}
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void test_a_header_is_read_as_it_is_written(void)
 {
-    const aka_snap_header_t header = {.type = AKA_SNAP_TIME, .id = 513, .refers_to = 7,
-                                      .sent_us = 12345678901LL, .received_us = -1500000,
+    const aka_snap_header_t header = {.type = AKA_SNAP_TIME,
+                                      .id = 513,
+                                      .refers_to = 7,
+                                      .sent_us = 12345678901LL,
+                                      .received_us = -1500000,
                                       .size = 8};
     uint8_t bytes[AKA_SNAP_HEADER_BYTES];
     aka_snap_header_write(bytes, &header);
@@ -37,8 +36,8 @@ static void test_the_recorded_settings_are_read(void)
     fixture_t message = fixture("settings_mute.bin");
     aka_snap_settings_t settings;
     TEST_ASSERT_EQUAL(AKA_SNAP_SERVER_SETTINGS, message.header.type);
-    TEST_ASSERT_EQUAL(ESP_OK, aka_snap_parse_settings(message.payload, message.header.size,
-                                                      &settings));
+    TEST_ASSERT_EQUAL(ESP_OK,
+                      aka_snap_parse_settings(message.payload, message.header.size, &settings));
     TEST_ASSERT_EQUAL(80, settings.volume);
     TEST_ASSERT_EQUAL(1000, settings.buffer_ms);
     TEST_ASSERT_EQUAL(20, settings.latency_ms);
@@ -63,9 +62,8 @@ static void test_a_volume_out_of_range_is_refused_not_clamped(void)
     TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG, settings_of("{\"volume\":\"100\"}", &settings));
     TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG, settings_of("{}", &settings));
     TEST_ASSERT_EQUAL(ESP_ERR_INVALID_ARG, settings_of("", &settings));
-    TEST_ASSERT_EQUAL(ESP_OK,
-                      settings_of("{\"volume\":5,\"bufferMs\":999999,\"latency\":-99999}",
-                                  &settings));
+    TEST_ASSERT_EQUAL(
+        ESP_OK, settings_of("{\"volume\":5,\"bufferMs\":999999,\"latency\":-99999}", &settings));
     TEST_ASSERT_EQUAL(8000, settings.buffer_ms);
     TEST_ASSERT_EQUAL(-5000, settings.latency_ms);
 }
@@ -90,15 +88,9 @@ static void test_a_cut_message_is_refused(void)
             case AKA_SNAP_SERVER_SETTINGS:
                 err = aka_snap_parse_settings(cut, len, &settings);
                 break;
-            case AKA_SNAP_CODEC_HEADER:
-                err = aka_snap_parse_codec_header(cut, len, &codec);
-                break;
-            case AKA_SNAP_WIRE_CHUNK:
-                err = aka_snap_parse_chunk(cut, len, &chunk);
-                break;
-            default:
-                err = aka_snap_parse_time(cut, len, &latency);
-                break;
+            case AKA_SNAP_CODEC_HEADER: err = aka_snap_parse_codec_header(cut, len, &codec); break;
+            case AKA_SNAP_WIRE_CHUNK: err = aka_snap_parse_chunk(cut, len, &chunk); break;
+            default: err = aka_snap_parse_time(cut, len, &latency); break;
             }
             TEST_ASSERT_EQUAL_MESSAGE(ESP_ERR_INVALID_SIZE, err, names[i]);
             free(cut);
@@ -135,17 +127,16 @@ static void test_the_messages_to_the_server(void)
 
 static void test_the_stream_of_the_player_is_found_in_the_status(void)
 {
-    const char *json =
-        "{\"id\":1,\"result\":{\"server\":{\"groups\":["
-        "{\"clients\":[{\"id\":\"02:00:00:00:00:02\"}],\"stream_id\":\"other\"},"
-        "{\"clients\":[{\"host\":{\"ip\":\"x]}\"},\"id\":\"02:00:00:00:00:01\"}],"
-        "\"stream_id\":\"Caf\\u00e9 \\\"1\\\"\"}]}}}";
+    const char *json = "{\"id\":1,\"result\":{\"server\":{\"groups\":["
+                       "{\"clients\":[{\"id\":\"02:00:00:00:00:02\"}],\"stream_id\":\"other\"},"
+                       "{\"clients\":[{\"host\":{\"ip\":\"x]}\"},\"id\":\"02:00:00:00:00:01\"}],"
+                       "\"stream_id\":\"Caf\\u00e9 \\\"1\\\"\"}]}}}";
     char name[64] = "";
-    TEST_ASSERT_TRUE(aka_snap_find_stream(json, strlen(json), "02:00:00:00:00:01", name,
-                                          sizeof(name)));
+    TEST_ASSERT_TRUE(
+        aka_snap_find_stream(json, strlen(json), "02:00:00:00:00:01", name, sizeof(name)));
     TEST_ASSERT_EQUAL_STRING("Caf? \"1\"", name);
-    TEST_ASSERT_FALSE(aka_snap_find_stream(json, strlen(json), "02:00:00:00:00:03", name,
-                                           sizeof(name)));
+    TEST_ASSERT_FALSE(
+        aka_snap_find_stream(json, strlen(json), "02:00:00:00:00:03", name, sizeof(name)));
 }
 
 static void test_a_damaged_or_deep_status_is_not_read_past_its_end(void)
@@ -168,8 +159,7 @@ static void expect_server(const char *text, const char *host, int port)
 {
     char out[64] = "x";
     uint16_t number = 0;
-    TEST_ASSERT_EQUAL_MESSAGE(ESP_OK, aka_snap_parse_server(text, out, sizeof(out), &number),
-                              text);
+    TEST_ASSERT_EQUAL_MESSAGE(ESP_OK, aka_snap_parse_server(text, out, sizeof(out), &number), text);
     TEST_ASSERT_EQUAL_STRING(host, out);
     TEST_ASSERT_EQUAL(port, number);
 }
@@ -180,15 +170,14 @@ static void test_the_server_setting(void)
     expect_server("''", "", 1704);
     expect_server("music.local", "music.local", 1704);
     expect_server("192.0.2.7:1800", "192.0.2.7", 1800);
-    static const char *const bad[] = {":1704",   "host:",     "host:0",      "host:65536",
-                                      "host:1x", "a b",       "http://host", "fe80::1",
-                                      "host\n",  "host:4294967297"};
+    static const char *const bad[] = {
+        ":1704", "host:",       "host:0",  "host:65536", "host:1x",
+        "a b",   "http://host", "fe80::1", "host\n",     "host:4294967297"};
     for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
         char host[64];
         uint16_t port = 0;
         TEST_ASSERT_EQUAL_MESSAGE(ESP_ERR_INVALID_ARG,
-                                  aka_snap_parse_server(bad[i], host, sizeof(host), &port),
-                                  bad[i]);
+                                  aka_snap_parse_server(bad[i], host, sizeof(host), &port), bad[i]);
     }
 }
 

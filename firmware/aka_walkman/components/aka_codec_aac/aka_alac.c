@@ -63,8 +63,8 @@ esp_err_t aka_alac_config(const uint8_t *cookie, size_t len, aka_alac_config_t *
                        | (uint32_t)cookie[22] << 8 | cookie[23],
     };
     const uint8_t compatible_version = cookie[4];
-    const bool depth_known = read.bit_depth == 16 || read.bit_depth == 20
-                             || read.bit_depth == 24 || read.bit_depth == 32;
+    const bool depth_known = read.bit_depth == 16 || read.bit_depth == 20 || read.bit_depth == 24
+                             || read.bit_depth == 32;
     if (compatible_version != 0 || !depth_known || read.channels == 0
         || read.channels > MAX_CHANNELS || read.sample_rate == 0
         || read.frame_length < MIN_FRAME_LENGTH || read.frame_length > MAX_FRAME_LENGTH
@@ -156,10 +156,9 @@ static esp_err_t read_header(const aka_alac_t *alac, BitBuffer *bits, element_t 
     }
     element->shift = element->escape ? 0 : bytes_shifted * 8;
     // A pair carries one more bit, for the difference of its channels.
-    const int chan_bits = element->escape
-                              ? alac->config.bit_depth
-                              : (int)alac->config.bit_depth - (int)element->shift
-                                    + (int)element->channels - 1;
+    const int chan_bits = element->escape ? alac->config.bit_depth
+                                          : (int)alac->config.bit_depth - (int)element->shift
+                                                + (int)element->channels - 1;
     if (chan_bits < 1 || chan_bits > 32) {
         return ESP_FAIL;
     }
@@ -189,10 +188,11 @@ static esp_err_t decompress(aka_alac_t *alac, BitBuffer *bits, const element_t *
     AGParamRec params;
     uint32_t used = 0;
     const uint32_t pb = (alac->config.pb * predictor->pb_factor) / 4;
-    set_ag_params(&params, alac->config.mb, pb, alac->config.kb, element->samples,
-                  element->samples, alac->config.max_run);
+    set_ag_params(&params, alac->config.mb, pb, alac->config.kb, element->samples, element->samples,
+                  alac->config.max_run);
     if (dyn_decomp(&params, bits, alac->predictor, (int32_t)element->samples,
-                   (int32_t)element->chan_bits, &used) != ALAC_noErr) {
+                   (int32_t)element->chan_bits, &used)
+        != ALAC_noErr) {
         return ESP_FAIL;
     }
     if (predictor->mode != 0) { // a first-order pass before the adaptive one

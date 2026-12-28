@@ -20,9 +20,7 @@ void setUp(void)
     }
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void play(void)
 {

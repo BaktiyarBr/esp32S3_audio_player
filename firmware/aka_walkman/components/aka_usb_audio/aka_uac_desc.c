@@ -54,11 +54,19 @@
 
 // Espressif's vendor ID; 0x4010 is TinyUSB's product ID for an audio device.
 const uint8_t aka_uac_device_desc[AKA_UAC_DEVICE_DESC_BYTES] = {
-    AKA_UAC_DEVICE_DESC_BYTES, DT_DEVICE, U16(0x0200),
-    0xEF, 0x02, 0x01, // an interface association follows
+    AKA_UAC_DEVICE_DESC_BYTES,
+    DT_DEVICE,
+    U16(0x0200),
+    0xEF,
+    0x02,
+    0x01, // an interface association follows
     64,               // endpoint 0
-    U16(0x303A), U16(0x4010), U16(0x0100),
-    STRING_MANUFACTURER, STRING_PRODUCT, STRING_SERIAL,
+    U16(0x303A),
+    U16(0x4010),
+    U16(0x0100),
+    STRING_MANUFACTURER,
+    STRING_PRODUCT,
+    STRING_SERIAL,
     1, // configuration
 };
 
@@ -84,19 +92,19 @@ static void put(writer_t *w, const uint8_t *bytes, size_t n)
 
 static void control_interface(writer_t *w)
 {
-    PUT(w, 9, DT_INTERFACE, AKA_UAC_ITF_CONTROL, 0, 0, CLASS_AUDIO, SUBCLASS_CONTROL,
-        PROTOCOL_UAC2, 0);
+    PUT(w, 9, DT_INTERFACE, AKA_UAC_ITF_CONTROL, 0, 0, CLASS_AUDIO, SUBCLASS_CONTROL, PROTOCOL_UAC2,
+        0);
     PUT(w, 9, DT_CS_INTERFACE, AC_HEADER, U16(0x0200), CATEGORY_CONVERTER, U16(CS_CONTROL_BYTES),
         0);
     PUT(w, 8, DT_CS_INTERFACE, AC_CLOCK_SOURCE, AKA_UAC_ID_CLOCK, CLOCK_PROGRAMMABLE,
         CLOCK_CONTROLS, 0, 0);
-    PUT(w, 17, DT_CS_INTERFACE, AC_INPUT_TERMINAL, AKA_UAC_ID_INPUT, U16(TERMINAL_USB_STREAMING),
-        0, AKA_UAC_ID_CLOCK, AKA_UAC_CHANNELS, U32(FRONT_LEFT_RIGHT), 0, U16(0), 0);
+    PUT(w, 17, DT_CS_INTERFACE, AC_INPUT_TERMINAL, AKA_UAC_ID_INPUT, U16(TERMINAL_USB_STREAMING), 0,
+        AKA_UAC_ID_CLOCK, AKA_UAC_CHANNELS, U32(FRONT_LEFT_RIGHT), 0, U16(0), 0);
     // Mute and volume on the master channel only.
     PUT(w, 18, DT_CS_INTERFACE, AC_FEATURE_UNIT, AKA_UAC_ID_FEATURE, AKA_UAC_ID_INPUT,
         U32(FEATURE_CONTROLS), U32(0), U32(0), 0);
-    PUT(w, 12, DT_CS_INTERFACE, AC_OUTPUT_TERMINAL, AKA_UAC_ID_OUTPUT, U16(TERMINAL_HEADPHONES),
-        0, AKA_UAC_ID_FEATURE, AKA_UAC_ID_CLOCK, U16(0), 0);
+    PUT(w, 12, DT_CS_INTERFACE, AC_OUTPUT_TERMINAL, AKA_UAC_ID_OUTPUT, U16(TERMINAL_HEADPHONES), 0,
+        AKA_UAC_ID_FEATURE, AKA_UAC_ID_CLOCK, U16(0), 0);
 }
 
 static void streaming_alt(writer_t *w, uint8_t number, const aka_uac_alt_t *alt)

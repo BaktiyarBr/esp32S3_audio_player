@@ -238,8 +238,8 @@ static esp_err_t register_events(void)
         return link;
     }
     for (size_t i = 0; i < sizeof(PLAYER_EVENTS) / sizeof(PLAYER_EVENTS[0]); i++) {
-        const esp_err_t err =
-            esp_event_handler_register(AKA_EVENT, PLAYER_EVENTS[i], on_player_event, NULL);
+        const esp_err_t err = esp_event_handler_register(AKA_EVENT, PLAYER_EVENTS[i],
+                                                         on_player_event, NULL);
         if (err != ESP_OK) {
             unregister_events();
             return err;

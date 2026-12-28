@@ -47,12 +47,30 @@ void lyrion_port_decode_stop(bool flush)
     }
 }
 
-void lyrion_port_decode_pause(bool on) { lyrion_decode_ask_pause(on); }
-void lyrion_port_decode_skip(uint32_t ms) { lyrion_decode_ask_skip(ms); }
-void lyrion_port_decode_status(lyrion_decode_t *out) { lyrion_decode_get(out); }
-int lyrion_port_volume(void) { return fake_board.volume; }
-void lyrion_port_set_volume(int volume) { fake_board.volume = volume; }
-void lyrion_port_publish(const aka_session_info_t *info) { fake_board.info = *info; }
+void lyrion_port_decode_pause(bool on)
+{
+    lyrion_decode_ask_pause(on);
+}
+void lyrion_port_decode_skip(uint32_t ms)
+{
+    lyrion_decode_ask_skip(ms);
+}
+void lyrion_port_decode_status(lyrion_decode_t *out)
+{
+    lyrion_decode_get(out);
+}
+int lyrion_port_volume(void)
+{
+    return fake_board.volume;
+}
+void lyrion_port_set_volume(int volume)
+{
+    fake_board.volume = volume;
+}
+void lyrion_port_publish(const aka_session_info_t *info)
+{
+    fake_board.info = *info;
+}
 
 static void *decode_thread(void *arg)
 {
@@ -169,10 +187,22 @@ void tearDown(void)
     stop_server();
 }
 
-static bool playlist_over(void) { return core.serial == 2 && core.told_ran_dry; }
-static bool playing(void) { return core.heard && fake_board.frames > 4000; }
-static bool paused(void) { return core.paused; }
-static bool stopped(void) { return !core.loaded; }
+static bool playlist_over(void)
+{
+    return core.serial == 2 && core.told_ran_dry;
+}
+static bool playing(void)
+{
+    return core.heard && fake_board.frames > 4000;
+}
+static bool paused(void)
+{
+    return core.paused;
+}
+static bool stopped(void)
+{
+    return !core.loaded;
+}
 
 // The two tracks as the server made them, one after the other.
 static int16_t *source_samples(const char *format, int track)
@@ -209,9 +239,18 @@ static void check_lossless(const char *format)
     TEST_ASSERT_EQUAL(30, fake_board.volume); // the server's 90 did not raise it
 }
 
-static void test_flac_plays_bit_exact_and_without_a_gap(void) { check_lossless("flac"); }
-static void test_wav_plays_bit_exact_and_without_a_gap(void) { check_lossless("wav"); }
-static void test_raw_pcm_plays_bit_exact_and_without_a_gap(void) { check_lossless("pcm"); }
+static void test_flac_plays_bit_exact_and_without_a_gap(void)
+{
+    check_lossless("flac");
+}
+static void test_wav_plays_bit_exact_and_without_a_gap(void)
+{
+    check_lossless("wav");
+}
+static void test_raw_pcm_plays_bit_exact_and_without_a_gap(void)
+{
+    check_lossless("pcm");
+}
 
 static void test_mp3_keeps_its_length_across_the_join(void)
 {
@@ -230,9 +269,18 @@ static void check_plays(const char *format, size_t at_least)
     TEST_ASSERT_TRUE(fake_board.frames >= at_least);
 }
 
-static void test_vorbis_plays(void) { check_plays("ogg", 2 * TRACK_FRAMES - 4096); }
-static void test_opus_plays(void) { check_plays("opus", 2 * 72000 - 4096); } // at 48 kHz
-static void test_aac_plays(void) { check_plays("aac", 2 * TRACK_FRAMES); }
+static void test_vorbis_plays(void)
+{
+    check_plays("ogg", 2 * TRACK_FRAMES - 4096);
+}
+static void test_opus_plays(void)
+{
+    check_plays("opus", 2 * 72000 - 4096);
+} // at 48 kHz
+static void test_aac_plays(void)
+{
+    check_plays("aac", 2 * TRACK_FRAMES);
+}
 
 static void test_pause_stop_and_play_again(void)
 {
@@ -247,7 +295,10 @@ static void test_pause_stop_and_play_again(void)
     TEST_ASSERT_TRUE(run_until(playing, 10000));
 }
 
-static bool never(void) { return false; }
+static bool never(void)
+{
+    return false;
+}
 
 // The server's PCM stream start and a chunk of its body, as frames.
 static void test_a_pcm_chunk_becomes_frames(void)

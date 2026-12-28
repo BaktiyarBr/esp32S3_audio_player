@@ -202,16 +202,15 @@ static esp_err_t start_if_ready(bool force)
 {
     state_lock();
     size_t level = (size_t)(audio_state.ring.head - audio_state.ring.tail);
-    bool wanted = may_play() && !audio_state.active && level > 0 &&
-                  (force || level >= start_level());
+    bool wanted = may_play() && !audio_state.active && level > 0
+                  && (force || level >= start_level());
     state_unlock();
     if (!wanted) {
         return ESP_OK;
     }
     control_lock();
-    esp_err_t err = may_play() && audio_buffered_frames() > 0
-                        ? start_output(AUDIO_REQ_NONE)
-                        : ESP_OK;
+    esp_err_t err = may_play() && audio_buffered_frames() > 0 ? start_output(AUDIO_REQ_NONE)
+                                                              : ESP_OK;
     control_unlock();
     return err;
 }
@@ -239,8 +238,7 @@ static esp_err_t try_copy(const int32_t *frames, size_t n, bool *copied)
     return ESP_OK;
 }
 
-static esp_err_t write_chunk(const int32_t *frames, size_t n, uint32_t started,
-                             uint32_t timeout_ms)
+static esp_err_t write_chunk(const int32_t *frames, size_t n, uint32_t started, uint32_t timeout_ms)
 {
     for (;;) {
         bool copied = false;
@@ -279,8 +277,7 @@ esp_err_t aka_audio_write(const int32_t *frames, size_t n, uint32_t timeout_ms)
     for (size_t done = 0; done < n;) {
         size_t left = n - done;
         size_t chunk = left < audio_state.ring.capacity ? left : audio_state.ring.capacity;
-        esp_err_t err =
-            write_chunk(&frames[done * AKA_AUDIO_CHANNELS], chunk, started, timeout_ms);
+        esp_err_t err = write_chunk(&frames[done * AKA_AUDIO_CHANNELS], chunk, started, timeout_ms);
         if (err != ESP_OK) {
             return err;
         }
@@ -299,20 +296,17 @@ bool audio_format_supported(int rate, int bits)
     case 88200:
     case 96000:
     case 176400:
-    case 192000:
-        return bits == 16 || bits == 24 || bits == 32;
-    case 352800:
-        return bits == 24;
-    default:
-        return false;
+    case 192000: return bits == 16 || bits == 24 || bits == 32;
+    case 352800: return bits == 24;
+    default: return false;
     }
 }
 
 esp_err_t aka_audio_open(int rate, int bits, int channels, uint32_t flags)
 {
-    if (!audio_format_supported(rate, bits) || channels != AKA_AUDIO_CHANNELS ||
-        (flags & ~(AKA_AUDIO_BITPERFECT | AKA_AUDIO_DOP)) != 0 ||
-        flags == AKA_AUDIO_DOP) { // nothing may be done to DoP samples
+    if (!audio_format_supported(rate, bits) || channels != AKA_AUDIO_CHANNELS
+        || (flags & ~(AKA_AUDIO_BITPERFECT | AKA_AUDIO_DOP)) != 0
+        || flags == AKA_AUDIO_DOP) { // nothing may be done to DoP samples
         return ESP_ERR_INVALID_ARG;
     }
     if (!audio_state.initialised) {
@@ -321,8 +315,8 @@ esp_err_t aka_audio_open(int rate, int bits, int channels, uint32_t flags)
     control_lock();
     esp_err_t err = ESP_OK;
     bool was_open = audio_state.open;
-    bool same = was_open && rate == audio_state.rate && bits == audio_state.bits &&
-                flags == audio_state.flags;
+    bool same = was_open && rate == audio_state.rate && bits == audio_state.bits
+                && flags == audio_state.flags;
     if (was_open && !same) {
         err = drain_output();
         if (err != ESP_OK) {
@@ -477,8 +471,8 @@ esp_err_t aka_audio_stats(aka_audio_stats_t *stats)
     *stats = (aka_audio_stats_t){
         .frames_out = audio_state.frames_out,
         .underruns = audio_state.underruns,
-        .buffered_ms =
-            audio_state.rate > 0 ? (uint32_t)(level * 1000 / (uint64_t)audio_state.rate) : 0,
+        .buffered_ms = audio_state.rate > 0 ? (uint32_t)(level * 1000 / (uint64_t)audio_state.rate)
+                                            : 0,
     };
     state_unlock();
     return ESP_OK;

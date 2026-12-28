@@ -77,7 +77,9 @@ static int64_t wv_get_length(void *id)
 
 static int wv_set_pos_rel(void *id, int64_t delta, int mode)
 {
-    const int64_t from = mode == SEEK_SET ? 0 : mode == SEEK_CUR ? wv_get_pos(id) : wv_get_length(id);
+    const int64_t from = mode == SEEK_SET   ? 0
+                         : mode == SEEK_CUR ? wv_get_pos(id)
+                                            : wv_get_length(id);
     return wv_set_pos_abs(id, from + delta);
 }
 
@@ -141,8 +143,8 @@ static esp_err_t open_error(const wv_t *wv, const char *message)
 static esp_err_t open_stream(wv_t *wv)
 {
     char message[ERROR_BYTES] = "";
-    wv->wpc = WavpackOpenFileInputEx64(&reader, wv, NULL, message,
-                                       OPEN_2CH_MAX | OPEN_NORMALIZE, 0);
+    wv->wpc = WavpackOpenFileInputEx64(&reader, wv, NULL, message, OPEN_2CH_MAX | OPEN_NORMALIZE,
+                                       0);
     if (wv->wpc == NULL) {
         return open_error(wv, message);
     }

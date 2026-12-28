@@ -25,8 +25,7 @@ static int cell(const uint8_t *gray, int width, int height, int x, int y)
     return (int)(sum / ((right - left) * (bottom - top)));
 }
 
-void aka_sp_cover_bits(const uint8_t *gray, int width, int height,
-                       uint8_t bits[AKA_SP_COVER_BYTES])
+void aka_sp_cover_bits(const uint8_t *gray, int width, int height, uint8_t bits[AKA_SP_COVER_BYTES])
 {
     memset(bits, 0, AKA_SP_COVER_BYTES);
     if (width <= 0 || height <= 0) {

@@ -11,11 +11,13 @@ static char reply[AKA_DLNA_REPLY_MAX];
 static aka_dlna_todo_t todo;
 static char body[4096];
 
-void setUp(void) { aka_dlna_av_init(&av, 30); }
+void setUp(void)
+{
+    aka_dlna_av_init(&av, 30);
+}
 void tearDown(void) {}
 
-static int act_at(aka_dlna_service_t service, const char *name, const char *args,
-                  uint32_t now_ms)
+static int act_at(aka_dlna_service_t service, const char *name, const char *args, uint32_t now_ms)
 {
     char header[128];
     snprintf(header, sizeof(header), "\"%s#%s\"", aka_dlna_service_type(service), name);
@@ -118,16 +120,15 @@ static void test_unsupported_and_unreachable_addresses(void)
     HAS("<errorCode>714</errorCode>");
     TEST_ASSERT_EQUAL(AKA_DLNA_NO_MEDIA, av.state);
     static const char *const BAD[] = {"file:///sdcard/a.flac", "ftp://x/a", "http://x/a b",
-                                      "http://x/a&#13;&#10;Host: y",
-                                      "http://user:pw@x/a"};
+                                      "http://x/a&#13;&#10;Host: y", "http://user:pw@x/a"};
     for (size_t i = 0; i < sizeof(BAD) / sizeof(BAD[0]); i++) {
         char args[128];
         snprintf(args, sizeof(args), "<CurrentURI>%s</CurrentURI>", BAD[i]);
         TEST_ASSERT_EQUAL_MESSAGE(500, act("SetAVTransportURI", args), BAD[i]);
         HAS("<errorCode>716</errorCode>");
     }
-    TEST_ASSERT_EQUAL(200, act("SetAVTransportURI",
-                               "<CurrentURI>http://127.0.0.1:1/x.flac</CurrentURI>"));
+    TEST_ASSERT_EQUAL(
+        200, act("SetAVTransportURI", "<CurrentURI>http://127.0.0.1:1/x.flac</CurrentURI>"));
     TEST_ASSERT_EQUAL(200, act("Play", ""));
     TEST_ASSERT_TRUE(aka_dlna_av_opened(&av, av.play_id, AKA_DLNA_ERR_NOT_FOUND, 0));
     TEST_ASSERT_EQUAL(200, act("GetTransportInfo", ""));
@@ -151,13 +152,12 @@ static void test_the_end_of_the_music_and_keys_on_the_player(void)
 static void test_volume_and_mute(void)
 {
     TEST_ASSERT_EQUAL(200, act_at(AKA_DLNA_RC, "SetVolume",
-                                  "<Channel>Master</Channel><DesiredVolume>40</DesiredVolume>",
-                                  0));
+                                  "<Channel>Master</Channel><DesiredVolume>40</DesiredVolume>", 0));
     TEST_ASSERT_EQUAL(200, act_at(AKA_DLNA_RC, "GetVolume", "<Channel>Master</Channel>", 0));
     HAS("<CurrentVolume>40</CurrentVolume>");
-    TEST_ASSERT_EQUAL(500, act_at(AKA_DLNA_RC, "SetVolume",
-                                  "<Channel>Master</Channel><DesiredVolume>101</DesiredVolume>",
-                                  0));
+    TEST_ASSERT_EQUAL(500,
+                      act_at(AKA_DLNA_RC, "SetVolume",
+                             "<Channel>Master</Channel><DesiredVolume>101</DesiredVolume>", 0));
     TEST_ASSERT_EQUAL(500, act_at(AKA_DLNA_RC, "SetVolume",
                                   "<Channel>LF</Channel><DesiredVolume>1</DesiredVolume>", 0));
     TEST_ASSERT_EQUAL(200, act_at(AKA_DLNA_RC, "SetMute",
@@ -169,8 +169,8 @@ static void test_volume_and_mute(void)
 static void test_the_formats_it_takes(void)
 {
     TEST_ASSERT_EQUAL(200, act_at(AKA_DLNA_CM, "GetProtocolInfo", "", 0));
-    static const char *const TYPES[] = {"audio/flac", "audio/mpeg", "audio/mp4", "audio/L16",
-                                        "audio/wav", "audio/ogg"};
+    static const char *const TYPES[] = {"audio/flac", "audio/mpeg", "audio/mp4",
+                                        "audio/L16",  "audio/wav",  "audio/ogg"};
     for (size_t i = 0; i < sizeof(TYPES) / sizeof(TYPES[0]); i++) {
         HAS(TYPES[i]);
     }
@@ -183,14 +183,13 @@ static void test_bad_actions(void)
     const aka_xml_span_t dtd = {"<!DOCTYPE a><a/>", 16};
     char header[128];
     snprintf(header, sizeof(header), "\"%s#Stop\"", aka_dlna_service_type(AKA_DLNA_AVT));
-    TEST_ASSERT_EQUAL(500, aka_dlna_av_action(&av, AKA_DLNA_AVT, header, dtd, 30, 0, reply,
-                                              &todo));
+    TEST_ASSERT_EQUAL(500, aka_dlna_av_action(&av, AKA_DLNA_AVT, header, dtd, 30, 0, reply, &todo));
     HAS("<errorCode>402</errorCode>");
     TEST_ASSERT_EQUAL(500, aka_dlna_av_action(&av, AKA_DLNA_AVT, "", dtd, 30, 0, reply, &todo));
     char other[] = "<a><InstanceID>1</InstanceID></a>";
     TEST_ASSERT_EQUAL(500, aka_dlna_av_action(&av, AKA_DLNA_AVT, header,
-                                              (aka_xml_span_t){other, strlen(other)}, 30, 0,
-                                              reply, &todo));
+                                              (aka_xml_span_t){other, strlen(other)}, 30, 0, reply,
+                                              &todo));
     HAS("<errorCode>718</errorCode>");
 }
 

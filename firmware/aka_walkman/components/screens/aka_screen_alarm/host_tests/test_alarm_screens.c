@@ -24,7 +24,10 @@ static struct {
     int allocations;
 } fake;
 
-aka_clock_status_t aka_clock_status(void) { return fake.status; }
+aka_clock_status_t aka_clock_status(void)
+{
+    return fake.status;
+}
 
 esp_err_t aka_clock_alarm_get(size_t index, aka_clock_alarm_t *out)
 {
@@ -54,7 +57,10 @@ esp_err_t aka_clock_sleep_track(void)
     return ESP_ERR_INVALID_STATE;
 }
 
-void aka_clock_sleep_cancel(void) { fake.cancels++; }
+void aka_clock_sleep_cancel(void)
+{
+    fake.cancels++;
+}
 // As the real one: the listener is told before it returns.
 void aka_clock_stop(void)
 {
@@ -84,7 +90,10 @@ size_t aka_screen_alarm_port_sources(aka_screen_source_t *out, size_t max)
     return 3;
 }
 
-void aka_screen_alarm_port_zone(char *out, size_t size) { snprintf(out, size, "%s", fake.zone); }
+void aka_screen_alarm_port_zone(char *out, size_t size)
+{
+    snprintf(out, size, "%s", fake.zone);
+}
 
 esp_err_t aka_screen_alarm_port_set_zone(const char *zone)
 {
@@ -92,8 +101,14 @@ esp_err_t aka_screen_alarm_port_set_zone(const char *zone)
     return ESP_OK;
 }
 
-int aka_screen_alarm_port_auto_off_min(void) { return fake.auto_off; }
-bool aka_screen_alarm_port_sleep_power_off(void) { return fake.power_off; }
+int aka_screen_alarm_port_auto_off_min(void)
+{
+    return fake.auto_off;
+}
+bool aka_screen_alarm_port_sleep_power_off(void)
+{
+    return fake.power_off;
+}
 
 esp_err_t aka_screen_alarm_port_set_sleep_power_off(bool on)
 {
@@ -112,8 +127,14 @@ static void show(const char *name)
     fake_ui_pump();
 }
 
-static void turn(int steps) { fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, steps); }
-static void push(void) { fake_ui_key(AKA_KEY_ENC, AKA_KEY_PUSH, 0); }
+static void turn(int steps)
+{
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, steps);
+}
+static void push(void)
+{
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_PUSH, 0);
+}
 
 static void back(void)
 {
@@ -135,8 +156,8 @@ void tearDown(void) {}
 
 static void test_says_that_it_needs_power(void)
 {
-    fake.alarms[0] = (aka_clock_alarm_t){.used = true, .on = true, .hour = 7, .days = 0x3E,
-                                         .volume = 30, .source = "last"};
+    fake.alarms[0] = (aka_clock_alarm_t){
+        .used = true, .on = true, .hour = 7, .days = 0x3E, .volume = 30, .source = "last"};
     show("alarm");
     fake_ui_assert_golden("alarm_screen.txt");
 }

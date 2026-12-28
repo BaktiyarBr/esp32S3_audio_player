@@ -91,8 +91,8 @@ static void writer(void *arg)
 static void write(job_t *job)
 {
     // In internal RAM: it writes flash.
-    if (xTaskCreatePinnedToCore(writer, "sp_store", WRITER_STACK_BYTES, job, WRITER_PRIORITY,
-                                NULL, 0)
+    if (xTaskCreatePinnedToCore(writer, "sp_store", WRITER_STACK_BYTES, job, WRITER_PRIORITY, NULL,
+                                0)
         != pdPASS) {
         ESP_LOGW(TAG, "no memory to save");
         memset(job, 0, sizeof(*job));
@@ -167,8 +167,8 @@ bool aka_sp_store_load(aka_sp_creds_t *creds)
 
 void aka_sp_store_save(const aka_sp_creds_t *creds)
 {
-    const bool usable = creds != NULL && creds->auth_len > 0
-                        && creds->auth_len <= AKA_SP_AUTH_MAX && creds->auth_type <= UINT8_MAX;
+    const bool usable = creds != NULL && creds->auth_len > 0 && creds->auth_len <= AKA_SP_AUTH_MAX
+                        && creds->auth_type <= UINT8_MAX;
     // Only NULL writes the empty values that erase the login.
     job_t *job = creds == NULL || usable ? job_new(WRITE_LOGIN) : NULL;
     if (job == NULL) {

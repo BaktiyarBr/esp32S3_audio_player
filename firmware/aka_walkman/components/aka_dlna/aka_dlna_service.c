@@ -61,8 +61,8 @@ static unsigned next_serial(aka_dlna_t *dlna)
 static size_t message(char *out, size_t size, int status, const char *type, const char *body,
                       size_t len, bool headers_only)
 {
-    const size_t head =
-        aka_dlna_reply_head(out, size, status, type, len, status == 200 ? "EXT:\r\n" : NULL);
+    const size_t head = aka_dlna_reply_head(out, size, status, type, len,
+                                            status == 200 ? "EXT:\r\n" : NULL);
     if (head == 0 || (!headers_only && head + len > size)) {
         return 0;
     }
@@ -84,7 +84,9 @@ static bool send_job(aka_dlna_t *dlna, aka_dlna_do_t act)
 {
     const aka_dlna_av_t *av = &dlna->av;
     aka_dlna_job_t *job = &dlna->job;
-    *job = (aka_dlna_job_t){.act = act, .play_id = av->play_id, .seek_ms = av->seek_ms,
+    *job = (aka_dlna_job_t){.act = act,
+                            .play_id = av->play_id,
+                            .seek_ms = av->seek_ms,
                             .duration_ms = av->meta_duration_ms};
     memcpy(job->uri, av->uri, sizeof(job->uri));
     memcpy(job->mime, av->mime, sizeof(job->mime));
@@ -159,13 +161,12 @@ static size_t subscribe(aka_dlna_t *dlna, const aka_dlna_request_t *request,
             continue;
         }
         if (request->method == AKA_DLNA_UNSUBSCRIBE) {
-            return plain(out, size,
-                         aka_dlna_gena_unsubscribe(&dlna->gena, s, request, peer));
+            return plain(out, size, aka_dlna_gena_unsubscribe(&dlna->gena, s, request, peer));
         }
         char extra[128] = "";
-        const int status = aka_dlna_gena_subscribe(
-            &dlna->gena, s, request, peer, dlna->config.now_ms(), dlna->config.random(), extra,
-            sizeof(extra));
+        const int status = aka_dlna_gena_subscribe(&dlna->gena, s, request, peer,
+                                                   dlna->config.now_ms(), dlna->config.random(),
+                                                   extra, sizeof(extra));
         if (status != 200) {
             return plain(out, size, status);
         }
@@ -182,8 +183,8 @@ static void carry_out(aka_dlna_t *dlna, aka_dlna_do_t act)
 }
 
 static size_t control(aka_dlna_t *dlna, aka_dlna_service_t service,
-                      const aka_dlna_request_t *request, const char *body, char *out,
-                      size_t size, unsigned *wait)
+                      const aka_dlna_request_t *request, const char *body, char *out, size_t size,
+                      unsigned *wait)
 {
     aka_dlna_av_t *av = &dlna->av;
     aka_dlna_todo_t todo;
@@ -276,15 +277,14 @@ static void notify(aka_dlna_t *dlna, int index, notify_t *slot)
     const size_t body = aka_dlna_av_event(&dlna->av, sub->service,
                                           dlna->ports.volume(dlna->ports.ctx), dlna->document,
                                           sizeof(dlna->document));
-    const size_t len = aka_dlna_gena_notify(&dlna->gena, index, dlna->document, body,
-                                            dlna->message, sizeof(dlna->message));
+    const size_t len = aka_dlna_gena_notify(&dlna->gena, index, dlna->document, body, dlna->message,
+                                            sizeof(dlna->message));
     if (len == 0) {
         return;
     }
     *slot = (notify_t){.used = true, .token = next_serial(dlna), .index = index};
     memcpy(slot->sid, sub->sid, sizeof(slot->sid));
-    if (!aka_dlna_server_send(dlna->server, sub->ip, sub->port, dlna->message, len,
-                              slot->token)) {
+    if (!aka_dlna_server_send(dlna->server, sub->ip, sub->port, dlna->message, len, slot->token)) {
         on_sent(dlna, slot->token, false);
     }
 }
@@ -319,8 +319,7 @@ static void follow_position(aka_dlna_t *dlna, uint32_t now)
 {
     uint32_t position = 0;
     uint32_t duration = 0;
-    const bool there =
-        dlna->av.state == AKA_DLNA_PLAYING || dlna->av.state == AKA_DLNA_PAUSED;
+    const bool there = dlna->av.state == AKA_DLNA_PLAYING || dlna->av.state == AKA_DLNA_PAUSED;
     if (!there || !dlna->ports.position(dlna->ports.ctx, &position, &duration)) {
         dlna->moving = false;
         return;
@@ -338,9 +337,9 @@ static void follow_volume(aka_dlna_t *dlna, uint32_t now)
 {
     int now_volume = dlna->ports.volume(dlna->ports.ctx);
     int next = -1;
-    dlna->av.volume = aka_dlna_volume_step(
-        dlna->av.volume, now_volume, now,
-        dlna->av.state == AKA_DLNA_PLAYING && dlna->moving, &next);
+    dlna->av.volume = aka_dlna_volume_step(dlna->av.volume, now_volume, now,
+                                           dlna->av.state == AKA_DLNA_PLAYING && dlna->moving,
+                                           &next);
     if (next >= 0) {
         dlna->ports.set_volume(dlna->ports.ctx, next);
         now_volume = dlna->ports.volume(dlna->ports.ctx); // it may allow less
@@ -439,10 +438,14 @@ bool aka_dlna_network(aka_dlna_t *dlna, uint32_t address, uint32_t netmask)
     dlna->config.address = address;
     dlna->config.netmask = netmask;
     const aka_dlna_config_t *config = &dlna->config;
-    const aka_dlna_server_config_t server = {
-        .address = config->address, .netmask = config->netmask, .port = config->port,
-        .udn = config->udn, .alloc = config->alloc, .release = config->release,
-        .now_ms = config->now_ms, .random = config->random};
+    const aka_dlna_server_config_t server = {.address = config->address,
+                                             .netmask = config->netmask,
+                                             .port = config->port,
+                                             .udn = config->udn,
+                                             .alloc = config->alloc,
+                                             .release = config->release,
+                                             .now_ms = config->now_ms,
+                                             .random = config->random};
     const aka_dlna_handler_t handler = {.ctx = dlna, .request = on_request, .sent = on_sent};
     dlna->server = aka_dlna_server_open(&server, &handler);
     if (dlna->server == NULL) {

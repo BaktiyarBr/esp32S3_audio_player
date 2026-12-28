@@ -50,7 +50,8 @@ static bool file_path(char *out, size_t size, const char *name)
 {
     return name_valid(name)
            && (size_t)snprintf(out, size, "%s/" FOLDER "/%s" EXTENSION, aka_browse_port_root(),
-                               name) < size;
+                               name)
+                  < size;
 }
 
 static bool is_file(const char *path)
@@ -87,9 +88,8 @@ static esp_err_t create_locked(const char *path)
 esp_err_t aka_browse_pl_create(const char *name)
 {
     aka_browse_port_lock();
-    const esp_err_t err = file_path(list_path, sizeof(list_path), name)
-                              ? create_locked(list_path)
-                              : ESP_ERR_INVALID_ARG;
+    const esp_err_t err = file_path(list_path, sizeof(list_path), name) ? create_locked(list_path)
+                                                                        : ESP_ERR_INVALID_ARG;
     aka_browse_port_unlock();
     return err;
 }
@@ -243,9 +243,8 @@ static esp_err_t delete_locked(const char *path)
 esp_err_t aka_browse_pl_delete(const char *name)
 {
     aka_browse_port_lock();
-    const esp_err_t err = file_path(list_path, sizeof(list_path), name)
-                              ? delete_locked(list_path)
-                              : ESP_ERR_INVALID_ARG;
+    const esp_err_t err = file_path(list_path, sizeof(list_path), name) ? delete_locked(list_path)
+                                                                        : ESP_ERR_INVALID_ARG;
     aka_browse_port_unlock();
     return err;
 }
@@ -330,9 +329,8 @@ esp_err_t aka_browse_pl_each(const char *name, aka_browse_line_fn fn, void *ctx)
     aka_browse_port_lock();
     esp_err_t err = ESP_ERR_INVALID_ARG;
     if (file_path(list_path, sizeof(list_path), name)) {
-        err = is_playlist(list_path)
-                  ? aka_browse_lines_read(list_path, each_entry, entries)
-                  : ESP_ERR_NOT_FOUND;
+        err = is_playlist(list_path) ? aka_browse_lines_read(list_path, each_entry, entries)
+                                     : ESP_ERR_NOT_FOUND;
     }
     aka_browse_port_unlock();
     aka_browse_port_free(entries);

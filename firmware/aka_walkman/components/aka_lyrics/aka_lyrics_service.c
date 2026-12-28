@@ -123,8 +123,7 @@ void aka_lyrics_lock(aka_lyrics_view_t *view)
     view->duration_ms = session->duration_ms;
     if (now.doc.synced) {
         // The lyrics have the times of the file, of which a CUE track is a part.
-        view->line =
-            aka_lyrics_line_at(&now.doc, view->position_ms + cue_start_of(session));
+        view->line = aka_lyrics_line_at(&now.doc, view->position_ms + cue_start_of(session));
     }
 }
 

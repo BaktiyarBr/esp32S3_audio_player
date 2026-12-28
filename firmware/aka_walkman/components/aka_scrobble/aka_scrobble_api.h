@@ -47,8 +47,7 @@ void aka_scrobble_url(const aka_scrobble_config_t *config, unsigned service, cha
 // followed by its value, then the secret; MD5 of that. `params` is put in that
 // order. `scratch` holds the joined text. False if it does not fit.
 bool aka_scrobble_signature(aka_scrobble_param_t *params, size_t count, const char *secret,
-                            char *scratch, size_t size,
-                            char hex[AKA_SCROBBLE_MD5_HEX_BYTES]);
+                            char *scratch, size_t size, char hex[AKA_SCROBBLE_MD5_HEX_BYTES]);
 
 // The JSON of ListenBrainz's submit-listens. `now_playing`: one entry, no time.
 // Returns the length, 0 if it does not fit.
@@ -57,8 +56,8 @@ size_t aka_scrobble_body_lb(const aka_scrobble_entry_t *entries, size_t count, b
 // The signed form of track.scrobble, or of track.updateNowPlaying. `scratch` is
 // of `size` too. Returns the length, 0 if it does not fit or without memory.
 size_t aka_scrobble_body_lastfm(const aka_scrobble_config_t *config,
-                                const aka_scrobble_entry_t *entries, size_t count,
-                                bool now_playing, char *body, char *scratch, size_t size);
+                                const aka_scrobble_entry_t *entries, size_t count, bool now_playing,
+                                char *body, char *scratch, size_t size);
 
 // `status` 0: no answer. `*ignored` (NULL allowed): how many of an accepted
 // batch Last.fm says it will not show.

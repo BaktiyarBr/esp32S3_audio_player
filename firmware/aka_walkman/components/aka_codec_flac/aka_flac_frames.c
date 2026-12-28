@@ -68,9 +68,12 @@ esp_err_t aka_flac_frames_open(const uint8_t *header, size_t len, aka_flac_frame
     if (frames == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    frames->src.base = (aka_src_t){
-        .read = memory_read, .seek = memory_seek, .tell = memory_tell,
-        .size = memory_size, .close = memory_close, .seekable = true};
+    frames->src.base = (aka_src_t){.read = memory_read,
+                                   .seek = memory_seek,
+                                   .tell = memory_tell,
+                                   .size = memory_size,
+                                   .close = memory_close,
+                                   .seekable = true};
     memory_set(&frames->src, header, len);
     const esp_err_t err = aka_flac_core_open(&frames->src.base, &frames->core);
     memory_set(&frames->src, NULL, 0);

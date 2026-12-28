@@ -158,8 +158,8 @@ static void tick_timed(uint64_t now)
     const uint64_t left = sleeper()->end_ms > now ? sleeper()->end_ms - now : 0;
     aka_clock_player_t player;
     aka_clock_port_player(&player);
-    if (left <= FADE_MS && (sleeper()->fading || player.state == AKA_CLOCK_PLAYING) &&
-        !fade((uint32_t)left)) {
+    if (left <= FADE_MS && (sleeper()->fading || player.state == AKA_CLOCK_PLAYING)
+        && !fade((uint32_t)left)) {
         return;
     }
     if (left == 0) {

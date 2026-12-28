@@ -29,7 +29,10 @@ static void note(char *log, size_t size, const char *word)
 
 #define ASKED(word) note(fake.asked, sizeof(fake.asked), word)
 
-uint32_t lyrion_port_now_ms(void) { return fake.now; }
+uint32_t lyrion_port_now_ms(void)
+{
+    return fake.now;
+}
 
 void lyrion_port_send(const void *data, size_t len)
 {
@@ -76,8 +79,14 @@ void lyrion_port_stream_close(void)
     fake.stream = (lyrion_stream_t){0};
 }
 
-void lyrion_port_stream_status(lyrion_stream_t *out) { *out = fake.stream; }
-void lyrion_port_take_output(void) { ASKED("take"); }
+void lyrion_port_stream_status(lyrion_stream_t *out)
+{
+    *out = fake.stream;
+}
+void lyrion_port_take_output(void)
+{
+    ASKED("take");
+}
 
 void lyrion_port_decode_start(uint32_t serial, const lyrion_format_t *format)
 {
@@ -89,13 +98,35 @@ void lyrion_port_decode_start(uint32_t serial, const lyrion_format_t *format)
     fake.decode.error = LYRION_DECODE_OK;
 }
 
-void lyrion_port_decode_stop(bool flush) { ASKED(flush ? "stop-flush" : "stop-keep"); }
-void lyrion_port_decode_pause(bool on) { ASKED(on ? "pause" : "resume"); }
-void lyrion_port_decode_skip(uint32_t ms) { (void)ms; ASKED("skip"); }
-void lyrion_port_decode_status(lyrion_decode_t *out) { *out = fake.decode; }
-int lyrion_port_volume(void) { return fake.volume; }
-void lyrion_port_set_volume(int volume) { fake.volume = volume; }
-void lyrion_port_publish(const aka_session_info_t *info) { fake.info = *info; }
+void lyrion_port_decode_stop(bool flush)
+{
+    ASKED(flush ? "stop-flush" : "stop-keep");
+}
+void lyrion_port_decode_pause(bool on)
+{
+    ASKED(on ? "pause" : "resume");
+}
+void lyrion_port_decode_skip(uint32_t ms)
+{
+    (void)ms;
+    ASKED("skip");
+}
+void lyrion_port_decode_status(lyrion_decode_t *out)
+{
+    *out = fake.decode;
+}
+int lyrion_port_volume(void)
+{
+    return fake.volume;
+}
+void lyrion_port_set_volume(int volume)
+{
+    fake.volume = volume;
+}
+void lyrion_port_publish(const aka_session_info_t *info)
+{
+    fake.info = *info;
+}
 
 bool lyrion_port_meta(const uint8_t mac[LYRION_MAC_BYTES], lyrion_meta_t *out)
 {

@@ -102,8 +102,9 @@ static void transform2(const int32_t *in, int step, int32_t out[2])
 // reduced transforms add to the descale of 8 points.
 static void two_passes(const int32_t in[64], int size, uint8_t out[64])
 {
-    void (*const transform)(const int32_t *, int, int32_t *) =
-        size == 8 ? transform8 : size == 4 ? transform4 : transform2;
+    void (*const transform)(const int32_t *, int, int32_t *) = size == 8   ? transform8
+                                                               : size == 4 ? transform4
+                                                                           : transform2;
     const int extra = size == 8 ? 0 : size == 4 ? 1 : 2;
     int32_t work[64] = {0};
     int32_t column[8];

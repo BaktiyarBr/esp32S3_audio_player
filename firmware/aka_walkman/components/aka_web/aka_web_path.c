@@ -50,8 +50,8 @@ bool aka_web_url_decode(const char *in, size_t len, char *out, size_t size)
 
 static bool unreserved(unsigned char c)
 {
-    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
-           || c == '-' || c == '.' || c == '_' || c == '~' || c == '/';
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-'
+           || c == '.' || c == '_' || c == '~' || c == '/';
 }
 
 bool aka_web_url_encode(const char *in, char *out, size_t size)

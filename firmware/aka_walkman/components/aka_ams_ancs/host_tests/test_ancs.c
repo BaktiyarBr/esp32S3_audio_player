@@ -22,20 +22,16 @@ static const uint8_t CALL_SOURCE[] = {0, 0x02, 1, 1, 0x04, 0x03, 0x02, 0x01};
 static const uint8_t MESSAGE_SOURCE[] = {0, 0x00, 4, 2, 7, 0, 0, 0};
 
 static const uint8_t CALL_DATA[] = {
-    0, 0x04, 0x03, 0x02, 0x01,
-    0, 21, 0, 'c', 'o', 'm', '.', 'a', 'p', 'p', 'l', 'e', '.', 'm', 'o', 'b', 'i', 'l', 'e',
-    'p', 'h', 'o', 'n', 'e',
-    1, 3, 0, 'A', 'n', 'n',
-    3, 13, 0, 'I', 'n', 'c', 'o', 'm', 'i', 'n', 'g', ' ', 'C', 'a', 'l', 'l'};
+    0,   0x04, 0x03, 0x02, 0x01, 0,   21,  0,   'c', 'o', 'm', '.', 'a', 'p', 'p', 'l', 'e',
+    '.', 'm',  'o',  'b',  'i',  'l', 'e', 'p', 'h', 'o', 'n', 'e', 1,   3,   0,   'A', 'n',
+    'n', 3,    13,   0,    'I',  'n', 'c', 'o', 'm', 'i', 'n', 'g', ' ', 'C', 'a', 'l', 'l'};
 
 // The second packet starts in the middle of an attribute.
-static const uint8_t MESSAGE_DATA_1[] = {
-    0, 7, 0, 0, 0,
-    0, 19, 0, 'c', 'o', 'm', '.', 'a', 'p', 'p', 'l', 'e', '.', 'M', 'o', 'b', 'i', 'l', 'e',
-    'S', 'M', 'S',
-    1, 3, 0, 'B'};
-static const uint8_t MESSAGE_DATA_2[] = {
-    'o', 'b', 3, 9, 0, 'S', 'e', 'e', ' ', 'y', 'o', 'u', ' ', '6'};
+static const uint8_t MESSAGE_DATA_1[] = {0,   7,   0,   0,   0,   0,   19,  0,   'c', 'o', 'm',
+                                         '.', 'a', 'p', 'p', 'l', 'e', '.', 'M', 'o', 'b', 'i',
+                                         'l', 'e', 'S', 'M', 'S', 1,   3,   0,   'B'};
+static const uint8_t MESSAGE_DATA_2[] = {'o', 'b', 3,   9,   0,   'S', 'e',
+                                         'e', ' ', 'y', 'o', 'u', ' ', '6'};
 
 static void test_source_of_a_call_and_of_a_message(void)
 {
@@ -68,8 +64,8 @@ static void test_which_events_are_shown(void)
 static void test_call_app_title_and_message(void)
 {
     TEST_ASSERT_TRUE(aka_ancs_response_add(&response, CALL_DATA, sizeof(CALL_DATA)));
-    TEST_ASSERT_EQUAL_INT(AKA_ANCS_DONE, aka_ancs_parse_notification(&response, 0x01020304,
-                                                                     &notification));
+    TEST_ASSERT_EQUAL_INT(AKA_ANCS_DONE,
+                          aka_ancs_parse_notification(&response, 0x01020304, &notification));
     TEST_ASSERT_EQUAL_STRING("com.apple.mobilephone", notification.app_id);
     TEST_ASSERT_EQUAL_STRING("Ann", notification.title);
     TEST_ASSERT_EQUAL_STRING("Incoming Call", notification.message);
@@ -78,11 +74,9 @@ static void test_call_app_title_and_message(void)
 static void test_message_in_two_packets(void)
 {
     aka_ancs_response_add(&response, MESSAGE_DATA_1, sizeof(MESSAGE_DATA_1));
-    TEST_ASSERT_EQUAL_INT(AKA_ANCS_MORE,
-                          aka_ancs_parse_notification(&response, 7, &notification));
+    TEST_ASSERT_EQUAL_INT(AKA_ANCS_MORE, aka_ancs_parse_notification(&response, 7, &notification));
     aka_ancs_response_add(&response, MESSAGE_DATA_2, sizeof(MESSAGE_DATA_2));
-    TEST_ASSERT_EQUAL_INT(AKA_ANCS_DONE,
-                          aka_ancs_parse_notification(&response, 7, &notification));
+    TEST_ASSERT_EQUAL_INT(AKA_ANCS_DONE, aka_ancs_parse_notification(&response, 7, &notification));
     TEST_ASSERT_EQUAL_STRING("com.apple.MobileSMS", notification.app_id);
     TEST_ASSERT_EQUAL_STRING("Bob", notification.title);
     TEST_ASSERT_EQUAL_STRING("See you 6", notification.message);
@@ -91,16 +85,14 @@ static void test_message_in_two_packets(void)
 static void test_answer_to_something_else_is_refused(void)
 {
     aka_ancs_response_add(&response, CALL_DATA, sizeof(CALL_DATA));
-    TEST_ASSERT_EQUAL_INT(AKA_ANCS_BAD,
-                          aka_ancs_parse_notification(&response, 8, &notification));
+    TEST_ASSERT_EQUAL_INT(AKA_ANCS_BAD, aka_ancs_parse_notification(&response, 8, &notification));
 }
 
 static void test_a_length_that_cannot_arrive_is_refused(void)
 {
     static const uint8_t huge[] = {0, 7, 0, 0, 0, 0, 0xff, 0xff, 'x'};
     aka_ancs_response_add(&response, huge, sizeof(huge));
-    TEST_ASSERT_EQUAL_INT(AKA_ANCS_BAD,
-                          aka_ancs_parse_notification(&response, 7, &notification));
+    TEST_ASSERT_EQUAL_INT(AKA_ANCS_BAD, aka_ancs_parse_notification(&response, 7, &notification));
 }
 
 static void test_too_much_data_is_refused(void)
@@ -118,15 +110,14 @@ static void test_requests(void)
                              aka_ancs_request_notification(7, request, sizeof(request)));
     TEST_ASSERT_EQUAL_UINT8_ARRAY(wanted, request, sizeof(wanted));
     static const uint8_t app[] = {1, 'a', '.', 'b', 0, 0};
-    TEST_ASSERT_EQUAL_size_t(sizeof(app),
-                             aka_ancs_request_app("a.b", request, sizeof(request)));
+    TEST_ASSERT_EQUAL_size_t(sizeof(app), aka_ancs_request_app("a.b", request, sizeof(request)));
     TEST_ASSERT_EQUAL_UINT8_ARRAY(app, request, sizeof(app));
     TEST_ASSERT_EQUAL_size_t(0, aka_ancs_request_app("a.b", request, 5));
 }
 
 static void test_app_name(void)
 {
-    static const uint8_t data[] = {1, 'a', '.', 'b', 0, 0, 8, 0,
+    static const uint8_t data[] = {1,   'a', '.', 'b', 0,   0,   8,   0,
                                    'M', 'e', 's', 's', 'a', 'g', 'e', 's'};
     char name[AKA_ANCS_APP_NAME_BYTES] = "";
     aka_ancs_response_add(&response, data, 10);

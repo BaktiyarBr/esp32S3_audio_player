@@ -74,7 +74,8 @@ esp_err_t aka_dsp_port_lookup_start(void)
     // Stack in PSRAM: the task only reads the card.
     return xTaskCreatePinnedToCoreWithCaps(lookup_task, "dsp_tags", LOOKUP_STACK_BYTES, NULL,
                                            LOOKUP_PRIORITY, NULL, LOOKUP_CORE,
-                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS
+                                           MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+                   == pdPASS
                ? ESP_OK
                : ESP_ERR_NO_MEM;
 }

@@ -45,9 +45,7 @@ void setUp(void)
     aka_host_log_reset();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void fault_at(uint32_t ms)
 {

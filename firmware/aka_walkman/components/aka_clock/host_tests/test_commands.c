@@ -36,7 +36,10 @@ esp_err_t aka_console_fail(const char *format, ...)
     return ESP_FAIL;
 }
 
-time_t aka_clock_port_time(void) { return fake.time_set ? 1793689140 : 100; }
+time_t aka_clock_port_time(void)
+{
+    return fake.time_set ? 1793689140 : 100;
+}
 
 esp_err_t aka_clock_alarm_get(size_t index, aka_clock_alarm_t *out)
 {
@@ -65,9 +68,18 @@ esp_err_t aka_clock_sleep_track(void)
     return ESP_ERR_NOT_SUPPORTED;
 }
 
-void aka_clock_sleep_cancel(void) { fake.cancels++; }
-void aka_clock_sleep_line(char *out, size_t size) { snprintf(out, size, "sleep: off"); }
-aka_clock_status_t aka_clock_status(void) { return (aka_clock_status_t){0}; }
+void aka_clock_sleep_cancel(void)
+{
+    fake.cancels++;
+}
+void aka_clock_sleep_line(char *out, size_t size)
+{
+    snprintf(out, size, "sleep: off");
+}
+aka_clock_status_t aka_clock_status(void)
+{
+    return (aka_clock_status_t){0};
+}
 
 esp_err_t aka_settings_get_int(const char *key, int32_t *out)
 {
@@ -132,14 +144,19 @@ static void test_add_takes_free_slots(void)
 
 static void test_bad_input(void)
 {
-    static const char *const BAD[] = {
-        "alarm",                           "alarm add 07:00 mon last",
-        "alarm add 25:00 mon last 30",     "alarm add 07:00 xxx last 30",
-        "alarm add 07:00 mon /tmp/x 30",   "alarm add 07:00 mon last 0",
-        "alarm add 07:00 mon last 101",    "alarm off 1",
-        "alarm off 4",                     "sleep 0",
-        "sleep 181",                       "sleep soon",
-        "sleep 1 2"};
+    static const char *const BAD[] = {"alarm",
+                                      "alarm add 07:00 mon last",
+                                      "alarm add 25:00 mon last 30",
+                                      "alarm add 07:00 xxx last 30",
+                                      "alarm add 07:00 mon /tmp/x 30",
+                                      "alarm add 07:00 mon last 0",
+                                      "alarm add 07:00 mon last 101",
+                                      "alarm off 1",
+                                      "alarm off 4",
+                                      "sleep 0",
+                                      "sleep 181",
+                                      "sleep soon",
+                                      "sleep 1 2"};
     for (size_t i = 0; i < sizeof(BAD) / sizeof(BAD[0]); i++) {
         TEST_ASSERT_EQUAL_MESSAGE(ESP_FAIL, run(BAD[i]), BAD[i]);
         TEST_ASSERT_TRUE_MESSAGE(fake.reason[0] != '\0', BAD[i]);

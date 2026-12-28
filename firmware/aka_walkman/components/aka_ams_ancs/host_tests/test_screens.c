@@ -14,7 +14,10 @@ static int shown;    // calls of aka_phone_show()
 static int timers;   // the notice's time was started
 static unsigned last_ms;
 
-bool aka_phone_enabled(void) { return enabled; }
+bool aka_phone_enabled(void)
+{
+    return enabled;
+}
 
 esp_err_t aka_phone_show(void)
 {
@@ -24,7 +27,10 @@ esp_err_t aka_phone_show(void)
 
 void aka_phone_alert_port_lock(void) {}
 void aka_phone_alert_port_unlock(void) {}
-void *aka_phone_alert_port_alloc(size_t size) { return calloc(1, size); }
+void *aka_phone_alert_port_alloc(size_t size)
+{
+    return calloc(1, size);
+}
 
 void aka_phone_alert_port_start(unsigned ms)
 {

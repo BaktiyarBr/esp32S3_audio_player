@@ -18,9 +18,9 @@ static void print_tags(const aka_tags_t *tags, FILE *out)
     if (tags->year != 0) {
         snprintf(year, sizeof(year), "%u", (unsigned)tags->year);
     }
-    fprintf(out, "tags: title=%s artist=%s album=%s track=%u/%u year=%s genre=%s\n",
-            tags->title, tags->artist, tags->album, (unsigned)tags->track,
-            (unsigned)tags->track_total, year, tags->genre);
+    fprintf(out, "tags: title=%s artist=%s album=%s track=%u/%u year=%s genre=%s\n", tags->title,
+            tags->artist, tags->album, (unsigned)tags->track, (unsigned)tags->track_total, year,
+            tags->genre);
     if (tags->corrupt) {
         fprintf(out, "tags: warn corrupt\n");
     }

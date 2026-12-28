@@ -171,8 +171,7 @@ void aka_sp_pb_put_uint(aka_sp_pb_writer_t *writer, uint32_t number, uint64_t va
     put_varint(writer, value);
 }
 
-void aka_sp_pb_put_bytes(aka_sp_pb_writer_t *writer, uint32_t number, const void *data,
-                         size_t len)
+void aka_sp_pb_put_bytes(aka_sp_pb_writer_t *writer, uint32_t number, const void *data, size_t len)
 {
     put_key(writer, number, AKA_SP_PB_BYTES);
     put_varint(writer, len);

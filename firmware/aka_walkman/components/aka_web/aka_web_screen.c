@@ -30,8 +30,7 @@ static bool is_set;
 static void look(void)
 {
     char password[SET_BYTES];
-    is_set = aka_settings_get_str(KEY, password, sizeof(password)) != ESP_OK
-             || password[0] != '\0';
+    is_set = aka_settings_get_str(KEY, password, sizeof(password)) != ESP_OK || password[0] != '\0';
     memset(password, 0, sizeof(password));
 }
 
@@ -95,9 +94,7 @@ static bool on_event(const aka_event_key_t *key)
             store("");
             list = aka_list_scroll(list, -ITEM_COUNT);
             break;
-        default:
-            (void)aka_ui_pop();
-            break;
+        default: (void)aka_ui_pop(); break;
         }
     } else {
         return false;

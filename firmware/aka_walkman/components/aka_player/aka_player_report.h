@@ -7,8 +7,7 @@
 #include "aka_session.h"
 
 // Posts an AKA_EVENT_PLAY_* event and logs "event <name><note>".
-void aka_player_report_event(aka_event_id_t id, int queue_index, esp_err_t err,
-                             const char *note);
+void aka_player_report_event(aka_event_id_t id, int queue_index, esp_err_t err, const char *note);
 
 // The session information of a file of the queue (`given` NULL), or of a byte
 // source with what its component says about it.

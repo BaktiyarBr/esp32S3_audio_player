@@ -4,7 +4,6 @@
 
 #include "aka_lib_priv.h"
 
-
 // One page of matches being collected.
 typedef struct {
     const aka_lib_index_t *index;
@@ -53,8 +52,8 @@ static void add_track(page_t *page, uint32_t id)
     aka_lib_copy_text(item->album, sizeof(item->album),
                       pool_at(page, page->index->albums[t->album].name));
     const char *folder = pool_at(page, page->index->folders[t->folder].path);
-    snprintf(item->path, sizeof(item->path), "%s%s%s/%s", page->root,
-             folder[0] != '\0' ? "/" : "", folder, pool_at(page, t->file));
+    snprintf(item->path, sizeof(item->path), "%s%s%s/%s", page->root, folder[0] != '\0' ? "/" : "",
+             folder, pool_at(page, t->file));
 }
 
 static void add_artist(page_t *page, uint32_t id)
@@ -346,9 +345,7 @@ static esp_err_t run(page_t *page, const aka_library_query_t *query)
 {
     const aka_lib_header_t *h = page->index->header;
     switch (query->kind) {
-    case AKA_LIBRARY_ARTISTS:
-        add_all(page, 0, h->artist_count, add_artist);
-        return ESP_OK;
+    case AKA_LIBRARY_ARTISTS: add_all(page, 0, h->artist_count, add_artist); return ESP_OK;
     case AKA_LIBRARY_ALBUMS:
         if (query->text != NULL) {
             return with_needle(page, query->text, albums_of);
@@ -362,15 +359,12 @@ static esp_err_t run(page_t *page, const aka_library_query_t *query)
         add_all(page, page->index->albums[query->album_id].first,
                 page->index->albums[query->album_id].count, add_track);
         return ESP_OK;
-    case AKA_LIBRARY_GENRES:
-        add_all(page, 0, h->genre_count, add_genre);
-        return ESP_OK;
+    case AKA_LIBRARY_GENRES: add_all(page, 0, h->genre_count, add_genre); return ESP_OK;
     case AKA_LIBRARY_FOLDER:
         return query->text != NULL ? folder(page, query->text) : ESP_ERR_INVALID_ARG;
     case AKA_LIBRARY_SEARCH:
         return query->text != NULL ? with_needle(page, query->text, search) : ESP_ERR_INVALID_ARG;
-    default:
-        return ESP_ERR_INVALID_ARG;
+    default: return ESP_ERR_INVALID_ARG;
     }
 }
 

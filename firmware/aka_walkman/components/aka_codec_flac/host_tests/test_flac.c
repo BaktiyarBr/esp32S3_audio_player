@@ -45,8 +45,12 @@ static const char *write_file(const char *name, const uint8_t *data, size_t len)
 
 static flac_spec_t spec_of(unsigned channels, unsigned bits, uint32_t samples)
 {
-    const flac_spec_t spec = {.channels = channels, .bits = bits, .rate = 44100,
-                              .block = 512, .samples = samples, .declared = samples};
+    const flac_spec_t spec = {.channels = channels,
+                              .bits = bits,
+                              .rate = 44100,
+                              .block = 512,
+                              .samples = samples,
+                              .declared = samples};
     return spec;
 }
 
@@ -182,8 +186,7 @@ static void test_cut_stream_decodes_up_to_the_cut(void)
     // Without a declared length only a cut inside a frame can be seen.
     spec.declared = 0;
     flac_write(&file, &spec);
-    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_SIZE,
-                      decode_bytes(file.data, file.frame_at[6] + 3, &frames));
+    TEST_ASSERT_EQUAL(ESP_ERR_INVALID_SIZE, decode_bytes(file.data, file.frame_at[6] + 3, &frames));
     TEST_ASSERT_EQUAL(ESP_ERR_INVALID_SIZE, decode_bytes(file.data, file.len - 100, &frames));
     TEST_ASSERT_EQUAL(ESP_OK, decode_bytes(file.data, file.len, &frames));
     TEST_ASSERT_EQUAL(spec.samples, frames);
@@ -215,8 +218,11 @@ static void test_damage_near_the_end_is_not_a_cut(void)
     const struct {
         size_t offset;
         uint8_t value;
-    } damages[] = {{FLAC_WRITER_FRAME_HEADER_BYTES, 0x04}, {4, 0x7f}, {0, 0x00},
-                   {0, 'T'}, {0, 'A'}}; // as a tag would start
+    } damages[] = {{FLAC_WRITER_FRAME_HEADER_BYTES, 0x04},
+                   {4, 0x7f},
+                   {0, 0x00},
+                   {0, 'T'},
+                   {0, 'A'}}; // as a tag would start
     flac_spec_t spec = spec_of(2, 16, 6 * 128);
     spec.block = 128;
     for (int declared = 0; declared < 2; declared++) {
@@ -376,13 +382,17 @@ static void flaky_close(aka_src_t *src)
 
 static void test_a_read_error_is_forgotten_after_a_seek(void)
 {
-    static flaky_t flaky = {.base = {.read = flaky_read, .seek = flaky_seek, .tell = flaky_tell,
-                                     .size = flaky_size, .close = flaky_close, .seekable = true}};
+    static flaky_t flaky = {.base = {.read = flaky_read,
+                                     .seek = flaky_seek,
+                                     .tell = flaky_tell,
+                                     .size = flaky_size,
+                                     .close = flaky_close,
+                                     .seekable = true}};
     flac_spec_t spec = spec_of(2, 16, 16000);
     spec.declared = 0; // the end is then found by reading
     flac_write(&file, &spec);
-    TEST_ASSERT_EQUAL(ESP_OK, aka_src_file_open(write_file("flaky.flac", file.data, file.len),
-                                                &flaky.file));
+    TEST_ASSERT_EQUAL(
+        ESP_OK, aka_src_file_open(write_file("flaky.flac", file.data, file.len), &flaky.file));
     aka_codec_t *codec = NULL;
     TEST_ASSERT_EQUAL(ESP_OK, aka_codec_open_src(&flaky.base, "flac", &codec));
     flaky.fail_next = true;
@@ -475,8 +485,9 @@ static const char *encode_song(unsigned bits, const char *options)
 
 static void check_seeks(const char *path)
 {
-    const uint64_t targets[] = {100000, 0, 1, 4095, 4096, 4097, 8192, 77777, 3,
-                                SONG_SAMPLES - 1, SONG_SAMPLES, SONG_SAMPLES + 5, 50000};
+    const uint64_t targets[] = {
+        100000,           0,    1, 4095, 4096, 4097, 8192, 77777, 3, SONG_SAMPLES - 1, SONG_SAMPLES,
+        SONG_SAMPLES + 5, 50000};
     for (size_t i = 0; i < sizeof(targets) / sizeof(targets[0]); i++) {
         aka_codec_t *codec = NULL;
         TEST_ASSERT_EQUAL(ESP_OK, aka_codec_open(path, &codec));
@@ -602,9 +613,8 @@ static void test_frame_decoder_takes_one_frame_at_a_time(void)
                       aka_flac_frames_decode(frames, file.data + file.frame_at[1], 200));
     TEST_ASSERT_EQUAL(0, aka_flac_frames_read(frames, decoded, 100));
     file.data[file.frame_at[1] + FLAC_WRITER_FRAME_HEADER_BYTES] = 0x04; // reserved subframe type
-    TEST_ASSERT_EQUAL(ESP_FAIL,
-                      aka_flac_frames_decode(frames, file.data + file.frame_at[1],
-                                             file.frame_at[2] - file.frame_at[1]));
+    TEST_ASSERT_EQUAL(ESP_FAIL, aka_flac_frames_decode(frames, file.data + file.frame_at[1],
+                                                       file.frame_at[2] - file.frame_at[1]));
     TEST_ASSERT_NOT_EQUAL(ESP_OK, aka_flac_frames_decode(frames, file.data, 4));
     aka_flac_frames_close(frames);
     TEST_ASSERT_NOT_EQUAL(ESP_OK, aka_flac_frames_open(file.data, 10, &frames));

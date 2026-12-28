@@ -34,8 +34,8 @@ static esp_err_t seek_frame(aka_player_track_t *track, uint64_t frame)
 // Puts the just-opened track on the part of its stream that `entry` plays
 // (NULL: all of it), in frames of the recording: what the encoder added is not
 // counted.
-static esp_err_t set_up(aka_player_track_t *track, bool seekable,
-                        const aka_queue_entry_t *entry, const char *hint)
+static esp_err_t set_up(aka_player_track_t *track, bool seekable, const aka_queue_entry_t *entry,
+                        const char *hint)
 {
     static uint32_t opened; // the player task's, like every track
     track->serial = ++opened;
@@ -120,14 +120,12 @@ static size_t drop_skipped(aka_player_track_t *track, int32_t *frames, size_t n)
     return n - drop;
 }
 
-esp_err_t aka_player_track_read(aka_player_track_t *track, int32_t *frames, size_t *got,
-                                bool *done)
+esp_err_t aka_player_track_read(aka_player_track_t *track, int32_t *frames, size_t *got, bool *done)
 {
     *got = 0;
     *done = false;
     size_t count = 0;
-    const esp_err_t err =
-        aka_codec_read(track->codec, frames, AKA_PLAYER_CHUNK_FRAMES, &count);
+    const esp_err_t err = aka_codec_read(track->codec, frames, AKA_PLAYER_CHUNK_FRAMES, &count);
     const bool stream_end = err == ESP_OK && count == 0;
     count = drop_skipped(track, frames, count);
     if (track->end > 0 && track->next + count >= track->end) {
@@ -209,9 +207,9 @@ esp_err_t aka_player_output_open(const aka_codec_info_t *info)
         ESP_LOGE(AKA_PLAYER_TAG, "dac still in dop");
         return released;
     }
-    return open_checked(aka_audio_open((int)info->sample_rate, aka_player_output_bits(info),
-                                       AKA_AUDIO_CHANNELS, 0),
-                        info->sample_rate);
+    return open_checked(
+        aka_audio_open((int)info->sample_rate, aka_player_output_bits(info), AKA_AUDIO_CHANNELS, 0),
+        info->sample_rate);
 }
 
 esp_err_t aka_player_output_write(const int32_t *frames, size_t n)

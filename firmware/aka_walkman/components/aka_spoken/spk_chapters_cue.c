@@ -114,10 +114,10 @@ size_t spk_chapters_cue(const char *audio_path, spk_chapter_t *out, size_t max)
             spk_chapter_title(title, (const uint8_t *)start, n, 3);
         } else if (track && ours && (rest = after(line, "INDEX")) != NULL) {
             unsigned index = 0, minutes = 0, seconds = 0, frames = 0;
-            if (sscanf(rest, "%u %u:%u:%u", &index, &minutes, &seconds, &frames) == 4
-                && index == 1 && minutes < 60000 && seconds < 60 && frames < FRAMES_PER_S) {
-                out[count].start_ms =
-                    (minutes * 60 + seconds) * 1000 + frames * 1000 / FRAMES_PER_S;
+            if (sscanf(rest, "%u %u:%u:%u", &index, &minutes, &seconds, &frames) == 4 && index == 1
+                && minutes < 60000 && seconds < 60 && frames < FRAMES_PER_S) {
+                out[count].start_ms = (minutes * 60 + seconds) * 1000
+                                      + frames * 1000 / FRAMES_PER_S;
                 memcpy(out[count].title, title, sizeof(title));
                 count++;
             }

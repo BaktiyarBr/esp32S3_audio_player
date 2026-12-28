@@ -64,17 +64,17 @@ static void note(const char *what)
 
 static bool audible(void)
 {
-    return fake_rail_on() && !fake_reset_asserted() && !(fake_register(CS_REG_PDN) & CS_PDN_HP) &&
-           (fake_register(CS_REG_PCM_CTL1) & 0x03) == 0;
+    return fake_rail_on() && !fake_reset_asserted() && !(fake_register(CS_REG_PDN) & CS_PDN_HP)
+           && (fake_register(CS_REG_PCM_CTL1) & 0x03) == 0;
 }
 
 static bool above_cap(void)
 {
-    return (fake_register(CS_REG_HP_OUTPUT) & 0x30) != 0 ||
-           fake_register(CS_REG_PCM_VOL_A) < CAP_STEPS ||
-           fake_register(CS_REG_PCM_VOL_B) < CAP_STEPS ||
-           fake_register(CS_REG_DSD_VOL_A) < CAP_STEPS ||
-           fake_register(CS_REG_DSD_VOL_B) < CAP_STEPS;
+    return (fake_register(CS_REG_HP_OUTPUT) & 0x30) != 0
+           || fake_register(CS_REG_PCM_VOL_A) < CAP_STEPS
+           || fake_register(CS_REG_PCM_VOL_B) < CAP_STEPS
+           || fake_register(CS_REG_DSD_VOL_A) < CAP_STEPS
+           || fake_register(CS_REG_DSD_VOL_B) < CAP_STEPS;
 }
 
 static void check(void)
@@ -122,14 +122,20 @@ aka_hp_read_t aka_hp_port_read(void)
     }
     return present ? AKA_HP_READ_PRESENT : AKA_HP_READ_ABSENT;
 }
-bool aka_hp_port_waking(void) { return world.waking; }
+bool aka_hp_port_waking(void)
+{
+    return world.waking;
+}
 bool aka_hp_port_wake_missed(void)
 {
     const bool missed = world.missed;
     world.missed = false;
     return missed;
 }
-void aka_hp_port_wait_ms(uint32_t ms) { world.now += ms; }
+void aka_hp_port_wait_ms(uint32_t ms)
+{
+    world.now += ms;
+}
 esp_err_t aka_hp_port_measure_load(float *ohm)
 {
     if (world.abandoned) {
@@ -146,12 +152,27 @@ bool aka_hp_port_gain_now(aka_cs43131_gain_t *out)
     *out = cs43131_state.gain;
     return cs43131_state.on;
 }
-esp_err_t aka_hp_port_set_gain(aka_cs43131_gain_t gain) { return aka_cs43131_set_gain(gain); }
-void aka_hp_port_lift(void) { aka_hp_gate_lift(); }
-unsigned aka_hp_port_power_ups(void) { return aka_hp_standby_power_ups(); }
-int aka_hp_port_start_volume(void) { return VOL_SAFE; }
+esp_err_t aka_hp_port_set_gain(aka_cs43131_gain_t gain)
+{
+    return aka_cs43131_set_gain(gain);
+}
+void aka_hp_port_lift(void)
+{
+    aka_hp_gate_lift();
+}
+unsigned aka_hp_port_power_ups(void)
+{
+    return aka_hp_standby_power_ups();
+}
+int aka_hp_port_start_volume(void)
+{
+    return VOL_SAFE;
+}
 // The player's scale stands for half dB steps here.
-int aka_hp_port_volume(void) { return VOL_SAFE + (int)((world.volume_db - VOL_SAFE_DB) * 2.0f); }
+int aka_hp_port_volume(void)
+{
+    return VOL_SAFE + (int)((world.volume_db - VOL_SAFE_DB) * 2.0f);
+}
 esp_err_t aka_hp_port_set_volume(int volume)
 {
     const float db = VOL_SAFE_DB + (float)(volume - VOL_SAFE) / 2.0f;
@@ -161,8 +182,14 @@ esp_err_t aka_hp_port_set_volume(int volume)
     }
     return err;
 }
-bool aka_hp_port_auto(void) { return true; }
-aka_cs43131_gain_t aka_hp_port_manual_gain(void) { return AKA_CS43131_GAIN_HIGH; }
+bool aka_hp_port_auto(void)
+{
+    return true;
+}
+aka_cs43131_gain_t aka_hp_port_manual_gain(void)
+{
+    return AKA_CS43131_GAIN_HIGH;
+}
 bool aka_hp_port_pause(void)
 {
     if (world.waking || !audible()) {
@@ -171,31 +198,54 @@ bool aka_hp_port_pause(void)
     (void)aka_cs43131_mute(true);
     return true;
 }
-void aka_hp_port_resume(void) { (void)aka_cs43131_mute(false); }
-bool aka_hp_port_playing(void) { return audible(); }
+void aka_hp_port_resume(void)
+{
+    (void)aka_cs43131_mute(false);
+}
+bool aka_hp_port_playing(void)
+{
+    return audible();
+}
 bool aka_hp_port_profile_find(float ohm, aka_cs43131_gain_t *gain)
 {
     (void)ohm;
     (void)gain;
     return true;
 }
-bool aka_hp_port_profile_louder(void) { return false; }
+bool aka_hp_port_profile_louder(void)
+{
+    return false;
+}
 void aka_hp_port_profile_apply(void) {}
-void aka_hp_port_toast(const char *text) { (void)text; }
+void aka_hp_port_toast(const char *text)
+{
+    (void)text;
+}
 
 // ---------------- the headphones task and aka_pm ----------------
 
-bool aka_hp_task_wake_busy(void) { return false; }
-bool aka_hp_task_wake_begin(void) { return true; }
+bool aka_hp_task_wake_busy(void)
+{
+    return false;
+}
+bool aka_hp_task_wake_begin(void)
+{
+    return true;
+}
 void aka_hp_task_wake_end(void) {}
-bool aka_hp_task_wake_abandoned(void) { return world.abandoned; }
-bool aka_hp_task_polled_lately(void) { return world.polled_lately; }
+bool aka_hp_task_wake_abandoned(void)
+{
+    return world.abandoned;
+}
+bool aka_hp_task_polled_lately(void)
+{
+    return world.polled_lately;
+}
 
 // As publish_plug() in aka_hp_task.c.
 static void publish(void)
 {
-    aka_hp_standby_plugged(hp.state == AKA_HP_IN && !hp.recheck && !hp.unchecked &&
-                           !hp.unproven);
+    aka_hp_standby_plugged(hp.state == AKA_HP_IN && !hp.recheck && !hp.unchecked && !hp.unproven);
 }
 
 static void poll(void)
@@ -260,9 +310,18 @@ esp_err_t __real_aka_pm_dac_up(void)
     return err;
 }
 
-bool aka_pm_dac_is_down(void) { return world.pm_down && !cs43131_state.on; }
-void aka_shutdown_register(aka_shutdown_t *node) { (void)node; }
-void aka_module_register(void *module) { (void)module; }
+bool aka_pm_dac_is_down(void)
+{
+    return world.pm_down && !cs43131_state.on;
+}
+void aka_shutdown_register(aka_shutdown_t *node)
+{
+    (void)node;
+}
+void aka_module_register(void *module)
+{
+    (void)module;
+}
 
 // ---------------- the events ----------------
 
@@ -281,7 +340,10 @@ static void play(void)
     (void)aka_cs43131_mute(false);
 }
 
-static void stop(void) { (void)aka_cs43131_mute(true); }
+static void stop(void)
+{
+    (void)aka_cs43131_mute(true);
+}
 
 static void power_down(void)
 {
@@ -319,16 +381,28 @@ static void swap(float ohm)
     set_chip();
 }
 
-static void swap_low(void) { swap(16.0f); }
-static void swap_high(void) { swap(250.0f); }
+static void swap_low(void)
+{
+    swap(16.0f);
+}
+static void swap_high(void)
+{
+    swap(250.0f);
+}
 static void settle(void)
 {
     for (int i = 0; i < 6; i++) {
         poll();
     }
 }
-static void stall(void) { world.polled_lately = false; }
-static void give_up_next(void) { world.giving_up = aka_pm_dac_is_down(); }
+static void stall(void)
+{
+    world.polled_lately = false;
+}
+static void give_up_next(void)
+{
+    world.giving_up = aka_pm_dac_is_down();
+}
 static void fail_measures(void)
 {
     world.failing = !world.failing;
@@ -354,7 +428,10 @@ static void hp_measure(void)
         world.polled_lately = true;
     }
 }
-static void settings_changed(void) { aka_hp_logic_settings_changed(&hp); }
+static void settings_changed(void)
+{
+    aka_hp_logic_settings_changed(&hp);
+}
 static void dsd(void)
 {
     (void)aka_cs43131_set_dop(true);
@@ -394,23 +471,32 @@ static void restart(void)
 // Whether the chip has what was asked for: nothing is held down.
 static bool at_its_level(void)
 {
-    return fake_register(CS_REG_PCM_VOL_A) == cs43131_state.volume_steps &&
-           fake_register(CS_REG_HP_OUTPUT) >> 4 == (int)cs43131_state.gain;
+    return fake_register(CS_REG_PCM_VOL_A) == cs43131_state.volume_steps
+           && fake_register(CS_REG_HP_OUTPUT) >> 4 == (int)cs43131_state.gain;
 }
 
 static const struct {
     const char *name;
     void (*run)(void);
 } EVENT[] = {
-    {"poll", poll},           {"settle", settle},
-    {"play", play},           {"stop", stop},
-    {"down", power_down},     {"down", power_down},
-    {"wake", wake},           {"unplug", unplug},
-    {"swap16", swap_low},     {"swap250", swap_high},
-    {"stall", stall},         {"give-up", give_up_next},
-    {"fail", fail_measures},  {"vol0", loud_volume},
-    {"high", high_gain},      {"measure", hp_measure},
-    {"setting", settings_changed}, {"dsd", dsd},
+    {"poll", poll},
+    {"settle", settle},
+    {"play", play},
+    {"stop", stop},
+    {"down", power_down},
+    {"down", power_down},
+    {"wake", wake},
+    {"unplug", unplug},
+    {"swap16", swap_low},
+    {"swap250", swap_high},
+    {"stall", stall},
+    {"give-up", give_up_next},
+    {"fail", fail_measures},
+    {"vol0", loud_volume},
+    {"high", high_gain},
+    {"measure", hp_measure},
+    {"setting", settings_changed},
+    {"dsd", dsd},
     {"off-on", dac_off_on},
     {"restart", restart},
 };

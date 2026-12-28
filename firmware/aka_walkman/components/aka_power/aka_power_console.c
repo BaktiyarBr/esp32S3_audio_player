@@ -8,14 +8,10 @@
 static const char *state_name(aka_charge_state_t state)
 {
     switch (state) {
-    case AKA_CHARGE_CHARGING:
-        return "charging";
-    case AKA_CHARGE_DISCHARGING:
-        return "discharging";
-    case AKA_CHARGE_FULL:
-        return "full";
-    case AKA_CHARGE_UNKNOWN:
-        break;
+    case AKA_CHARGE_CHARGING: return "charging";
+    case AKA_CHARGE_DISCHARGING: return "discharging";
+    case AKA_CHARGE_FULL: return "full";
+    case AKA_CHARGE_UNKNOWN: break;
     }
     return "unknown";
 }

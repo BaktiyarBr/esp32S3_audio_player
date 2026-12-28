@@ -256,8 +256,7 @@ void aka_queue_clear(void)
 int aka_queue_current(void)
 {
     lock();
-    const int index =
-        queue.on_entry ? (int)find(queue.items, queue.order[queue.pos]) : -1;
+    const int index = queue.on_entry ? (int)find(queue.items, queue.order[queue.pos]) : -1;
     unlock();
     return index;
 }

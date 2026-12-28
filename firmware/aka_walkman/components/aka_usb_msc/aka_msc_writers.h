@@ -11,5 +11,5 @@
 
 // true once writing() has said no for `quiet_ms` in a row, false if that has not
 // happened after `timeout_ms`. sleep_ms() is called between two looks.
-bool aka_msc_writers_wait(bool (*writing)(void), void (*sleep_ms)(uint32_t ms),
-                          uint32_t quiet_ms, uint32_t timeout_ms);
+bool aka_msc_writers_wait(bool (*writing)(void), void (*sleep_ms)(uint32_t ms), uint32_t quiet_ms,
+                          uint32_t timeout_ms);

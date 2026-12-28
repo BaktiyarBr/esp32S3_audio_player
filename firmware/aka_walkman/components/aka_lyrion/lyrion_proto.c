@@ -248,9 +248,8 @@ size_t lyrion_proto_ir(uint8_t *out, size_t size, uint32_t jiffies, uint32_t cod
 
 uint32_t lyrion_proto_pcm_rate(char code)
 {
-    static const uint32_t RATES[] = {11025, 22050, 32000,  44100,  48000,
-                                     8000,  12000, 16000,  24000,  96000,
-                                     88200, 176400, 192000, 352800, 384000};
+    static const uint32_t RATES[] = {11025, 22050, 32000, 44100,  48000,  8000,   12000, 16000,
+                                     24000, 96000, 88200, 176400, 192000, 352800, 384000};
     const int index = code - '0';
     return index >= 0 && index < (int)(sizeof(RATES) / sizeof(RATES[0])) ? RATES[index] : 0;
 }

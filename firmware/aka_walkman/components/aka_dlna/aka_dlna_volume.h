@@ -35,8 +35,7 @@ aka_dlna_volume_t aka_dlna_volume_start(int now);
 aka_dlna_volume_t aka_dlna_volume_guard(aka_dlna_volume_t volume, uint32_t now_ms);
 aka_dlna_volume_t aka_dlna_volume_request(aka_dlna_volume_t volume, int percent, int now,
                                           uint32_t now_ms);
-aka_dlna_volume_t aka_dlna_volume_mute(aka_dlna_volume_t volume, bool on, int now,
-                                       uint32_t now_ms);
+aka_dlna_volume_t aka_dlna_volume_mute(aka_dlna_volume_t volume, bool on, int now, uint32_t now_ms);
 // Every few tens of milliseconds. `heard`: the control point's music plays.
 // *next is what to set the player to, or -1.
 aka_dlna_volume_t aka_dlna_volume_step(aka_dlna_volume_t volume, int now, uint32_t now_ms,

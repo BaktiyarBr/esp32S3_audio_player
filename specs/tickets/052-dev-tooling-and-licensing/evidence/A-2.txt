@@ -1,0 +1,28 @@
+74a042f
+round 3
+$ rm -rf $TMPDIR/host-build && cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
+configure rc=0, build rc=0, ctest rc=0
+--- the tests this ticket adds
+196/201 Test #196: tools.check_licenses .......................   Passed    1.42 sec
+197/201 Test #197: tools.format_check .........................   Passed    0.77 sec
+--- tail
+        Start 194: aka_screen_spoken.test_screens
+194/201 Test #194: aka_screen_spoken.test_screens .............   Passed    0.00 sec
+        Start 195: aka_screen_stations.test_stations_screen
+195/201 Test #195: aka_screen_stations.test_stations_screen ...   Passed    0.00 sec
+        Start 196: tools.check_licenses
+196/201 Test #196: tools.check_licenses .......................   Passed    1.42 sec
+        Start 197: tools.format_check
+197/201 Test #197: tools.format_check .........................   Passed    0.77 sec
+        Start 198: fixtures.tools
+198/201 Test #198: fixtures.tools .............................   Passed   32.18 sec
+        Start 199: check_pins.board_pins
+199/201 Test #199: check_pins.board_pins ......................   Passed    0.03 sec
+        Start 200: check_pins.bad_pins
+200/201 Test #200: check_pins.bad_pins ........................   Passed    0.03 sec
+        Start 201: check_pins.alias_pins
+201/201 Test #201: check_pins.alias_pins ......................   Passed    0.04 sec
+
+100% tests passed out of 201
+
+Total Test time (real) =  98.41 sec

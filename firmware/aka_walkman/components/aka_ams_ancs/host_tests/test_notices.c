@@ -32,7 +32,10 @@ bool aka_phone_gatt_write(uint16_t handle, aka_phone_write_tag_t tag, const void
     return true;
 }
 
-void aka_phone_link_deadline(bool running) { waiting = running; }
+void aka_phone_link_deadline(bool running)
+{
+    waiting = running;
+}
 
 void aka_phone_alert_show(const char *a, const char *h, const char *b, bool u)
 {
@@ -45,7 +48,7 @@ void aka_phone_alert_show(const char *a, const char *h, const char *b, bool u)
 
 esp_err_t aka_settings_get_int(const char *key, int32_t *out)
 {
-    *out = strcmp(key, "ntf_calls") == 0 ? calls_on
+    *out = strcmp(key, "ntf_calls") == 0  ? calls_on
            : strcmp(key, "ntf_msgs") == 0 ? messages_on
                                           : 0;
     return ESP_OK;

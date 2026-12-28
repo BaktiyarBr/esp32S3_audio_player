@@ -145,8 +145,7 @@ static void test_stream_that_cannot_seek_decodes(void)
     uint64_t got = 0;
 
     TEST_ASSERT_EQUAL_INT(ESP_ERR_NOT_SUPPORTED, aka_codec_seek(codec, 10, &got));
-    TEST_ASSERT_INT_WITHIN(CODEC_FRAME_MAX, TONES_FRAMES,
-                           read_all(codec, out, MAX_FRAMES, &err));
+    TEST_ASSERT_INT_WITHIN(CODEC_FRAME_MAX, TONES_FRAMES, read_all(codec, out, MAX_FRAMES, &err));
     TEST_ASSERT_EQUAL_INT(ESP_OK, err);
     aka_codec_close(codec);
     TEST_ASSERT_EQUAL_INT(0, streams_open());
@@ -243,8 +242,7 @@ static void test_frame_that_starts_after_a_lost_one_is_kept(void)
     TEST_ASSERT_EQUAL_INT(1, wma_decode_superframe_init(&context, superframe, sizeof(superframe)));
     TEST_ASSERT_EQUAL_INT(0, context.nb_frames);
     TEST_ASSERT_EQUAL_INT(next_frame_at % 8, context.last_bitoffset);
-    TEST_ASSERT_EQUAL_INT((int)sizeof(superframe) - next_frame_at / 8,
-                          context.last_superframe_len);
+    TEST_ASSERT_EQUAL_INT((int)sizeof(superframe) - next_frame_at / 8, context.last_superframe_len);
     // The first frame to start in a superframe names its own block sizes.
     TEST_ASSERT_EQUAL_INT(1, context.reset_block_lengths);
 }

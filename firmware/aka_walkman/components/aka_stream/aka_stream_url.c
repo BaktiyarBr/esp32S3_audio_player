@@ -99,9 +99,9 @@ bool aka_url_resolve(const char *base, const char *reference, char *out, size_t 
         return put(out, size, snprintf(out, size, "%s:%s", scheme, reference));
     }
     if (reference[0] == '/') {
-        return put(out, size,
-                   snprintf(out, size, "%s://%s:%u%s", scheme, from.host, (unsigned)from.port,
-                            reference));
+        return put(
+            out, size,
+            snprintf(out, size, "%s://%s:%u%s", scheme, from.host, (unsigned)from.port, reference));
     }
     // Beside the last part of the base path, its query left out.
     from.path[strcspn(from.path, "?")] = '\0';

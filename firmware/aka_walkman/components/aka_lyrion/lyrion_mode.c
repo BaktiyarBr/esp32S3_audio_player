@@ -89,8 +89,8 @@ static esp_err_t begin_session(void)
         .play_pause = play_pause, .next = next, .prev = prev, .set_volume = set_volume};
     esp_err_t err = aka_session_register(LYRION_SOURCE, &OPS, &session);
     if (err == ESP_OK) {
-        err = esp_event_handler_instance_register(AKA_EVENT, ESP_EVENT_ANY_ID, local_started,
-                                                  NULL, &player_events);
+        err = esp_event_handler_instance_register(AKA_EVENT, ESP_EVENT_ANY_ID, local_started, NULL,
+                                                  &player_events);
     }
     return err;
 }

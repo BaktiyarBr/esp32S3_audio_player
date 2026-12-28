@@ -61,9 +61,7 @@ void setUp(void)
     aka_host_log_reset();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void test_same_seed_gives_the_same_order(void)
 {

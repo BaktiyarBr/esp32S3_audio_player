@@ -148,8 +148,8 @@ static uint32_t now_ms(void)
 
 static void tell_net(news_kind_t kind, unsigned play_id, int code, uint32_t duration_ms)
 {
-    const news_t item = {.kind = kind, .play_id = play_id, .code = code,
-                         .duration_ms = duration_ms};
+    const news_t item = {
+        .kind = kind, .play_id = play_id, .code = code, .duration_ms = duration_ms};
     if (xQueueSend(news, &item, 0) != pdTRUE) {
         ESP_LOGW(TAG, "news lost");
     }
@@ -288,17 +288,14 @@ static void take_news(aka_dlna_t *dlna)
             continue;
         }
         switch (item.kind) {
-        case NEWS_OPENED:
-            aka_dlna_opened(dlna, item.play_id, item.code, item.duration_ms);
-            break;
+        case NEWS_OPENED: aka_dlna_opened(dlna, item.play_id, item.code, item.duration_ms); break;
         case NEWS_SOUGHT: aka_dlna_sought(dlna, item.play_id, item.code); break;
         case NEWS_CLOSED: aka_dlna_closed(dlna, item.play_id); break;
         case NEWS_PAUSED: aka_dlna_paused(dlna, true); break;
         case NEWS_RESUMED: aka_dlna_paused(dlna, false); break;
         case NEWS_TRACK:
             // Another sound has the player: it starts at its user's volume.
-            if (aka_session_info(&info) == ESP_OK
-                && strcmp(info.source, AKA_DLNA_SOURCE) != 0) {
+            if (aka_session_info(&info) == ESP_OK && strcmp(info.source, AKA_DLNA_SOURCE) != 0) {
                 aka_dlna_give_back(dlna);
             }
             break;
@@ -337,11 +334,17 @@ static server_state_t follow_network(server_state_t state)
             return state;
         }
     } else {
-        const aka_dlna_config_t config = {
-            .address = address, .netmask = netmask, .port = AKA_DLNA_PORT, .udn = udn,
-            .name = name, .alloc = take, .release = give, .now_ms = now_ms,
-            .random = esp_random};
-        const aka_dlna_ports_t ports = {.job = port_job, .volume = port_volume,
+        const aka_dlna_config_t config = {.address = address,
+                                          .netmask = netmask,
+                                          .port = AKA_DLNA_PORT,
+                                          .udn = udn,
+                                          .name = name,
+                                          .alloc = take,
+                                          .release = give,
+                                          .now_ms = now_ms,
+                                          .random = esp_random};
+        const aka_dlna_ports_t ports = {.job = port_job,
+                                        .volume = port_volume,
                                         .set_volume = port_set_volume,
                                         .position = port_position};
         state.dlna = aka_dlna_open(&config, &ports);
@@ -382,9 +385,13 @@ static void net_task(void *arg)
 
 static bool make_queues(void)
 {
-    static const aka_dlna_play_ports_t PORTS = {
-        .opened = on_opened, .sought = on_sought, .closed = on_closed, .overtaken = overtaken,
-        .toast = toast, .let_go = let_go, .now_ms = now_ms};
+    static const aka_dlna_play_ports_t PORTS = {.opened = on_opened,
+                                                .sought = on_sought,
+                                                .closed = on_closed,
+                                                .overtaken = overtaken,
+                                                .toast = toast,
+                                                .let_go = let_go,
+                                                .now_ms = now_ms};
     if (play != NULL) {
         return true;
     }
@@ -393,8 +400,7 @@ static bool make_queues(void)
     news = xQueueCreateWithCaps(NEWS, sizeof(news_t), SPIRAM);
     taken = take(sizeof(*taken));
     aka_dlna_play_t *made = take(sizeof(*made));
-    if (jobs == NULL || notices == NULL || news == NULL || taken == NULL
-        || made == NULL) {
+    if (jobs == NULL || notices == NULL || news == NULL || taken == NULL || made == NULL) {
         give(made); // what is there is kept for another try
         return false;
     }
@@ -407,8 +413,8 @@ static bool start_task(TaskFunction_t function, const char *task_name, uint32_t 
                        UBaseType_t priority)
 {
     atomic_fetch_add(&tasks, 1);
-    if (xTaskCreatePinnedToCoreWithCaps(function, task_name, stack, NULL, priority, NULL,
-                                        TASK_CORE, SPIRAM)
+    if (xTaskCreatePinnedToCoreWithCaps(function, task_name, stack, NULL, priority, NULL, TASK_CORE,
+                                        SPIRAM)
         == pdPASS) {
         return true;
     }
@@ -419,8 +425,7 @@ static bool start_task(TaskFunction_t function, const char *task_name, uint32_t 
 // Waits for both tasks to be gone.
 static bool ended(uint32_t wait_ms)
 {
-    for (uint32_t waited = 0; atomic_load(&tasks) > 0 && waited < wait_ms;
-         waited += PLAY_STEP_MS) {
+    for (uint32_t waited = 0; atomic_load(&tasks) > 0 && waited < wait_ms; waited += PLAY_STEP_MS) {
         vTaskDelay(pdMS_TO_TICKS(PLAY_STEP_MS));
     }
     return atomic_load(&tasks) == 0;

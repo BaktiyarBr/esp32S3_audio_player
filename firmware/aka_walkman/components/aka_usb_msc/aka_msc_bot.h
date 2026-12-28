@@ -58,8 +58,8 @@ typedef struct {
 } aka_msc_bot_t;
 
 // `buffer` holds at least one sector; only whole sectors of it are used.
-void aka_msc_bot_init(aka_msc_bot_t *bot, const aka_msc_bot_ops_t *ops, void *ctx,
-                      uint8_t *buffer, uint32_t buffer_bytes, uint32_t sectors);
+void aka_msc_bot_init(aka_msc_bot_t *bot, const aka_msc_bot_ops_t *ops, void *ctx, uint8_t *buffer,
+                      uint32_t buffer_bytes, uint32_t sectors);
 // The computer configured the device: awaits the first command.
 void aka_msc_bot_open(aka_msc_bot_t *bot);
 // A transfer ended after `bytes`.

@@ -61,8 +61,7 @@ static void dsd_close(void *state)
 }
 
 static const struct aka_decoder_ops dsd_ops = {
-    .open = dsd_open, .info = dsd_info, .read = dsd_read,
-    .seek = dsd_seek, .close = dsd_close};
+    .open = dsd_open, .info = dsd_info, .read = dsd_read, .seek = dsd_seek, .close = dsd_close};
 
-AKA_DECODER(dsd, "dsf dff", "audio/dsf audio/x-dsf audio/dff audio/x-dff audio/x-dsd",
-            dsd_probe, &dsd_ops);
+AKA_DECODER(dsd, "dsf dff", "audio/dsf audio/x-dsf audio/dff audio/x-dff audio/x-dsd", dsd_probe,
+            &dsd_ops);

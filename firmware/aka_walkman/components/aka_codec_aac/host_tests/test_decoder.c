@@ -177,8 +177,7 @@ static void test_a_mono_file_is_duplicated(void)
 static void test_more_than_two_channels_keep_the_front_pair(void)
 {
     aka_codec_info_t info;
-    TEST_ASSERT_EQUAL_size_t(ALAC_FRAMES,
-                             decode(alac_3ch_m4a, sizeof(alac_3ch_m4a), "m4a", &info));
+    TEST_ASSERT_EQUAL_size_t(ALAC_FRAMES, decode(alac_3ch_m4a, sizeof(alac_3ch_m4a), "m4a", &info));
     TEST_ASSERT_TRUE(logged("warn downmix"));
     assert_alac16(out, ALAC_FRAMES, 0);
 }
@@ -187,8 +186,7 @@ static void test_more_than_two_channels_keep_the_front_pair(void)
 static void test_eight_channels_keep_the_outer_front_pair(void)
 {
     aka_codec_info_t info;
-    TEST_ASSERT_EQUAL_size_t(ALAC_FRAMES,
-                             decode(alac_8ch_m4a, sizeof(alac_8ch_m4a), "m4a", &info));
+    TEST_ASSERT_EQUAL_size_t(ALAC_FRAMES, decode(alac_8ch_m4a, sizeof(alac_8ch_m4a), "m4a", &info));
     TEST_ASSERT_TRUE(logged("warn downmix"));
     assert_alac16(out, ALAC_FRAMES, 0);
 }
@@ -198,8 +196,12 @@ static void test_alac_seeks_to_the_exact_frame(void)
     static const struct {
         uint64_t frame;
         uint64_t got;
-    } seeks[] = {{4200, 4200}, {100, 100}, {ALAC_PACKET, ALAC_PACKET}, {0, 0},
-                 {ALAC_PACKET - 1, ALAC_PACKET - 1}, {ALAC_FRAMES, ALAC_FRAMES},
+    } seeks[] = {{4200, 4200},
+                 {100, 100},
+                 {ALAC_PACKET, ALAC_PACKET},
+                 {0, 0},
+                 {ALAC_PACKET - 1, ALAC_PACKET - 1},
+                 {ALAC_FRAMES, ALAC_FRAMES},
                  {1000000, ALAC_FRAMES}};
     aka_codec_t *codec = opened(alac16_m4a, sizeof(alac16_m4a), "m4a");
     for (size_t i = 0; i < sizeof(seeks) / sizeof(seeks[0]); i++) {

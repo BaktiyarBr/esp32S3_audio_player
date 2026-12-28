@@ -73,6 +73,13 @@ foreach(test_file ${test_files})
                          TIMEOUT 30 WORKING_DIRECTORY "${run_dir}")
 endforeach()
 
+# Project tools: the licence check (on the repository too) and the format check.
+add_test(NAME tools.check_licenses
+         COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/test_licenses.py")
+add_test(NAME tools.format_check
+         COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/test_format_check.py")
+set_tests_properties(tools.check_licenses tools.format_check PROPERTIES TIMEOUT 120)
+
 # SD fixture pack tools (tools/make_fixtures.py and friends).
 add_test(NAME fixtures.tools
          COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/test_fixtures.py")

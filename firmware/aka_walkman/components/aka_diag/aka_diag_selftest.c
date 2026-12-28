@@ -12,7 +12,7 @@ static const char *const NAMES[AKA_DIAG_ITEMS] = {
 
 // The codes of the error screens (ticket 026); an item without one is named.
 static const char *const CODES[AKA_DIAG_ITEMS] = {
-    [AKA_DIAG_SD] = "E01",      [AKA_DIAG_DAC] = "E02", [AKA_DIAG_GAUGE] = "GAUGE",
+    [AKA_DIAG_SD] = "E01",          [AKA_DIAG_DAC] = "E02", [AKA_DIAG_GAUGE] = "GAUGE",
     [AKA_DIAG_CHARGER] = "CHARGER", [AKA_DIAG_LCD] = "LCD", [AKA_DIAG_PSRAM] = "PSRAM",
 };
 
@@ -129,8 +129,7 @@ const char *aka_diag_selftest_code(const aka_diag_report_t *report)
     return NULL;
 }
 
-bool aka_diag_walking_bit(volatile uint32_t *words, size_t count, aka_diag_sync_fn sync,
-                          void *ctx)
+bool aka_diag_walking_bit(volatile uint32_t *words, size_t count, aka_diag_sync_fn sync, void *ctx)
 {
     // In every pass neighbouring words hold different bits; over the 32 passes
     // every bit of every word holds a one once and a zero 31 times.

@@ -105,8 +105,10 @@ static bool wav_probe(const uint8_t *head, size_t len)
 static esp_err_t wav_open(aka_src_t *src, void **state)
 {
     static const aka_pcm_container_t riff = {
-        .format_id = "fmt ", .data_id = "data",
-        .parse_format = parse_fmt, .parse_data = parse_data,
+        .format_id = "fmt ",
+        .data_id = "data",
+        .parse_format = parse_fmt,
+        .parse_data = parse_data,
     };
     uint8_t header[AKA_PCM_HEADER_BYTES];
     esp_err_t err = aka_pcm_read_header(src, header);
@@ -119,9 +121,11 @@ static esp_err_t wav_open(aka_src_t *src, void **state)
     return aka_pcm_open_chunks(src, &riff, state);
 }
 
-static const struct aka_decoder_ops wav_ops = {
-    .open = wav_open, .info = aka_pcm_info, .read = aka_pcm_read,
-    .seek = aka_pcm_seek, .close = aka_pcm_close};
+static const struct aka_decoder_ops wav_ops = {.open = wav_open,
+                                               .info = aka_pcm_info,
+                                               .read = aka_pcm_read,
+                                               .seek = aka_pcm_seek,
+                                               .close = aka_pcm_close};
 
 AKA_DECODER(wav, "wav wave", "audio/wav audio/x-wav audio/wave audio/vnd.wave", wav_probe,
             &wav_ops);

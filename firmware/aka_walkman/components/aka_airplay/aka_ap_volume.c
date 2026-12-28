@@ -28,8 +28,7 @@ int aka_ap_volume_percent(float airplay_db)
 float aka_ap_volume_airplay_db(int percent)
 {
     const int in_range = clamp(percent);
-    return in_range == 0 ? MUTE_DB
-                         : -SLIDER_DB + SLIDER_DB * (float)in_range / (float)PERCENT_MAX;
+    return in_range == 0 ? MUTE_DB : -SLIDER_DB + SLIDER_DB * (float)in_range / (float)PERCENT_MAX;
 }
 
 aka_ap_volume_t aka_ap_volume_start(int now)
@@ -71,8 +70,7 @@ aka_ap_volume_t aka_ap_volume_observe(aka_ap_volume_t volume, int now)
     return aka_ap_volume_cancel(volume);
 }
 
-aka_ap_volume_t aka_ap_volume_request(aka_ap_volume_t volume, int percent, int now,
-                                      uint32_t now_ms)
+aka_ap_volume_t aka_ap_volume_request(aka_ap_volume_t volume, int percent, int now, uint32_t now_ms)
 {
     volume = aka_ap_volume_observe(volume, now);
     int wanted = clamp(percent);

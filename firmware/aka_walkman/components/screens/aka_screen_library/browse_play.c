@@ -78,8 +78,7 @@ static void append_rest(const aka_browse_query_t *query, size_t from, aka_librar
 
 // The chosen track goes in and starts first, so that shuffle cannot put
 // another one before it.
-static esp_err_t play_from(const aka_browse_query_t *query, size_t index,
-                           aka_library_item_t *items)
+static esp_err_t play_from(const aka_browse_query_t *query, size_t index, aka_library_item_t *items)
 {
     aka_library_result_t result = {0};
     esp_err_t err = aka_browse_fetch(query, index, items, 1, &result);
@@ -144,8 +143,7 @@ static esp_err_t find_album(const aka_library_item_t *track, aka_library_item_t 
     aka_library_result_t result = {0};
     size_t offset = 0;
     do {
-        const esp_err_t err =
-            aka_browse_fetch(&query, offset, albums, AKA_LIBRARY_PAGE, &result);
+        const esp_err_t err = aka_browse_fetch(&query, offset, albums, AKA_LIBRARY_PAGE, &result);
         if (err != ESP_OK) {
             return err;
         }

@@ -18,8 +18,8 @@
 
 // What the player is for, whether or not its decoder is built in yet.
 static const char *const AUDIO_EXTENSIONS[] = {
-    "mp3", "flac", "wav", "wave", "aif", "aiff", "aifc", "m4a", "m4b", "mp4", "aac",
-    "alac", "ogg", "oga", "opus", "mka", "ape", "wv", "wma", "dsf", "dff",
+    "mp3",  "flac", "wav", "wave", "aif", "aiff", "aifc", "m4a", "m4b", "mp4", "aac",
+    "alac", "ogg",  "oga", "opus", "mka", "ape",  "wv",   "wma", "dsf", "dff",
 };
 
 typedef struct {
@@ -174,12 +174,14 @@ static esp_err_t read_entry(scan_t *scan, const char *path, aka_lib_entry_t *ent
 static esp_err_t add_file(scan_t *scan, const char *folder, const char *name, const char *path,
                           const struct stat *info)
 {
-    aka_lib_entry_t entry = {.folder = folder, .file = name, .size = (uint32_t)info->st_size,
+    aka_lib_entry_t entry = {.folder = folder,
+                             .file = name,
+                             .size = (uint32_t)info->st_size,
                              .mtime = (uint32_t)info->st_mtime};
     const file_key_t key = {.index = scan->previous, .folder = folder, .file = name};
     uint32_t id = 0;
-    const bool known = aka_lib_map_find(&scan->old_files, file_hash(folder, name), same_file,
-                                        &key, &id);
+    const bool known = aka_lib_map_find(&scan->old_files, file_hash(folder, name), same_file, &key,
+                                        &id);
     scan->matched += known;
     char title[AKA_LIBRARY_NAME_BYTES];
     if (known && entry.mtime != 0 && scan->previous->tracks[id].mtime == entry.mtime
@@ -322,13 +324,14 @@ static esp_err_t store(scan_t *scan, const uint8_t *image, size_t bytes)
 static void report(const scan_t *scan, const aka_lib_index_t *index, int64_t started)
 {
     const uint32_t before = scan->previous != NULL ? scan->previous->header->track_count : 0;
-    ESP_LOGI(AKA_LIB_TAG, "scan read=%" PRIu32 " unchanged=%" PRIu32 " removed=%" PRIu32
-             " failed=%" PRIu32, scan->read, scan->unchanged, before - scan->matched,
-             scan->failed);
+    ESP_LOGI(AKA_LIB_TAG,
+             "scan read=%" PRIu32 " unchanged=%" PRIu32 " removed=%" PRIu32 " failed=%" PRIu32,
+             scan->read, scan->unchanged, before - scan->matched, scan->failed);
     const uint32_t ms = (uint32_t)((esp_timer_get_time() - started) / US_PER_MS);
-    ESP_LOGI(AKA_LIB_TAG, "scan done tracks=%" PRIu32 " albums=%" PRIu32 " artists=%" PRIu32
-             " scan_ms=%" PRIu32, index->header->track_count, index->header->album_count,
-             index->header->artist_count, ms);
+    ESP_LOGI(AKA_LIB_TAG,
+             "scan done tracks=%" PRIu32 " albums=%" PRIu32 " artists=%" PRIu32 " scan_ms=%" PRIu32,
+             index->header->track_count, index->header->album_count, index->header->artist_count,
+             ms);
 }
 
 esp_err_t aka_lib_scan(const char *root, const aka_lib_index_t *previous,

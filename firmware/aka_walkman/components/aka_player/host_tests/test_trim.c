@@ -42,7 +42,9 @@ static esp_err_t tagged_open(aka_src_t *src, void **state)
 static esp_err_t tagged_info(void *state, aka_codec_info_t *info)
 {
     (void)state;
-    *info = (aka_codec_info_t){.sample_rate = RATE, .bit_depth = 16, .channels = 2,
+    *info = (aka_codec_info_t){.sample_rate = RATE,
+                               .bit_depth = 16,
+                               .channels = 2,
                                .total_frames = tagged.total,
                                .encoder_delay = MP3_DELAY,
                                .encoder_padding = MP3_PADDING};
@@ -112,13 +114,9 @@ static aka_queue_entry_t entry_of(const char *path)
     return entry;
 }
 
-void setUp(void)
-{
-}
+void setUp(void) {}
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void test_mp3_loses_delay_and_padding(void)
 {

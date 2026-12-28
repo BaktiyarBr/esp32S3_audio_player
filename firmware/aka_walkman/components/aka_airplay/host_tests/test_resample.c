@@ -73,8 +73,7 @@ static double thd_n_db(int channel, double hz, size_t frames, double *amplitude)
     double rest = 0.0;
     for (size_t i = from; i < to; i++) {
         const double value = out[i * 2 + channel] / 2147483648.0;
-        const double fit = dc + s * sin(TAU * hz * i / OUT_RATE)
-                           + c * cos(TAU * hz * i / OUT_RATE);
+        const double fit = dc + s * sin(TAU * hz * i / OUT_RATE) + c * cos(TAU * hz * i / OUT_RATE);
         rest += (value - fit) * (value - fit);
     }
     *amplitude = sqrt(s * s + c * c);

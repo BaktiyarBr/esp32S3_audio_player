@@ -14,5 +14,5 @@ void aka_sp_dh_public(const uint8_t secret[AKA_SP_DH_BYTES], uint8_t out[AKA_SP_
 
 // peer ^ secret mod p, without leading zero bytes; *out_len gets its length.
 // false for a peer key that is empty, longer than the group or not in 2..p-2.
-bool aka_sp_dh_shared(const uint8_t secret[AKA_SP_DH_BYTES], const uint8_t *peer,
-                      size_t peer_len, uint8_t out[AKA_SP_DH_BYTES], size_t *out_len);
+bool aka_sp_dh_shared(const uint8_t secret[AKA_SP_DH_BYTES], const uint8_t *peer, size_t peer_len,
+                      uint8_t out[AKA_SP_DH_BYTES], size_t *out_len);

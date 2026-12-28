@@ -50,8 +50,7 @@ typedef struct {
 
 void aka_sp_pb_start(aka_sp_pb_writer_t *writer, void *buffer, size_t size);
 void aka_sp_pb_put_uint(aka_sp_pb_writer_t *writer, uint32_t number, uint64_t value);
-void aka_sp_pb_put_bytes(aka_sp_pb_writer_t *writer, uint32_t number, const void *data,
-                         size_t len);
+void aka_sp_pb_put_bytes(aka_sp_pb_writer_t *writer, uint32_t number, const void *data, size_t len);
 void aka_sp_pb_put_string(aka_sp_pb_writer_t *writer, uint32_t number, const char *text);
 // A nested message: what is written between the two belongs to it.
 size_t aka_sp_pb_open_message(aka_sp_pb_writer_t *writer, uint32_t number);

@@ -91,8 +91,8 @@ static void playback_info(aka_ams_state_t *state, const uint8_t *value, size_t l
     state->reported_ms = now_ms;
 }
 
-static bool player(aka_ams_state_t *state, uint8_t attribute, const uint8_t *value,
-                   size_t length, uint32_t now_ms)
+static bool player(aka_ams_state_t *state, uint8_t attribute, const uint8_t *value, size_t length,
+                   uint32_t now_ms)
 {
     if (attribute == PLAYER_PLAYBACK) {
         playback_info(state, value, length, now_ms);
@@ -107,29 +107,18 @@ static bool player(aka_ams_state_t *state, uint8_t attribute, const uint8_t *val
     return false;
 }
 
-static bool track(aka_ams_state_t *state, uint8_t attribute, const uint8_t *value,
-                  size_t length)
+static bool track(aka_ams_state_t *state, uint8_t attribute, const uint8_t *value, size_t length)
 {
     switch (attribute) {
-    case TRACK_ARTIST:
-        copy_text(state->artist, sizeof(state->artist), value, length);
-        return true;
-    case TRACK_ALBUM:
-        copy_text(state->album, sizeof(state->album), value, length);
-        return true;
-    case TRACK_TITLE:
-        copy_text(state->title, sizeof(state->title), value, length);
-        return true;
-    case TRACK_DURATION:
-        state->duration_ms = milliseconds(number(value, length));
-        return true;
-    default:
-        return false;
+    case TRACK_ARTIST: copy_text(state->artist, sizeof(state->artist), value, length); return true;
+    case TRACK_ALBUM: copy_text(state->album, sizeof(state->album), value, length); return true;
+    case TRACK_TITLE: copy_text(state->title, sizeof(state->title), value, length); return true;
+    case TRACK_DURATION: state->duration_ms = milliseconds(number(value, length)); return true;
+    default: return false;
     }
 }
 
-bool aka_ams_apply(aka_ams_state_t *state, const uint8_t *data, size_t length,
-                   uint32_t now_ms)
+bool aka_ams_apply(aka_ams_state_t *state, const uint8_t *data, size_t length, uint32_t now_ms)
 {
     if (length < HEADER_BYTES) {
         return false;
@@ -137,12 +126,9 @@ bool aka_ams_apply(aka_ams_state_t *state, const uint8_t *data, size_t length,
     const uint8_t *value = data + HEADER_BYTES;
     const size_t size = length - HEADER_BYTES;
     switch (data[0]) {
-    case ENTITY_PLAYER:
-        return player(state, data[1], value, size, now_ms);
-    case ENTITY_TRACK:
-        return track(state, data[1], value, size);
-    default:
-        return false; // the queue has nothing that is shown
+    case ENTITY_PLAYER: return player(state, data[1], value, size, now_ms);
+    case ENTITY_TRACK: return track(state, data[1], value, size);
+    default: return false; // the queue has nothing that is shown
     }
 }
 
@@ -162,8 +148,7 @@ uint32_t aka_ams_position(const aka_ams_state_t *state, uint32_t now_ms)
     return position > UINT32_MAX ? UINT32_MAX : (uint32_t)position;
 }
 
-void aka_ams_session_info(const aka_ams_state_t *state, uint32_t now_ms,
-                          aka_session_info_t *out)
+void aka_ams_session_info(const aka_ams_state_t *state, uint32_t now_ms, aka_session_info_t *out)
 {
     *out = (aka_session_info_t){0};
     snprintf(out->source, sizeof(out->source), "%s", AKA_AMS_SOURCE);

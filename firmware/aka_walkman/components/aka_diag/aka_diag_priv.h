@@ -51,8 +51,7 @@ const char *aka_diag_selftest_code(const aka_diag_report_t *report);
 // Writes a walking one through `count` words. `sync` must make the words come
 // from the memory again, not from a cache. False if one did not read back.
 typedef bool (*aka_diag_sync_fn)(void *ctx, volatile uint32_t *words, size_t count);
-bool aka_diag_walking_bit(volatile uint32_t *words, size_t count, aka_diag_sync_fn sync,
-                          void *ctx);
+bool aka_diag_walking_bit(volatile uint32_t *words, size_t count, aka_diag_sync_fn sync, void *ctx);
 
 // Hardware (aka_diag_port.c)
 esp_err_t aka_diag_port_sd(void);             // ESP_OK: a card is mounted

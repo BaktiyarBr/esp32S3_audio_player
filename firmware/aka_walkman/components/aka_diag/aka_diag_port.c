@@ -127,8 +127,8 @@ static bool flush_cache(void *ctx, volatile uint32_t *words, size_t count)
 {
     (void)ctx;
     return esp_cache_msync((void *)words, count * sizeof(*words),
-                           ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_INVALIDATE) ==
-           ESP_OK;
+                           ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_INVALIDATE)
+           == ESP_OK;
 }
 
 esp_err_t aka_diag_port_psram(void)
@@ -138,8 +138,8 @@ esp_err_t aka_diag_port_psram(void)
     if (words == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    const bool good =
-        aka_diag_walking_bit(words, PSRAM_TEST_BYTES / sizeof(*words), flush_cache, NULL);
+    const bool good = aka_diag_walking_bit(words, PSRAM_TEST_BYTES / sizeof(*words), flush_cache,
+                                           NULL);
     heap_caps_free(words);
     return good ? ESP_OK : ESP_ERR_INVALID_RESPONSE;
 }
@@ -212,8 +212,8 @@ static void fill_codec(aka_diag_sysinfo_t *out)
     if (session == NULL) {
         return;
     }
-    if (aka_session_info(session) == ESP_OK && session->state != AKA_SESSION_STOPPED &&
-        session->format[0] != '\0') {
+    if (aka_session_info(session) == ESP_OK && session->state != AKA_SESSION_STOPPED
+        && session->format[0] != '\0') {
         snprintf(out->codec, sizeof(out->codec), "%.*s", (int)sizeof(out->codec) - 1,
                  session->format);
     }
@@ -389,8 +389,7 @@ static esp_err_t diag_init(void)
     if (queue == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    esp_err_t err =
-        esp_event_handler_register(AKA_EVENT, AKA_EVENT_AUDIO_FAULT, on_fault, NULL);
+    esp_err_t err = esp_event_handler_register(AKA_EVENT, AKA_EVENT_AUDIO_FAULT, on_fault, NULL);
     if (err == ESP_OK) {
         err = esp_event_handler_register(AKA_EVENT, AKA_EVENT_SD_MOUNTED, on_card_mounted, NULL);
     }
@@ -398,7 +397,8 @@ static esp_err_t diag_init(void)
         ESP_LOGE(TAG, "event handler rc=%s", esp_err_to_name(err));
     }
     if (xTaskCreatePinnedToCore(diag_task, "diag", TASK_STACK_BYTES, NULL, TASK_PRIORITY, NULL,
-                                TASK_CORE) != pdPASS) {
+                                TASK_CORE)
+        != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     return err;

@@ -197,14 +197,9 @@ static DRESULT disk_control(BYTE drive_number, BYTE command, void *buffer)
     switch (command) {
     case CTRL_SYNC: // writes are complete when sdmmc_write_sectors returns
         return RES_OK;
-    case GET_SECTOR_COUNT:
-        *((DWORD *)buffer) = card.csd.capacity;
-        return RES_OK;
-    case GET_SECTOR_SIZE:
-        *((WORD *)buffer) = card.csd.sector_size;
-        return RES_OK;
-    default:
-        return RES_ERROR;
+    case GET_SECTOR_COUNT: *((DWORD *)buffer) = card.csd.capacity; return RES_OK;
+    case GET_SECTOR_SIZE: *((WORD *)buffer) = card.csd.sector_size; return RES_OK;
+    default: return RES_ERROR;
     }
 }
 
@@ -264,8 +259,8 @@ esp_err_t aka_sd_idf_setup(void)
         volume_registered = err == ESP_OK;
     }
     if (err == ESP_OK && poll_task == NULL
-        && xTaskCreate(poll_loop, "aka_sd", POLL_STACK_BYTES, NULL, POLL_PRIORITY,
-                       &poll_task) != pdPASS) {
+        && xTaskCreate(poll_loop, "aka_sd", POLL_STACK_BYTES, NULL, POLL_PRIORITY, &poll_task)
+               != pdPASS) {
         err = ESP_ERR_NO_MEM;
     }
     if (err != ESP_OK) {
@@ -482,8 +477,8 @@ void aka_sd_port_close(void)
 
 void aka_sd_port_quiet(bool quiet)
 {
-    static const char *const tags[] = {"sdmmc_common", "sdmmc_init", "sdmmc_sd",     "sdmmc_cmd",
-                                       "sdmmc_io",     "sdmmc_mmc",  "sdmmc_req",    "sdmmc_periph",
+    static const char *const tags[] = {"sdmmc_common", "sdmmc_init", "sdmmc_sd",  "sdmmc_cmd",
+                                       "sdmmc_io",     "sdmmc_mmc",  "sdmmc_req", "sdmmc_periph",
                                        "SD_HOST",      "SD_TRANS"};
     static esp_log_level_t saved[sizeof(tags) / sizeof(tags[0])];
     for (size_t i = 0; i < sizeof(tags) / sizeof(tags[0]); i++) {

@@ -48,7 +48,7 @@ static size_t next_utf8(const uint8_t *data, size_t len, uint32_t *code)
 {
     static const uint32_t smallest[] = {0, 0, 0x80, 0x800, 0x10000};
     const uint8_t lead = data[0];
-    const size_t length = lead < 0x80                   ? 1
+    const size_t length = lead < 0x80                    ? 1
                           : lead >= 0xc2 && lead <= 0xdf ? 2
                           : lead >= 0xe0 && lead <= 0xef ? 3
                           : lead >= 0xf0 && lead <= 0xf4 ? 4
@@ -118,23 +118,17 @@ size_t aka_lyrics_decode(aka_lyrics_encoding_t encoding, const uint8_t *data, si
     size_t used = 0;
     switch (encoding) {
     case AKA_LYRICS_UTF16:
-        if (len >= 2 && ((data[0] == 0xfe && data[1] == 0xff)
-                         || (data[0] == 0xff && data[1] == 0xfe))) {
+        if (len >= 2
+            && ((data[0] == 0xfe && data[1] == 0xff) || (data[0] == 0xff && data[1] == 0xfe))) {
             *big_endian = data[0] == 0xfe;
             data += 2;
             len -= 2;
         }
         used = from_utf16(data, len, *big_endian, out);
         break;
-    case AKA_LYRICS_UTF16BE:
-        used = from_utf16(data, len, true, out);
-        break;
-    case AKA_LYRICS_UTF8:
-        used = from_utf8(data, len, out);
-        break;
-    default:
-        used = from_latin1(data, len, out);
-        break;
+    case AKA_LYRICS_UTF16BE: used = from_utf16(data, len, true, out); break;
+    case AKA_LYRICS_UTF8: used = from_utf8(data, len, out); break;
+    default: used = from_latin1(data, len, out); break;
     }
     out[used] = '\0';
     return used;

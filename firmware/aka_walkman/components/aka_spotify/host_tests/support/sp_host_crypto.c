@@ -34,11 +34,9 @@ static bool cipher(const EVP_CIPHER *kind, const uint8_t *key, const uint8_t *iv
     EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
     uint8_t *out = malloc(len + 16);
     int got = 0;
-    const bool ok = ctx != NULL && out != NULL
-                    && EVP_DecryptInit_ex(ctx, kind, NULL, key, iv) == 1
+    const bool ok = ctx != NULL && out != NULL && EVP_DecryptInit_ex(ctx, kind, NULL, key, iv) == 1
                     && EVP_CIPHER_CTX_set_padding(ctx, 0) == 1
-                    && EVP_DecryptUpdate(ctx, out, &got, data, (int)len) == 1
-                    && (size_t)got == len;
+                    && EVP_DecryptUpdate(ctx, out, &got, data, (int)len) == 1 && (size_t)got == len;
     if (ok) {
         memcpy(data, out, len);
     }

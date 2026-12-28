@@ -52,8 +52,8 @@ static double response_db(double hz, uint32_t rate, int channel)
 }
 
 // Ten bands, flat but for one.
-static void one_band(aka_dsp_coef_t coefs[AKA_DSP_BANDS], size_t index, float hz,
-                     float gain_db, float q, uint32_t rate)
+static void one_band(aka_dsp_coef_t coefs[AKA_DSP_BANDS], size_t index, float hz, float gain_db,
+                     float q, uint32_t rate)
 {
     aka_dsp_band_t bands[AKA_DSP_BANDS];
     aka_dsp_eq_preset_bands(AKA_DSP_PRESET_FLAT, bands);
@@ -96,8 +96,7 @@ static void test_every_band_at_every_rate(void)
         TEST_ASSERT_TRUE(aka_dsp_eq_rate_supported(rates[r]));
         for (size_t i = 0; i < AKA_DSP_BANDS; i++) {
             const float gain = i % 2 == 0 ? 12.0f : -12.0f;
-            TEST_ASSERT_FLOAT_WITHIN(
-                0.2f, gain, single(bands[i].hz, bands[i].hz, gain, rates[r]));
+            TEST_ASSERT_FLOAT_WITHIN(0.2f, gain, single(bands[i].hz, bands[i].hz, gain, rates[r]));
         }
     }
     TEST_ASSERT_FALSE(aka_dsp_eq_rate_supported(352800));

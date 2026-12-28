@@ -53,8 +53,8 @@ typedef struct {
 
 // By folded name, without "The " where asked; then by the bytes, so that the
 // order never depends on the order of the scan.
-static int compare_name(const names_t *names, uint32_t offset_a, uint32_t offset_b,
-                        uint32_t text_a, uint32_t text_b)
+static int compare_name(const names_t *names, uint32_t offset_a, uint32_t offset_b, uint32_t text_a,
+                        uint32_t text_b)
 {
     const char *a = key_at(&names->keys, offset_a);
     const char *b = key_at(&names->keys, offset_b);
@@ -63,9 +63,9 @@ static int compare_name(const names_t *names, uint32_t offset_a, uint32_t offset
         b = aka_lib_skip_the(b);
     }
     const int order = strcmp(a, b);
-    return order != 0 ? order
-                      : strcmp(pool_at(names->keys.builder, text_a),
-                               pool_at(names->keys.builder, text_b));
+    return order != 0
+               ? order
+               : strcmp(pool_at(names->keys.builder, text_a), pool_at(names->keys.builder, text_b));
 }
 
 static int compare_rows(const void *ctx, uint32_t a, uint32_t b)
@@ -76,8 +76,8 @@ static int compare_rows(const void *ctx, uint32_t a, uint32_t b)
     if (order != 0 || names->keys.extra == NULL) {
         return order;
     }
-    return compare_name(names, names->keys.extra[a], names->keys.extra[b],
-                        names->rows[a].other, names->rows[b].other);
+    return compare_name(names, names->keys.extra[a], names->keys.extra[b], names->rows[a].other,
+                        names->rows[b].other);
 }
 
 // Fills `order` (position to old index) and `rank` (old index to position) of
@@ -87,8 +87,8 @@ static esp_err_t sort_table(const aka_lib_builder_t *builder, const aka_lib_tabl
                             uint32_t *scratch)
 {
     const uint32_t count = aka_lib_table_count(table);
-    names_t names = {.keys = {.builder = builder}, .rows = aka_lib_table_rows(table),
-                     .skip_the = skip_the};
+    names_t names = {
+        .keys = {.builder = builder}, .rows = aka_lib_table_rows(table), .skip_the = skip_the};
     names.keys.offsets = aka_lib_alloc((size_t)count * sizeof(uint32_t));
     names.keys.extra = has_other ? aka_lib_alloc((size_t)count * sizeof(uint32_t)) : NULL;
     bool ok = names.keys.offsets != NULL && (!has_other || names.keys.extra != NULL);
@@ -231,12 +231,12 @@ static esp_err_t sort_tables(const aka_lib_builder_t *builder, const aka_lib_hea
     esp_err_t err = sort_table(builder, &builder->artists, true, false, o->artist_order,
                                o->artist_rank, o->scratch);
     if (err == ESP_OK) {
-        err = sort_table(builder, &builder->albums, true, true, o->album_order,
-                         o->album_rank, o->scratch);
+        err = sort_table(builder, &builder->albums, true, true, o->album_order, o->album_rank,
+                         o->scratch);
     }
     if (err == ESP_OK) {
-        err = sort_table(builder, &builder->genres, false, false, o->genre_order,
-                         o->genre_rank, o->scratch);
+        err = sort_table(builder, &builder->genres, false, false, o->genre_order, o->genre_rank,
+                         o->scratch);
     }
     if (err != ESP_OK) {
         return err;
@@ -348,8 +348,8 @@ static void fill_tables(const aka_lib_builder_t *builder, const aka_lib_header_t
     count_folders(h, out);
 }
 
-esp_err_t aka_lib_builder_sections(const aka_lib_builder_t *builder,
-                                   const aka_lib_header_t *header, uint8_t *image)
+esp_err_t aka_lib_builder_sections(const aka_lib_builder_t *builder, const aka_lib_header_t *header,
+                                   uint8_t *image)
 {
     orders_t orders = {0};
     if (!orders_alloc(header, &orders)) {

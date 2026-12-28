@@ -28,8 +28,8 @@ static bool is_dop(const int32_t *frames, size_t n)
     }
     const uint32_t first = (uint32_t)frames[0] >> 24;
     const uint32_t second = (uint32_t)frames[AKA_EXTRA_CHANNELS] >> 24;
-    return (first == DOP_MARKER_A && second == DOP_MARKER_B) ||
-           (first == DOP_MARKER_B && second == DOP_MARKER_A);
+    return (first == DOP_MARKER_A && second == DOP_MARKER_B)
+           || (first == DOP_MARKER_B && second == DOP_MARKER_A);
 }
 
 void aka_extra_ring_push(aka_extra_ring_t *ring, const int32_t *frames, size_t n)
@@ -39,8 +39,8 @@ void aka_extra_ring_push(aka_extra_ring_t *ring, const int32_t *frames, size_t n
     for (size_t i = 0; i < n; i++) {
         const size_t slot = (at + i) & RING_MASK;
         for (int c = 0; c < AKA_EXTRA_CHANNELS; c++) {
-            ring->samples[c][slot] =
-                silent ? 0 : (int16_t)(frames[i * AKA_EXTRA_CHANNELS + c] >> 16);
+            ring->samples[c][slot] = silent ? 0
+                                            : (int16_t)(frames[i * AKA_EXTRA_CHANNELS + c] >> 16);
         }
     }
     atomic_store_explicit(&ring->written, at + (unsigned)n, memory_order_release);
@@ -205,8 +205,7 @@ uint32_t aka_extra_rate_of(uint32_t frames, uint32_t ms)
     uint32_t best = 0;
     uint64_t best_off = UINT64_MAX;
     for (size_t i = 0; i < sizeof(RATES) / sizeof(RATES[0]); i++) {
-        const uint64_t off =
-            measured > RATES[i] ? measured - RATES[i] : RATES[i] - measured;
+        const uint64_t off = measured > RATES[i] ? measured - RATES[i] : RATES[i] - measured;
         if (off < best_off && off * 100 <= (uint64_t)RATES[i] * RATE_TOLERANCE_PERCENT) {
             best = RATES[i];
             best_off = off;
@@ -250,17 +249,15 @@ static void spectrum_levels(aka_extra_analyzer_t *analyzer, aka_extra_fft_t *fft
     }
 }
 
-static void hold_peaks(aka_extra_analyzer_t *analyzer, aka_extra_levels_t *levels,
-                       uint32_t now_ms)
+static void hold_peaks(aka_extra_analyzer_t *analyzer, aka_extra_levels_t *levels, uint32_t now_ms)
 {
     for (int band = 0; band < AKA_EXTRA_BANDS; band++) {
-        analyzer->peaks[band] =
-            aka_extra_peak_update(analyzer->peaks[band], levels->bars[band], now_ms);
+        analyzer->peaks[band] = aka_extra_peak_update(analyzer->peaks[band], levels->bars[band],
+                                                      now_ms);
         levels->peaks[band] = aka_extra_peak_px(analyzer->peaks[band], now_ms);
     }
     for (int c = 0; c < AKA_EXTRA_CHANNELS; c++) {
-        analyzer->vu_peaks[c] =
-            aka_extra_peak_update(analyzer->vu_peaks[c], levels->vu[c], now_ms);
+        analyzer->vu_peaks[c] = aka_extra_peak_update(analyzer->vu_peaks[c], levels->vu[c], now_ms);
         levels->vu_peaks[c] = aka_extra_peak_px(analyzer->vu_peaks[c], now_ms);
     }
 }

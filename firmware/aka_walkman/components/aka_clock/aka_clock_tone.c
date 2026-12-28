@@ -100,13 +100,17 @@ static int64_t tone_size(aka_src_t *src)
 aka_src_t *aka_clock_tone_init(aka_clock_tone_t *tone, void (*close)(aka_src_t *src))
 {
     *tone = (aka_clock_tone_t){
-        .src = {.read = tone_read, .seek = tone_seek, .tell = tone_tell, .size = tone_size,
-                .close = close, .seekable = true},
+        .src = {.read = tone_read,
+                .seek = tone_seek,
+                .tell = tone_tell,
+                .size = tone_size,
+                .close = close,
+                .seekable = true},
     };
     make_header(tone->header);
     for (uint32_t i = 0; i < PERIOD; i++) {
-        tone->wave[i] = (int16_t)lroundf((float)AMPLITUDE *
-                                         sinf(6.2831853f * (float)i / (float)PERIOD));
+        tone->wave[i] =
+            (int16_t)lroundf((float)AMPLITUDE * sinf(6.2831853f * (float)i / (float)PERIOD));
     }
     return &tone->src;
 }

@@ -28,8 +28,8 @@ void audio_i2s_set_flags(uint32_t flags)
 // On top of what the DMA holds, which has not been played when the write ends.
 static void send_dop_silence(void)
 {
-    audio_feed_dop_silence((size_t)stream_rate * DOP_SILENCE_MS / 1000 +
-                           AKA_AUDIO_DMA_BUFFERS * AKA_AUDIO_DMA_FRAMES);
+    audio_feed_dop_silence((size_t)stream_rate * DOP_SILENCE_MS / 1000
+                           + AKA_AUDIO_DMA_BUFFERS * AKA_AUDIO_DMA_FRAMES);
 }
 
 static esp_err_t open_output(void *ctx, int rate, int bits)

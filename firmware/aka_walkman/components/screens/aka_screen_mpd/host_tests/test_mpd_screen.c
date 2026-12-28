@@ -104,9 +104,18 @@ static void answer(unsigned entries, bool more)
     fake_ui_pump();
 }
 
-static void press(void) { fake_ui_key(AKA_KEY_ENC, AKA_KEY_PUSH, 0); }
-static void turn(int steps) { fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, steps); }
-static void back(void) { fake_ui_key(AKA_KEY_MX4, AKA_KEY_RELEASE, 0); }
+static void press(void)
+{
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_PUSH, 0);
+}
+static void turn(int steps)
+{
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, steps);
+}
+static void back(void)
+{
+    fake_ui_key(AKA_KEY_MX4, AKA_KEY_RELEASE, 0);
+}
 
 static void show(void)
 {

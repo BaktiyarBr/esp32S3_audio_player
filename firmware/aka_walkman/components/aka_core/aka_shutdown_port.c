@@ -80,8 +80,8 @@ bool aka_shutdown_port_call(aka_shutdown_t *handler, uint32_t budget_ms, esp_err
     if (xSemaphoreTake(job->idle, 0) != pdTRUE) {
         return false;
     }
-    if (xTaskCreate(run_job, handler->name, HANDLER_STACK_BYTES, job,
-                    uxTaskPriorityGet(NULL), NULL) != pdPASS) {
+    if (xTaskCreate(run_job, handler->name, HANDLER_STACK_BYTES, job, uxTaskPriorityGet(NULL), NULL)
+        != pdPASS) {
         xSemaphoreGive(job->idle);
         *rc = ESP_ERR_NO_MEM;
         return true;

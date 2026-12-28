@@ -72,8 +72,8 @@ static bool charging_event(const aka_event_key_t *key)
     } else if (key->action == AKA_KEY_LONG && key->key == AKA_KEY_MX4) {
         lock_gesture = true;
     }
-    const bool done = key->action == AKA_KEY_PUSH || key->action == AKA_KEY_ROTATE ||
-                      (key->action == AKA_KEY_RELEASE && !lock_gesture);
+    const bool done = key->action == AKA_KEY_PUSH || key->action == AKA_KEY_ROTATE
+                      || (key->action == AKA_KEY_RELEASE && !lock_gesture);
     if (done) {
         aka_extra_close(AKA_EXTRA_CHARGING);
     }

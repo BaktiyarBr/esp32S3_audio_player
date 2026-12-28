@@ -49,8 +49,8 @@ static void decode_task(void *arg)
 static bool start_task(job_t *job, UBaseType_t stack_caps, TaskHandle_t *task)
 {
     return xTaskCreatePinnedToCoreWithCaps(decode_task, "decode", DECODE_STACK_BYTES, job,
-                                           DECODE_PRIORITY, task, DECODE_CORE,
-                                           stack_caps) == pdPASS;
+                                           DECODE_PRIORITY, task, DECODE_CORE, stack_caps)
+           == pdPASS;
 }
 
 // Runs the job in its own task and waits for it.

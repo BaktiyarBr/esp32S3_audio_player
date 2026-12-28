@@ -29,8 +29,8 @@ static esp_err_t skip_to(aka_src_t *src, uint64_t offset)
     uint8_t scratch[SKIP_BYTES];
     for (uint64_t at = src->tell(src); at < offset; at = src->tell(src)) {
         const uint64_t left = offset - at;
-        const int count =
-            src->read(src, scratch, left < sizeof(scratch) ? (size_t)left : sizeof(scratch));
+        const int count = src->read(src, scratch,
+                                    left < sizeof(scratch) ? (size_t)left : sizeof(scratch));
         if (count <= 0) {
             return count < 0 ? ESP_FAIL : ESP_ERR_INVALID_SIZE;
         }
@@ -105,8 +105,11 @@ aka_src_t *aka_src_replay(aka_src_t *inner, const uint8_t *head, size_t len)
         return NULL;
     }
     *replay = (replay_src_t){
-        .base = {.read = replay_read, .tell = replay_tell, .size = replay_size,
-                 .close = replay_close, .seekable = false},
+        .base = {.read = replay_read,
+                 .tell = replay_tell,
+                 .size = replay_size,
+                 .close = replay_close,
+                 .seekable = false},
         .inner = inner,
         .start = inner->tell(inner) - len,
         .head_len = len,

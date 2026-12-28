@@ -236,8 +236,7 @@ size_t aka_snap_build_time(uint8_t *out, size_t size, uint16_t id, int64_t now_u
     return AKA_SNAP_HEADER_BYTES + 8;
 }
 
-size_t aka_snap_build_client_info(uint8_t *out, size_t size, int volume, bool muted,
-                                  int64_t now_us)
+size_t aka_snap_build_client_info(uint8_t *out, size_t size, int volume, bool muted, int64_t now_us)
 {
     char json[INFO_JSON_MAX];
     const int len = snprintf(json, sizeof(json), "{\"muted\":%s,\"volume\":%d}",

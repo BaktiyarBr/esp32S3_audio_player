@@ -143,8 +143,12 @@ static esp_err_t wrap(int fd, uint64_t size, aka_src_t **out)
         return ESP_ERR_NO_MEM;
     }
     *file = (file_src_t){
-        .base = {.read = file_read, .seek = file_seek, .tell = file_tell, .size = file_size,
-                 .close = file_close, .seekable = true},
+        .base = {.read = file_read,
+                 .seek = file_seek,
+                 .tell = file_tell,
+                 .size = file_size,
+                 .close = file_close,
+                 .seekable = true},
         .fd = fd,
         .size = size,
         .chunk = chunk,

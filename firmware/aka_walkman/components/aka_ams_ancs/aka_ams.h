@@ -46,15 +46,13 @@ typedef struct {
 
 // Takes one Entity Update notification. False: not understood, `state` is as it
 // was.
-bool aka_ams_apply(aka_ams_state_t *state, const uint8_t *data, size_t length,
-                   uint32_t now_ms);
+bool aka_ams_apply(aka_ams_state_t *state, const uint8_t *data, size_t length, uint32_t now_ms);
 
 // The position of the track at `now_ms`.
 uint32_t aka_ams_position(const aka_ams_state_t *state, uint32_t now_ms);
 
 // What the now-playing screen is to show. `state` NULL: no iPhone.
-void aka_ams_session_info(const aka_ams_state_t *state, uint32_t now_ms,
-                          aka_session_info_t *out);
+void aka_ams_session_info(const aka_ams_state_t *state, uint32_t now_ms, aka_session_info_t *out);
 
 // A Remote Command notification: the commands on offer, bit n for command n.
 uint32_t aka_ams_commands(const uint8_t *data, size_t length);

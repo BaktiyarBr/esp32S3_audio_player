@@ -121,8 +121,8 @@ static bool frame_here(const aka_mp3_stream_t *stream, aka_mp3_header_t *header)
            && (stream->synced || confirmed(stream, stream->pos, *header));
 }
 
-esp_err_t aka_mp3_stream_next(aka_mp3_stream_t *stream, size_t skip_limit,
-                              const uint8_t **frame, aka_mp3_header_t *header)
+esp_err_t aka_mp3_stream_next(aka_mp3_stream_t *stream, size_t skip_limit, const uint8_t **frame,
+                              aka_mp3_header_t *header)
 {
     // Enough to hold a frame and the headers that confirm it.
     const size_t need = (CONFIRM_FRAMES + 1) * AKA_MP3_FRAME_BYTES_MAX;

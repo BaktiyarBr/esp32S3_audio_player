@@ -85,13 +85,34 @@ const char *aka_stream_error_text(aka_stream_error_t error)
 
 // ---------------- the fake port ----------------
 
-uint32_t aka_radio_port_now_ms(void) { return fake.now; }
-void *aka_radio_port_alloc(size_t bytes) { return malloc(bytes); }
-void aka_radio_port_free(void *memory) { free(memory); }
-const char *aka_radio_port_list_path(void) { return LIST; }
-void aka_radio_port_wifi(bool wanted) { fake.wifi_wanted = wanted; }
-bool aka_radio_port_wifi_up(void) { return fake.wifi_up; }
-bool aka_radio_port_player_busy(void) { return fake.busy; }
+uint32_t aka_radio_port_now_ms(void)
+{
+    return fake.now;
+}
+void *aka_radio_port_alloc(size_t bytes)
+{
+    return malloc(bytes);
+}
+void aka_radio_port_free(void *memory)
+{
+    free(memory);
+}
+const char *aka_radio_port_list_path(void)
+{
+    return LIST;
+}
+void aka_radio_port_wifi(bool wanted)
+{
+    fake.wifi_wanted = wanted;
+}
+bool aka_radio_port_wifi_up(void)
+{
+    return fake.wifi_up;
+}
+bool aka_radio_port_player_busy(void)
+{
+    return fake.busy;
+}
 
 // The player closes a source it cannot use, or gives up.
 static void close_source(bool ran_out)
@@ -124,7 +145,10 @@ void aka_radio_port_stop_player(void)
     close_source(false);
 }
 
-void aka_radio_port_resume_player(void) { fake.resumes++; }
+void aka_radio_port_resume_player(void)
+{
+    fake.resumes++;
+}
 
 void aka_radio_port_session(const aka_session_info_t *info)
 {
@@ -132,7 +156,10 @@ void aka_radio_port_session(const aka_session_info_t *info)
     fake.session_on = true;
 }
 
-void aka_radio_port_session_end(void) { fake.session_on = false; }
+void aka_radio_port_session_end(void)
+{
+    fake.session_on = false;
+}
 
 void aka_radio_port_toast(const char *text)
 {
@@ -367,8 +394,8 @@ static void fails_with(aka_stream_error_t error, const char *log, const char *to
 {
     command(AKA_RADIO_PLAY, 0);
     step_after(100);
-    fake.info = (aka_stream_info_t){.state = AKA_STREAM_FAILED, .error = error,
-                                    .http_status = 404, .hint = ""};
+    fake.info = (aka_stream_info_t){
+        .state = AKA_STREAM_FAILED, .error = error, .http_status = 404, .hint = ""};
     step_after(100);
     TEST_ASSERT_EQUAL(AKA_RADIO_IDLE, aka_radio_core_phase());
     TEST_ASSERT_EQUAL(0, fake.streams_open);

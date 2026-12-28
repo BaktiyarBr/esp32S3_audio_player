@@ -129,8 +129,8 @@ static esp_err_t check_header(const aka_ape_header_t *header, uint64_t table_byt
     const bool level = header->compression >= LEVEL_STEP && header->compression <= LEVEL_MAX
                        && header->compression % LEVEL_STEP == 0;
     const bool sound = (header->bits == 8 || header->bits == 16 || header->bits == 24)
-                       && header->channels >= 1 && header->channels <= 2
-                       && header->sample_rate > 0 && header->sample_rate <= SAMPLE_RATE_MAX;
+                       && header->channels >= 1 && header->channels <= 2 && header->sample_rate > 0
+                       && header->sample_rate <= SAMPLE_RATE_MAX;
     const bool framed = header->frames > 0 && header->frames <= AKA_APE_FRAMES_MAX
                         && header->blocks_per_frame > 0
                         && header->blocks_per_frame <= AKA_APE_BLOCKS_PER_FRAME_MAX
@@ -158,9 +158,8 @@ esp_err_t aka_ape_read_header(aka_src_t *src, aka_ape_header_t *header)
         return ESP_ERR_NOT_SUPPORTED;
     }
     uint64_t table_bytes = 0;
-    err = header->version >= FIRST_DESCRIPTOR_VERSION
-              ? read_new_header(src, header, &table_bytes)
-              : read_old_header(src, header, &table_bytes);
+    err = header->version >= FIRST_DESCRIPTOR_VERSION ? read_new_header(src, header, &table_bytes)
+                                                      : read_old_header(src, header, &table_bytes);
     if (err != ESP_OK) {
         return err;
     }

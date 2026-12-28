@@ -13,8 +13,7 @@
 static bool listed(const aka_sp_pb_field_t *codes, const char *country)
 {
     for (size_t i = 0; i + 1 < codes->len; i += 2) {
-        if (codes->data[i] == (uint8_t)country[0]
-            && codes->data[i + 1] == (uint8_t)country[1]) {
+        if (codes->data[i] == (uint8_t)country[0] && codes->data[i + 1] == (uint8_t)country[1]) {
             return true;
         }
     }
@@ -60,8 +59,8 @@ static bool pick_file(const uint8_t *message, size_t len, aka_sp_meta_t *out)
         }
         aka_sp_pb_field_t id;
         const uint64_t format = aka_sp_pb_find_uint(field.data, field.len, 2, 0);
-        if (format < FORMATS && (int)format > best
-            && aka_sp_pb_find(field.data, field.len, 1, &id) && id.len == sizeof(out->file)) {
+        if (format < FORMATS && (int)format > best && aka_sp_pb_find(field.data, field.len, 1, &id)
+            && id.len == sizeof(out->file)) {
             best = (int)format;
             memcpy(out->file, id.data, sizeof(out->file));
         }
@@ -171,9 +170,8 @@ aka_sp_meta_result_t aka_sp_meta_read(const uint8_t *data, size_t len, bool epis
         return AKA_SP_META_DAMAGED;
     }
     names(data, len, episode, out);
-    const bool found =
-        episode ? !restricted(data, len, EPISODE_RESTRICTION, country)
-                      && pick_file(data, len, out) && take_gid(data, len, out)
-                : pick_track(data, len, country, out);
+    const bool found = episode ? !restricted(data, len, EPISODE_RESTRICTION, country)
+                                     && pick_file(data, len, out) && take_gid(data, len, out)
+                               : pick_track(data, len, country, out);
     return found ? AKA_SP_META_OK : AKA_SP_META_UNAVAILABLE;
 }

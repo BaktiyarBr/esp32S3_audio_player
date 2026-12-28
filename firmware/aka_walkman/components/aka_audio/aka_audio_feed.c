@@ -133,8 +133,8 @@ static void write_pending(void)
 {
     const aka_audio_sink_t *sink = audio_current_sink();
     size_t written = 0;
-    esp_err_t err = sink->write(sink->ctx, &block[feed.written * AKA_AUDIO_CHANNELS],
-                                feed.pending, &written, SINK_TIMEOUT_MS);
+    esp_err_t err = sink->write(sink->ctx, &block[feed.written * AKA_AUDIO_CHANNELS], feed.pending,
+                                &written, SINK_TIMEOUT_MS);
     if (written > feed.pending) {
         written = feed.pending;
     }

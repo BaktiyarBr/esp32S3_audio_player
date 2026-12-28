@@ -225,7 +225,8 @@ static uint16_t driver_open(uint8_t rhport, const tusb_desc_interface_t *interfa
     // The control interface and every setting of the streaming interface.
     const uint8_t *d = (const uint8_t *)interface;
     uint16_t length = 0;
-    while (length + 2 <= max_len && d[length] > 0 && d[length + 1] != TUSB_DESC_INTERFACE_ASSOCIATION
+    while (length + 2 <= max_len && d[length] > 0
+           && d[length + 1] != TUSB_DESC_INTERFACE_ASSOCIATION
            && (d[length + 1] != TUSB_DESC_INTERFACE || d[length + 2] <= AKA_UAC_ITF_STREAM)) {
         length = (uint16_t)(length + d[length]);
     }
@@ -308,8 +309,8 @@ static const usbd_class_driver_t DRIVER = {
 esp_err_t aka_uac_class_start(const aka_uac_class_config_t *config)
 {
     out_buffer = heap_caps_aligned_alloc(4, EP_BUFFER_BYTES, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
-    feedback_buffer =
-        heap_caps_aligned_alloc(4, AKA_UAC_FEEDBACK_BYTES, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+    feedback_buffer = heap_caps_aligned_alloc(4, AKA_UAC_FEEDBACK_BYTES,
+                                              MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
     if (out_buffer == NULL || feedback_buffer == NULL) {
         aka_uac_class_stop();
         return ESP_ERR_NO_MEM;

@@ -273,8 +273,8 @@ static int on_store_status(struct ble_store_status_event *event, void *arg)
     if (event->event_code != BLE_STORE_EVENT_OVERFLOW) {
         return 0; // nearly full: go on
     }
-    const bool keys = event->overflow.obj_type == BLE_STORE_OBJ_TYPE_OUR_SEC ||
-                      event->overflow.obj_type == BLE_STORE_OBJ_TYPE_PEER_SEC;
+    const bool keys = event->overflow.obj_type == BLE_STORE_OBJ_TYPE_OUR_SEC
+                      || event->overflow.obj_type == BLE_STORE_OBJ_TYPE_PEER_SEC;
     const aka_ble_bonds_t bonds = aka_ble_store_bonds();
     aka_ble_addr_t oldest;
     if (!aka_ble_policy_evict(keys ? AKA_BLE_RECORD_KEY : AKA_BLE_RECORD_PEER_DATA, &bonds,
@@ -340,9 +340,7 @@ static int on_gap(struct ble_gap_event *event, void *arg)
     case BLE_GAP_EVENT_CONNECT:
         on_connect(event->connect.conn_handle, event->connect.status);
         break;
-    case BLE_GAP_EVENT_DISCONNECT:
-        on_disconnect(event->disconnect.reason);
-        break;
+    case BLE_GAP_EVENT_DISCONNECT: on_disconnect(event->disconnect.reason); break;
     case BLE_GAP_EVENT_ADV_COMPLETE:
         if (event->adv_complete.reason == BLE_HS_ETIMEOUT) {
             advertise(aka_ble_adv_next());
@@ -354,10 +352,8 @@ static int on_gap(struct ble_gap_event *event, void *arg)
     case BLE_GAP_EVENT_ENC_CHANGE:
         on_encrypted(event->enc_change.conn_handle, event->enc_change.status);
         break;
-    case BLE_GAP_EVENT_REPEAT_PAIRING:
-        return on_repeat_pairing(event->repeat_pairing.conn_handle);
-    default:
-        break;
+    case BLE_GAP_EVENT_REPEAT_PAIRING: return on_repeat_pairing(event->repeat_pairing.conn_handle);
+    default: break;
     }
     return 0;
 }
@@ -557,7 +553,8 @@ esp_err_t aka_ble_stack_start(void)
     }
     if (xTaskCreatePinnedToCoreWithCaps(run_host, "nimble_host", HOST_STACK_BYTES, NULL,
                                         HOST_PRIORITY, &host_task, HOST_CORE,
-                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        != pdPASS) {
         host_task = NULL;
         release();
         return ESP_ERR_NO_MEM;

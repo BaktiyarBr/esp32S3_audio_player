@@ -137,8 +137,11 @@ int aka_dlna_gena_subscribe(aka_dlna_gena_t *gena, aka_dlna_service_t service,
         sub->timeout_s = timeout_of(request->timeout);
         return granted(sub, extra, size);
     }
-    aka_dlna_sub_t wanted = {.used = true, .due = true, .service = service,
-                             .renewed_ms = now_ms, .timeout_s = timeout_of(request->timeout)};
+    aka_dlna_sub_t wanted = {.used = true,
+                             .due = true,
+                             .service = service,
+                             .renewed_ms = now_ms,
+                             .timeout_s = timeout_of(request->timeout)};
     memcpy(wanted.ip, peer, sizeof(wanted.ip));
     if (strcmp(request->nt, "upnp:event") != 0
         || !callback_of(request->callback, peer, &wanted.port, wanted.path)) {

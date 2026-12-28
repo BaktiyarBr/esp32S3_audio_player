@@ -95,8 +95,7 @@ uint32_t aka_mp3_id3v2_bytes(const uint8_t bytes[AKA_MP3_ID3V2_HEADER_BYTES])
 
 static uint32_t be32(const uint8_t *bytes)
 {
-    return (uint32_t)bytes[0] << 24 | (uint32_t)bytes[1] << 16 | (uint32_t)bytes[2] << 8
-           | bytes[3];
+    return (uint32_t)bytes[0] << 24 | (uint32_t)bytes[1] << 16 | (uint32_t)bytes[2] << 8 | bytes[3];
 }
 
 // Where the tag starts in the first frame: right after the side information.

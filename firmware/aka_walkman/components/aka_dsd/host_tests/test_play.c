@@ -137,8 +137,7 @@ static void test_plays_dsd64(void)
     play_and_check(LEAD64, BYTES);
     assert_logged("I dsd: dop rate=176400 channels=2 marker_ok=1");
     // Muted for every change of mode.
-    TEST_ASSERT_EQUAL_STRING("mute=1 format=176400 dop=1 mute=1 dop=0 ",
-                             dac_calls);
+    TEST_ASSERT_EQUAL_STRING("mute=1 format=176400 dop=1 mute=1 dop=0 ", dac_calls);
     TEST_ASSERT_NOT_NULL(strstr(fake_calls(), "format=176400/24 dop=1 i2s_open"));
 }
 
@@ -173,8 +172,8 @@ static void test_a_failed_switch_is_repeated(void)
     format_failures = 2;
     make(AKA_DSD_RATE_64, BYTES);
     play_and_check(LEAD64, BYTES);
-    TEST_ASSERT_NOT_NULL(strstr(
-        dac_calls, "mute=1 format=176400 format=176400 format=176400 dop=1 dop=1 "));
+    TEST_ASSERT_NOT_NULL(
+        strstr(dac_calls, "mute=1 format=176400 format=176400 format=176400 dop=1 dop=1 "));
 }
 
 static void check_output_refused(esp_err_t expected)

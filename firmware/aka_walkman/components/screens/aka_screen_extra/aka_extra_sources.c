@@ -26,12 +26,9 @@ typedef struct {
 } source_t;
 
 static const char *const LABELS[AKA_EXTRA_SOURCE_COUNT] = {
-    [AKA_EXTRA_SOURCE_LOCAL] = "Local SD",
-    [AKA_EXTRA_SOURCE_AIRPLAY] = "AirPlay",
-    [AKA_EXTRA_SOURCE_USB] = "USB",
-    [AKA_EXTRA_SOURCE_LYRION] = "Lyrion",
-    [AKA_EXTRA_SOURCE_SNAPCAST] = "Snapcast",
-    [AKA_EXTRA_SOURCE_SPOTIFY] = "Spotify",
+    [AKA_EXTRA_SOURCE_LOCAL] = "Local SD",    [AKA_EXTRA_SOURCE_AIRPLAY] = "AirPlay",
+    [AKA_EXTRA_SOURCE_USB] = "USB",           [AKA_EXTRA_SOURCE_LYRION] = "Lyrion",
+    [AKA_EXTRA_SOURCE_SNAPCAST] = "Snapcast", [AKA_EXTRA_SOURCE_SPOTIFY] = "Spotify",
 };
 
 static const source_t SOURCES[AKA_EXTRA_SOURCE_COUNT] = {

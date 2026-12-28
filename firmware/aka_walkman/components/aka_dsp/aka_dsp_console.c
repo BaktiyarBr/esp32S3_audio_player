@@ -64,8 +64,7 @@ static esp_err_t cmd_vol(int argc, char **argv)
 
 static void print_rg(void)
 {
-    printf("dsp: rg=%s preamp=%.1f\n", RG_NAMES[aka_dsp_rg_mode()],
-           (double)aka_dsp_rg_preamp());
+    printf("dsp: rg=%s preamp=%.1f\n", RG_NAMES[aka_dsp_rg_mode()], (double)aka_dsp_rg_preamp());
 }
 
 static esp_err_t set_rg(int argc, char **argv)
@@ -158,6 +157,5 @@ static esp_err_t cmd_dsp(int argc, char **argv)
 
 AKA_CONSOLE_CMD(vol, "vol [0-100]: volume", cmd_vol);
 AKA_CONSOLE_CMD(rg, "rg off|track|album | rg preamp <db>: ReplayGain", cmd_rg);
-AKA_CONSOLE_CMD(eq, "eq on|off | eq preset <name> | eq band <i> <hz> <db> <q>: equaliser",
-                cmd_eq);
+AKA_CONSOLE_CMD(eq, "eq on|off | eq preset <name> | eq band <i> <hz> <db> <q>: equaliser", cmd_eq);
 AKA_CONSOLE_CMD(dsp, "dsp stats: CPU use of the equaliser", cmd_dsp);

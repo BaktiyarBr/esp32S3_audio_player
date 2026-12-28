@@ -72,16 +72,14 @@ static aka_mpd_result_t reply(aka_mpd_conn_t *conn, aka_mpd_pair_fn pair, void *
 {
     const uint32_t since = aka_mpd_port_now_ms();
     for (;;) {
-        if (aka_mpd_port_quitting()
-            || aka_mpd_port_now_ms() - since > AKA_MPD_REPLY_MS_MAX
+        if (aka_mpd_port_quitting() || aka_mpd_port_now_ms() - since > AKA_MPD_REPLY_MS_MAX
             || read_line(conn, AKA_MPD_REPLY_MS) != 1) {
             return lost(conn);
         }
         const char *key = NULL;
         const char *value = NULL;
         switch (aka_mpd_line(conn->line, &key, &value)) {
-        case AKA_MPD_LINE_OK:
-            return AKA_MPD_OK;
+        case AKA_MPD_LINE_OK: return AKA_MPD_OK;
         case AKA_MPD_LINE_ACK:
             aka_mpd_copy(conn->error, sizeof(conn->error), aka_mpd_ack_text(conn->line));
             return AKA_MPD_ACK;
@@ -90,8 +88,7 @@ static aka_mpd_result_t reply(aka_mpd_conn_t *conn, aka_mpd_pair_fn pair, void *
                 pair(ctx, key, value);
             }
             break;
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -115,8 +112,8 @@ static aka_mpd_result_t noidle(aka_mpd_conn_t *conn)
     return sent == AKA_MPD_OK ? reply(conn, NULL, NULL) : sent;
 }
 
-aka_mpd_result_t aka_mpd_conn_run(aka_mpd_conn_t *conn, const char *command,
-                                  aka_mpd_pair_fn pair, void *ctx)
+aka_mpd_result_t aka_mpd_conn_run(aka_mpd_conn_t *conn, const char *command, aka_mpd_pair_fn pair,
+                                  void *ctx)
 {
     conn->error[0] = '\0';
     aka_mpd_result_t result = noidle(conn);
@@ -172,8 +169,8 @@ aka_mpd_result_t aka_mpd_conn_idle(aka_mpd_conn_t *conn)
     if (conn->idling) {
         return AKA_MPD_OK;
     }
-    const aka_mpd_result_t result =
-        send_line(conn, "idle database playlist player mixer options\n");
+    const aka_mpd_result_t result = send_line(conn,
+                                              "idle database playlist player mixer options\n");
     conn->idling = result == AKA_MPD_OK;
     return result;
 }

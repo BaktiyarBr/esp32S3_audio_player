@@ -14,8 +14,7 @@
 size_t aka_sp_base64_encode(const void *data, size_t len, char *out, size_t size);
 // Spaces and line ends are not accepted. false for anything that is not base64
 // or does not fit.
-bool aka_sp_base64_decode(const char *text, size_t len, uint8_t *out, size_t size,
-                          size_t *out_len);
+bool aka_sp_base64_decode(const char *text, size_t len, uint8_t *out, size_t size, size_t *out_len);
 
 // `out` holds 2 * len + 1.
 void aka_sp_hex(const uint8_t *data, size_t len, char *out);

@@ -32,8 +32,15 @@ static void add(const char *folder, const char *title, const char *artist, const
     char file[32];
     snprintf(file, sizeof(file), "%04d.mp3", serial++);
     const aka_lib_entry_t entry = {
-        .folder = folder, .file = file, .title = title, .artist = artist, .album = album,
-        .album_artist = artist, .genre = "Rock", .disc = disc, .track = track,
+        .folder = folder,
+        .file = file,
+        .title = title,
+        .artist = artist,
+        .album = album,
+        .album_artist = artist,
+        .genre = "Rock",
+        .disc = disc,
+        .track = track,
     };
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_lib_builder_add(builder, &entry));
 }
@@ -49,8 +56,8 @@ static void load(void)
 static esp_err_t ask(aka_library_query_kind_t kind, const char *text, uint32_t album,
                      uint32_t offset)
 {
-    const aka_library_query_t query = {.kind = kind, .text = text, .album_id = album,
-                                       .offset = offset};
+    const aka_library_query_t query = {
+        .kind = kind, .text = text, .album_id = album, .offset = offset};
     return aka_lib_run_query(loaded, ROOT, &query, items, AKA_LIBRARY_PAGE, &result);
 }
 
@@ -85,9 +92,8 @@ static void test_tracks_sort_by_disc_track_and_title(void)
     add("", "tenth", "a", "x", 1, 10);
     load();
     TEST_ASSERT_EQUAL_INT(ESP_OK, ask(AKA_LIBRARY_TRACKS, NULL, 0, 0));
-    assert_names((const char *const[]){"no disc number", "A title", "b title", "tenth",
-                                       "second disc"},
-                 5);
+    assert_names(
+        (const char *const[]){"no disc number", "A title", "b title", "tenth", "second disc"}, 5);
 }
 
 static void test_search_ignores_case_and_accents(void)
@@ -110,9 +116,9 @@ static void test_search_ignores_case_and_accents(void)
 static void test_search_finds_every_substring(void)
 {
     static const char *const titles[] = {"abracadabra", "aaaaab", "mississippi", "x"};
-    static const char *const needles[] = {"a",     "abra", "cad",  "dabra", "aab",  "aaaaab",
-                                          "issip", "ppi",  "miss", "sis",   "x",    "xx",
-                                          "abc",   "b",    "raca", "pi",    "ssi",  "zz"};
+    static const char *const needles[] = {"a",     "abra", "cad",  "dabra", "aab", "aaaaab",
+                                          "issip", "ppi",  "miss", "sis",   "x",   "xx",
+                                          "abc",   "b",    "raca", "pi",    "ssi", "zz"};
     const size_t count = sizeof(titles) / sizeof(titles[0]);
     for (size_t i = 0; i < count; i++) {
         add("", titles[i], "q", "q", 1, (uint16_t)(i + 1));
@@ -153,8 +159,13 @@ static void test_pages_of_fifty_with_an_offset(void)
 static void test_albums_of_an_artist_or_album_artist(void)
 {
     const aka_lib_entry_t guest = {
-        .folder = "", .file = "g.mp3", .title = "g", .artist = "Guest", .album = "Mix",
-        .album_artist = "Various Artists", .genre = "Pop",
+        .folder = "",
+        .file = "g.mp3",
+        .title = "g",
+        .artist = "Guest",
+        .album = "Mix",
+        .album_artist = "Various Artists",
+        .genre = "Pop",
     };
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_lib_builder_add(builder, &guest));
     add("", "own", "Guest", "Solo", 1, 1);
@@ -280,8 +291,13 @@ static void test_tracks_over_the_budget_are_refused(void)
     memset(title, 'a', sizeof(title) - 1);
     title[sizeof(title) - 1] = '\0';
     const aka_lib_entry_t entry = {
-        .folder = "", .file = "f.mp3", .title = title, .artist = "a", .album = "x",
-        .album_artist = "a", .genre = "g",
+        .folder = "",
+        .file = "f.mp3",
+        .title = title,
+        .artist = "a",
+        .album = "x",
+        .album_artist = "a",
+        .genre = "g",
     };
     esp_err_t err = ESP_OK;
     int added = 0;

@@ -15,9 +15,9 @@
 
 // The order from the left; an icon that no longer fits is left out.
 static const aka_icon_t ORDER[] = {
-    AKA_ICON_WIFI,    AKA_ICON_BLUETOOTH, AKA_ICON_SD,    AKA_ICON_USB,     AKA_ICON_LOCK,
-    AKA_ICON_REPEAT,  AKA_ICON_SHUFFLE,   AKA_ICON_PLAY,  AKA_ICON_PAUSE,   AKA_ICON_SPEAKER,
-    AKA_ICON_FOLDER,  AKA_ICON_NOTE,      AKA_ICON_BATTERY,
+    AKA_ICON_WIFI,   AKA_ICON_BLUETOOTH, AKA_ICON_SD,      AKA_ICON_USB,   AKA_ICON_LOCK,
+    AKA_ICON_REPEAT, AKA_ICON_SHUFFLE,   AKA_ICON_PLAY,    AKA_ICON_PAUSE, AKA_ICON_SPEAKER,
+    AKA_ICON_FOLDER, AKA_ICON_NOTE,      AKA_ICON_BATTERY,
 };
 
 _Static_assert(sizeof(ORDER) / sizeof(ORDER[0]) == AKA_ICON_COUNT, "every icon has a place");

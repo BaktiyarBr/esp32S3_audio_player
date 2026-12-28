@@ -35,8 +35,8 @@ static bool on_event(const aka_event_key_t *key)
     if (key->key == AKA_KEY_MX4) {
         return false; // goes back by itself, on its release
     }
-    if (key->action == AKA_KEY_PRESS || key->action == AKA_KEY_PUSH ||
-        key->action == AKA_KEY_ROTATE) {
+    if (key->action == AKA_KEY_PRESS || key->action == AKA_KEY_PUSH
+        || key->action == AKA_KEY_ROTATE) {
         leave(); // a lost message is logged by the UI
     }
     return true;

@@ -53,8 +53,8 @@ static void make_folder(const char *path)
     TEST_ASSERT_EQUAL_INT(0, mkdir(path, 0755));
 }
 
-static void write_track(const char *path, const char *title, const char *artist,
-                        const char *album, const char *track)
+static void write_track(const char *path, const char *title, const char *artist, const char *album,
+                        const char *track)
 {
     frames.len = 0;
     file.len = 0;
@@ -119,8 +119,8 @@ static void assert_log(const char *text)
 static void search(const char *text)
 {
     const aka_library_query_t query = {.kind = AKA_LIBRARY_SEARCH, .text = text};
-    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_lib_run_query(loaded, ROOT, &query, items,
-                                                    AKA_LIBRARY_PAGE, &result));
+    TEST_ASSERT_EQUAL_INT(
+        ESP_OK, aka_lib_run_query(loaded, ROOT, &query, items, AKA_LIBRARY_PAGE, &result));
 }
 
 static void test_first_scan_reads_tags_and_writes_the_index(void)

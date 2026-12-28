@@ -77,8 +77,8 @@ static esp_err_t run_stat(uint8_t *buffer)
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
         uint32_t bytes = 0;
         uint32_t crc = 0;
-        const aka_ota_put_result_t result =
-            aka_ota_put_stat(AKA_OTA_UPDATE_DIR, names[i], buffer, &bytes, &crc);
+        const aka_ota_put_result_t result = aka_ota_put_stat(AKA_OTA_UPDATE_DIR, names[i], buffer,
+                                                             &bytes, &crc);
         if (result == AKA_OTA_PUT_OK) {
             printf("ota: file %s bytes=%" PRIu32 " crc=%08" PRIx32 "\n", names[i], bytes, crc);
         } else if (result == AKA_OTA_PUT_ABSENT) {
@@ -92,14 +92,12 @@ static esp_err_t run_stat(uint8_t *buffer)
 
 static esp_err_t run_receive(int argc, char **argv, uint8_t *buffer)
 {
-    aka_ota_put_request_t request = {.name = argv[0], .buffer = buffer,
-                                     .has_old_crc = argc == 4};
-    if (!parse_number(argv[1], 10, &request.bytes) || !parse_number(argv[2], 16, &request.crc) ||
-        (request.has_old_crc && !parse_number(argv[3], 16, &request.old_crc))) {
+    aka_ota_put_request_t request = {.name = argv[0], .buffer = buffer, .has_old_crc = argc == 4};
+    if (!parse_number(argv[1], 10, &request.bytes) || !parse_number(argv[2], 16, &request.crc)
+        || (request.has_old_crc && !parse_number(argv[3], 16, &request.old_crc))) {
         return aka_console_fail(USAGE);
     }
-    const aka_ota_put_link_t link = {.read = link_read, .ready = link_ready,
-                                     .drain = link_drain};
+    const aka_ota_put_link_t link = {.read = link_read, .ready = link_ready, .drain = link_drain};
     return result_of(aka_ota_put_receive(AKA_OTA_UPDATE_DIR, &request, &link));
 }
 
@@ -135,9 +133,8 @@ esp_err_t aka_ota_put_command(int argc, char **argv)
     if (!aka_sd_is_mounted()) {
         return aka_console_fail("no card");
     }
-    uint8_t *buffer = heap_caps_malloc_prefer(AKA_OTA_PUT_PIECE, 2,
-                                              MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT,
-                                              MALLOC_CAP_DEFAULT);
+    uint8_t *buffer = heap_caps_malloc_prefer(
+        AKA_OTA_PUT_PIECE, 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_DEFAULT);
     if (buffer == NULL) {
         return aka_console_fail("out of memory");
     }

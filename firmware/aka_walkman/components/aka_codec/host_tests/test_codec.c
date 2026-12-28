@@ -57,9 +57,11 @@ static void fake_close(void *state)
     fake_closes++;
 }
 
-static const struct aka_decoder_ops fake_ops = {
-    .open = fake_open, .info = fake_info, .read = fake_read,
-    .seek = fake_seek, .close = fake_close};
+static const struct aka_decoder_ops fake_ops = {.open = fake_open,
+                                                .info = fake_info,
+                                                .read = fake_read,
+                                                .seek = fake_seek,
+                                                .close = fake_close};
 
 AKA_DECODER(fake, "fake fk", "audio/fake", fake_probe, &fake_ops);
 

@@ -25,9 +25,7 @@ static int32_t *out;
 static size_t out_frames;
 static uint64_t macs;
 
-void setUp(void)
-{
-}
+void setUp(void) {}
 
 void tearDown(void)
 {
@@ -102,14 +100,38 @@ static void check(uint32_t rate, float speed)
     }
 }
 
-static void test_48k_at_0_75(void) { check(48000, 0.75f); }
-static void test_48k_at_1_25(void) { check(48000, 1.25f); }
-static void test_48k_at_1_5(void) { check(48000, 1.5f); }
-static void test_48k_at_2_0(void) { check(48000, 2.0f); }
-static void test_44k1_at_0_75(void) { check(44100, 0.75f); }
-static void test_44k1_at_1_5(void) { check(44100, 1.5f); }
-static void test_44k1_at_1_75(void) { check(44100, 1.75f); }
-static void test_44k1_at_2_0(void) { check(44100, 2.0f); }
+static void test_48k_at_0_75(void)
+{
+    check(48000, 0.75f);
+}
+static void test_48k_at_1_25(void)
+{
+    check(48000, 1.25f);
+}
+static void test_48k_at_1_5(void)
+{
+    check(48000, 1.5f);
+}
+static void test_48k_at_2_0(void)
+{
+    check(48000, 2.0f);
+}
+static void test_44k1_at_0_75(void)
+{
+    check(44100, 0.75f);
+}
+static void test_44k1_at_1_5(void)
+{
+    check(44100, 1.5f);
+}
+static void test_44k1_at_1_75(void)
+{
+    check(44100, 1.75f);
+}
+static void test_44k1_at_2_0(void)
+{
+    check(44100, 2.0f);
+}
 
 // Most of the energy stays at the tone: no warble from bad joins.
 static void test_the_tone_stays_clean(void)
@@ -137,8 +159,7 @@ static void test_the_tone_stays_clean(void)
 static void test_cost_at_2x_48k_is_within_35_percent_of_a_core(void)
 {
     stretch(48000, 2.0f, 16);
-    const double cycles =
-        (double)macs / 2 * CYCLES_PER_MAC + (double)out_frames * CYCLES_PER_FRAME;
+    const double cycles = (double)macs / 2 * CYCLES_PER_MAC + (double)out_frames * CYCLES_PER_FRAME;
     const double audio_s = (double)out_frames / 48000;
     const double share = cycles / audio_s / CPU_HZ;
     printf("stretch: cycles_per_s=%.0f share=%.1f%%\n", cycles / audio_s, 100 * share);

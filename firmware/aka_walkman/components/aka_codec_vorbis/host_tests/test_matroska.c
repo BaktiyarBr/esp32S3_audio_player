@@ -89,8 +89,8 @@ static const tracks_t plain = {.codec = "A_OPUS", .algorithm = -1};
 
 static void track(unsigned number, unsigned type, const char *codec, const tracks_t *options)
 {
-    static const uint8_t head[19] = {'O', 'p', 'u', 's', 'H', 'e', 'a', 'd', 1, 2,
-                                     0,   0,   0x80, 0xbb, 0,  0,   0,   0,   0};
+    static const uint8_t head[19] = {'O', 'p', 'u',  's',  'H', 'e', 'a', 'd', 1, 2,
+                                     0,   0,   0x80, 0xbb, 0,   0,   0,   0,   0};
     const size_t entry = open_element(0xae);
     number_element(0xd7, number);
     number_element(0x83, type);
@@ -441,8 +441,7 @@ static void test_clusters_without_a_size(void)
     TEST_ASSERT_EQUAL_UINT(3 * PACKET_FRAMES, frames_of(ESP_OK, true));
     TEST_ASSERT_EQUAL_UINT(3 * PACKET_FRAMES, frames_of(ESP_OK, false));
     aka_codec_t *codec = NULL;
-    TEST_ASSERT_EQUAL_INT(ESP_OK,
-                          aka_codec_open_src(memory(file, length, true), "mka", &codec));
+    TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_open_src(memory(file, length, true), "mka", &codec));
     uint64_t got = 0;
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_codec_seek(codec, 2 * PACKET_FRAMES + 5, &got));
     esp_err_t err = ESP_OK;

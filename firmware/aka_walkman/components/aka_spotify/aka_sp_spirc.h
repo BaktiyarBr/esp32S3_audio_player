@@ -99,5 +99,4 @@ bool aka_sp_tracks_take(aka_sp_tracks_t *tracks, const uint8_t *state, size_t le
 void aka_sp_tracks_free(aka_sp_tracks_t *tracks);
 // The id of entry `index` and whether it is a podcast episode. false if there is
 // no such entry or it names nothing that can be played.
-bool aka_sp_tracks_get(const aka_sp_tracks_t *tracks, size_t index, uint8_t gid[16],
-                       bool *episode);
+bool aka_sp_tracks_get(const aka_sp_tracks_t *tracks, size_t index, uint8_t gid[16], bool *episode);

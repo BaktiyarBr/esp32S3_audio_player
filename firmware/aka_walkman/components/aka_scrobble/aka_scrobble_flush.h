@@ -38,19 +38,16 @@ typedef struct {
 // The next try of `service` is 1, 5, then every 30 minutes away.
 void aka_scrobble_fail(aka_scrobble_state_t *state, unsigned service, int64_t now_ms);
 // Which of `services` are not waiting after a failure.
-unsigned aka_scrobble_ready(const aka_scrobble_state_t *state, unsigned services,
-                            int64_t now_ms);
+unsigned aka_scrobble_ready(const aka_scrobble_state_t *state, unsigned services, int64_t now_ms);
 // Whether the wait of one of `services` that failed is over.
-bool aka_scrobble_retry_due(const aka_scrobble_state_t *state, unsigned services,
-                            int64_t now_ms);
+bool aka_scrobble_retry_due(const aka_scrobble_state_t *state, unsigned services, int64_t now_ms);
 // The waits are over, or the tokens are new.
 void aka_scrobble_forgive(aka_scrobble_state_t *state, unsigned services);
 
 // Gives an entry without a time one, if the clock is set. True if it changed.
 bool aka_scrobble_stamp(aka_scrobble_entry_t *entry, const aka_scrobble_clock_t *clock);
 // The same for the whole queue; the file is rewritten only if needed.
-esp_err_t aka_scrobble_stamp_queue(aka_scrobble_queue_t *queue,
-                                   const aka_scrobble_clock_t *clock);
+esp_err_t aka_scrobble_stamp_queue(aka_scrobble_queue_t *queue, const aka_scrobble_clock_t *clock);
 
 // One pass over the queue for each of `services` (of those configured), then
 // removes what every configured service is through with. `clock->now_ms` is read

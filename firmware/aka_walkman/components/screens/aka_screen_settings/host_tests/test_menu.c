@@ -23,10 +23,22 @@ AKA_SCREEN(animation, SECRET_OPS);
 
 static int stack_logs;
 
-void aka_screen_settings_port_watch(bool visible) { (void)visible; }
-const char *aka_screen_settings_port_version(void) { return "0.1.0"; }
-const char *aka_screen_settings_port_idf(void) { return "v6.1"; }
-void aka_screen_settings_port_log_stack(void) { stack_logs++; }
+void aka_screen_settings_port_watch(bool visible)
+{
+    (void)visible;
+}
+const char *aka_screen_settings_port_version(void)
+{
+    return "0.1.0";
+}
+const char *aka_screen_settings_port_idf(void)
+{
+    return "v6.1";
+}
+void aka_screen_settings_port_log_stack(void)
+{
+    stack_logs++;
+}
 
 static const char *top(void)
 {

@@ -35,8 +35,7 @@ bool aka_xml_safe(const char *doc, size_t len)
 // `at`, or `at` if none does.
 static size_t skip_aside(const char *doc, size_t len, size_t at)
 {
-    static const char *const ASIDES[][2] = {
-        {"<!--", "-->"}, {"<![CDATA[", "]]>"}, {"<?", "?>"}};
+    static const char *const ASIDES[][2] = {{"<!--", "-->"}, {"<![CDATA[", "]]>"}, {"<?", "?>"}};
     for (size_t i = 0; i < sizeof(ASIDES) / sizeof(ASIDES[0]); i++) {
         if (starts(doc, len, at, ASIDES[i][0])) {
             const size_t end = find(doc, len, at + strlen(ASIDES[i][0]), ASIDES[i][1]);
@@ -115,8 +114,7 @@ static size_t closing(const char *doc, size_t len, size_t at, const char *name)
     return len;
 }
 
-bool aka_xml_find(aka_xml_span_t doc, const char *name, aka_xml_span_t *inner,
-                  aka_xml_span_t *tag)
+bool aka_xml_find(aka_xml_span_t doc, const char *name, aka_xml_span_t *inner, aka_xml_span_t *tag)
 {
     size_t at = 0;
     while (doc.at != NULL && at < doc.len) {
@@ -139,8 +137,7 @@ bool aka_xml_find(aka_xml_span_t doc, const char *name, aka_xml_span_t *inner,
             if (!empty && stop == doc.len) {
                 return false;
             }
-            *inner = (aka_xml_span_t){.at = doc.at + end + 1,
-                                      .len = empty ? 0 : stop - end - 1};
+            *inner = (aka_xml_span_t){.at = doc.at + end + 1, .len = empty ? 0 : stop - end - 1};
             if (tag != NULL) {
                 *tag = (aka_xml_span_t){.at = doc.at + at + 1,
                                         .len = end - at - 1 - (empty ? 1 : 0)};
@@ -262,8 +259,7 @@ bool aka_xml_text(aka_xml_span_t raw, char *out, size_t size)
         }
         char bytes[UTF8_MAX];
         size_t n = 0;
-        const size_t used =
-            raw.at[at] == '&' ? reference(raw.at + at, raw.len - at, bytes, &n) : 0;
+        const size_t used = raw.at[at] == '&' ? reference(raw.at + at, raw.len - at, bytes, &n) : 0;
         if (used > 0) {
             put(&sink, bytes, n);
             at += used;

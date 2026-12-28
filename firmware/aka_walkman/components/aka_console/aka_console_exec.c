@@ -67,17 +67,10 @@ void aka_console_execute(const char *line)
     static aka_console_args_t args;
 
     switch (aka_console_split(line, &args)) {
-    case AKA_CONSOLE_SPLIT_TOO_LONG:
-        aka_console_reject("line too long");
-        return;
-    case AKA_CONSOLE_SPLIT_TOO_MANY_ARGS:
-        aka_console_reject("too many arguments");
-        return;
-    case AKA_CONSOLE_SPLIT_UNTERMINATED_QUOTE:
-        aka_console_reject("unterminated quote");
-        return;
-    case AKA_CONSOLE_SPLIT_OK:
-        break;
+    case AKA_CONSOLE_SPLIT_TOO_LONG: aka_console_reject("line too long"); return;
+    case AKA_CONSOLE_SPLIT_TOO_MANY_ARGS: aka_console_reject("too many arguments"); return;
+    case AKA_CONSOLE_SPLIT_UNTERMINATED_QUOTE: aka_console_reject("unterminated quote"); return;
+    case AKA_CONSOLE_SPLIT_OK: break;
     }
     if (args.argc == 0) {
         return;

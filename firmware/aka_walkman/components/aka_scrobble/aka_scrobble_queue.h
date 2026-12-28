@@ -47,8 +47,7 @@ esp_err_t aka_scrobble_queue_load(aka_scrobble_queue_t *queue);
 // The card was taken out or put in: read anew.
 void aka_scrobble_queue_forget(aka_scrobble_queue_t *queue);
 
-esp_err_t aka_scrobble_queue_append(aka_scrobble_queue_t *queue,
-                                    const aka_scrobble_entry_t *entry);
+esp_err_t aka_scrobble_queue_append(aka_scrobble_queue_t *queue, const aka_scrobble_entry_t *entry);
 // Drops the oldest lines beyond `max`; `*gone` says how many.
 esp_err_t aka_scrobble_queue_trim(aka_scrobble_queue_t *queue, uint32_t max, uint32_t *gone);
 // The entries from number `from` on. Lines that are not entries are passed over.

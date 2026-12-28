@@ -161,8 +161,7 @@ bool aka_mpd_audio_gave_way(void)
 {
     // While we have no sound of our own, anything the player holds is someone
     // else's.
-    const bool silent = aka_mpd_core->listening
-                        && aka_mpd_core->audio != AKA_MPD_AUDIO_PLAYING
+    const bool silent = aka_mpd_core->listening && aka_mpd_core->audio != AKA_MPD_AUDIO_PLAYING
                         && aka_mpd_core->audio != AKA_MPD_AUDIO_OFF;
     if (silent && aka_mpd_port_player_busy()) {
         aka_mpd_yield();
@@ -221,8 +220,7 @@ static void start_sound(void)
     aka_mpd_core_t *core = aka_mpd_core;
     aka_src_t *src = NULL;
     const unsigned generation = ++core->generation;
-    if (aka_stream_source(core->stream, on_closed, (void *)(uintptr_t)generation, &src)
-        != ESP_OK) {
+    if (aka_stream_source(core->stream, on_closed, (void *)(uintptr_t)generation, &src) != ESP_OK) {
         return; // the last one is not closed yet: at the next step
     }
     atomic_store(&closed_generation, 0);
@@ -242,8 +240,7 @@ static void start_sound(void)
     const esp_err_t err = aka_mpd_port_play(src, core->info.hint, &core->session);
     if (err == ESP_OK) {
         if (!core->sounded) {
-            ESP_LOGI(TAG, "playing ms=%u",
-                     (unsigned)(aka_mpd_port_now_ms() - core->wanted_at));
+            ESP_LOGI(TAG, "playing ms=%u", (unsigned)(aka_mpd_port_now_ms() - core->wanted_at));
         }
         core->sounded = true;
         core->errored = false;
@@ -333,20 +330,14 @@ void aka_mpd_audio_step(void)
         return;
     }
     switch (core->audio) {
-    case AKA_MPD_AUDIO_OFF:
-        start_stream();
-        break;
+    case AKA_MPD_AUDIO_OFF: start_stream(); break;
     case AKA_MPD_AUDIO_RETRY:
         if (aka_mpd_port_now_ms() - core->audio_since >= AKA_MPD_STREAM_RETRY_MS) {
             start_stream();
         }
         break;
     case AKA_MPD_AUDIO_OPENING:
-    case AKA_MPD_AUDIO_BUFFERING:
-        wait_data();
-        break;
-    case AKA_MPD_AUDIO_PLAYING:
-        playing();
-        break;
+    case AKA_MPD_AUDIO_BUFFERING: wait_data(); break;
+    case AKA_MPD_AUDIO_PLAYING: playing(); break;
     }
 }

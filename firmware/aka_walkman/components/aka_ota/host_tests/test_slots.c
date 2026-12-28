@@ -239,8 +239,7 @@ static void the_slot_to_keep(void)
     TEST_ASSERT_EQUAL_INT(0, aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, both));
     TEST_ASSERT_EQUAL_INT(1, aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, only_1));
     TEST_ASSERT_EQUAL_INT(0, aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, only_0));
-    TEST_ASSERT_EQUAL_INT(AKA_OTA_SLOT_NONE,
-                          aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, none));
+    TEST_ASSERT_EQUAL_INT(AKA_OTA_SLOT_NONE, aka_otadata_keep_slot(&data, AKA_OTA_SLOT_NONE, none));
 }
 
 // The power goes during any one of the writes into or out of recovery: the

@@ -26,8 +26,7 @@
 
 static uint32_t read_u32(const uint8_t *at)
 {
-    return (uint32_t)at[0] | (uint32_t)at[1] << 8 | (uint32_t)at[2] << 16 |
-           (uint32_t)at[3] << 24;
+    return (uint32_t)at[0] | (uint32_t)at[1] << 8 | (uint32_t)at[2] << 16 | (uint32_t)at[3] << 24;
 }
 
 static void write_u32(uint8_t *at, uint32_t value)
@@ -55,29 +54,24 @@ aka_ancs_group_t aka_ancs_group(uint8_t category)
     switch (category) {
     case AKA_ANCS_INCOMING_CALL:
     case AKA_ANCS_MISSED_CALL:
-    case AKA_ANCS_VOICEMAIL:
-        return AKA_ANCS_GROUP_CALLS;
-    case AKA_ANCS_SOCIAL:
-        return AKA_ANCS_GROUP_MESSAGES;
-    case AKA_ANCS_EMAIL:
-        return AKA_ANCS_GROUP_EMAIL;
-    default:
-        return AKA_ANCS_GROUP_OTHER;
+    case AKA_ANCS_VOICEMAIL: return AKA_ANCS_GROUP_CALLS;
+    case AKA_ANCS_SOCIAL: return AKA_ANCS_GROUP_MESSAGES;
+    case AKA_ANCS_EMAIL: return AKA_ANCS_GROUP_EMAIL;
+    default: return AKA_ANCS_GROUP_OTHER;
     }
 }
 
 bool aka_ancs_wanted(const aka_ancs_event_t *event)
 {
     // A ringing phone is shown even if the iPhone calls the event quiet.
-    return event->added && !event->preexisting &&
-           (!event->silent || event->category == AKA_ANCS_INCOMING_CALL);
+    return event->added && !event->preexisting
+           && (!event->silent || event->category == AKA_ANCS_INCOMING_CALL);
 }
 
 size_t aka_ancs_request_notification(uint32_t uid, uint8_t *out, size_t size)
 {
-    const uint8_t attributes[] = {ATTRIBUTE_APP_ID,
-                                  ATTRIBUTE_TITLE,   TITLE_ASKED, 0,
-                                  ATTRIBUTE_MESSAGE, MESSAGE_ASKED, 0};
+    const uint8_t attributes[] = {
+        ATTRIBUTE_APP_ID, ATTRIBUTE_TITLE, TITLE_ASKED, 0, ATTRIBUTE_MESSAGE, MESSAGE_ASKED, 0};
     const size_t length = 1 + UID_BYTES + sizeof(attributes);
     if (size < length) {
         return 0;
@@ -116,8 +110,8 @@ bool aka_ancs_response_add(aka_ancs_response_t *response, const uint8_t *data, s
 }
 
 // The attribute at `*at`: an id, a 16 bit length, the text. Advances `*at`.
-static aka_ancs_result_t attribute(const aka_ancs_response_t *response, size_t *at,
-                                   uint8_t wanted, char *out, size_t size)
+static aka_ancs_result_t attribute(const aka_ancs_response_t *response, size_t *at, uint8_t wanted,
+                                   char *out, size_t size)
 {
     if (response->length - *at < 3) {
         return AKA_ANCS_MORE;
@@ -151,14 +145,13 @@ aka_ancs_result_t aka_ancs_parse_notification(const aka_ancs_response_t *respons
     if (response->data[0] != COMMAND_NOTIFICATION || read_u32(response->data + 1) != uid) {
         return AKA_ANCS_BAD;
     }
-    aka_ancs_result_t result =
-        attribute(response, &at, ATTRIBUTE_APP_ID, out->app_id, sizeof(out->app_id));
+    aka_ancs_result_t result = attribute(response, &at, ATTRIBUTE_APP_ID, out->app_id,
+                                         sizeof(out->app_id));
     if (result == AKA_ANCS_DONE) {
         result = attribute(response, &at, ATTRIBUTE_TITLE, out->title, sizeof(out->title));
     }
     if (result == AKA_ANCS_DONE) {
-        result = attribute(response, &at, ATTRIBUTE_MESSAGE, out->message,
-                           sizeof(out->message));
+        result = attribute(response, &at, ATTRIBUTE_MESSAGE, out->message, sizeof(out->message));
     }
     return result;
 }
@@ -171,8 +164,7 @@ aka_ancs_result_t aka_ancs_parse_app(const aka_ancs_response_t *response, const 
     if (response->length < at) {
         return AKA_ANCS_MORE;
     }
-    if (response->data[0] != COMMAND_APP ||
-        memcmp(response->data + 1, app_id, text) != 0) {
+    if (response->data[0] != COMMAND_APP || memcmp(response->data + 1, app_id, text) != 0) {
         return AKA_ANCS_BAD;
     }
     return attribute(response, &at, APP_NAME, name, AKA_ANCS_APP_NAME_BYTES);

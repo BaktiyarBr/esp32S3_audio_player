@@ -89,8 +89,8 @@ esp_err_t aka_ble_store_clear(void)
 bool aka_ble_store_last(aka_ble_addr_t *addr)
 {
     char text[AKA_BLE_BOND_TEXT_BYTES] = "";
-    return aka_settings_get_str(LAST_KEY, text, sizeof(text)) == ESP_OK &&
-           aka_ble_bond_parse(text, addr);
+    return aka_settings_get_str(LAST_KEY, text, sizeof(text)) == ESP_OK
+           && aka_ble_bond_parse(text, addr);
 }
 
 void aka_ble_store_set_last(const aka_ble_addr_t *addr)

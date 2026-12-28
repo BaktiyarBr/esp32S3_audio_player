@@ -36,11 +36,9 @@ static bool send_request(aka_client_t *client, const aka_url_t *url, uint64_t fr
 }
 
 // Adds to the `*len` bytes of work. false: closed, failed, too slow or stopped.
-static bool read_more(aka_client_t *client, size_t *len, const stopper_t *stopper,
-                      uint32_t since)
+static bool read_more(aka_client_t *client, size_t *len, const stopper_t *stopper, uint32_t since)
 {
-    while (!stopper->stop(stopper->ctx)
-           && aka_stream_port_now_ms() - since < REPLY_TIMEOUT_MS) {
+    while (!stopper->stop(stopper->ctx) && aka_stream_port_now_ms() - since < REPLY_TIMEOUT_MS) {
         const int got = aka_stream_net_read(client->net, client->work + *len,
                                             AKA_HTTP_HEAD_MAX - *len, READ_SLICE_MS);
         if (got > 0) {
@@ -75,8 +73,7 @@ static aka_stream_error_t read_head(aka_client_t *client, const stopper_t *stopp
 }
 
 // The first entry of the playlist that is the body, into `url`.
-static aka_stream_error_t follow_playlist(aka_client_t *client, char *url,
-                                          const stopper_t *stopper)
+static aka_stream_error_t follow_playlist(aka_client_t *client, char *url, const stopper_t *stopper)
 {
     const uint32_t since = aka_stream_port_now_ms();
     size_t len = client->body_len;
@@ -141,8 +138,7 @@ static aka_stream_error_t ask(aka_client_t *client, char *url, uint64_t from,
 }
 
 aka_stream_error_t aka_client_open(aka_client_t *client, char url[AKA_STREAM_URL_MAX],
-                                   uint64_t from, bool (*stop)(void *ctx), void *ctx,
-                                   int *status)
+                                   uint64_t from, bool (*stop)(void *ctx), void *ctx, int *status)
 {
     const stopper_t stopper = {.stop = stop, .ctx = ctx};
     char at[AKA_STREAM_URL_MAX];

@@ -42,7 +42,7 @@ aka_pm_view_t aka_pm_machine_step(aka_pm_machine_t machine, aka_pm_conditions_t 
     const uint32_t dark_after = lit_forever ? AKA_PM_NEVER : dim_after + AKA_PM_DIM_MS;
     // A lit display is not powered down.
     const uint32_t display_after = dark_after > AKA_PM_DISPLAY_OFF_MS ? dark_after
-                                                                     : AKA_PM_DISPLAY_OFF_MS;
+                                                                      : AKA_PM_DISPLAY_OFF_MS;
 
     aka_pm_view_t view = {.machine = machine, .next_in_ms = AKA_PM_NEVER};
     view.light = idle < dim_after    ? AKA_PM_LIGHT_FULL
@@ -99,8 +99,8 @@ int aka_pm_max_mhz(aka_pm_load_t load)
         // A file over the network is not idle: 80 MHz is too slow for it.
         return load.transfer ? AKA_PM_MHZ_PLAY : AKA_PM_MHZ_IDLE;
     }
-    const bool heavy = load.underran || load.bitperfect || load.eq_active ||
-                       load.rate > RATE_MAX_PLAY || load.bits > BITS_MAX_PLAY;
+    const bool heavy = load.underran || load.bitperfect || load.eq_active
+                       || load.rate > RATE_MAX_PLAY || load.bits > BITS_MAX_PLAY;
     return heavy ? AKA_PM_MHZ_MAX : AKA_PM_MHZ_PLAY;
 }
 

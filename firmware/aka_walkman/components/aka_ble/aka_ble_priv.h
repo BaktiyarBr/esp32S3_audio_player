@@ -16,8 +16,7 @@
 aka_ble_bonds_t aka_ble_store_bonds(void);
 // A new pairing: `addr` becomes the newest entry. `evicted` gets the oldest if
 // the list was full, and `did_evict` says so.
-void aka_ble_store_paired(const aka_ble_addr_t *addr, aka_ble_addr_t *evicted,
-                          bool *did_evict);
+void aka_ble_store_paired(const aka_ble_addr_t *addr, aka_ble_addr_t *evicted, bool *did_evict);
 // ESP_ERR_NOT_FOUND: not in the list.
 esp_err_t aka_ble_store_remove(const aka_ble_addr_t *addr);
 esp_err_t aka_ble_store_clear(void);

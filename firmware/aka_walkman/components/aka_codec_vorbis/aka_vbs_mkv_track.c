@@ -217,8 +217,7 @@ static esp_err_t read_group(mkv_track_t *track, const aka_vbs_element_t *group)
             int64_t ns = 0;
             err = aka_vbs_ebml_int(track->src, &child, &ns);
             if (err == ESP_OK && ns > 0 && ns < (int64_t)NS_PER_S) {
-                discard = (uint32_t)llround((double)ns * track->base.codec->sample_rate
-                                            / NS_PER_S);
+                discard = (uint32_t)llround((double)ns * track->base.codec->sample_rate / NS_PER_S);
             }
         }
         if (err == ESP_OK) {
@@ -285,10 +284,9 @@ static esp_err_t read_on(mkv_track_t *track)
             && is_segment_child(element.id)) {
             track->in_cluster = false;
         }
-        const uint64_t parent_end =
-            track->in_cluster && track->cluster_end != AKA_VBS_EBML_UNKNOWN
-                ? track->cluster_end
-                : track->head.segment_end;
+        const uint64_t parent_end = track->in_cluster && track->cluster_end != AKA_VBS_EBML_UNKNOWN
+                                        ? track->cluster_end
+                                        : track->head.segment_end;
         const bool unknown = element.end == AKA_VBS_EBML_UNKNOWN;
         if (!unknown && parent_end != AKA_VBS_EBML_UNKNOWN && element.end > parent_end) {
             return ESP_FAIL;
@@ -330,8 +328,8 @@ static esp_err_t next_block(mkv_track_t *track)
 static esp_err_t mkv_next(aka_vbs_track_t *base, aka_vbs_packet_t *packet)
 {
     mkv_track_t *track = (mkv_track_t *)base;
-    *packet = (aka_vbs_packet_t){
-        .position = AKA_VBS_NO_POSITION, .end_position = AKA_VBS_NO_POSITION};
+    *packet = (aka_vbs_packet_t){.position = AKA_VBS_NO_POSITION,
+                                 .end_position = AKA_VBS_NO_POSITION};
     const esp_err_t err = next_block(track);
     if (err != ESP_OK) {
         return err;
@@ -421,15 +419,13 @@ static uint64_t find_cluster(mkv_track_t *track, double ticks)
     uint64_t at = best;
     while (track->head.segment_end == AKA_VBS_EBML_UNKNOWN || at < track->head.segment_end) {
         aka_vbs_element_t element;
-        if (aka_vbs_ebml_skip_to(src, at) != ESP_OK
-            || aka_vbs_ebml_next(src, &element) != ESP_OK) {
+        if (aka_vbs_ebml_skip_to(src, at) != ESP_OK || aka_vbs_ebml_next(src, &element) != ESP_OK) {
             break;
         }
         uint64_t next = element.end;
         if (element.id == AKA_VBS_MKV_CLUSTER) {
             uint64_t time = 0;
-            if (look_at_cluster(track, &element, &time, &next) != ESP_OK
-                || (double)time > ticks) {
+            if (look_at_cluster(track, &element, &time, &next) != ESP_OK || (double)time > ticks) {
                 break;
             }
             before = best;
@@ -449,8 +445,7 @@ static esp_err_t mkv_seek(aka_vbs_track_t *base, int64_t aim, int64_t *position)
     uint64_t cluster = track->head.first_cluster;
     if (aim > 0) {
         const double rate = track->base.codec->sample_rate;
-        const double ns =
-            (double)(aim + track->first_position) / rate * NS_PER_S - SEEK_MARGIN_NS;
+        const double ns = (double)(aim + track->first_position) / rate * NS_PER_S - SEEK_MARGIN_NS;
         cluster = find_cluster(track, ns / (double)track->head.scale_ns);
     }
     rewind_state(track);
@@ -497,9 +492,8 @@ static esp_err_t prepare(mkv_track_t *track)
     if (codec->ops->number == NULL && track->head.scale_ns > SCALE_PLACEABLE_NS) {
         return ESP_ERR_NOT_SUPPORTED;
     }
-    track->base.tick = (uint32_t)llround(fmin((double)track->head.scale_ns
-                                                  * codec->sample_rate / NS_PER_S,
-                                              codec->sample_rate / 20.0));
+    track->base.tick = (uint32_t)llround(fmin(
+        (double)track->head.scale_ns * codec->sample_rate / NS_PER_S, codec->sample_rate / 20.0));
     track->capacity = block_capacity(codec->packet_bytes);
     track->block = aka_vbs_alloc(track->capacity);
     if (track->head.strip_len > 0) {
@@ -509,11 +503,10 @@ static esp_err_t prepare(mkv_track_t *track)
         return ESP_ERR_NO_MEM;
     }
     track->base.total_exact = codec->total_frames > 0;
-    track->base.total_frames =
-        track->base.total_exact ? codec->total_frames
-        : track->head.duration > 0 && track->head.duration < 1e15
-            ? (uint64_t)position_of(track, llround(track->head.duration))
-            : 0;
+    track->base.total_frames = track->base.total_exact ? codec->total_frames
+                               : track->head.duration > 0 && track->head.duration < 1e15
+                                   ? (uint64_t)position_of(track, llround(track->head.duration))
+                                   : 0;
     err = next_block(track);
     // A file cut before its first block opens, and reading it says truncated.
     if (err == ESP_ERR_INVALID_SIZE) {

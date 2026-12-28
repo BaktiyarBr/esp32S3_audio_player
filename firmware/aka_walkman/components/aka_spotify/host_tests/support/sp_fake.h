@@ -11,17 +11,16 @@
 #define SP_FAKE_FILE_320 0x32
 
 // The blob of "addUser": `auth` wrapped in both layers, as base64.
-void sp_fake_blob(const uint8_t *shared, size_t shared_len, const char *user,
-                  const char *device_id, uint32_t type, const uint8_t *auth, size_t auth_len,
-                  char *out, size_t size);
+void sp_fake_blob(const uint8_t *shared, size_t shared_len, const char *user, const char *device_id,
+                  uint32_t type, const uint8_t *auth, size_t auth_len, char *out, size_t size);
 
 // A mercury packet with one body part, with the header part if `uri` is given.
 // `final`: no more packets follow. Returns its length.
 size_t sp_fake_mercury_packet(uint8_t *out, uint64_t sequence, unsigned parts, const char *uri,
                               int status, const char *body, bool final);
 // A whole mercury message in one packet, the body as bytes.
-size_t sp_fake_mercury(uint8_t *out, size_t size, uint64_t sequence, const char *uri,
-                       int status, const void *body, size_t body_len);
+size_t sp_fake_mercury(uint8_t *out, size_t size, uint64_t sequence, const char *uri, int status,
+                       const void *body, size_t body_len);
 
 // A track's metadata; `forbidden` names countries it is kept from, or NULL.
 size_t sp_fake_track(uint8_t *out, size_t size, const char *title, const char *artist,
@@ -30,5 +29,5 @@ size_t sp_fake_track(uint8_t *out, size_t size, const char *title, const char *a
 // A remote control frame from `ident`. A Load or Replace carries `tracks`
 // tracks, whose ids start with 1, 2, ...
 size_t sp_fake_frame(uint8_t *out, size_t size, const char *ident, uint32_t type,
-                     const char *recipient, unsigned tracks, uint32_t index,
-                     uint32_t position_ms, uint32_t status);
+                     const char *recipient, unsigned tracks, uint32_t index, uint32_t position_ms,
+                     uint32_t status);

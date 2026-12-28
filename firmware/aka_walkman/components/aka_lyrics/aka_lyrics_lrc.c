@@ -70,7 +70,7 @@ static bool parse_time(const char *at, const char *end, uint32_t *ms)
 // "[ar:...]" and the like. Other brackets, "[Chorus]", are part of the text.
 static bool is_id_tag(const char *at, const char *end)
 {
-    static const char *const keys[] = {"al:", "ar:", "au:", "by:", "id:", "la:",
+    static const char *const keys[] = {"al:",     "ar:",     "au:", "by:", "id:",   "la:",
                                        "length:", "offset:", "re:", "ti:", "tool:", "ve:"};
     for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
         const size_t len = strlen(keys[i]);
@@ -235,8 +235,8 @@ esp_err_t aka_lyrics_parse_lrc(const uint8_t *data, size_t len, aka_lyrics_t *ou
     if (text == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    const bool utf16 = len >= 2 && ((data[0] == 0xff && data[1] == 0xfe)
-                                    || (data[0] == 0xfe && data[1] == 0xff));
+    const bool utf16 =
+        len >= 2 && ((data[0] == 0xff && data[1] == 0xfe) || (data[0] == 0xfe && data[1] == 0xff));
     bool big_endian = false;
     const size_t used = aka_lyrics_decode(utf16 ? AKA_LYRICS_UTF16 : AKA_LYRICS_UTF8, data, len,
                                           &big_endian, text);

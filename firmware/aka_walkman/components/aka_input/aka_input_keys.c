@@ -39,12 +39,13 @@ static aka_input_key_step_t press(aka_input_key_t key, uint32_t now_ms)
 {
     const bool second = key.double_armed && now_ms - key.down_ms <= AKA_INPUT_DOUBLE_MS;
     aka_input_key_step_t step = {
-        .key = {
-            .down = true,
-            .double_armed = !second, // a third press is not a second double
-            .down_ms = now_ms,
-            .repeat_ms = now_ms + AKA_INPUT_REPEAT_DELAY_MS,
-        },
+        .key =
+            {
+                .down = true,
+                .double_armed = !second, // a third press is not a second double
+                .down_ms = now_ms,
+                .repeat_ms = now_ms + AKA_INPUT_REPEAT_DELAY_MS,
+            },
     };
     add(&step, AKA_KEY_PRESS);
     if (second) {

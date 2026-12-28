@@ -202,8 +202,10 @@ static esp_err_t session_volume(void *ctx, int percent)
 static void port_publish(void *ctx, const aka_session_info_t *info)
 {
     (void)ctx;
-    static const aka_session_ops_t OPS = {.play_pause = session_toggle, .next = session_next,
-                                          .prev = session_prev, .seek = session_seek,
+    static const aka_session_ops_t OPS = {.play_pause = session_toggle,
+                                          .next = session_next,
+                                          .prev = session_prev,
+                                          .seek = session_seek,
                                           .set_volume = session_volume};
     esp_err_t err = ESP_OK;
     if (info == NULL) {
@@ -264,8 +266,7 @@ static void port_set_volume(void *ctx, int level)
     }
 }
 
-static bool port_cover(void *ctx, const uint8_t *jpeg, size_t len,
-                       uint8_t bits[AKA_SP_COVER_BYTES])
+static bool port_cover(void *ctx, const uint8_t *jpeg, size_t len, uint8_t bits[AKA_SP_COVER_BYTES])
 {
     (void)ctx;
     return aka_sp_jpeg_cover(jpeg, len, bits);
@@ -348,8 +349,7 @@ static void watch_player(void)
     static const int32_t IDS[] = {AKA_EVENT_PLAY_STARTED, AKA_EVENT_PLAY_PAUSED};
     static bool watching; // the mode manager's task only
     for (size_t i = 0; !watching && i < sizeof(IDS) / sizeof(IDS[0]); i++) {
-        const esp_err_t err =
-            esp_event_handler_register(AKA_EVENT, IDS[i], on_player_event, NULL);
+        const esp_err_t err = esp_event_handler_register(AKA_EVENT, IDS[i], on_player_event, NULL);
         if (err != ESP_OK) {
             ESP_LOGW(TAG, "event handler rc=%s", esp_err_to_name(err));
         }
@@ -556,8 +556,7 @@ static void wifi_hold(bool wanted)
     if (atomic_exchange(&wifi_held, wanted) == wanted) {
         return;
     }
-    const esp_err_t err =
-        wanted ? aka_wifi_acquire(WIFI_REASON) : aka_wifi_release(WIFI_REASON);
+    const esp_err_t err = wanted ? aka_wifi_acquire(WIFI_REASON) : aka_wifi_release(WIFI_REASON);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "wifi rc=%s", esp_err_to_name(err));
     }
@@ -649,8 +648,8 @@ static esp_err_t spotify_stop(void)
     atomic_store(&quitting, true);
     aka_sp_net_quit(true);
     aka_sp_zc_quit(true);
-    for (int waited = 0; (atomic_load(&session_running) || atomic_load(&server_running))
-                         && waited < QUIT_WAIT_MS;
+    for (int waited = 0;
+         (atomic_load(&session_running) || atomic_load(&server_running)) && waited < QUIT_WAIT_MS;
          waited += IDLE_MS) {
         vTaskDelay(pdMS_TO_TICKS(IDLE_MS));
     }

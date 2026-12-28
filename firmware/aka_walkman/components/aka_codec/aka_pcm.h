@@ -63,8 +63,7 @@ esp_err_t aka_pcm_read_header(aka_src_t *src, uint8_t header[AKA_PCM_HEADER_BYTE
 
 // Walks the chunks after the header, in any order, and returns the decoder state
 // positioned at the samples.
-esp_err_t aka_pcm_open_chunks(aka_src_t *src, const aka_pcm_container_t *container,
-                              void **state);
+esp_err_t aka_pcm_open_chunks(aka_src_t *src, const aka_pcm_container_t *container, void **state);
 
 // Whether `head` starts with `magic` and, at offset 8, `form`, as far as it
 // goes: a file cut inside its header is recognised, and then called truncated.

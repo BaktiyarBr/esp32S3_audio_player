@@ -128,7 +128,8 @@ static esp_err_t flush_locked(size_t *sent_bytes)
 static esp_err_t send_setup(int contrast)
 {
     const uint8_t commands[] = {CMD_EXTENDED_SET, (uint8_t)(CMD_SET_VOP | contrast),
-                                CMD_TEMPERATURE, CMD_BIAS, CMD_BASIC_SET, CMD_DISPLAY_NORMAL};
+                                CMD_TEMPERATURE,  CMD_BIAS,
+                                CMD_BASIC_SET,    CMD_DISPLAY_NORMAL};
     return send(false, commands, sizeof(commands));
 }
 
@@ -171,8 +172,7 @@ esp_err_t aka_lcd_set_contrast(int contrast)
     if (contrast < 0 || contrast > AKA_LCD_CONTRAST_MAX) {
         return ESP_ERR_INVALID_ARG;
     }
-    const uint8_t commands[] = {CMD_EXTENDED_SET, (uint8_t)(CMD_SET_VOP | contrast),
-                                CMD_BASIC_SET};
+    const uint8_t commands[] = {CMD_EXTENDED_SET, (uint8_t)(CMD_SET_VOP | contrast), CMD_BASIC_SET};
     aka_lcd_port_lock();
     esp_err_t err = ready ? send(false, commands, sizeof(commands)) : ESP_ERR_INVALID_STATE;
     unlock_and_report();

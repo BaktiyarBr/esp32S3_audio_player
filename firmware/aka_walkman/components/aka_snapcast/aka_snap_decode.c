@@ -66,7 +66,9 @@ static esp_err_t output_format(aka_snap_decoder_t *decoder, uint32_t rate, unsig
     }
     decoder->channels = (uint8_t)channels;
     *format = (aka_snap_format_t){.rate = rate,
-                                  .bits = (uint8_t)(bits <= 16 ? 16 : bits <= 24 ? 24 : 32)};
+                                  .bits = (uint8_t)(bits <= 16   ? 16
+                                                    : bits <= 24 ? 24
+                                                                 : 32)};
     return ESP_OK;
 }
 
@@ -349,15 +351,11 @@ esp_err_t aka_snap_decoder_decode(aka_snap_decoder_t *decoder, const uint8_t *da
                                   aka_snap_emit_fn emit, void *ctx)
 {
     switch (decoder->kind) {
-    case KIND_PCM:
-        return decode_pcm(decoder, data, len, emit, ctx);
-    case KIND_FLAC:
-        return decode_flac(decoder, data, len, emit, ctx);
+    case KIND_PCM: return decode_pcm(decoder, data, len, emit, ctx);
+    case KIND_FLAC: return decode_flac(decoder, data, len, emit, ctx);
 #ifndef AKA_SNAP_NO_OPUS
-    case KIND_OPUS:
-        return decode_opus(decoder, data, len, emit, ctx);
+    case KIND_OPUS: return decode_opus(decoder, data, len, emit, ctx);
 #endif
-    default:
-        return ESP_FAIL;
+    default: return ESP_FAIL;
     }
 }

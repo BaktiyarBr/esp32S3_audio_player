@@ -39,8 +39,7 @@ static esp_err_t read_exactly(aka_src_t *src, void *buffer, size_t len)
 // Size of the body of the box that starts here and its type. A size of 0, "to
 // the end of the file", gives SKIP_BYTES_MAX. `head`, if not NULL, holds the
 // first 8 bytes, already read.
-static esp_err_t read_box_header(aka_src_t *src, const uint8_t *head, uint64_t *body,
-                                 char type[4])
+static esp_err_t read_box_header(aka_src_t *src, const uint8_t *head, uint64_t *body, char type[4])
 {
     uint8_t header[16];
     esp_err_t err = ESP_OK;
@@ -75,8 +74,7 @@ static esp_err_t read_box_header(aka_src_t *src, const uint8_t *head, uint64_t *
 
 // Loads the body of the "moov" box into new memory. A file that ends without
 // one was cut off.
-static esp_err_t load_moov(aka_src_t *src, const uint8_t *head, uint8_t **moov,
-                           size_t *moov_len)
+static esp_err_t load_moov(aka_src_t *src, const uint8_t *head, uint8_t **moov, size_t *moov_len)
 {
     for (int box = 0; box < TOP_BOXES_MAX; box++) {
         uint64_t body = 0;
@@ -191,7 +189,7 @@ static esp_err_t load(mp4_packets_t *mp4, const uint8_t *head)
 }
 
 esp_err_t aka_aac_mp4_packets_open(aka_src_t *src, const uint8_t *head, aka_packets_t **out,
-                               aka_mp4_track_t *track)
+                                   aka_mp4_track_t *track)
 {
     *out = NULL;
     mp4_packets_t *mp4 = aka_aac_alloc(sizeof(*mp4));

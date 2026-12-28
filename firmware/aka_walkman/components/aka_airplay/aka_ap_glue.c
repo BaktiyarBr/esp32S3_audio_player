@@ -92,15 +92,9 @@ void playback_events_emit(playback_source_t source, playback_event_t event,
     (void)source;
     aka_ap_msg_t msg = {0};
     switch (event) {
-    case PLAYBACK_EVENT_PLAYING:
-        msg.type = AKA_AP_MSG_PLAYING;
-        break;
-    case PLAYBACK_EVENT_PAUSED:
-        msg.type = AKA_AP_MSG_PAUSED;
-        break;
-    case PLAYBACK_EVENT_DISCONNECTED:
-        msg.type = AKA_AP_MSG_DISCONNECTED;
-        break;
+    case PLAYBACK_EVENT_PLAYING: msg.type = AKA_AP_MSG_PLAYING; break;
+    case PLAYBACK_EVENT_PAUSED: msg.type = AKA_AP_MSG_PAUSED; break;
+    case PLAYBACK_EVENT_DISCONNECTED: msg.type = AKA_AP_MSG_DISCONNECTED; break;
     case PLAYBACK_EVENT_METADATA:
         if (data == NULL) {
             return;
@@ -108,8 +102,7 @@ void playback_events_emit(playback_source_t source, playback_event_t event,
         msg.type = AKA_AP_MSG_METADATA;
         msg.meta = data->metadata;
         break;
-    default:
-        return; // a connection alone changes nothing that is shown or heard
+    default: return; // a connection alone changes nothing that is shown or heard
     }
     aka_ap_ctrl_post(&msg);
 }
@@ -124,6 +117,6 @@ void wifi_get_mac_str(char *mac_str, size_t len)
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "device id rc=%s", esp_err_to_name(err));
     }
-    snprintf(mac_str, len, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3],
-             mac[4], mac[5]);
+    snprintf(mac_str, len, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4],
+             mac[5]);
 }

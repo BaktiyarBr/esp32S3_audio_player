@@ -96,8 +96,7 @@ static bool ap_wanted(void)
         return false;
     }
     // In a network mode that asks for Wi-Fi with nothing saved: the portal.
-    return aka_wifi_core.setup
-           || (aka_wifi_core.network_mode && held() > 0 && nothing_saved());
+    return aka_wifi_core.setup || (aka_wifi_core.network_mode && held() > 0 && nothing_saved());
 }
 
 static bool sta_wanted(void)
@@ -196,8 +195,7 @@ static void reconcile(void)
     // there for the home network too.
     if ((!sta || aka_wifi_core.status.ap) && !aka_wifi_core.chosen) {
         aka_wifi_join_stop();
-    } else if (sta && !aka_wifi_core.status.ap
-               && aka_wifi_core.phase == AKA_WIFI_PHASE_IDLE) {
+    } else if (sta && !aka_wifi_core.status.ap && aka_wifi_core.phase == AKA_WIFI_PHASE_IDLE) {
         aka_wifi_join_round();
     }
 }
@@ -235,34 +233,18 @@ static void apply(const aka_wifi_msg_t *msg)
         hold(msg->text);
         aka_wifi_core.off = false;
         break;
-    case AKA_WIFI_MSG_RELEASE:
-        unhold(msg->text);
-        break;
-    case AKA_WIFI_MSG_MODE:
-        mode_changed(msg->flag);
-        break;
+    case AKA_WIFI_MSG_RELEASE: unhold(msg->text); break;
+    case AKA_WIFI_MSG_MODE: mode_changed(msg->flag); break;
     case AKA_WIFI_MSG_SETUP_ON:
         aka_wifi_core.setup = true;
         aka_wifi_core.off = false;
         break;
-    case AKA_WIFI_MSG_SETUP_OFF:
-        aka_wifi_core.setup = false;
-        break;
-    case AKA_WIFI_MSG_CHOSEN:
-        aka_wifi_join_chosen(msg->text, msg->pass);
-        break;
-    case AKA_WIFI_MSG_SAVED:
-        aka_wifi_join_saved_changed();
-        break;
-    case AKA_WIFI_MSG_SCANNED:
-        aka_wifi_join_scanned();
-        break;
-    case AKA_WIFI_MSG_UP:
-        aka_wifi_join_up(msg->number);
-        break;
-    case AKA_WIFI_MSG_DOWN:
-        aka_wifi_join_down((int)msg->number, msg->flag);
-        break;
+    case AKA_WIFI_MSG_SETUP_OFF: aka_wifi_core.setup = false; break;
+    case AKA_WIFI_MSG_CHOSEN: aka_wifi_join_chosen(msg->text, msg->pass); break;
+    case AKA_WIFI_MSG_SAVED: aka_wifi_join_saved_changed(); break;
+    case AKA_WIFI_MSG_SCANNED: aka_wifi_join_scanned(); break;
+    case AKA_WIFI_MSG_UP: aka_wifi_join_up(msg->number); break;
+    case AKA_WIFI_MSG_DOWN: aka_wifi_join_down((int)msg->number, msg->flag); break;
     case AKA_WIFI_MSG_STREAM:
         aka_wifi_core.streams += msg->flag ? 1 : (aka_wifi_core.streams > 0 ? -1 : 0);
         if (aka_wifi_core.radio && !aka_wifi_core.status.ap) {

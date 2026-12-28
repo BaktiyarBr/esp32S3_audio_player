@@ -24,8 +24,15 @@
 
 static const char *TAG = "alarm";
 
-typedef enum { FIELD_ON, FIELD_HOUR, FIELD_MINUTE, FIELD_DAYS, FIELD_SOURCE, FIELD_VOLUME,
-               FIELD_COUNT } field_t;
+typedef enum {
+    FIELD_ON,
+    FIELD_HOUR,
+    FIELD_MINUTE,
+    FIELD_DAYS,
+    FIELD_SOURCE,
+    FIELD_VOLUME,
+    FIELD_COUNT
+} field_t;
 
 static const struct {
     const char *name;
@@ -118,8 +125,8 @@ static void list_rows(void)
             days_text(alarm->days, days, sizeof(days));
         }
         if (alarm->used) {
-            snprintf(view->rows[i], ROW_BYTES, "%c %02u:%02u %.5s", (char)('1' + i), alarm->hour % 24u,
-                     alarm->minute % 60u, days);
+            snprintf(view->rows[i], ROW_BYTES, "%c %02u:%02u %.5s", (char)('1' + i),
+                     alarm->hour % 24u, alarm->minute % 60u, days);
         } else {
             snprintf(view->rows[i], ROW_BYTES, "%c --:--", (char)('1' + i));
         }
@@ -171,12 +178,14 @@ static void open_alarm(int slot)
     changed = false;
     view->draft = view->alarms[slot];
     if (!view->draft.used) {
-        view->draft = (aka_clock_alarm_t){.used = true, .on = true, .hour = NEW_HOUR,
-                                          .days = AKA_CLOCK_ALL_DAYS, .volume = NEW_VOLUME,
+        view->draft = (aka_clock_alarm_t){.used = true,
+                                          .on = true,
+                                          .hour = NEW_HOUR,
+                                          .days = AKA_CLOCK_ALL_DAYS,
+                                          .volume = NEW_VOLUME,
                                           .source = "last"};
     }
-    view->source_count =
-        aka_screen_alarm_port_sources(view->sources, AKA_SCREEN_ALARM_SOURCES_MAX);
+    view->source_count = aka_screen_alarm_port_sources(view->sources, AKA_SCREEN_ALARM_SOURCES_MAX);
     fields = aka_list_init(view->items, FIELD_COUNT, EDIT_ROWS, AKA_LCD_FONT_6X8);
 }
 
@@ -216,8 +225,8 @@ static int wrapped(int value, int steps, int count)
 // knob is turned.
 static uint8_t next_days(uint8_t days, int steps)
 {
-    static const uint8_t CHOICES[] = {AKA_CLOCK_ALL_DAYS, SCHOOL_DAYS, WEEKEND, 0x02, 0x04,
-                                      0x08,               0x10,        0x20,    0x40, 0x01};
+    static const uint8_t CHOICES[] = {
+        AKA_CLOCK_ALL_DAYS, SCHOOL_DAYS, WEEKEND, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x01};
     const int count = (int)sizeof(CHOICES);
     int at = 0;
     for (int i = 0; i < count; i++) {
@@ -321,8 +330,8 @@ static bool on_event(const aka_event_key_t *key)
         return true;
     }
     // The way to stop a snoozed alarm once its own screen has been left.
-    if (open_slot < 0 && key->key == AKA_KEY_ENC && key->action == AKA_KEY_LONG &&
-        aka_clock_status().ring == AKA_CLOCK_RING_SNOOZED) {
+    if (open_slot < 0 && key->key == AKA_KEY_ENC && key->action == AKA_KEY_LONG
+        && aka_clock_status().ring == AKA_CLOCK_RING_SNOOZED) {
         aka_clock_stop();
         (void)aka_ui_toast("Alarm stopped");
         return true;

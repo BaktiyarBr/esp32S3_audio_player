@@ -70,9 +70,7 @@ void setUp(void)
     fake_reset();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void the_dac_hears_dop_silence_before_it_is_unmuted(void)
 {

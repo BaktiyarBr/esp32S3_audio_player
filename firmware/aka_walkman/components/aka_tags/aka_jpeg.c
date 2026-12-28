@@ -26,10 +26,9 @@
 #define SCALED_LONG_SIDE_MIN 64
 
 const uint8_t aka_jpeg_zigzag[64] = {
-    0,  1,  8,  16, 9,  2,  3,  10, 17, 24, 32, 25, 18, 11, 4,  5,
-    12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6,  7,  14, 21, 28,
-    35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51,
-    58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63,
+    0,  1,  8,  16, 9,  2,  3,  10, 17, 24, 32, 25, 18, 11, 4,  5,  12, 19, 26, 33, 40, 48,
+    41, 34, 27, 20, 13, 6,  7,  14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23,
+    30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63,
 };
 
 // ---- Header segments ----
@@ -137,7 +136,8 @@ static void choose_scale(aka_jpeg_t *jpeg)
     const uint32_t longer = jpeg->width > jpeg->height ? jpeg->width : jpeg->height;
     const uint32_t shorter = jpeg->width > jpeg->height ? jpeg->height : jpeg->width;
     uint32_t scale = 8;
-    while (scale > 1 && (aka_jpeg_divide_up(longer, scale) < SCALED_LONG_SIDE_MIN || shorter < scale)) {
+    while (scale > 1
+           && (aka_jpeg_divide_up(longer, scale) < SCALED_LONG_SIDE_MIN || shorter < scale)) {
         scale /= 2;
     }
     jpeg->block_size = (int)(8 / scale);
@@ -155,8 +155,8 @@ static bool read_components(aka_jpeg_t *jpeg, int count)
             return false;
         }
         aka_jpeg_component_t *component = &jpeg->component[i];
-        *component = (aka_jpeg_component_t){.id = data[0], .h = data[1] >> 4, .v = data[1] & 15,
-                                   .quant = data[2]};
+        *component = (aka_jpeg_component_t){
+            .id = data[0], .h = data[1] >> 4, .v = data[1] & 15, .quant = data[2]};
         if (component->h < 1 || component->h > 4 || component->v < 1 || component->v > 4
             || component->quant >= AKA_JPEG_TABLES) {
             return false;
@@ -210,7 +210,8 @@ static bool read_scan_components(aka_jpeg_t *jpeg, int count)
                 component = &jpeg->component[c];
             }
         }
-        if (component == NULL || (data[1] >> 4) >= AKA_JPEG_TABLES || (data[1] & 15) >= AKA_JPEG_TABLES) {
+        if (component == NULL || (data[1] >> 4) >= AKA_JPEG_TABLES
+            || (data[1] & 15) >= AKA_JPEG_TABLES) {
             return false;
         }
         component->dc_table = data[1] >> 4;
@@ -302,7 +303,8 @@ static void put_coefficients(aka_jpeg_t *jpeg)
     const uint32_t down = aka_jpeg_divide_up(jpeg->height, 8);
     for (uint32_t y = 0; y < down; y++) {
         for (uint32_t x = 0; x < across; x++) {
-            aka_jpeg_put_block(jpeg, jpeg->coefficients + ((size_t)y * jpeg->blocks_x + x) * 64, x, y);
+            aka_jpeg_put_block(jpeg, jpeg->coefficients + ((size_t)y * jpeg->blocks_x + x) * 64, x,
+                               y);
         }
     }
 }
@@ -324,24 +326,13 @@ static aka_image_result_t read_segment(aka_jpeg_t *jpeg, int marker, bool *end)
     bool good = true;
     switch (marker) {
     case SOF0:
-    case SOF1:
-        return read_frame(jpeg, length, false);
-    case SOF2:
-        return read_frame(jpeg, length, true);
-    case SOS:
-        return read_scan(jpeg, length);
-    case DQT:
-        good = read_quant(jpeg, length);
-        break;
-    case DHT:
-        good = read_huffman(jpeg, length);
-        break;
-    case DRI:
-        good = read_restart_interval(jpeg, length);
-        break;
-    case APP14:
-        good = read_adobe(jpeg, length);
-        break;
+    case SOF1: return read_frame(jpeg, length, false);
+    case SOF2: return read_frame(jpeg, length, true);
+    case SOS: return read_scan(jpeg, length);
+    case DQT: good = read_quant(jpeg, length); break;
+    case DHT: good = read_huffman(jpeg, length); break;
+    case DRI: good = read_restart_interval(jpeg, length); break;
+    case APP14: good = read_adobe(jpeg, length); break;
     default:
         // The other frame types (lossless, arithmetic, ...) are not decoded.
         good = !(marker > SOF2 && marker <= 0xcf) && read_bytes(jpeg, NULL, length);

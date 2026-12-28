@@ -68,8 +68,7 @@ static void bring_up(bool there)
     }
 }
 
-void aka_phone_alert_show(const char *app, const char *heading, const char *body,
-                          bool urgent)
+void aka_phone_alert_show(const char *app, const char *heading, const char *body, bool urgent)
 {
     if (store == NULL) { // only the first notices can get here at once
         store_t *made = aka_phone_alert_port_alloc(sizeof(*made));
@@ -145,8 +144,8 @@ static bool alert_event(const aka_event_key_t *key)
     if (key->key == AKA_KEY_MX4) {
         return false;
     }
-    if (key->action == AKA_KEY_PRESS || key->action == AKA_KEY_PUSH ||
-        key->action == AKA_KEY_ROTATE) {
+    if (key->action == AKA_KEY_PRESS || key->action == AKA_KEY_PUSH
+        || key->action == AKA_KEY_ROTATE) {
         (void)aka_ui_pop();
     }
     return true;
@@ -195,10 +194,8 @@ static void phone_draw(void)
     aka_lcd_text(0, OFF_Y, AKA_LCD_FONT_6X8, "Phone is off");
 }
 
-static const aka_screen_ops_t ALERT_OPS = {.on_enter = alert_enter,
-                                           .on_leave = alert_leave,
-                                           .on_event = alert_event,
-                                           .draw = alert_draw};
+static const aka_screen_ops_t ALERT_OPS = {
+    .on_enter = alert_enter, .on_leave = alert_leave, .on_event = alert_event, .draw = alert_draw};
 static const aka_screen_ops_t PHONE_OPS = {.on_enter = phone_enter, .draw = phone_draw};
 
 AKA_SCREEN(phone_alert, ALERT_OPS);

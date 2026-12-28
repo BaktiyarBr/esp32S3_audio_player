@@ -46,8 +46,8 @@ static bool on_event(const aka_event_key_t *key)
 static void draw(void)
 {
     static const aka_ui_status_t sample = {
-        .icons = 1u << AKA_ICON_WIFI | 1u << AKA_ICON_BLUETOOTH | 1u << AKA_ICON_SD |
-                 1u << AKA_ICON_USB,
+        .icons = 1u << AKA_ICON_WIFI | 1u << AKA_ICON_BLUETOOTH | 1u << AKA_ICON_SD
+                 | 1u << AKA_ICON_USB,
         .source = AKA_ICON_NOTE,
         .battery_percent = SAMPLE_PERCENT,
     };
@@ -58,8 +58,8 @@ static void draw(void)
     aka_ui_header(HEADER_Y, "DEMO", position);
     aka_list_draw(list, LIST_Y);
     aka_ui_icon(0, FOOTER_Y, (aka_icon_t)list.selected);
-    aka_marquee_draw(marquee, MARQUEE_X, FOOTER_Y, AKA_LCD_WIDTH - MARQUEE_X,
-                     AKA_LCD_FONT_6X8, MARQUEE_TEXT);
+    aka_marquee_draw(marquee, MARQUEE_X, FOOTER_Y, AKA_LCD_WIDTH - MARQUEE_X, AKA_LCD_FONT_6X8,
+                     MARQUEE_TEXT);
 }
 
 static const aka_screen_ops_t DEMO_OPS = {

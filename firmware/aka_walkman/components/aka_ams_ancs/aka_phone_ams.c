@@ -36,14 +36,12 @@ void aka_phone_ams_start(aka_phone_t *phone)
         queued = aka_phone_gatt_write(command->config, AKA_PHONE_WRITE_SUBSCRIBE, NOTIFY_ON,
                                       sizeof(NOTIFY_ON));
     }
-    queued = queued &&
-             aka_phone_gatt_write(update->config, AKA_PHONE_WRITE_SUBSCRIBE, NOTIFY_ON,
-                                  sizeof(NOTIFY_ON)) &&
-             aka_phone_gatt_write(update->value, AKA_PHONE_WRITE_ENTITY, PLAYER,
-                                  sizeof(PLAYER)) &&
-             aka_phone_gatt_write(update->value, AKA_PHONE_WRITE_ENTITY, QUEUE,
-                                  sizeof(QUEUE)) &&
-             aka_phone_gatt_write(update->value, AKA_PHONE_WRITE_ENTITY, TRACK, sizeof(TRACK));
+    queued = queued
+             && aka_phone_gatt_write(update->config, AKA_PHONE_WRITE_SUBSCRIBE, NOTIFY_ON,
+                                     sizeof(NOTIFY_ON))
+             && aka_phone_gatt_write(update->value, AKA_PHONE_WRITE_ENTITY, PLAYER, sizeof(PLAYER))
+             && aka_phone_gatt_write(update->value, AKA_PHONE_WRITE_ENTITY, QUEUE, sizeof(QUEUE))
+             && aka_phone_gatt_write(update->value, AKA_PHONE_WRITE_ENTITY, TRACK, sizeof(TRACK));
     if (!queued) {
         ESP_LOGW(TAG, "subscribe: queue full");
         return;
@@ -51,14 +49,13 @@ void aka_phone_ams_start(aka_phone_t *phone)
     ESP_LOGI(TAG, "subscribing");
 }
 
-void aka_phone_ams_notified(aka_phone_t *phone, uint16_t handle, const uint8_t *data,
-                            size_t length)
+void aka_phone_ams_notified(aka_phone_t *phone, uint16_t handle, const uint8_t *data, size_t length)
 {
     if (handle == phone->gatt.chr[AKA_PHONE_AMS_COMMAND].value) {
         phone->offered = aka_ams_commands(data, length);
         ESP_LOGI(TAG, "commands=0x%x", (unsigned)phone->offered);
-    } else if (handle == phone->gatt.chr[AKA_PHONE_AMS_UPDATE].value &&
-               aka_ams_apply(&phone->ams, data, length, now_ms())) {
+    } else if (handle == phone->gatt.chr[AKA_PHONE_AMS_UPDATE].value
+               && aka_ams_apply(&phone->ams, data, length, now_ms())) {
         aka_phone_ams_publish(phone);
     }
 }

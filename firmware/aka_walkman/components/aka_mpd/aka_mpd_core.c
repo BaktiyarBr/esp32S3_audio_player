@@ -110,14 +110,9 @@ static void link_lost(void)
 static bool run(const char *command, aka_mpd_pair_fn pair, void *ctx)
 {
     switch (aka_mpd_conn_run(&aka_mpd_core->conn, command, pair, ctx)) {
-    case AKA_MPD_OK:
-        return true;
-    case AKA_MPD_ACK:
-        aka_mpd_report(aka_mpd_core->conn.error);
-        return false;
-    default:
-        link_lost();
-        return false;
+    case AKA_MPD_OK: return true;
+    case AKA_MPD_ACK: aka_mpd_report(aka_mpd_core->conn.error); return false;
+    default: link_lost(); return false;
     }
 }
 
@@ -259,10 +254,8 @@ static bool claims_sound(aka_mpd_op_t op)
     case AKA_MPD_OP_NEXT:
     case AKA_MPD_OP_PREV:
     case AKA_MPD_OP_PLAY_URI:
-    case AKA_MPD_OP_PLAY_ALBUM:
-        return true;
-    default:
-        return false;
+    case AKA_MPD_OP_PLAY_ALBUM: return true;
+    default: return false;
     }
 }
 
@@ -547,26 +540,13 @@ void aka_mpd_core_command(const aka_mpd_cmd_t *command)
         return;
     }
     switch (command->op) {
-    case AKA_MPD_OP_PLAYER_STARTED:
-        player_started();
-        break;
-    case AKA_MPD_OP_PLAYER_PAUSED:
-        core->held = core->audio == AKA_MPD_AUDIO_PLAYING;
-        break;
-    case AKA_MPD_OP_PLAYER_FAILED:
-        core->errored = core->audio == AKA_MPD_AUDIO_PLAYING;
-        break;
-    case AKA_MPD_OP_QUIT:
-        break;
-    case AKA_MPD_OP_SERVER_CHANGED:
-        server_changed();
-        break;
-    case AKA_MPD_OP_STREAM_CHANGED:
-        stream_changed();
-        break;
-    case AKA_MPD_OP_WAKE:
-        wake(true);
-        break;
+    case AKA_MPD_OP_PLAYER_STARTED: player_started(); break;
+    case AKA_MPD_OP_PLAYER_PAUSED: core->held = core->audio == AKA_MPD_AUDIO_PLAYING; break;
+    case AKA_MPD_OP_PLAYER_FAILED: core->errored = core->audio == AKA_MPD_AUDIO_PLAYING; break;
+    case AKA_MPD_OP_QUIT: break;
+    case AKA_MPD_OP_SERVER_CHANGED: server_changed(); break;
+    case AKA_MPD_OP_STREAM_CHANGED: stream_changed(); break;
+    case AKA_MPD_OP_WAKE: wake(true); break;
     case AKA_MPD_OP_BROWSE:
         wake(true);
         keep(&core->browse, &core->has_browse, command);

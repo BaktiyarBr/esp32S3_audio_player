@@ -62,12 +62,18 @@ static const char *const comments[] = {
 #define COMMENTS ((int)(sizeof(comments) / sizeof(comments[0])))
 
 static const char *const ape_items[][2] = {
-    {"Title", "Test Title"},   {"Artist", "Test Artist"},
-    {"Album", "Test Album"},   {"Album Artist", "Band"},
-    {"Track", "3/9"},          {"Disc", "1/2"},
-    {"Year", "1999"},          {"Genre", "Jazz"},
-    {"replaygain_track_gain", "-6.50 dB"}, {"replaygain_track_peak", "0.988"},
-    {"replaygain_album_gain", "-7.00 dB"}, {"replaygain_album_peak", "1.0"},
+    {"Title", "Test Title"},
+    {"Artist", "Test Artist"},
+    {"Album", "Test Album"},
+    {"Album Artist", "Band"},
+    {"Track", "3/9"},
+    {"Disc", "1/2"},
+    {"Year", "1999"},
+    {"Genre", "Jazz"},
+    {"replaygain_track_gain", "-6.50 dB"},
+    {"replaygain_track_peak", "0.988"},
+    {"replaygain_album_gain", "-7.00 dB"},
+    {"replaygain_album_peak", "1.0"},
 };
 #define APE_ITEMS ((int)(sizeof(ape_items) / sizeof(ape_items[0])))
 
@@ -83,8 +89,7 @@ static void put_common_frames(int version)
     put_string(&frames, version, "TCON", "(8)");
     const char *const gains[] = {"replaygain_track_gain\0-6.50 dB",
                                  "replaygain_track_peak\0000.988",
-                                 "replaygain_album_gain\0-7.00 dB",
-                                 "replaygain_album_peak\0001.0"};
+                                 "replaygain_album_gain\0-7.00 dB", "replaygain_album_peak\0001.0"};
     for (int i = 0; i < 4; i++) {
         const size_t name = strlen(gains[i]) + 1;
         put_text(&frames, version, "TXXX", 0, gains[i], name + strlen(gains[i] + name));
@@ -113,8 +118,11 @@ static void test_id3v24(void)
 
 static void test_id3_genre_forms(void)
 {
-    const char *const forms[][2] = {{"17", "Rock"}, {"(17)Surf", "Surf"}, {"(8)", "Jazz"},
-                                    {"2 Step", "2 Step"}, {"Pop", "Pop"}};
+    const char *const forms[][2] = {{"17", "Rock"},
+                                    {"(17)Surf", "Surf"},
+                                    {"(8)", "Jazz"},
+                                    {"2 Step", "2 Step"},
+                                    {"Pop", "Pop"}};
     for (size_t i = 0; i < sizeof(forms) / sizeof(forms[0]); i++) {
         frames.len = 0;
         file.len = 0;
@@ -149,7 +157,9 @@ static void test_id3_unsynchronisation(void)
 
     read_file("t.mp3");
 
-    TEST_ASSERT_EQUAL_STRING("\xc3\xbf" "a", tags.title);
+    TEST_ASSERT_EQUAL_STRING("\xc3\xbf"
+                             "a",
+                             tags.title);
     TEST_ASSERT_EQUAL_STRING("after", tags.artist);
 }
 

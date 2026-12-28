@@ -110,8 +110,8 @@ static esp_err_t load(const char *path, const char **why)
     if (session.buffer == NULL) {
         return ESP_ERR_NO_MEM;
     }
-    session.read_err =
-        aka_dsd_stream_read(session.stream, session.buffer, BLOCK_FRAMES, &session.got);
+    session.read_err = aka_dsd_stream_read(session.stream, session.buffer, BLOCK_FRAMES,
+                                           &session.got);
     if (session.got == 0) { // no sound at all
         return session.read_err != ESP_OK ? session.read_err : ESP_ERR_INVALID_SIZE;
     }
@@ -143,8 +143,8 @@ static esp_err_t start(const char *path, const char **why)
     if (err != ESP_OK) {
         return err;
     }
-    ESP_LOGI(AKA_DSD_TAG, "dop rate=%" PRIu32 " channels=%d marker_ok=%d", rate,
-             AKA_DSD_CHANNELS, aka_dsd_markers_ok(session.buffer, session.got) ? 1 : 0);
+    ESP_LOGI(AKA_DSD_TAG, "dop rate=%" PRIu32 " channels=%d marker_ok=%d", rate, AKA_DSD_CHANNELS,
+             aka_dsd_markers_ok(session.buffer, session.got) ? 1 : 0);
     return ESP_OK;
 }
 
@@ -179,8 +179,8 @@ static esp_err_t write_file(uint64_t *written)
         *written += session.got;
         session.got = 0;
         if (session.read_err == ESP_OK) {
-            session.read_err = aka_dsd_stream_read(session.stream, session.buffer,
-                                                   BLOCK_FRAMES, &session.got);
+            session.read_err = aka_dsd_stream_read(session.stream, session.buffer, BLOCK_FRAMES,
+                                                   &session.got);
         }
     }
     return err;
@@ -207,8 +207,7 @@ void aka_dsd_play_run(void)
 {
     uint64_t written = 0;
     esp_err_t err = write_file(&written);
-    esp_err_t closed =
-        err == ESP_OK ? aka_dsd_output_close(written) : aka_dsd_output_abort();
+    esp_err_t closed = err == ESP_OK ? aka_dsd_output_close(written) : aka_dsd_output_abort();
     remove_tap(); // before its numbers are read
     report(err != ESP_OK ? err : closed);
     release();

@@ -106,8 +106,7 @@ static void test_add_and_list_show_names_only(void)
 
 static void test_a_long_password_is_rejected(void)
 {
-    const char *const long_one =
-        "1234567890123456789012345678901234567890123456789012345678901234";
+    const char *const long_one = "1234567890123456789012345678901234567890123456789012345678901234";
     TEST_ASSERT_EQUAL(ESP_FAIL, wifi("add", "home", long_one));
     TEST_ASSERT_EQUAL_STRING("password too long", reason);
     TEST_ASSERT_EQUAL_STRING("", output);

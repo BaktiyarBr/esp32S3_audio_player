@@ -187,8 +187,7 @@ static bool exchange(aka_sp_ap_t *ap, exchange_t *x, int *error_code)
            && prove(&ap->io, proof);
 }
 
-bool aka_sp_ap_handshake(aka_sp_ap_t *ap, const aka_sp_io_t *io, uint8_t *buffer,
-                         int *error_code)
+bool aka_sp_ap_handshake(aka_sp_ap_t *ap, const aka_sp_io_t *io, uint8_t *buffer, int *error_code)
 {
     *error_code = -1;
     *ap = (aka_sp_ap_t){.io = *io, .buffer = buffer};
@@ -227,8 +226,8 @@ bool aka_sp_ap_send(aka_sp_ap_t *ap, uint8_t command, const void *data, size_t l
            && ap->io.write(ap->io.ctx, mac, sizeof(mac));
 }
 
-int aka_sp_ap_receive(aka_sp_ap_t *ap, uint32_t wait_ms, uint8_t *command,
-                      const uint8_t **data, size_t *len)
+int aka_sp_ap_receive(aka_sp_ap_t *ap, uint32_t wait_ms, uint8_t *command, const uint8_t **data,
+                      size_t *len)
 {
     if (!ap->secure) {
         return -1;

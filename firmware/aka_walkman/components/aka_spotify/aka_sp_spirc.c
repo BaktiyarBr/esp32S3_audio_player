@@ -35,8 +35,7 @@ static void read_state(aka_sp_frame_t *frame)
 static void read_sender(aka_sp_frame_t *frame, const aka_sp_pb_field_t *device)
 {
     frame->sender_active = aka_sp_pb_find_uint(device->data, device->len, 10, 0) != 0;
-    frame->sender_active_since =
-        (int64_t)aka_sp_pb_find_uint(device->data, device->len, 15, 0);
+    frame->sender_active_since = (int64_t)aka_sp_pb_find_uint(device->data, device->len, 15, 0);
 }
 
 bool aka_sp_spirc_read(const uint8_t *data, size_t len, const char *own_ident,
@@ -73,8 +72,7 @@ bool aka_sp_spirc_read(const uint8_t *data, size_t len, const char *own_ident,
     if (frame->state != NULL) {
         read_state(frame);
     }
-    frame->volume =
-        frame->volume > AKA_SP_VOLUME_FULL ? AKA_SP_VOLUME_FULL : frame->volume;
+    frame->volume = frame->volume > AKA_SP_VOLUME_FULL ? AKA_SP_VOLUME_FULL : frame->volume;
     frame->for_us = strcmp(frame->ident, own_ident) != 0 && (!named || listed);
     return true;
 }
@@ -135,8 +133,7 @@ bool aka_sp_tracks_take(aka_sp_tracks_t *tracks, const uint8_t *state, size_t le
     return true;
 }
 
-bool aka_sp_tracks_get(const aka_sp_tracks_t *tracks, size_t index, uint8_t gid[16],
-                       bool *episode)
+bool aka_sp_tracks_get(const aka_sp_tracks_t *tracks, size_t index, uint8_t gid[16], bool *episode)
 {
     if (index >= tracks->count) {
         return false;
@@ -162,8 +159,8 @@ bool aka_sp_tracks_get(const aka_sp_tracks_t *tracks, size_t index, uint8_t gid[
 
 // ---------------- writing ----------------
 
-static void capability(aka_sp_pb_writer_t *w, uint32_t type, int value,
-                       const char *const *texts, size_t count)
+static void capability(aka_sp_pb_writer_t *w, uint32_t type, int value, const char *const *texts,
+                       size_t count)
 {
     const size_t mark = aka_sp_pb_open_message(w, 17);
     aka_sp_pb_put_uint(w, 1, type);
@@ -178,11 +175,9 @@ static void capability(aka_sp_pb_writer_t *w, uint32_t type, int value,
 
 static void capabilities(aka_sp_pb_writer_t *w)
 {
-    static const char *const CONTEXTS[] = {"album",   "playlist", "search",
-                                           "inbox",   "toplist",  "starred",
-                                           "publishedstarred",    "track"};
-    static const char *const TYPES[] = {"audio/track", "audio/episode",
-                                        "audio/episode+track"};
+    static const char *const CONTEXTS[] = {"album",   "playlist", "search",           "inbox",
+                                           "toplist", "starred",  "publishedstarred", "track"};
+    static const char *const TYPES[] = {"audio/track", "audio/episode", "audio/episode+track"};
     capability(w, 2, 1, NULL, 0);              // can be the player
     capability(w, 4, DEVICE_SPEAKER, NULL, 0); // kind of device
     capability(w, 5, 1, NULL, 0);              // gaia EQ connect id

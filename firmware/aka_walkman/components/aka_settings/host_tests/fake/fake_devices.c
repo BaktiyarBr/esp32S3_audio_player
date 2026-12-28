@@ -18,8 +18,8 @@ void fake_devices_reset(void)
     fake_devices.gain = -1;
     fake_devices.gapless = true;
     for (int i = 0; i < AKA_DSP_BANDS; i++) {
-        fake_devices.bands[i] =
-            (aka_dsp_band_t){.hz = 100.0f * (float)(i + 1), .q = AKA_DSP_Q_DEFAULT};
+        fake_devices.bands[i] = (aka_dsp_band_t){.hz = 100.0f * (float)(i + 1),
+                                                 .q = AKA_DSP_Q_DEFAULT};
     }
 }
 
@@ -34,7 +34,10 @@ esp_err_t aka_dsp_set_volume(int volume)
     return fake_devices.volume_error;
 }
 
-int aka_dsp_volume(void) { return fake_devices.volume; }
+int aka_dsp_volume(void)
+{
+    return fake_devices.volume;
+}
 
 esp_err_t aka_dsp_set_rg_mode(aka_dsp_rg_mode_t mode)
 {
@@ -42,9 +45,18 @@ esp_err_t aka_dsp_set_rg_mode(aka_dsp_rg_mode_t mode)
     return ESP_OK;
 }
 
-aka_dsp_rg_mode_t aka_dsp_rg_mode(void) { return (aka_dsp_rg_mode_t)fake_devices.rg; }
-void aka_dsp_set_eq_enabled(bool on) { fake_devices.eq_on = on; }
-bool aka_dsp_eq_enabled(void) { return fake_devices.eq_on; }
+aka_dsp_rg_mode_t aka_dsp_rg_mode(void)
+{
+    return (aka_dsp_rg_mode_t)fake_devices.rg;
+}
+void aka_dsp_set_eq_enabled(bool on)
+{
+    fake_devices.eq_on = on;
+}
+bool aka_dsp_eq_enabled(void)
+{
+    return fake_devices.eq_on;
+}
 
 esp_err_t aka_dsp_set_eq_preset(aka_dsp_preset_t preset)
 {
@@ -52,7 +64,10 @@ esp_err_t aka_dsp_set_eq_preset(aka_dsp_preset_t preset)
     return ESP_OK;
 }
 
-aka_dsp_preset_t aka_dsp_eq_preset(void) { return (aka_dsp_preset_t)fake_devices.preset; }
+aka_dsp_preset_t aka_dsp_eq_preset(void)
+{
+    return (aka_dsp_preset_t)fake_devices.preset;
+}
 
 esp_err_t aka_dsp_set_eq_band(size_t index, const aka_dsp_band_t *band)
 {

@@ -20,8 +20,7 @@ esp_err_t aka_lyrics_builder_init(aka_lyrics_builder_t *builder, size_t text_byt
     return ESP_OK;
 }
 
-const char *aka_lyrics_builder_text(aka_lyrics_builder_t *builder,
-                                    const aka_lyrics_buffer_t *line)
+const char *aka_lyrics_builder_text(aka_lyrics_builder_t *builder, const aka_lyrics_buffer_t *line)
 {
     size_t bytes = line->bytes;
     while (bytes > 0 && line->text[bytes - 1] == ' ') {
@@ -67,8 +66,8 @@ static bool says_something(const aka_lyrics_t *lyrics)
     return false;
 }
 
-void aka_lyrics_builder_finish(aka_lyrics_builder_t *builder, aka_lyrics_src_t src,
-                               bool synced, aka_lyrics_t *out)
+void aka_lyrics_builder_finish(aka_lyrics_builder_t *builder, aka_lyrics_src_t src, bool synced,
+                               aka_lyrics_t *out)
 {
     if (builder->doc.count >= AKA_LYRICS_LINES_MAX) {
         ESP_LOGW(AKA_LYRICS_TAG, "too many lines, cut at %d", AKA_LYRICS_LINES_MAX);

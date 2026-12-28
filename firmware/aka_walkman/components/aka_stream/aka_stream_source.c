@@ -39,8 +39,7 @@ bool aka_stream_core_ready(const aka_stream_t *stream)
     }
     const aka_buffer_t *buffer = &stream->buffer;
     const bool whole_link = buffer->bound_count > 0 && buffer->bounds[0] > buffer->tail;
-    const bool waited =
-        aka_stream_port_now_ms() - stream->filling_since >= AKA_STREAM_PREBUFFER_MS;
+    const bool waited = aka_stream_port_now_ms() - stream->filling_since >= AKA_STREAM_PREBUFFER_MS;
     return stream->finished || whole_link || used >= AKA_STREAM_PREBUFFER_BYTES
            || (used >= AKA_STREAM_PREBUFFER_MIN && waited);
 }
@@ -123,8 +122,7 @@ static int view_read(aka_src_t *src, void *buffer, size_t len)
         const size_t got = aka_buffer_read(&stream->buffer, buffer, len);
         const bool over = aka_buffer_at_bound(&stream->buffer) || stream->finished
                           || stream->failed;
-        const uint32_t patience =
-            stream->resumable ? AKA_STREAM_UNDERRUN_MS : AKA_STREAM_STARVE_MS;
+        const uint32_t patience = stream->resumable ? AKA_STREAM_UNDERRUN_MS : AKA_STREAM_STARVE_MS;
         unlock(stream);
         if (got > 0) {
             view->offset += got;
@@ -194,8 +192,12 @@ static esp_err_t make_view(aka_stream_t *stream, aka_stream_closed_fn closed, vo
         return ESP_ERR_NO_MEM;
     }
     *view = (view_t){
-        .base = {.read = view_read, .seek = view_seek, .tell = view_tell, .size = view_size,
-                 .close = view_close, .seekable = false},
+        .base = {.read = view_read,
+                 .seek = view_seek,
+                 .tell = view_tell,
+                 .size = view_size,
+                 .close = view_close,
+                 .seekable = false},
         .stream = stream,
         .closed = closed,
         .ctx = ctx,

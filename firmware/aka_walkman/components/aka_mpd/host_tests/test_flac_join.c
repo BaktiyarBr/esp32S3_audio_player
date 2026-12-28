@@ -176,9 +176,11 @@ static void make_stream(unsigned frames, unsigned first_number)
 
 static aka_src_t *open_pipe(size_t piece)
 {
-    input = (pipe_t){.base = {.read = pipe_read, .tell = pipe_tell, .size = pipe_size,
-                              .close = pipe_close},
-                     .data = stream, .len = stream_len, .piece = piece};
+    input = (pipe_t){
+        .base = {.read = pipe_read, .tell = pipe_tell, .size = pipe_size, .close = pipe_close},
+        .data = stream,
+        .len = stream_len,
+        .piece = piece};
     return &input.base;
 }
 
@@ -344,13 +346,9 @@ static void test_no_memory_leaves_the_stream_to_its_owner(void)
     TEST_ASSERT_FALSE(input.closed);
 }
 
-void setUp(void)
-{
-}
+void setUp(void) {}
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 int main(void)
 {

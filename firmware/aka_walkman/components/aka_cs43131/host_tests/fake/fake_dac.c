@@ -178,8 +178,14 @@ static void follow_load_control(uint8_t value)
 
 void aka_cs43131_port_lock(void) {}
 void aka_cs43131_port_unlock(void) {}
-void aka_cs43131_port_delay_ms(uint32_t ms) { (void)ms; }
-void aka_cs43131_port_delay_us(uint32_t us) { (void)us; }
+void aka_cs43131_port_delay_ms(uint32_t ms)
+{
+    (void)ms;
+}
+void aka_cs43131_port_delay_us(uint32_t us)
+{
+    (void)us;
+}
 
 esp_err_t aka_cs43131_port_open(void)
 {
@@ -216,8 +222,8 @@ esp_err_t aka_cs43131_port_write(const uint8_t *data, size_t size)
             fail_armed = false;
             return ESP_FAIL;
         }
-        if (pointer == CS_REG_PDN && (data[4] & CS_PDN_HP) &&
-            !(fake_register(CS_REG_PDN) & CS_PDN_HP)) {
+        if (pointer == CS_REG_PDN && (data[4] & CS_PDN_HP)
+            && !(fake_register(CS_REG_PDN) & CS_PDN_HP)) {
             pdn_done = !setup.pdn_done_lost;
         }
         if (pointer == CS_REG_HPLOAD) {
@@ -245,11 +251,8 @@ esp_err_t aka_cs43131_port_read(uint8_t *data, size_t size)
         *data = load_status;
         load_status = 0; // reading clears
         break;
-    case CS_REG_HP_STATUS:
-        *data = setup.hp_status;
-        break;
-    default:
-        *data = fake_register(pointer);
+    case CS_REG_HP_STATUS: *data = setup.hp_status; break;
+    default: *data = fake_register(pointer);
     }
     return ESP_OK;
 }

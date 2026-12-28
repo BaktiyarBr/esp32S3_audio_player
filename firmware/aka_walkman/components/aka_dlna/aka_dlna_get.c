@@ -290,8 +290,8 @@ static bool start_task(aka_dlna_get_t *get)
         return false;
     }
     atomic_store(&get->owners, 2);
-    if (xTaskCreatePinnedToCoreWithCaps(get_task, "dlna_get", TASK_STACK_BYTES, get,
-                                        TASK_PRIORITY, NULL, 0, SPIRAM)
+    if (xTaskCreatePinnedToCoreWithCaps(get_task, "dlna_get", TASK_STACK_BYTES, get, TASK_PRIORITY,
+                                        NULL, 0, SPIRAM)
         != pdPASS) {
         atomic_store(&get->owners, 1);
         atomic_fetch_sub(&running, 1);
@@ -320,8 +320,8 @@ aka_dlna_get_t *aka_dlna_get_open(const char *url, uint64_t from, uint32_t wait_
         part_with(get);
         return NULL;
     }
-    const bool told = xSemaphoreTake(get->head, pdMS_TO_TICKS(wait_ms < OPEN_MS ? wait_ms : OPEN_MS))
-                      == pdTRUE;
+    const bool told =
+        xSemaphoreTake(get->head, pdMS_TO_TICKS(wait_ms < OPEN_MS ? wait_ms : OPEN_MS)) == pdTRUE;
     if (told) {
         *answer = get->answer;
     }

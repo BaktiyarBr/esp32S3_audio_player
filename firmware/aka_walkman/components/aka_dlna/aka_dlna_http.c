@@ -50,9 +50,11 @@ static bool keep(char *out, size_t size, const char *value, size_t len)
 
 static int method_of(const char *text, size_t len, aka_dlna_method_t *method)
 {
-    static const char *const NAMES[] = {
-        [AKA_DLNA_GET] = "GET", [AKA_DLNA_HEAD] = "HEAD", [AKA_DLNA_POST] = "POST",
-        [AKA_DLNA_SUBSCRIBE] = "SUBSCRIBE", [AKA_DLNA_UNSUBSCRIBE] = "UNSUBSCRIBE"};
+    static const char *const NAMES[] = {[AKA_DLNA_GET] = "GET",
+                                        [AKA_DLNA_HEAD] = "HEAD",
+                                        [AKA_DLNA_POST] = "POST",
+                                        [AKA_DLNA_SUBSCRIBE] = "SUBSCRIBE",
+                                        [AKA_DLNA_UNSUBSCRIBE] = "UNSUBSCRIBE"};
     for (size_t i = 0; i < sizeof(NAMES) / sizeof(NAMES[0]); i++) {
         if (len == strlen(NAMES[i]) && memcmp(text, NAMES[i], len) == 0) {
             *method = (aka_dlna_method_t)i;

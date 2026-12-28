@@ -60,8 +60,7 @@ static bool file_open_for_writing(void)
 {
     for (int fd = 0; fd < FD_SETSIZE; fd++) {
         struct stat info;
-        const int flags =
-            fstat(fd, &info) == 0 && S_ISREG(info.st_mode) ? fcntl(fd, F_GETFL) : -1;
+        const int flags = fstat(fd, &info) == 0 && S_ISREG(info.st_mode) ? fcntl(fd, F_GETFL) : -1;
         if (flags >= 0 && (flags & O_ACCMODE) != O_RDONLY) {
             return true;
         }
@@ -183,8 +182,9 @@ static esp_err_t storage_stop(void)
     const esp_err_t err = aka_msc_session_stop(&PORT);
     stop_owed = err == ESP_ERR_TIMEOUT;
     if (stop_owed && !retrying) {
-        retrying = xTaskCreate(retry_task, "usb_retry", AKA_MODE_STACK_BYTES, NULL,
-                               RETRY_PRIORITY, NULL) == pdPASS;
+        retrying = xTaskCreate(retry_task, "usb_retry", AKA_MODE_STACK_BYTES, NULL, RETRY_PRIORITY,
+                               NULL)
+                   == pdPASS;
         if (!retrying) {
             ESP_LOGE(TAG, "no retry: enter USB storage again, or restart");
         }
@@ -263,8 +263,8 @@ static esp_err_t init(void)
     };
     esp_err_t result = ESP_OK;
     for (size_t i = 0; i < sizeof(HANDLERS) / sizeof(HANDLERS[0]); i++) {
-        const esp_err_t err =
-            esp_event_handler_register(AKA_EVENT, HANDLERS[i].id, HANDLERS[i].handler, NULL);
+        const esp_err_t err = esp_event_handler_register(AKA_EVENT, HANDLERS[i].id,
+                                                         HANDLERS[i].handler, NULL);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "event handler rc=%s", esp_err_to_name(err));
             result = err;

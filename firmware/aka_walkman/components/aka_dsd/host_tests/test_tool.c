@@ -15,9 +15,7 @@ typedef void (*writer_t)(char path[DSD_PATH_MAX], const dsd_spec_t *spec);
 
 static char path[DSD_PATH_MAX];
 
-void setUp(void)
-{
-}
+void setUp(void) {}
 
 void tearDown(void)
 {
@@ -72,8 +70,7 @@ static uint32_t packed_crc(uint32_t rate, uint64_t *total)
         TEST_ASSERT_EQUAL(cut_end ? ESP_ERR_INVALID_SIZE : ESP_OK, err);
         const size_t left = CRC_WORDS - words;
         const size_t take = got * 2 < left ? got * 2 : left;
-        crc = esp_rom_crc32_le(crc, (const uint8_t *)frames,
-                               (uint32_t)(take * sizeof(*frames)));
+        crc = esp_rom_crc32_le(crc, (const uint8_t *)frames, (uint32_t)(take * sizeof(*frames)));
         words += take;
         *total += got;
     } while (got > 0 && words < CRC_WORDS);
@@ -88,8 +85,8 @@ static uint64_t compare(uint32_t rate)
     char command[1024];
     char line[64];
     char expected[64];
-    snprintf(command, sizeof(command), "\"%s\" -B \"%s/dop_crc.py\" \"%s\"", PYTHON,
-             TOOLS_DIR, path);
+    snprintf(command, sizeof(command), "\"%s\" -B \"%s/dop_crc.py\" \"%s\"", PYTHON, TOOLS_DIR,
+             path);
     run(command, line, sizeof(line));
     uint64_t total = 0;
     const uint32_t crc = packed_crc(rate, &total);

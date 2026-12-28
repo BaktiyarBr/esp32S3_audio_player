@@ -117,8 +117,7 @@ static void select_row(const char *target)
         return;
     }
     int32_t value = 0;
-    if ((setting->flags & AKA_SETTING_SECRET)
-        || aka_settings_get_int(target, &value) != ESP_OK) {
+    if ((setting->flags & AKA_SETTING_SECRET) || aka_settings_get_int(target, &value) != ESP_OK) {
         return; // a text or a secret is changed on the console
     }
     if (setting->type == AKA_SETTING_BOOL) {
@@ -214,8 +213,8 @@ static void draw_row(int index, int y, int width)
     cut(value, VALUE_CHARS);
     const int value_width = characters(value) * CELL_WIDTH;
     if (value_width > 0) {
-        aka_lcd_rect(width - value_width - 1, y, value_width + 1, AKA_UI_ROW_PIXELS,
-                     AKA_LCD_FILLED, false);
+        aka_lcd_rect(width - value_width - 1, y, value_width + 1, AKA_UI_ROW_PIXELS, AKA_LCD_FILLED,
+                     false);
         aka_lcd_text(width - value_width, y, AKA_LCD_FONT_6X8, value);
     }
     if (!selected) {

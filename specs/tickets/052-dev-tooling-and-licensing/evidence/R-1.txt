@@ -1,0 +1,24 @@
+74a042f
+round 3
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure   (fresh directory, after all temporary files were removed)
+configure rc=0, build rc=0, ctest rc=0
+196/201 Test #196: tools.check_licenses .......................   Passed    1.38 sec
+197/201 Test #197: tools.format_check .........................   Passed    0.79 sec
+--- tail
+        Start 197: tools.format_check
+197/201 Test #197: tools.format_check .........................   Passed    0.79 sec
+        Start 198: fixtures.tools
+198/201 Test #198: fixtures.tools .............................   Passed   32.31 sec
+        Start 199: check_pins.board_pins
+199/201 Test #199: check_pins.board_pins ......................   Passed    0.04 sec
+        Start 200: check_pins.bad_pins
+200/201 Test #200: check_pins.bad_pins ........................   Passed    0.04 sec
+        Start 201: check_pins.alias_pins
+201/201 Test #201: check_pins.alias_pins ......................   Passed    0.03 sec
+
+100% tests passed out of 201
+
+Total Test time (real) =  83.84 sec
+
+$ git status --porcelain
+?? specs/tickets/052-dev-tooling-and-licensing/evidence/

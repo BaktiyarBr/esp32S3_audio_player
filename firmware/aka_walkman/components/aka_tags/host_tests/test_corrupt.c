@@ -156,9 +156,9 @@ static void test_pixel_limits(void)
     report_of(jpeg_header(0xc0, 4000));
     assert_line("cover: none\n");
 
-    const uint8_t png[] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0, 0, 0, 13,
-                           'I', 'H', 'D', 'R', 0, 0, 0x05, 0xdd, 0, 0, 0, 1, 8, 0, 0, 0, 0,
-                           0, 0, 0, 0};
+    const uint8_t png[] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0,    0, 0,
+                           13,   'I', 'H', 'D', 'R',  0,    0,    0x05, 0xdd, 0, 0,
+                           0,    1,   8,   0,   0,    0,    0,    0,    0,    0, 0};
     report_of(with_cover(png, sizeof(png)));
     assert_line("cover: too large\n");
 }
@@ -184,8 +184,7 @@ static void test_no_room_in_psram_for_a_progressive_jpeg(void)
 {
     const image_t *progressive = NULL;
     for (size_t i = 0; i < sizeof(images) / sizeof(images[0]); i++) {
-        progressive = strcmp(images[i].name, "jpeg_progressive") == 0 ? &images[i]
-                                                                      : progressive;
+        progressive = strcmp(images[i].name, "jpeg_progressive") == 0 ? &images[i] : progressive;
     }
     TEST_ASSERT_NOT_NULL(progressive);
     const char *path = with_cover(progressive->data, progressive->len);
@@ -215,13 +214,15 @@ static void test_jpeg_dc_values_that_run_away(void)
 {
     static const uint8_t quant_marker[] = {0xff, 0xd8, 0xff, 0xdb, 0x00, 0x43, 0x00};
     // A 16 x 8 grey picture: one code each, DC of 15 bits and end of block.
-    static const uint8_t rest[] = {
-        0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x08, 0x00, 0x10, 0x01, 0x01, 0x11, 0x00,
-        0xff, 0xc4, 0x00, 0x14, 0x00, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0f,
-        0xff, 0xc4, 0x00, 0x14, 0x10, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x00,
-        0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00,
-        0x7f, 0xff, 0x00, 0x3f, 0xff, 0x00, 0xbf, // two blocks of +32767
-        0xff, 0xd9,
+    static const uint8_t rest[] =
+        {
+            0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x08, 0x00, 0x10, 0x01, 0x01, 0x11, 0x00,
+            0xff, 0xc4, 0x00, 0x14, 0x00, 1,    0,    0,    0,    0,    0,    0,    0,
+            0,    0,    0,    0,    0,    0,    0,    0,    0x0f, 0xff, 0xc4, 0x00, 0x14,
+            0x10, 1,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+            0,    0,    0,    0,    0x00, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00,
+            0x3f, 0x00, 0x7f, 0xff, 0x00, 0x3f, 0xff, 0x00, 0xbf, // two blocks of +32767
+            0xff, 0xd9,
     };
     static blob_t jpeg;
     jpeg.len = 0;

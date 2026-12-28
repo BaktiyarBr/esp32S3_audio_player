@@ -27,13 +27,11 @@ void put_flac_block(blob_t *file, int type, bool last, uint32_t length);
 // A FLAC PICTURE block body that declares `declared` bytes of picture.
 void put_flac_picture(blob_t *block, const void *picture, size_t len, uint32_t declared);
 // The packet as Ogg pages of at most `segments` lacing values each.
-void put_ogg_packet(blob_t *file, uint32_t serial, const void *packet, size_t len,
-                    int segments);
+void put_ogg_packet(blob_t *file, uint32_t serial, const void *packet, size_t len, int segments);
 // An MP4 atom.
 void put_atom(blob_t *out, const char *type, const void *body, size_t len);
 // An ilst item holding one data atom.
-void put_item(blob_t *ilst, const char *type, uint32_t data_type, const void *value,
-              size_t len);
+void put_item(blob_t *ilst, const char *type, uint32_t data_type, const void *value, size_t len);
 // ftyp, then moov/udta/meta/ilst around the items.
 void put_mp4(blob_t *file, const blob_t *ilst);
 // An APEv2 tag of "key", "value" pairs.

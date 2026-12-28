@@ -38,8 +38,8 @@ bool aka_sp_hmac_sha1(const void *key, size_t key_len, const void *data, size_t 
                       uint8_t out[AKA_SP_SHA1_BYTES])
 {
     psa_key_id_t id = 0;
-    if (!import_key(PSA_KEY_TYPE_HMAC, PSA_ALG_HMAC(PSA_ALG_SHA_1), PSA_KEY_USAGE_SIGN_MESSAGE,
-                    key, key_len, &id)) {
+    if (!import_key(PSA_KEY_TYPE_HMAC, PSA_ALG_HMAC(PSA_ALG_SHA_1), PSA_KEY_USAGE_SIGN_MESSAGE, key,
+                    key_len, &id)) {
         return false;
     }
     size_t got = 0;

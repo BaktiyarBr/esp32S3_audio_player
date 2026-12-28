@@ -182,15 +182,9 @@ static void look_at_card(void)
 static void handle(const msg_t *msg)
 {
     switch (msg->type) {
-    case MSG_TRACK:
-        new_track(msg);
-        break;
-    case MSG_PLAYING:
-        step(true, msg->at_ms);
-        break;
-    case MSG_NOT_PLAYING:
-        step(false, msg->at_ms);
-        break;
+    case MSG_TRACK: new_track(msg); break;
+    case MSG_PLAYING: step(true, msg->at_ms); break;
+    case MSG_NOT_PLAYING: step(false, msg->at_ms); break;
     case MSG_CARD_IN:
     case MSG_CARD_OUT:
         aka_scrobble_port_lock();
@@ -254,32 +248,19 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     case AKA_EVENT_PLAY_TRACK_CHANGED:
         post(MSG_TRACK, (int)((const aka_event_play_t *)data)->queue_index);
         break;
-    case AKA_EVENT_PLAY_STARTED:
-        post(MSG_PLAYING, -1);
-        break;
+    case AKA_EVENT_PLAY_STARTED: post(MSG_PLAYING, -1); break;
     case AKA_EVENT_PLAY_PAUSED:
-    case AKA_EVENT_PLAY_STOPPED:
-        post(MSG_NOT_PLAYING, -1);
-        break;
-    case AKA_EVENT_SD_MOUNTED:
-        post(MSG_CARD_IN, -1);
-        break;
-    case AKA_EVENT_SD_REMOVED:
-        post(MSG_CARD_OUT, -1);
-        break;
-    case AKA_EVENT_WIFI_UP:
-        aka_scrobble_net_notify(AKA_SCROBBLE_NET_TRIGGER);
-        break;
-    case AKA_EVENT_TIME_SYNCED:
-        post(MSG_CLOCK, -1);
-        break;
+    case AKA_EVENT_PLAY_STOPPED: post(MSG_NOT_PLAYING, -1); break;
+    case AKA_EVENT_SD_MOUNTED: post(MSG_CARD_IN, -1); break;
+    case AKA_EVENT_SD_REMOVED: post(MSG_CARD_OUT, -1); break;
+    case AKA_EVENT_WIFI_UP: aka_scrobble_net_notify(AKA_SCROBBLE_NET_TRIGGER); break;
+    case AKA_EVENT_TIME_SYNCED: post(MSG_CLOCK, -1); break;
     case AKA_EVENT_SETTING_CHANGED:
         if (is_account(((const aka_event_setting_t *)data)->key)) {
             aka_scrobble_net_notify(AKA_SCROBBLE_NET_FORGIVE);
         }
         break;
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -298,9 +279,9 @@ static esp_err_t scrobble_init(void)
     if (err != ESP_OK) {
         return err;
     }
-    if (xTaskCreatePinnedToCoreWithCaps(tracker_task, TAG, TASK_STACK_BYTES, NULL,
-                                        TASK_PRIORITY, NULL, TASK_CORE,
-                                        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+    if (xTaskCreatePinnedToCoreWithCaps(tracker_task, TAG, TASK_STACK_BYTES, NULL, TASK_PRIORITY,
+                                        NULL, TASK_CORE, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
     return esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
@@ -333,5 +314,4 @@ static esp_err_t cmd_scrobble(int argc, char **argv)
 }
 
 AKA_MODULE(aka_scrobble, scrobble_init, MODULE_PRIORITY);
-AKA_CONSOLE_CMD(scrobble, "scrobble [status] | flush: the queue of plays to submit",
-                cmd_scrobble);
+AKA_CONSOLE_CMD(scrobble, "scrobble [status] | flush: the queue of plays to submit", cmd_scrobble);

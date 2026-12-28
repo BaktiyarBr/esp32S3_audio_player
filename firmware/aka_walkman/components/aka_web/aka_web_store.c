@@ -24,14 +24,10 @@ void aka_web_store_stop(bool stop)
 static aka_web_fs_t from_errno(void)
 {
     switch (errno) {
-    case ENOENT:
-        return AKA_WEB_FS_NOT_FOUND;
-    case EEXIST:
-        return AKA_WEB_FS_EXISTS;
-    case ENOSPC:
-        return AKA_WEB_FS_FULL;
-    default:
-        return AKA_WEB_FS_ERROR;
+    case ENOENT: return AKA_WEB_FS_NOT_FOUND;
+    case EEXIST: return AKA_WEB_FS_EXISTS;
+    case ENOSPC: return AKA_WEB_FS_FULL;
+    default: return AKA_WEB_FS_ERROR;
     }
 }
 

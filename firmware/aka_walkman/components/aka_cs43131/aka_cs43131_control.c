@@ -188,13 +188,13 @@ static esp_err_t change_gain(aka_cs43131_gain_t profile)
 
 esp_err_t aka_cs43131_set_gain(aka_cs43131_gain_t profile)
 {
-    if (profile != AKA_CS43131_GAIN_LOW && profile != AKA_CS43131_GAIN_MID &&
-        profile != AKA_CS43131_GAIN_HIGH) {
+    if (profile != AKA_CS43131_GAIN_LOW && profile != AKA_CS43131_GAIN_MID
+        && profile != AKA_CS43131_GAIN_HIGH) {
         return ESP_ERR_INVALID_ARG;
     }
     aka_cs43131_port_lock();
-    esp_err_t err =
-        cs43131_state.on ? report("set gain", change_gain(profile)) : ESP_ERR_INVALID_STATE;
+    esp_err_t err = cs43131_state.on ? report("set gain", change_gain(profile))
+                                     : ESP_ERR_INVALID_STATE;
     aka_cs43131_port_unlock();
     return err;
 }

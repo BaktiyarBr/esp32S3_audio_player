@@ -39,8 +39,7 @@ typedef struct {
 } aka_sp_audio_io_t;
 
 // Holds two references: the fetcher's and the source's. NULL without memory.
-aka_sp_audio_t *aka_sp_audio_new(const aka_sp_audio_io_t *io,
-                                 const uint8_t key[AKA_SP_KEY_BYTES]);
+aka_sp_audio_t *aka_sp_audio_new(const aka_sp_audio_io_t *io, const uint8_t key[AKA_SP_KEY_BYTES]);
 
 // Fetches one chunk if one is wanted; false if there was nothing to do.
 bool aka_sp_audio_step(aka_sp_audio_t *audio);

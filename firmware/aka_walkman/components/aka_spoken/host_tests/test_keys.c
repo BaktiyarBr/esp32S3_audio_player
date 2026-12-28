@@ -15,9 +15,7 @@ void setUp(void)
     now = 1000;
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void note(spk_do_t act)
 {

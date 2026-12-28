@@ -118,8 +118,8 @@ aka_ble_bonds_t aka_ble_bonds_parse(const char *text)
     while (*text != '\0' && bonds.count < AKA_BLE_BONDS_MAX) {
         const size_t length = strcspn(text, ",");
         aka_ble_addr_t addr;
-        if (length == ENTRY_CHARS && parse_entry(text, &addr) &&
-            aka_ble_bonds_find(&bonds, &addr) < 0) {
+        if (length == ENTRY_CHARS && parse_entry(text, &addr)
+            && aka_ble_bonds_find(&bonds, &addr) < 0) {
             bonds.addr[bonds.count++] = addr;
         }
         text += length;

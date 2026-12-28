@@ -106,10 +106,19 @@ esp_err_t aka_ui_push(const char *name)
 }
 
 void aka_ui_redraw(void) {}
-void aka_spoken_on_change(void (*fn)(void)) { (void)fn; }
+void aka_spoken_on_change(void (*fn)(void))
+{
+    (void)fn;
+}
 void aka_spoken_scan(void) {}
-bool aka_spoken_scanning(void) { return false; }
-size_t aka_spoken_items(void) { return fake.items; }
+bool aka_spoken_scanning(void)
+{
+    return false;
+}
+size_t aka_spoken_items(void)
+{
+    return fake.items;
+}
 
 bool aka_spoken_item(size_t index, aka_spoken_item_t *out)
 {
@@ -130,9 +139,18 @@ esp_err_t aka_spoken_play(size_t index)
     return ESP_OK;
 }
 
-bool aka_spoken_active(void) { return fake.active; }
-float aka_spoken_speed(void) { return fake.speed; }
-float aka_spoken_next_speed(void) { return 1.25f; }
+bool aka_spoken_active(void)
+{
+    return fake.active;
+}
+float aka_spoken_speed(void)
+{
+    return fake.speed;
+}
+float aka_spoken_next_speed(void)
+{
+    return 1.25f;
+}
 
 esp_err_t aka_spoken_set_speed(float speed)
 {
@@ -158,8 +176,14 @@ esp_err_t aka_spoken_chapter_go(size_t index)
     return ESP_OK;
 }
 
-size_t aka_spoken_chapters(void) { return fake.chapter_count; }
-int aka_spoken_chapter_now(void) { return 1; }
+size_t aka_spoken_chapters(void)
+{
+    return fake.chapter_count;
+}
+int aka_spoken_chapter_now(void)
+{
+    return 1;
+}
 
 bool aka_spoken_chapter_get(size_t index, aka_spoken_chapter_t *out)
 {
@@ -177,9 +201,7 @@ void setUp(void)
     drawn[0] = '\0';
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void draw(const aka_screen_ops_t *screen)
 {

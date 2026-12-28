@@ -78,8 +78,7 @@ static void test_any_key_leaves(void)
 // Queues a press without handling it, as the input task's events arrive.
 static void queue_press(aka_key_id_t key)
 {
-    const aka_ui_msg_t msg = {.type = AKA_UI_MSG_KEY,
-                              .key = {.key = key, .action = AKA_KEY_PRESS}};
+    const aka_ui_msg_t msg = {.type = AKA_UI_MSG_KEY, .key = {.key = key, .action = AKA_KEY_PRESS}};
     TEST_ASSERT_EQUAL(ESP_OK, aka_ui_port_send(&msg));
 }
 

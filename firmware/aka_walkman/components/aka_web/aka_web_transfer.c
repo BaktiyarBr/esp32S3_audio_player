@@ -34,8 +34,7 @@ static void busy(bool on)
 {
     aka_web_server_set_transferring(on); // tells aka_pm
     static esp_pm_lock_handle_t speed;
-    if (speed == NULL
-        && esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX, 0, "web", &speed) != ESP_OK) {
+    if (speed == NULL && esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX, 0, "web", &speed) != ESP_OK) {
         speed = NULL; // the transfer is only slower
     }
     const esp_err_t held = on ? aka_wifi_acquire(WIFI_REASON) : aka_wifi_release(WIFI_REASON);
@@ -64,14 +63,13 @@ static char *chunk_alloc(size_t *size)
         }
     }
     char *chunk = heap_caps_malloc(AKA_WEB_CHUNK_BYTES, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
-    return chunk != NULL ? chunk
-                         : heap_caps_malloc(AKA_WEB_CHUNK_BYTES, MALLOC_CAP_SPIRAM);
+    return chunk != NULL ? chunk : heap_caps_malloc(AKA_WEB_CHUNK_BYTES, MALLOC_CAP_SPIRAM);
 }
 
 static void report(const char *what, uint32_t bytes, int64_t began)
 {
-    ESP_LOGI(TAG, "%s bytes=%" PRIu32 " ms=%u heap_int=%u largest=%u stack_free=%u", what,
-             bytes, (unsigned)((esp_timer_get_time() - began) / US_PER_MS),
+    ESP_LOGI(TAG, "%s bytes=%" PRIu32 " ms=%u heap_int=%u largest=%u stack_free=%u", what, bytes,
+             (unsigned)((esp_timer_get_time() - began) / US_PER_MS),
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
              (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
              (unsigned)uxTaskGetStackHighWaterMark(NULL));
@@ -85,8 +83,8 @@ static bool fits(uint32_t bytes)
 }
 
 // The body into the upload, one full chunk at a time.
-static aka_web_fs_t stream_in(httpd_req_t *req, aka_web_upload_t *upload, char *chunk,
-                              size_t size, uint32_t bytes, bool *cut_off)
+static aka_web_fs_t stream_in(httpd_req_t *req, aka_web_upload_t *upload, char *chunk, size_t size,
+                              uint32_t bytes, bool *cut_off)
 {
     uint32_t left = bytes;
     while (left > 0) {

@@ -9,8 +9,8 @@
 static const char *TAG = "input";
 
 const char *const AKA_INPUT_ACTION_NAMES[AKA_INPUT_ACTION_COUNT] = {
-    [AKA_KEY_PRESS] = "press",   [AKA_KEY_RELEASE] = "release", [AKA_KEY_PUSH] = "push",
-    [AKA_KEY_LONG] = "long",     [AKA_KEY_DOUBLE] = "double",   [AKA_KEY_REPEAT] = "repeat",
+    [AKA_KEY_PRESS] = "press", [AKA_KEY_RELEASE] = "release", [AKA_KEY_PUSH] = "push",
+    [AKA_KEY_LONG] = "long",   [AKA_KEY_DOUBLE] = "double",   [AKA_KEY_REPEAT] = "repeat",
     [AKA_KEY_ROTATE] = "rot",
 };
 
@@ -61,10 +61,9 @@ static aka_input_t encoder_levels(aka_input_t input, uint8_t ab, uint32_t at_ms)
     if (step.value == 0) {
         return input;
     }
-    return dispatch(input,
-                    (aka_event_key_t){
-                        .key = AKA_KEY_ENC, .action = AKA_KEY_ROTATE, .value = step.value},
-                    false);
+    return dispatch(
+        input, (aka_event_key_t){.key = AKA_KEY_ENC, .action = AKA_KEY_ROTATE, .value = step.value},
+        false);
 }
 
 static aka_input_t push_released(aka_input_t input, uint32_t hold_ms)
@@ -79,15 +78,10 @@ static aka_input_t push_released(aka_input_t input, uint32_t hold_ms)
 aka_input_t aka_input_engine_message(aka_input_t input, const aka_input_msg_t *msg)
 {
     switch (msg->type) {
-    case AKA_INPUT_MSG_ENCODER:
-        return encoder_levels(input, (uint8_t)msg->value, msg->at_ms);
-    case AKA_INPUT_MSG_PWR_KEY_UP:
-        return push_released(input, msg->value);
-    case AKA_INPUT_MSG_INJECT:
-        return dispatch(input, msg->inject, true);
-    case AKA_INPUT_MSG_LOG:
-        input.log_events = msg->value != 0;
-        return input;
+    case AKA_INPUT_MSG_ENCODER: return encoder_levels(input, (uint8_t)msg->value, msg->at_ms);
+    case AKA_INPUT_MSG_PWR_KEY_UP: return push_released(input, msg->value);
+    case AKA_INPUT_MSG_INJECT: return dispatch(input, msg->inject, true);
+    case AKA_INPUT_MSG_LOG: input.log_events = msg->value != 0; return input;
     }
     return input;
 }
@@ -106,8 +100,8 @@ static aka_input_t sample_ladder(aka_input_t input, int ladder)
         return input;
     }
     input.ladder_failed &= (uint8_t)~bit;
-    input.ladder[ladder] =
-        aka_input_debounce(input.ladder[ladder], aka_input_ladder_decode(permille));
+    input.ladder[ladder] = aka_input_debounce(input.ladder[ladder],
+                                              aka_input_ladder_decode(permille));
     return input;
 }
 
@@ -146,8 +140,8 @@ aka_input_t aka_input_engine_tick(aka_input_t input, uint32_t now_ms)
     for (int ladder = 0; ladder < AKA_INPUT_LADDERS; ladder++) {
         input = sample_ladder(input, ladder);
     }
-    input.tactile =
-        aka_input_debounce(input.tactile, aka_input_port_tactile_down() ? TACTILE_DOWN : 0);
+    input.tactile = aka_input_debounce(input.tactile,
+                                       aka_input_port_tactile_down() ? TACTILE_DOWN : 0);
 
     const unsigned down = keys_down(&input);
     for (int key = 0; key < AKA_INPUT_PHYSICAL_KEYS; key++) {

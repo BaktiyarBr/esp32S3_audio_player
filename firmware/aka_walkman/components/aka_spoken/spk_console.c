@@ -77,8 +77,7 @@ static esp_err_t cmd_chapters(int argc, char **argv)
     for (size_t i = 0; i < count && aka_spoken_chapter_get(i, &chapter); i++) {
         const unsigned s = chapter.start_ms / MS_PER_S;
         printf("chapter: %u%s %u:%02u:%02u %s\n", (unsigned)i + 1, (int)i == now ? "*" : "",
-               s / S_PER_MIN / MIN_PER_H, s / S_PER_MIN % MIN_PER_H, s % S_PER_MIN,
-               chapter.title);
+               s / S_PER_MIN / MIN_PER_H, s / S_PER_MIN % MIN_PER_H, s % S_PER_MIN, chapter.title);
     }
     return ESP_OK;
 }

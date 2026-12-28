@@ -77,9 +77,9 @@ static bool format_entry(const char *name, bool first)
     }
     const bool folder = S_ISDIR(info.st_mode);
     snprintf(entry_json, sizeof(entry_json),
-             "%s{\"name\":\"%s\",\"dir\":%s,\"size\":%" PRIu32 ",\"mtime\":%lld}",
-             first ? "" : ",", name_json, folder ? "true" : "false",
-             folder ? 0 : (uint32_t)info.st_size, (long long)info.st_mtime);
+             "%s{\"name\":\"%s\",\"dir\":%s,\"size\":%" PRIu32 ",\"mtime\":%lld}", first ? "" : ",",
+             name_json, folder ? "true" : "false", folder ? 0 : (uint32_t)info.st_size,
+             (long long)info.st_mtime);
     return true;
 }
 
@@ -97,8 +97,8 @@ static esp_err_t send_list(httpd_req_t *req, DIR *folder)
         name_json[0] = '\0';
     }
     snprintf(entry_json, sizeof(entry_json),
-             "{\"path\":\"%s\",\"total\":%" PRIu64 ",\"free\":%" PRIu64 ",\"entries\":[",
-             name_json, total, unused);
+             "{\"path\":\"%s\",\"total\":%" PRIu64 ",\"free\":%" PRIu64 ",\"entries\":[", name_json,
+             total, unused);
     err = err == ESP_OK ? httpd_resp_sendstr_chunk(req, entry_json) : err;
     bool first = true;
     struct dirent *found;
@@ -212,8 +212,7 @@ esp_err_t aka_web_files_handle(httpd_req_t *req)
     if (req->method == HTTP_GET && word == 4 && strncmp(rest, "list", word) == 0) {
         return list(req);
     }
-    if ((req->method == HTTP_PUT || req->method == HTTP_POST)
-        && strncmp(rest, "upload/", 7) == 0) {
+    if ((req->method == HTTP_PUT || req->method == HTTP_POST) && strncmp(rest, "upload/", 7) == 0) {
         return upload(req, strlen(AKA_WEB_FILES_PREFIX) + 7);
     }
     static const char *const CHANGES[] = {"mkdir", "rename", "delete"};

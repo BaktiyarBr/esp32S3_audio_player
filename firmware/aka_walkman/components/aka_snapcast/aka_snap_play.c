@@ -92,8 +92,8 @@ bool aka_snap_play_sounding(const aka_snap_play_t *play)
 
 uint32_t aka_snap_play_underruns(const aka_snap_play_t *play)
 {
-    const uint32_t running =
-        play->open ? play->out.underruns(play->out.ctx) - play->underrun_base : 0;
+    const uint32_t running = play->open ? play->out.underruns(play->out.ctx) - play->underrun_base
+                                        : 0;
     return play->underruns + running;
 }
 
@@ -109,8 +109,8 @@ static void add_segment(aka_snap_play_t *play, size_t n, bool silent, int64_t ta
     }
 }
 
-static esp_err_t write_frames(aka_snap_play_t *play, const int32_t *frames, size_t n,
-                              bool silent, int64_t target_us)
+static esp_err_t write_frames(aka_snap_play_t *play, const int32_t *frames, size_t n, bool silent,
+                              int64_t target_us)
 {
     if (n == 0) {
         return ESP_OK;
@@ -150,10 +150,8 @@ static esp_err_t write_audio(aka_snap_play_t *play, const int32_t *frames, size_
     // The next frame out of the resampler is one that is still held in it.
     const double pending = aka_snap_resample_pending(&play->resample);
     const double step = 1.0 + play->ppm * 1e-6;
-    const size_t made =
-        aka_snap_resample_run(&play->resample, frames, n, step, play->scratch);
-    return write_frames(play, play->scratch, made, false,
-                        target_us - frames_us(play, pending));
+    const size_t made = aka_snap_resample_run(&play->resample, frames, n, step, play->scratch);
+    return write_frames(play, play->scratch, made, false, target_us - frames_us(play, pending));
 }
 
 // ---------------- the start of a stream ----------------
@@ -227,12 +225,11 @@ static bool lost(const aka_snap_play_t *play, uint32_t rate, uint8_t bits, int64
     const int64_t planned = target_us - now_us(play);
     return play->restart || rate != play->rate || bits != play->bits
            || queued_us(play) > (planned > 0 ? planned : 0) + HELD_US
-           || target_us - play->next_us > GAP_MAX_US
-           || play->next_us - target_us > GAP_MAX_US;
+           || target_us - play->next_us > GAP_MAX_US || play->next_us - target_us > GAP_MAX_US;
 }
 
-esp_err_t aka_snap_play_push(aka_snap_play_t *play, const int32_t *frames, size_t n,
-                             uint32_t rate, uint8_t bits, int64_t target_us)
+esp_err_t aka_snap_play_push(aka_snap_play_t *play, const int32_t *frames, size_t n, uint32_t rate,
+                             uint8_t bits, int64_t target_us)
 {
     if (rate == 0 || n == 0 || n > AKA_SNAP_RESAMPLE_IN_MAX) {
         return ESP_ERR_INVALID_ARG;
@@ -293,8 +290,7 @@ void aka_snap_play_measure(aka_snap_play_t *play, int64_t at_us, uint64_t before
         return;
     }
     const aka_snap_segment_t *segment = &play->segments[play->tail];
-    const int64_t target =
-        segment->target_us + frames_us(play, (double)(before - segment->start));
+    const int64_t target = segment->target_us + frames_us(play, (double)(before - segment->start));
     const int64_t error = at_us + output_us(play) - target;
     if (error > HOPELESS_US || error < -HOPELESS_US) {
         play->restart = ++play->far >= HOPELESS_COUNT;

@@ -53,8 +53,8 @@ aka_ota_result_t aka_ota_sig_parse(const uint8_t *bytes, size_t len, aka_ota_sig
     if (bytes == NULL || len != AKA_OTA_SIG_BYTES) {
         return AKA_OTA_SIG_MISSING;
     }
-    if (memcmp(bytes, MAGIC, MAGIC_BYTES) != 0 || get_u16(bytes + FORMAT_AT) != FORMAT ||
-        get_u16(bytes + HEADER_LEN_AT) != AKA_OTA_HEADER_BYTES) {
+    if (memcmp(bytes, MAGIC, MAGIC_BYTES) != 0 || get_u16(bytes + FORMAT_AT) != FORMAT
+        || get_u16(bytes + HEADER_LEN_AT) != AKA_OTA_HEADER_BYTES) {
         return AKA_OTA_SIG_INVALID;
     }
     aka_ota_sig_t sig = {.image_bytes = get_u32(bytes + SIZE_AT)};
@@ -143,8 +143,8 @@ static aka_ota_result_t hash_pass(const aka_ota_install_t *job, const aka_ota_si
     const aka_ota_source_t *source = job->source;
     const aka_ota_target_t *target = job->target;
     const size_t piece = job->buffer_bytes - job->buffer_bytes % SECTOR_BYTES;
-    if (target->hash_start(target->ctx) != ESP_OK ||
-        target->hash_update(target->ctx, sig->header, sizeof(sig->header)) != ESP_OK) {
+    if (target->hash_start(target->ctx) != ESP_OK
+        || target->hash_update(target->ctx, sig->header, sizeof(sig->header)) != ESP_OK) {
         return AKA_OTA_FLASH_ERROR;
     }
     for (uint32_t done = 0; done < sig->image_bytes;) {
@@ -207,8 +207,8 @@ static aka_ota_result_t check(const aka_ota_install_t *job, const aka_ota_sig_t 
     if (strcmp(sig->board, AKA_OTA_BOARD_ID) != 0) {
         return AKA_OTA_BOARD_MISMATCH;
     }
-    if (!job->force && job->running_version != NULL &&
-        !aka_ota_version_newer(sig->version, job->running_version)) {
+    if (!job->force && job->running_version != NULL
+        && !aka_ota_version_newer(sig->version, job->running_version)) {
         return AKA_OTA_NOT_NEWER;
     }
     return AKA_OTA_OK;
@@ -245,8 +245,8 @@ aka_ota_result_t aka_ota_install(const aka_ota_install_t *job, const uint8_t *si
     if (result != AKA_OTA_OK) {
         return result;
     }
-    if (memcmp(checked, written, sizeof(checked)) != 0 ||
-        job->target->check_image(job->target->ctx) != ESP_OK) {
+    if (memcmp(checked, written, sizeof(checked)) != 0
+        || job->target->check_image(job->target->ctx) != ESP_OK) {
         return AKA_OTA_FLASH_ERROR;
     }
     if (job->target->activate(job->target->ctx) != ESP_OK) {

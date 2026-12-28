@@ -11,26 +11,19 @@ static const char *TAG = "ams";
 
 // Apple's UUIDs, least significant byte first.
 static const ble_uuid128_t AMS_SERVICE = BLE_UUID128_INIT(
-    0xdc, 0xf8, 0x55, 0xad, 0x02, 0xc5, 0xf4, 0x8e, 0x3a, 0x43, 0x36, 0x0f, 0x2b, 0x50, 0xd3,
-    0x89);
+    0xdc, 0xf8, 0x55, 0xad, 0x02, 0xc5, 0xf4, 0x8e, 0x3a, 0x43, 0x36, 0x0f, 0x2b, 0x50, 0xd3, 0x89);
 static const ble_uuid128_t AMS_COMMAND = BLE_UUID128_INIT(
-    0xc2, 0x51, 0xca, 0xf7, 0x56, 0x0e, 0xdf, 0xb8, 0x8a, 0x4a, 0xb1, 0x57, 0xd8, 0x81, 0x3c,
-    0x9b);
+    0xc2, 0x51, 0xca, 0xf7, 0x56, 0x0e, 0xdf, 0xb8, 0x8a, 0x4a, 0xb1, 0x57, 0xd8, 0x81, 0x3c, 0x9b);
 static const ble_uuid128_t AMS_UPDATE = BLE_UUID128_INIT(
-    0x02, 0xc1, 0x96, 0xba, 0x92, 0xbb, 0x0c, 0x9a, 0x1f, 0x41, 0x8d, 0x80, 0xce, 0xab, 0x7c,
-    0x2f);
+    0x02, 0xc1, 0x96, 0xba, 0x92, 0xbb, 0x0c, 0x9a, 0x1f, 0x41, 0x8d, 0x80, 0xce, 0xab, 0x7c, 0x2f);
 static const ble_uuid128_t ANCS_SERVICE = BLE_UUID128_INIT(
-    0xd0, 0x00, 0x2d, 0x12, 0x1e, 0x4b, 0x0f, 0xa4, 0x99, 0x4e, 0xce, 0xb5, 0x31, 0xf4, 0x05,
-    0x79);
+    0xd0, 0x00, 0x2d, 0x12, 0x1e, 0x4b, 0x0f, 0xa4, 0x99, 0x4e, 0xce, 0xb5, 0x31, 0xf4, 0x05, 0x79);
 static const ble_uuid128_t ANCS_SOURCE = BLE_UUID128_INIT(
-    0xbd, 0x1d, 0xa2, 0x99, 0xe6, 0x25, 0x58, 0x8c, 0xd9, 0x42, 0x01, 0x63, 0x0d, 0x12, 0xbf,
-    0x9f);
+    0xbd, 0x1d, 0xa2, 0x99, 0xe6, 0x25, 0x58, 0x8c, 0xd9, 0x42, 0x01, 0x63, 0x0d, 0x12, 0xbf, 0x9f);
 static const ble_uuid128_t ANCS_CONTROL = BLE_UUID128_INIT(
-    0xd9, 0xd9, 0xaa, 0xfd, 0xbd, 0x9b, 0x21, 0x98, 0xa8, 0x49, 0xe1, 0x45, 0xf3, 0xd8, 0xd1,
-    0x69);
+    0xd9, 0xd9, 0xaa, 0xfd, 0xbd, 0x9b, 0x21, 0x98, 0xa8, 0x49, 0xe1, 0x45, 0xf3, 0xd8, 0xd1, 0x69);
 static const ble_uuid128_t ANCS_DATA = BLE_UUID128_INIT(
-    0xfb, 0x7b, 0x7c, 0xce, 0x6a, 0xb3, 0x44, 0xbe, 0xb5, 0x4b, 0xd6, 0x24, 0xe9, 0xc6, 0xea,
-    0x22);
+    0xfb, 0x7b, 0x7c, 0xce, 0x6a, 0xb3, 0x44, 0xbe, 0xb5, 0x4b, 0xd6, 0x24, 0xe9, 0xc6, 0xea, 0x22);
 static const ble_uuid16_t GATT_SERVICE = BLE_UUID16_INIT(0x1801);
 static const ble_uuid16_t SERVICE_CHANGED = BLE_UUID16_INIT(0x2a05);
 
@@ -39,12 +32,9 @@ static const ble_uuid16_t SERVICE_CHANGED = BLE_UUID16_INIT(0x2a05);
 static const ble_uuid_t *const SERVICE_UUIDS[SERVICES] = {&AMS_SERVICE.u, &ANCS_SERVICE.u,
                                                           &GATT_SERVICE.u};
 static const ble_uuid_t *const CHR_UUIDS[AKA_PHONE_CHR_COUNT] = {
-    [AKA_PHONE_AMS_COMMAND] = &AMS_COMMAND.u,
-    [AKA_PHONE_AMS_UPDATE] = &AMS_UPDATE.u,
-    [AKA_PHONE_ANCS_SOURCE] = &ANCS_SOURCE.u,
-    [AKA_PHONE_ANCS_CONTROL] = &ANCS_CONTROL.u,
-    [AKA_PHONE_ANCS_DATA] = &ANCS_DATA.u,
-    [AKA_PHONE_SERVICE_CHANGED] = &SERVICE_CHANGED.u,
+    [AKA_PHONE_AMS_COMMAND] = &AMS_COMMAND.u, [AKA_PHONE_AMS_UPDATE] = &AMS_UPDATE.u,
+    [AKA_PHONE_ANCS_SOURCE] = &ANCS_SOURCE.u, [AKA_PHONE_ANCS_CONTROL] = &ANCS_CONTROL.u,
+    [AKA_PHONE_ANCS_DATA] = &ANCS_DATA.u,     [AKA_PHONE_SERVICE_CHANGED] = &SERVICE_CHANGED.u,
 };
 
 // Host task only. Where each found characteristic's descriptors end.
@@ -110,8 +100,8 @@ static int on_characteristic(uint16_t connection, const struct ble_gatt_error *e
         }
         return 0;
     }
-    if (error->status != BLE_HS_EDONE ||
-        ble_gattc_disc_all_dscs(connection, gatt->start, gatt->end, on_descriptor, arg) != 0) {
+    if (error->status != BLE_HS_EDONE
+        || ble_gattc_disc_all_dscs(connection, gatt->start, gatt->end, on_descriptor, arg) != 0) {
         next_service(gatt, connection);
     }
     return 0;
@@ -130,9 +120,9 @@ static int on_service(uint16_t connection, const struct ble_gatt_error *error,
         return 0;
     }
     open_chr = -1;
-    if (error->status != BLE_HS_EDONE || gatt->start == 0 ||
-        ble_gattc_disc_all_chrs(connection, gatt->start, gatt->end, on_characteristic, arg) !=
-            0) {
+    if (error->status != BLE_HS_EDONE || gatt->start == 0
+        || ble_gattc_disc_all_chrs(connection, gatt->start, gatt->end, on_characteristic, arg)
+               != 0) {
         next_service(gatt, connection);
     }
     return 0;
@@ -215,12 +205,11 @@ bool aka_phone_gatt_write(uint16_t handle, aka_phone_write_tag_t tag, const void
                           size_t length)
 {
     aka_phone_gatt_t *gatt = aka_phone_gatt_state();
-    if (gatt == NULL || handle == 0 || length > AKA_PHONE_WRITE_BYTES ||
-        gatt->count >= AKA_PHONE_WRITES_MAX) {
+    if (gatt == NULL || handle == 0 || length > AKA_PHONE_WRITE_BYTES
+        || gatt->count >= AKA_PHONE_WRITES_MAX) {
         return false;
     }
-    aka_phone_write_t *write =
-        &gatt->writes[(gatt->first + gatt->count) % AKA_PHONE_WRITES_MAX];
+    aka_phone_write_t *write = &gatt->writes[(gatt->first + gatt->count) % AKA_PHONE_WRITES_MAX];
     write->handle = handle;
     write->tag = (uint8_t)tag;
     write->length = (uint8_t)length;

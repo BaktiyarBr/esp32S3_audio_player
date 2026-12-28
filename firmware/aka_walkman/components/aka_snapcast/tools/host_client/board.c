@@ -171,8 +171,7 @@ static void *output_thread(void *arg)
             pthread_mutex_unlock(&out.lock);
             continue;
         }
-        const int64_t block_us =
-            (int64_t)(BLOCK * 1e6 / (out.rate * (1.0 + out.ppm * 1e-6)) + 0.5);
+        const int64_t block_us = (int64_t)(BLOCK * 1e6 / (out.rate * (1.0 + out.ppm * 1e-6)) + 0.5);
         if (out.taken + BLOCK > out.written) {
             out.underruns += !starved;
             starved = true;
@@ -376,9 +375,9 @@ static mdns_result_t *browse(const char *service, const char *proto)
     return found;
 }
 
-mdns_search_once_t *mdns_query_async_new(const char *name, const char *service,
-                                         const char *proto, uint16_t type, uint32_t timeout_ms,
-                                         size_t max, mdns_query_notify_t notifier)
+mdns_search_once_t *mdns_query_async_new(const char *name, const char *service, const char *proto,
+                                         uint16_t type, uint32_t timeout_ms, size_t max,
+                                         mdns_query_notify_t notifier)
 {
     (void)name;
     (void)type;

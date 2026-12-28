@@ -71,8 +71,8 @@ static void decode_next(mp3_t *mp3)
         return;
     }
     mp3dec_frame_info_t info = {0};
-    const int samples = mp3dec_decode_frame(&mp3->decoder, frame, header.frame_bytes,
-                                            mp3->pcm, &info);
+    const int samples = mp3dec_decode_frame(&mp3->decoder, frame, header.frame_bytes, mp3->pcm,
+                                            &info);
     if (samples == header.samples) {
         mp3->bad_frames = 0;
     } else {
@@ -98,8 +98,8 @@ static size_t drain(mp3_t *mp3, int32_t *out, size_t max_frames)
     const int16_t *in = mp3->pcm + (size_t)mp3->pcm_used * channels;
     for (size_t i = 0; i < count; i++) {
         out[i * OUT_CHANNELS] = (int32_t)((uint32_t)(uint16_t)in[i * channels] << 16);
-        out[i * OUT_CHANNELS + 1] =
-            (int32_t)((uint32_t)(uint16_t)in[i * channels + channels - 1] << 16);
+        out[i * OUT_CHANNELS + 1] = (int32_t)((uint32_t)(uint16_t)in[i * channels + channels - 1]
+                                              << 16);
     }
     mp3->pcm_used += (uint32_t)count;
     return count;
@@ -250,7 +250,6 @@ static esp_err_t mp3_open(aka_src_t *src, void **state)
 }
 
 static const struct aka_decoder_ops mp3_ops = {
-    .open = mp3_open, .info = mp3_info, .read = mp3_read,
-    .seek = mp3_seek, .close = mp3_close};
+    .open = mp3_open, .info = mp3_info, .read = mp3_read, .seek = mp3_seek, .close = mp3_close};
 
 AKA_DECODER(mp3, "mp3", "audio/mpeg", aka_mp3_probe, &mp3_ops);

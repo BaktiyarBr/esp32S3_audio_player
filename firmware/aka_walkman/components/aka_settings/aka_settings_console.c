@@ -66,5 +66,4 @@ static esp_err_t cmd_settings(int argc, char **argv)
     return aka_console_fail(USAGE);
 }
 
-AKA_CONSOLE_CMD(settings, "settings get <key> | set <key> <value> | list | reset",
-                cmd_settings);
+AKA_CONSOLE_CMD(settings, "settings get <key> | set <key> <value> | list | reset", cmd_settings);

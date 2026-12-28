@@ -66,15 +66,15 @@ typedef struct {
 
 // ---------------- one install at a time, from the card or from here --------
 
-aka_ota_result_t __real_aka_ota_run(bool check_version,
-                                    void (*progress)(void *ctx, int percent), void *ctx);
-aka_ota_result_t __wrap_aka_ota_run(bool check_version,
-                                    void (*progress)(void *ctx, int percent), void *ctx);
+aka_ota_result_t __real_aka_ota_run(bool check_version, void (*progress)(void *ctx, int percent),
+                                    void *ctx);
+aka_ota_result_t __wrap_aka_ota_run(bool check_version, void (*progress)(void *ctx, int percent),
+                                    void *ctx);
 
 // CMakeLists.txt sends aka_ota_run() through here: it has a lock of its own,
 // which the install below cannot take.
-aka_ota_result_t __wrap_aka_ota_run(bool check_version,
-                                    void (*progress)(void *ctx, int percent), void *ctx)
+aka_ota_result_t __wrap_aka_ota_run(bool check_version, void (*progress)(void *ctx, int percent),
+                                    void *ctx)
 {
     if (atomic_flag_test_and_set(&flash_in_use)) {
         ESP_LOGE(OTA_TAG, "%s", aka_ota_result_text(AKA_OTA_BUSY));
@@ -184,13 +184,13 @@ static bool sha_matches(const job_t *job, const aka_ota_target_t *target, uint8_
     }
     // Always, so that the hash is given back.
     const esp_err_t finished = target->hash_finish(target->ctx, digest);
-    return err == ESP_OK && finished == ESP_OK &&
-           memcmp(digest, job->start.sha256, sizeof(digest)) == 0;
+    return err == ESP_OK && finished == ESP_OK
+           && memcmp(digest, job->start.sha256, sizeof(digest)) == 0;
 }
 
 // Installs into the slot that is not running (aka_ota_run.c does the same).
-static aka_ble_dfu_code_t install_into_free_slot(job_t *job, uint8_t *buffer,
-                                                 size_t buffer_bytes, int *slot)
+static aka_ble_dfu_code_t install_into_free_slot(job_t *job, uint8_t *buffer, size_t buffer_bytes,
+                                                 int *slot)
 {
     aka_otadata_t data;
     const esp_err_t err = aka_ota_flash_read_otadata(&data);
@@ -223,8 +223,8 @@ static aka_ble_dfu_code_t install_into_free_slot(job_t *job, uint8_t *buffer,
     };
     ESP_LOGI(OTA_TAG, "update start slot=ota_%d buffer=%u heap_int=%u", *slot,
              (unsigned)buffer_bytes, (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
-    const aka_ota_result_t result =
-        aka_ota_install(&install, job->start.sig, sizeof(job->start.sig), NULL);
+    const aka_ota_result_t result = aka_ota_install(&install, job->start.sig,
+                                                    sizeof(job->start.sig), NULL);
     if (result != AKA_OTA_OK) {
         ESP_LOGE(OTA_TAG, "%s", aka_ota_result_text(result));
     }
@@ -245,8 +245,9 @@ static aka_ble_dfu_code_t run(job_t *job, int *slot)
         bytes = BUFFER_MIN_BYTES;
         buffer = heap_caps_malloc(bytes, BUFFER_CAPS);
     }
-    const aka_ble_dfu_code_t code =
-        buffer == NULL ? AKA_BLE_DFU_NO_MEMORY : install_into_free_slot(job, buffer, bytes, slot);
+    const aka_ble_dfu_code_t code = buffer == NULL
+                                        ? AKA_BLE_DFU_NO_MEMORY
+                                        : install_into_free_slot(job, buffer, bytes, slot);
     heap_caps_free(buffer);
     atomic_flag_clear(&flash_in_use);
     return code;
@@ -286,8 +287,9 @@ esp_err_t aka_ble_install_start(const uint8_t *image, const aka_ble_dfu_start_t 
         free(job);
         return ESP_ERR_INVALID_STATE; // the stack is going down
     }
-    if (xTaskCreatePinnedToCore(install_task, "ble_ota", TASK_STACK_BYTES, job, TASK_PRIORITY,
-                                NULL, TASK_CORE) != pdPASS) {
+    if (xTaskCreatePinnedToCore(install_task, "ble_ota", TASK_STACK_BYTES, job, TASK_PRIORITY, NULL,
+                                TASK_CORE)
+        != pdPASS) {
         ESP_LOGE(TAG, "no memory for the update task");
         aka_ble_install_allow();
         free(job);
@@ -303,9 +305,7 @@ bool aka_ble_install_block(void)
     return true;
 }
 
-void aka_ble_install_allow(void)
-{
-}
+void aka_ble_install_allow(void) {}
 
 aka_ble_dfu_code_t aka_ble_install_check(const aka_ble_dfu_start_t *start)
 {

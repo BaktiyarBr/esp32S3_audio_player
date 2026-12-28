@@ -18,8 +18,7 @@ esp_err_t aka_ap_resample_create(aka_ap_resample_t **out);
 
 // `n` stereo frames of `in` to at most AKA_AP_RESAMPLE_OUT_MAX left-aligned
 // 32-bit stereo frames in `out`; returns how many.
-size_t aka_ap_resample_run(aka_ap_resample_t *resample, const int16_t *in, size_t n,
-                           int32_t *out);
+size_t aka_ap_resample_run(aka_ap_resample_t *resample, const int16_t *in, size_t n, int32_t *out);
 
 // Forgets what it holds, after a jump in the stream.
 void aka_ap_resample_reset(aka_ap_resample_t *resample);

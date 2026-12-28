@@ -120,8 +120,7 @@ static void test_a_damaged_page_is_an_error_not_a_gap(void)
     memcpy(copy, vorbis_ogg, sizeof(vorbis_ogg));
     copy[offsets[damaged + 1] - 1] ^= 0x10; // in the body: the checksum is off
     size_t frames = 0;
-    TEST_ASSERT_EQUAL_INT(ESP_FAIL,
-                          decode(copy, sizeof(vorbis_ogg), "ogg", &frames, NULL));
+    TEST_ASSERT_EQUAL_INT(ESP_FAIL, decode(copy, sizeof(vorbis_ogg), "ogg", &frames, NULL));
     TEST_ASSERT_TRUE(frames > 0 && frames < VORBIS_FRAMES);
     TEST_ASSERT_EQUAL_INT(ESP_FAIL, run(copy, sizeof(vorbis_ogg), AKA_DECODE_NO_SEEK, "d.ogg"));
     TEST_ASSERT_TRUE(logged("codec: error "));
@@ -130,8 +129,7 @@ static void test_a_damaged_page_is_an_error_not_a_gap(void)
     memcpy(copy, vorbis_ogg, offsets[damaged]);
     const size_t rest = sizeof(vorbis_ogg) - offsets[damaged + 1];
     memcpy(copy + offsets[damaged], vorbis_ogg + offsets[damaged + 1], rest);
-    TEST_ASSERT_EQUAL_INT(ESP_FAIL,
-                          decode(copy, offsets[damaged] + rest, "ogg", &frames, NULL));
+    TEST_ASSERT_EQUAL_INT(ESP_FAIL, decode(copy, offsets[damaged] + rest, "ogg", &frames, NULL));
 }
 
 // A seek may not report a frame that it reached by stepping over damage.
@@ -190,8 +188,8 @@ static void test_seeking_past_a_cut_is_truncated(void)
 static size_t flac_block(const uint8_t *data, size_t len, unsigned nth)
 {
     for (size_t at = 0; at + 6 < len; at++) {
-        if (data[at] == 0x81 && data[at + 3] == 0x80 && data[at + 4] == 0xff
-            && data[at + 5] == 0xf8 && nth-- == 0) {
+        if (data[at] == 0x81 && data[at + 3] == 0x80 && data[at + 4] == 0xff && data[at + 5] == 0xf8
+            && nth-- == 0) {
             return at;
         }
     }
@@ -226,8 +224,8 @@ static void test_only_the_first_of_chained_streams_plays(void)
     memcpy(built, vorbis_ogg, sizeof(vorbis_ogg));
     memcpy(built + sizeof(vorbis_ogg), opus_ogg, sizeof(opus_ogg));
     size_t frames = 0;
-    TEST_ASSERT_EQUAL_INT(ESP_OK, decode(built, sizeof(vorbis_ogg) + sizeof(opus_ogg), "ogg",
-                                         &frames, NULL));
+    TEST_ASSERT_EQUAL_INT(
+        ESP_OK, decode(built, sizeof(vorbis_ogg) + sizeof(opus_ogg), "ogg", &frames, NULL));
     TEST_ASSERT_EQUAL_UINT(VORBIS_FRAMES, frames);
     TEST_ASSERT_TRUE(logged("codec: warn chained"));
 }
@@ -248,8 +246,8 @@ static void opus_audio(ogg_writer_t *ogg, unsigned pages, int64_t first_granule)
     static const uint8_t lacing[2] = {1, 1};
     static const uint8_t body[2] = {TOC_20_MS, TOC_20_MS};
     for (unsigned i = 0; i < pages; i++) {
-        ogg_page(ogg, i + 1 == pages ? OGG_EOS : 0, first_granule + 2 * PACKET_FRAMES * i,
-                 lacing, 2, body, 2);
+        ogg_page(ogg, i + 1 == pages ? OGG_EOS : 0, first_granule + 2 * PACKET_FRAMES * i, lacing,
+                 2, body, 2);
     }
 }
 
@@ -281,8 +279,8 @@ static void test_seeks_stay_in_the_first_of_streams_chained_under_one_serial(voi
         const size_t len = opus_link(opus_link(0, lengths[c][0], OGG_EOS), lengths[c][1], OGG_EOS);
         const uint64_t first = 2 * PACKET_FRAMES * lengths[c][0];
         aka_codec_t *codec = opened(built, len, "opus");
-        const uint64_t targets[] = {first - 1, 0, first / 2, first, first + 5000, UINT32_MAX,
-                                    1000, first - 3000};
+        const uint64_t targets[] = {first - 1,    0,          first / 2, first,
+                                    first + 5000, UINT32_MAX, 1000,      first - 3000};
         for (size_t t = 0; t < sizeof(targets) / sizeof(targets[0]); t++) {
             uint64_t got = 0;
             const uint64_t expected = targets[t] < first ? targets[t] : first;
@@ -397,16 +395,15 @@ static void test_a_file_full_of_false_pages_is_given_up_on(void)
         len += sizeof(header);
     }
     aka_codec_t *codec = NULL;
-    TEST_ASSERT_EQUAL_INT(ESP_FAIL,
-                          aka_codec_open_src(memory(built, len, true), "opus", &codec));
+    TEST_ASSERT_EQUAL_INT(ESP_FAIL, aka_codec_open_src(memory(built, len, true), "opus", &codec));
 }
 
 // libopus decodes each stream into one buffer, which has to hold 120 ms.
 static void test_long_packets_of_several_streams(void)
 {
     // Mapping family 1: two channels, two mono streams.
-    static const uint8_t head[23] = {'O', 'p', 'u', 's', 'H', 'e', 'a', 'd', 1, 2, 0, 0,
-                                     0x80, 0xbb, 0, 0, 0, 0, 1, 2, 0, 0, 1};
+    static const uint8_t head[23] = {'O',  'p',  'u', 's', 'H', 'e', 'a', 'd', 1, 2, 0, 0,
+                                     0x80, 0xbb, 0,   0,   0,   0,   1,   2,   0, 0, 1};
     static const uint8_t tags[16] = "OpusTags";
     // Six silent mono frames of 20 ms for each; the first says where it ends.
     static const uint8_t packet[] = {0xfb, 0x06, 0x00, 0xfb, 0x06};
@@ -456,10 +453,7 @@ static void test_setup_headers_that_would_crash_are_refused(void)
         esp_err_t expected;
     } cases[] = {
         {1, 32, ESP_OK}, // the hand-made headers are good ones otherwise
-        {1, 512, ESP_OK},
-        {1, 4096, ESP_ERR_NOT_SUPPORTED},
-        {8, 4096, ESP_OK},
-        {0, 32, ESP_FAIL},
+        {1, 512, ESP_OK}, {1, 4096, ESP_ERR_NOT_SUPPORTED}, {8, 4096, ESP_OK}, {0, 32, ESP_FAIL},
     };
     for (size_t c = 0; c < sizeof(cases) / sizeof(cases[0]); c++) {
         const size_t len = vorbis_stream(built, cases[c].dimensions, cases[c].grouping);

@@ -132,7 +132,7 @@ static int guarded_recv(httpd_handle_t handle, int fd, char *buffer, size_t len,
         return got;
     }
     return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR ? HTTPD_SOCK_ERR_TIMEOUT
-                                                                    : HTTPD_SOCK_ERR_FAIL;
+                                                                     : HTTPD_SOCK_ERR_FAIL;
 }
 
 static int guarded_send(httpd_handle_t handle, int fd, const char *data, size_t len, int flags)
@@ -146,7 +146,7 @@ static int guarded_send(httpd_handle_t handle, int fd, const char *data, size_t 
         return sent;
     }
     return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR ? HTTPD_SOCK_ERR_TIMEOUT
-                                                                    : HTTPD_SOCK_ERR_FAIL;
+                                                                     : HTTPD_SOCK_ERR_FAIL;
 }
 
 static esp_err_t guard_session(httpd_handle_t handle, int fd)
@@ -372,10 +372,9 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     (void)arg;
     (void)data;
-    const bool ours = base == AKA_EVENT
-                          ? id == AKA_EVENT_WIFI_UP || id == AKA_EVENT_WIFI_DOWN
-                                || id == AKA_EVENT_MODE_CHANGED
-                          : id == WIFI_EVENT_AP_START || id == WIFI_EVENT_AP_STOP;
+    const bool ours = base == AKA_EVENT ? id == AKA_EVENT_WIFI_UP || id == AKA_EVENT_WIFI_DOWN
+                                              || id == AKA_EVENT_MODE_CHANGED
+                                        : id == WIFI_EVENT_AP_START || id == WIFI_EVENT_AP_STOP;
     if (ours) {
         wake(WAKE_NETWORK);
     }
@@ -409,8 +408,8 @@ static esp_err_t web_init(void)
     }
     const esp_timer_create_args_t args = {.callback = rescan_due, .name = "web_rescan"};
     ESP_RETURN_ON_ERROR(esp_timer_create(&args, &rescan_timer), TAG, "timer");
-    ESP_RETURN_ON_ERROR(
-        esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL), TAG, "events");
+    ESP_RETURN_ON_ERROR(esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL),
+                        TAG, "events");
     return esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
 }
 

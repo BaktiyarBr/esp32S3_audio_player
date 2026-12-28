@@ -35,8 +35,8 @@ static size_t add_stations(aka_screen_source_t *out, size_t count, size_t max)
     if (stations == NULL) {
         return count;
     }
-    const size_t found =
-        aka_stations_load(AKA_RADIO_STATIONS_FILE, stations, AKA_RADIO_STATIONS_MAX);
+    const size_t found = aka_stations_load(AKA_RADIO_STATIONS_FILE, stations,
+                                           AKA_RADIO_STATIONS_MAX);
     for (size_t i = 0; i < found && count < max; i++) {
         snprintf(out[count++], AKA_CLOCK_SOURCE_MAX, "radio:%s", stations[i].name);
     }
@@ -50,8 +50,8 @@ static size_t add_playlists(aka_screen_source_t *out, size_t count, size_t max)
     DIR *dir = opendir(PLAYLIST_DIR);
     for (struct dirent *entry; dir != NULL && count < max && (entry = readdir(dir)) != NULL;) {
         const char *dot = strrchr(entry->d_name, '.');
-        if (entry->d_name[0] != '.' && dot != NULL &&
-            (strcasecmp(dot, ".m3u8") == 0 || strcasecmp(dot, ".m3u") == 0)) {
+        if (entry->d_name[0] != '.' && dot != NULL
+            && (strcasecmp(dot, ".m3u8") == 0 || strcasecmp(dot, ".m3u") == 0)) {
             const int length = snprintf(out[count], AKA_CLOCK_SOURCE_MAX, "%s/%s", PLAYLIST_DIR,
                                         entry->d_name);
             count += length > 0 && length < AKA_CLOCK_SOURCE_MAX ? 1 : 0;
@@ -67,11 +67,11 @@ static size_t add_playlists(aka_screen_source_t *out, size_t count, size_t max)
 static size_t add_folder(aka_screen_source_t *out, size_t count, size_t max)
 {
     char *path = aka_screen_alarm_port_alloc(AKA_SETTING_TEXT_MAX);
-    if (path != NULL && count < max &&
-        aka_settings_get_str("path", path, AKA_SETTING_TEXT_MAX) == ESP_OK) {
+    if (path != NULL && count < max
+        && aka_settings_get_str("path", path, AKA_SETTING_TEXT_MAX) == ESP_OK) {
         char *slash = strrchr(path, '/');
-        if (slash != NULL && slash > path + strlen("/sdcard") &&
-            slash - path < AKA_CLOCK_SOURCE_MAX) {
+        if (slash != NULL && slash > path + strlen("/sdcard")
+            && slash - path < AKA_CLOCK_SOURCE_MAX) {
             *slash = '\0';
             snprintf(out[count++], AKA_CLOCK_SOURCE_MAX, "%.*s", AKA_CLOCK_SOURCE_MAX - 1, path);
         }

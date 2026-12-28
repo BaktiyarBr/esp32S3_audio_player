@@ -1,0 +1,16 @@
+74a042f
+round 3
+$ grep -c -i -E 'GPL-3.0|esp_audio_codec|CC BY-NC-SA' docs/licensing.md
+10
+rc=0
+--- matching lines
+7:## The firmware is GPL-3.0
+10:which is GPL-3.0-or-later. A program that contains it can only be passed on under
+11:the GPL, so the firmware as a whole is **GPL-3.0** ([`LICENSE`](../LICENSE)).
+15:project's own code is published under GPL-3.0.
+32:- **Keep it GPL-3.0.** You may not add terms that take away rights the GPL gives,
+47:## Closed codecs: `esp_audio_codec`
+49:Espressif's `esp_audio_codec` (ALAC, AAC and others) is **not used and must not
+56:decoder instead. `tools/check_licenses.py` fails if `esp_audio_codec` appears in
+63:Its own board files are **CC BY-NC-SA 4.0**: no commercial use, and derived work
+82:3. **The player shows no legal notices.** GPL-3.0 asks programs with an

@@ -11,9 +11,7 @@ void setUp(void)
     fake_reset();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void write_while_closed_is_refused(void)
 {

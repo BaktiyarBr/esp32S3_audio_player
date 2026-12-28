@@ -94,9 +94,7 @@ void aka_pcm_to_s32(int32_t *dst, const void *src, size_t count, aka_pcm_format_
 {
     const uint8_t *bytes = src;
     switch (format) {
-    case AKA_PCM_S24LE:
-        convert_s24le(dst, bytes, count);
-        break;
+    case AKA_PCM_S24LE: convert_s24le(dst, bytes, count); break;
     case AKA_PCM_S24BE:
         CONVERT(3, (uint32_t)in[0] << 24 | (uint32_t)in[1] << 16 | (uint32_t)in[2] << 8);
         break;
@@ -107,8 +105,6 @@ void aka_pcm_to_s32(int32_t *dst, const void *src, size_t count, aka_pcm_format_
         break;
     case AKA_PCM_S32BE: CONVERT(4, aka_pcm_be32(in)); break;
     case AKA_PCM_F32LE: CONVERT(4, from_float(aka_pcm_le32(in))); break;
-    default:
-        convert_narrow(dst, bytes, count, format);
-        break;
+    default: convert_narrow(dst, bytes, count, format); break;
     }
 }

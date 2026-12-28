@@ -266,7 +266,8 @@ esp_err_t aka_ap_output_start(void)
     if (shared.done != NULL && blocks != NULL
         && xTaskCreateWithCaps(output_task, "ap_out", STACK_BYTES, blocks,
                                AUDIO_PLAYBACK_TASK_PRIORITY, &shared.task,
-                               MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS) {
+                               MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+               == pdPASS) {
         return ESP_OK;
     }
     atomic_store(&shared.running, false);
@@ -299,8 +300,8 @@ bool aka_ap_output_yield(void)
     // Before the hold, so that only a turn that saw it can answer.
     atomic_store(&shared.released, false);
     const unsigned before = atomic_fetch_or(&shared.holds, AKA_AP_HOLD_LOCAL);
-    for (int i = 0; i < YIELD_TRIES && atomic_load(&shared.running)
-                    && !atomic_load(&shared.released); i++) {
+    for (int i = 0;
+         i < YIELD_TRIES && atomic_load(&shared.running) && !atomic_load(&shared.released); i++) {
         vTaskDelay(pdMS_TO_TICKS(YIELD_WAIT_MS));
     }
     return (before & AKA_AP_HOLD_LOCAL) == 0;

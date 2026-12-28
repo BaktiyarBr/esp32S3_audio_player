@@ -177,8 +177,8 @@ static void measure(void)
         memset(&meter->analyzer, 0, sizeof(meter->analyzer));
         meter->analyzer.seen = atomic_load(&meter->ring.written);
     }
-    const aka_extra_levels_t next = aka_extra_analyze(&meter->analyzer, &meter->fft,
-                                                      &meter->ring, aka_extra_port_now_ms());
+    const aka_extra_levels_t next = aka_extra_analyze(&meter->analyzer, &meter->fft, &meter->ring,
+                                                      aka_extra_port_now_ms());
     publish(&next);
 }
 
@@ -237,8 +237,8 @@ static esp_err_t early_init(void)
 // What early_init() heard is shown now, and the module's own handler takes over.
 static void show_boot_card_error(void)
 {
-    const esp_err_t err =
-        esp_event_handler_unregister(AKA_EVENT, AKA_EVENT_SD_ERROR, on_early_sd_error);
+    const esp_err_t err = esp_event_handler_unregister(AKA_EVENT, AKA_EVENT_SD_ERROR,
+                                                       on_early_sd_error);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "event handler rc=%s", esp_err_to_name(err));
     }
@@ -256,11 +256,11 @@ static esp_err_t screens_init(void)
         ESP_LOGE(TAG, "no memory for the meters");
     }
     if (xTaskCreatePinnedToCore(animate_task, "screens", TASK_STACK_BYTES, NULL, TASK_PRIORITY,
-                                &task, TASK_CORE) != pdPASS) {
+                                &task, TASK_CORE)
+        != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
-    const esp_err_t err =
-        esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
+    const esp_err_t err = esp_event_handler_register(AKA_EVENT, ESP_EVENT_ANY_ID, on_event, NULL);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "event handler rc=%s", esp_err_to_name(err));
     }

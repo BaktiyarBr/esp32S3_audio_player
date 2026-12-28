@@ -70,9 +70,8 @@ void aka_wifi_port_awake(bool on)
 
 static bool refused(uint8_t reason)
 {
-    return reason == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT
-           || reason == WIFI_REASON_HANDSHAKE_TIMEOUT || reason == WIFI_REASON_AUTH_FAIL
-           || reason == WIFI_REASON_MIC_FAILURE;
+    return reason == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT || reason == WIFI_REASON_HANDSHAKE_TIMEOUT
+           || reason == WIFI_REASON_AUTH_FAIL || reason == WIFI_REASON_MIC_FAILURE;
 }
 
 // Runs on the event loop task: only tells the Wi-Fi task.
@@ -112,10 +111,10 @@ static esp_err_t prepare(void)
     }
     ESP_RETURN_ON_ERROR(nvs_flash_init(), TAG, "nvs"); // calibration data
     ESP_RETURN_ON_ERROR(esp_netif_init(), TAG, "netif");
-    ESP_RETURN_ON_ERROR(
-        esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, NULL), TAG, "events");
-    ESP_RETURN_ON_ERROR(
-        esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, NULL), TAG, "events");
+    ESP_RETURN_ON_ERROR(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, NULL),
+                        TAG, "events");
+    ESP_RETURN_ON_ERROR(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, NULL),
+                        TAG, "events");
     done = true;
     return ESP_OK;
 }
@@ -212,8 +211,8 @@ esp_err_t aka_wifi_port_scan(bool longer)
 void aka_wifi_driver_collect(void)
 {
     uint16_t count = AKA_WIFI_SEEN_MAX;
-    wifi_ap_record_t *records =
-        heap_caps_calloc(count, sizeof(*records), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    wifi_ap_record_t *records = heap_caps_calloc(count, sizeof(*records),
+                                                 MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (records == NULL) {
         ESP_LOGE(TAG, "scan: no memory");
         (void)esp_wifi_clear_ap_list();

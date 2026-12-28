@@ -77,9 +77,9 @@ static esp_err_t verify(void *ctx, const uint8_t digest[AKA_OTA_DIGEST_BYTES],
     unsigned char *der = NULL;
     const int der_len = i2d_ECDSA_SIG(sig, &der);
     EVP_PKEY_CTX *check = EVP_PKEY_CTX_new(fake.key, NULL);
-    const bool good = EVP_PKEY_verify_init(check) == 1 &&
-                      EVP_PKEY_verify(check, der, (size_t)der_len, digest,
-                                      AKA_OTA_DIGEST_BYTES) == 1;
+    const bool good = EVP_PKEY_verify_init(check) == 1
+                      && EVP_PKEY_verify(check, der, (size_t)der_len, digest, AKA_OTA_DIGEST_BYTES)
+                             == 1;
     EVP_PKEY_CTX_free(check);
     OPENSSL_free(der);
     ECDSA_SIG_free(sig);
@@ -186,8 +186,7 @@ static void sign(const char *version, const char *extra)
     snprintf(arguments, sizeof(arguments),
              "'%s/app.bin' '%s/keys/update_test_key.pem' -o '%s/update/aka_walkman.bin' %s", work,
              work, work, extra);
-    run("'%s' '%s/tools/sign_image.py' %s >/dev/null 2>&1", AKA_PYTHON, AKA_PROJECT_DIR,
-        arguments);
+    run("'%s' '%s/tools/sign_image.py' %s >/dev/null 2>&1", AKA_PYTHON, AKA_PROJECT_DIR, arguments);
 }
 
 static void flip(const char *name, long at)

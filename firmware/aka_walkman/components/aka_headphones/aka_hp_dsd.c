@@ -29,8 +29,8 @@ void aka_hp_dsd_report_unmute(void)
 static void report_unmute(const cs43131_reg_t *written)
 {
     static const char *const GAINS[] = {"low", "mid", "high"};
-    if (written->reg == CS_REG_PCM_CTL1 && (written->value & CHANNELS_MUTE) == 0 &&
-        atomic_exchange(&unmute_wanted, false)) {
+    if (written->reg == CS_REG_PCM_CTL1 && (written->value & CHANNELS_MUTE) == 0
+        && atomic_exchange(&unmute_wanted, false)) {
         // As on the chip, which the gate may hold below what was asked for.
         const unsigned gain =
             aka_hp_gate_value(CS_REG_HP_OUTPUT, (uint8_t)(cs43131_state.gain << 4)) >> 4;

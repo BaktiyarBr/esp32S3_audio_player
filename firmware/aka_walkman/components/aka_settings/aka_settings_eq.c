@@ -20,8 +20,7 @@ bool aka_settings_eq_print(char *out, size_t size)
             return false;
         }
         const int length = snprintf(out + used, size - used, "%ld,%ld,%ld;",
-                                    lroundf(band.hz * HZ_SCALE),
-                                    lroundf(band.gain_db * GAIN_SCALE),
+                                    lroundf(band.hz * HZ_SCALE), lroundf(band.gain_db * GAIN_SCALE),
                                     lroundf(band.q * Q_SCALE));
         if (length < 0 || (size_t)length >= size - used) {
             return false;

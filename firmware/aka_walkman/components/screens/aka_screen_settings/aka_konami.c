@@ -3,10 +3,18 @@
 
 #include <stddef.h>
 
-typedef enum { STEP_NONE, STEP_UP, STEP_DOWN, STEP_LEFT, STEP_RIGHT, STEP_B, STEP_A,
-               STEP_WRONG } step_t;
+typedef enum {
+    STEP_NONE,
+    STEP_UP,
+    STEP_DOWN,
+    STEP_LEFT,
+    STEP_RIGHT,
+    STEP_B,
+    STEP_A,
+    STEP_WRONG
+} step_t;
 
-static const step_t CODE[] = {STEP_UP,   STEP_UP,    STEP_DOWN, STEP_DOWN,  STEP_LEFT,
+static const step_t CODE[] = {STEP_UP,    STEP_UP,   STEP_DOWN,  STEP_DOWN, STEP_LEFT,
                               STEP_RIGHT, STEP_LEFT, STEP_RIGHT, STEP_B,    STEP_A};
 #define CODE_STEPS (sizeof(CODE) / sizeof(CODE[0]))
 #define AFTER_UPS 2
@@ -29,22 +37,18 @@ static step_t step_of(aka_konami_t state, const aka_event_key_t *key)
         return STEP_NONE;
     }
     switch (key->key) {
-    case AKA_KEY_MX1:
-        return STEP_B;
-    case AKA_KEY_MX2:
-        return STEP_LEFT;
-    case AKA_KEY_MX3:
-        return STEP_RIGHT;
-    default:
-        return STEP_WRONG; // SRC and MX4 are not in the code
+    case AKA_KEY_MX1: return STEP_B;
+    case AKA_KEY_MX2: return STEP_LEFT;
+    case AKA_KEY_MX3: return STEP_RIGHT;
+    default: return STEP_WRONG; // SRC and MX4 are not in the code
     }
 }
 
 // The knob easily turns a notch too far; more than two are as good as two.
 static bool extra_notch(aka_konami_t state, step_t step)
 {
-    return (state.matched == AFTER_UPS && step == STEP_UP) ||
-           (state.matched == AFTER_DOWNS && step == STEP_DOWN);
+    return (state.matched == AFTER_UPS && step == STEP_UP)
+           || (state.matched == AFTER_DOWNS && step == STEP_DOWN);
 }
 
 aka_konami_t aka_konami_key(aka_konami_t state, const aka_event_key_t *key)

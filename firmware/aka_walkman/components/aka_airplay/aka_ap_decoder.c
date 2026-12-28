@@ -186,8 +186,7 @@ static size_t adts_length(const uint8_t *data, size_t len)
     return header < len ? header : 0;
 }
 
-static esp_err_t decode_aac(audio_decoder_t *decoder, uint8_t *packet, size_t len,
-                            size_t *frames)
+static esp_err_t decode_aac(audio_decoder_t *decoder, uint8_t *packet, size_t len, size_t *frames)
 {
     if (decoder->faad == NULL && !open_aac(decoder)) {
         return ESP_ERR_NO_MEM;
@@ -229,8 +228,7 @@ static int decode_pcm(const audio_decoder_t *decoder, const uint8_t *input, size
 }
 
 int audio_decoder_decode(audio_decoder_t *decoder, const uint8_t *input, size_t input_len,
-                         int16_t *output, size_t output_capacity_samples,
-                         audio_decode_info_t *info)
+                         int16_t *output, size_t output_capacity_samples, audio_decode_info_t *info)
 {
     if (decoder == NULL || input == NULL || input_len == 0 || output == NULL
         || output_capacity_samples == 0 || decoder->kind == KIND_NONE) {
@@ -247,10 +245,10 @@ int audio_decoder_decode(audio_decoder_t *decoder, const uint8_t *input, size_t 
         return -1;
     }
     size_t frames = 0;
-    const esp_err_t err =
-        decoder->kind == KIND_ALAC
-            ? aka_alac_decode(decoder->alac, packet, input_len, decoder->stereo, &frames)
-            : decode_aac(decoder, packet, input_len, &frames);
+    const esp_err_t err = decoder->kind == KIND_ALAC
+                              ? aka_alac_decode(decoder->alac, packet, input_len, decoder->stereo,
+                                                &frames)
+                              : decode_aac(decoder, packet, input_len, &frames);
     if (err != ESP_OK) {
         note_error(decoder);
         return -1;

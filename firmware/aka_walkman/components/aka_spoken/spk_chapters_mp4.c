@@ -74,8 +74,7 @@ static bool child(FILE *file, box_t parent, const char *type, int skip, box_t *o
     return false;
 }
 
-static bool path3(FILE *file, box_t parent, const char *a, const char *b, const char *c,
-                  box_t *out)
+static bool path3(FILE *file, box_t parent, const char *a, const char *b, const char *c, box_t *out)
 {
     box_t first, second;
     return child(file, parent, a, 0, &first) && child(file, first, b, 0, &second)
@@ -124,8 +123,8 @@ static bool open_table(FILE *file, box_t trak, table_t *t)
     uint8_t version = 0;
     if (!child(file, trak, "mdia", 0, &mdia) || !child(file, mdia, "mdhd", 0, &mdhd)
         || !read_at(file, mdhd.at, &version, 1)
-        || !word_at(file, mdhd.at + (version == 1 ? 20 : 12), &t->timescale)
-        || t->timescale == 0 || !path3(file, mdia, "minf", "stbl", "stts", &t->stts)
+        || !word_at(file, mdhd.at + (version == 1 ? 20 : 12), &t->timescale) || t->timescale == 0
+        || !path3(file, mdia, "minf", "stbl", "stts", &t->stts)
         || !path3(file, mdia, "minf", "stbl", "stsz", &t->stsz)
         || !path3(file, mdia, "minf", "stbl", "stsc", &t->stsc)
         || !child(file, mdia, "minf", 0, &stbl) || !child(file, stbl, "stbl", 0, &stbl)) {
@@ -135,10 +134,10 @@ static bool open_table(FILE *file, box_t trak, table_t *t)
     if (t->wide && !child(file, stbl, "co64", 0, &t->stco)) {
         return false;
     }
-    return word_at(file, t->stsz.at + 4, &t->fixed_size) && word_at(file, t->stsz.at + 8, &t->samples)
-           && word_at(file, t->stts.at + 4, &t->times) && word_at(file, t->stsc.at + 4, &t->groups)
-           && word_at(file, t->stco.at + 4, &t->chunks) && t->times <= TABLE_MAX
-           && t->groups <= TABLE_MAX && t->chunks <= TABLE_MAX;
+    return word_at(file, t->stsz.at + 4, &t->fixed_size)
+           && word_at(file, t->stsz.at + 8, &t->samples) && word_at(file, t->stts.at + 4, &t->times)
+           && word_at(file, t->stsc.at + 4, &t->groups) && word_at(file, t->stco.at + 4, &t->chunks)
+           && t->times <= TABLE_MAX && t->groups <= TABLE_MAX && t->chunks <= TABLE_MAX;
 }
 
 static uint32_t sample_size(FILE *file, const table_t *t, uint32_t sample)
@@ -171,8 +170,8 @@ static void sample_title(FILE *file, uint64_t offset, uint32_t size, char *out)
     }
     size_t length = (size_t)(raw[0] << 8 | raw[1]);
     length = length < n - 2 ? length : n - 2;
-    const bool wide = length >= 2 && ((raw[2] == 0xfe && raw[3] == 0xff)
-                                      || (raw[2] == 0xff && raw[3] == 0xfe));
+    const bool wide = length >= 2
+                      && ((raw[2] == 0xfe && raw[3] == 0xff) || (raw[2] == 0xff && raw[3] == 0xfe));
     spk_chapter_title(out, raw + 2, length, wide ? 1 : 3);
 }
 
@@ -229,8 +228,7 @@ static size_t text_track(FILE *file, box_t moov, spk_chapter_t *out, size_t max)
 {
     const uint32_t wanted = chapter_track(file, moov);
     box_t trak;
-    for (int i = 0; i < TRACKS_MAX && wanted != 0 && child(file, moov, "trak", i, &trak);
-         i++) {
+    for (int i = 0; i < TRACKS_MAX && wanted != 0 && child(file, moov, "trak", i, &trak); i++) {
         table_t table;
         if (track_id(file, trak) == wanted && open_table(file, trak, &table)) {
             const size_t count = samples(file, &table, out, max);

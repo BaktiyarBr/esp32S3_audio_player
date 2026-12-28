@@ -246,16 +246,13 @@ static void first_is(const char *text, const char *expected)
 
 static void test_playlists(void)
 {
-    first_is("#EXTM3U\r\n#EXTINF:-1,x\r\nhttp://s1:8000/a\r\nhttp://s2/b\r\n",
-             "http://s1:8000/a");
-    first_is("[playlist]\nNumberOfEntries=2\nFile1=http://s1/a?k=v\nTitle1=x\n",
-             "http://s1/a?k=v");
+    first_is("#EXTM3U\r\n#EXTINF:-1,x\r\nhttp://s1:8000/a\r\nhttp://s2/b\r\n", "http://s1:8000/a");
+    first_is("[playlist]\nNumberOfEntries=2\nFile1=http://s1/a?k=v\nTitle1=x\n", "http://s1/a?k=v");
     first_is("\xef\xbb\xbfstream.mp3 \n", "http://host:80/a/stream.mp3");
     char url[AKA_STREAM_URL_MAX];
-    TEST_ASSERT_FALSE(aka_playlist_first("#EXTM3U\n#EXT-X-VERSION:3\nseg.ts\n",
-                                         "http://host/x", url, sizeof(url)));
-    TEST_ASSERT_FALSE(aka_playlist_first("<html>\n</html>\n", "http://host/x", url,
-                                         sizeof(url)));
+    TEST_ASSERT_FALSE(aka_playlist_first("#EXTM3U\n#EXT-X-VERSION:3\nseg.ts\n", "http://host/x",
+                                         url, sizeof(url)));
+    TEST_ASSERT_FALSE(aka_playlist_first("<html>\n</html>\n", "http://host/x", url, sizeof(url)));
     aka_url_t at;
     TEST_ASSERT_TRUE(aka_url_parse("http://h/x.PLS?y", &at));
     TEST_ASSERT_TRUE(aka_playlist_is("", &at));
@@ -343,8 +340,7 @@ static void test_a_long_line_is_left_as_it_is(void)
     memset(note, 'n', sizeof(note) - 1);
     note[0] = '#';
     note[sizeof(note) - 1] = '\0';
-    snprintf(list, sizeof(list), "#EXTINF:-1,a\nhttp://a/\n%s\n#EXTINF:-1,b\nhttp://b/\n",
-             note);
+    snprintf(list, sizeof(list), "#EXTINF:-1,a\nhttp://a/\n%s\n#EXTINF:-1,b\nhttp://b/\n", note);
     write_list(list);
     TEST_ASSERT_EQUAL(2, load());
     TEST_ASSERT_EQUAL(ESP_OK, aka_stations_set_favourite(LIST, 1, true));

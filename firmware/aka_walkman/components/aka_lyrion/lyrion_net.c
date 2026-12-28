@@ -96,8 +96,8 @@ void lyrion_port_stream_open(uint32_t ip4, uint16_t port, const char *request, s
     instance->open = true;
     instance->hold = wait;
     instance->icy = lyrion_icy_start(0);
-    instance->stream =
-        lyrion_socket_connect(ip4 != 0 ? ip4 : instance->server.ip4, port, CONNECT_WAIT_MS);
+    instance->stream = lyrion_socket_connect(ip4 != 0 ? ip4 : instance->server.ip4, port,
+                                             CONNECT_WAIT_MS);
     if (instance->stream < 0 || !lyrion_socket_send(instance->stream, request, len)) {
         end_stream(true);
     }
@@ -207,8 +207,7 @@ static bool wants_stream(void)
 
 void lyrion_port_send(const void *data, size_t len)
 {
-    if (instance->control >= 0 && len > 0
-        && !lyrion_socket_send(instance->control, data, len)) {
+    if (instance->control >= 0 && len > 0 && !lyrion_socket_send(instance->control, data, len)) {
         instance->broken = true;
     }
 }
@@ -245,8 +244,7 @@ static bool read_control(lyrion_net_t *net, lyrion_core_t *core)
     if (net->frame_len >= LENGTH_BYTES) {
         wanted += (size_t)(net->frame[0] << 8 | net->frame[1]);
     }
-    const ssize_t n =
-        recv(net->control, net->frame + net->frame_len, wanted - net->frame_len, 0);
+    const ssize_t n = recv(net->control, net->frame + net->frame_len, wanted - net->frame_len, 0);
     if (n <= 0) {
         return false;
     }
@@ -296,6 +294,5 @@ bool lyrion_net_poll(lyrion_net_t *net, lyrion_core_t *core, uint32_t wait_ms)
         return false;
     }
     lyrion_core_tick(core);
-    return net->control >= 0 && !net->broken
-           && lyrion_port_now_ms() - net->heard_ms < SILENT_MS;
+    return net->control >= 0 && !net->broken && lyrion_port_now_ms() - net->heard_ms < SILENT_MS;
 }

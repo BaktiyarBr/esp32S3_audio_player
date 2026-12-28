@@ -95,7 +95,8 @@ void audio_monitor_step(uint32_t now_ms);
 // ---------------- tone ----------------
 // `channels` bit 0 = left, bit 1 = right. Writes frames first..first+n of a
 // -12 dBFS sine.
-void audio_tone_fill(int32_t *frames, size_t n, uint64_t first, int hz, int rate, unsigned channels);
+void audio_tone_fill(int32_t *frames, size_t n, uint64_t first, int hz, int rate,
+                     unsigned channels);
 // Both run in their own task and fail with ESP_ERR_INVALID_STATE while one runs.
 esp_err_t audio_tone_start(int hz, int rate, int bits, int seconds, unsigned channels);
 esp_err_t audio_switch_test_start(void);

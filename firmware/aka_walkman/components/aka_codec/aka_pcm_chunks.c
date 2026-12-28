@@ -39,8 +39,7 @@ static bool matches_at(const uint8_t *head, size_t len, size_t offset, const cha
 
 bool aka_pcm_probe(const uint8_t *head, size_t len, const char *magic, const char *form)
 {
-    return len > 0 && matches_at(head, len, 0, magic)
-           && matches_at(head, len, FORM_OFFSET, form);
+    return len > 0 && matches_at(head, len, 0, magic) && matches_at(head, len, FORM_OFFSET, form);
 }
 
 typedef struct {
@@ -89,8 +88,8 @@ static void limit_data(aka_pcm_t *pcm, size_t block_bytes)
     if (size < 0) {
         return;
     }
-    const uint64_t there =
-        (uint64_t)size > pcm->data_offset ? (uint64_t)size - pcm->data_offset : 0;
+    const uint64_t there = (uint64_t)size > pcm->data_offset ? (uint64_t)size - pcm->data_offset
+                                                             : 0;
     if (pcm->data_bytes > there) {
         pcm->cut_short = pcm->must_be_complete;
         pcm->data_bytes = there;
@@ -113,8 +112,7 @@ static esp_err_t parse(aka_src_t *src, const aka_pcm_container_t *container, aka
     return aka_src_seek_to(src, pcm->data_offset);
 }
 
-esp_err_t aka_pcm_open_chunks(aka_src_t *src, const aka_pcm_container_t *container,
-                              void **state)
+esp_err_t aka_pcm_open_chunks(aka_src_t *src, const aka_pcm_container_t *container, void **state)
 {
     aka_pcm_t *pcm = calloc(1, sizeof(*pcm));
     if (pcm == NULL) {

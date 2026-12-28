@@ -58,12 +58,9 @@ static uint32_t mix_text(uint32_t hash, const char *text)
 uint32_t aka_np_view_signature(const aka_np_view_t *view)
 {
     const uint32_t numbers[] = {
-        (uint32_t)view->session.state,
-        view->session.position_ms / MS_PER_S,
-        view->session.duration_ms / MS_PER_S,
-        (uint32_t)view->volume,
-        (uint32_t)view->battery_percent,
-        view->charging ? 1u : 0u,
+        (uint32_t)view->session.state,        view->session.position_ms / MS_PER_S,
+        view->session.duration_ms / MS_PER_S, (uint32_t)view->volume,
+        (uint32_t)view->battery_percent,      view->charging ? 1u : 0u,
         (uint32_t)view->queue_length,
     };
     uint32_t hash = mix(FNV_OFFSET, numbers, sizeof(numbers));

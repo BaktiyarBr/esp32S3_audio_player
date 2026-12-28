@@ -64,8 +64,7 @@ static bool residue_fits(const codec_setup_info *setup, const vorbis_info_residu
         books += __builtin_popcount((unsigned)residue->secondstages[i]);
     }
     for (int i = 0; i < books; i++) {
-        if (residue->grouping / setup->book_param[residue->booklist[i]]->dim
-            > RESIDUE0_WORDS_MAX) {
+        if (residue->grouping / setup->book_param[residue->booklist[i]]->dim > RESIDUE0_WORDS_MAX) {
             return false;
         }
     }
@@ -102,9 +101,9 @@ static size_t block_bytes(const vorbis_info *info)
 // job, and they can hold megabytes of pictures): an empty one stands in.
 static esp_err_t set_up(vorbis_t *vorbis, const aka_vbs_setup_t *setup)
 {
-    static const uint8_t comment[COMMENT_HEADER_BYTES] = {3, 'v', 'o', 'r', 'b', 'i', 's',
-                                                          0, 0,   0,   0, // no vendor
-                                                          0, 0,   0,   0, // no comments
+    static const uint8_t comment[COMMENT_HEADER_BYTES] = {3,   'v', 'o', 'r', 'b', 'i',
+                                                          's', 0,   0,   0,   0, // no vendor
+                                                          0,   0,   0,   0, // no comments
                                                           1};             // framing
     vorbis_info_init(&vorbis->info);
     vorbis_comment_init(&vorbis->comment);
@@ -245,9 +244,12 @@ static void vorbis_close(aka_vbs_codec_t *codec)
     heap_caps_free(vorbis);
 }
 
-static const struct aka_vbs_codec_ops ops = {
-    .decode = vorbis_decode, .available = vorbis_available, .take = vorbis_take,
-    .measure = vorbis_measure, .reset = vorbis_reset, .close = vorbis_close};
+static const struct aka_vbs_codec_ops ops = {.decode = vorbis_decode,
+                                             .available = vorbis_available,
+                                             .take = vorbis_take,
+                                             .measure = vorbis_measure,
+                                             .reset = vorbis_reset,
+                                             .close = vorbis_close};
 
 esp_err_t aka_vbs_vorbis_open(const aka_vbs_setup_t *setup, aka_vbs_codec_t **out)
 {

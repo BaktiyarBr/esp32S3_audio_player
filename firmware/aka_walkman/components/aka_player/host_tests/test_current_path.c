@@ -31,14 +31,11 @@ void setUp(void)
     fake_reset();
 }
 
-void tearDown(void)
-{
-}
+void tearDown(void) {}
 
 static void test_nothing_plays(void)
 {
-    TEST_ASSERT_EQUAL_INT(ESP_ERR_INVALID_STATE,
-                          aka_player_current_path(path, sizeof(path)));
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_INVALID_STATE, aka_player_current_path(path, sizeof(path)));
 }
 
 static void test_a_file_playing_paused_and_stopped(void)
@@ -48,8 +45,7 @@ static void test_a_file_playing_paused_and_stopped(void)
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_pause());
     assert_path("player_a.wav");
     TEST_ASSERT_EQUAL_INT(ESP_OK, aka_player_stop());
-    TEST_ASSERT_EQUAL_INT(ESP_ERR_INVALID_STATE,
-                          aka_player_current_path(path, sizeof(path)));
+    TEST_ASSERT_EQUAL_INT(ESP_ERR_INVALID_STATE, aka_player_current_path(path, sizeof(path)));
 }
 
 static void test_bad_arguments(void)
@@ -71,8 +67,8 @@ static void test_the_heard_file_through_a_join(void)
     while (fake_audio.frames_out < TRACK_FRAMES + SECOND) {
         fake_run(STEP_MS);
         const bool b_heard = fake_audio.frames_out >= TRACK_FRAMES;
-        joined_before_heard =
-            joined_before_heard || (!b_heard && fake_audio.written > TRACK_FRAMES);
+        joined_before_heard = joined_before_heard
+                              || (!b_heard && fake_audio.written > TRACK_FRAMES);
         assert_path(b_heard ? "player_b.wav" : "player_a.wav");
     }
     TEST_ASSERT_TRUE(joined_before_heard);

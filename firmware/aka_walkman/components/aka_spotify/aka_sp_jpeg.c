@@ -40,8 +40,8 @@ static UINT take(JDEC *decoder, void *bitmap, JRECT *rect)
     for (unsigned y = rect->top; y <= rect->bottom; y++) {
         for (unsigned x = rect->left; x <= rect->right; x++, rgb += 3) {
             if (x < d->width && y < d->height) {
-                d->gray[y * d->width + x] =
-                    (uint8_t)((rgb[0] * 77u + rgb[1] * 150u + rgb[2] * 29u) >> 8);
+                d->gray[y * d->width + x] = (uint8_t)((rgb[0] * 77u + rgb[1] * 150u + rgb[2] * 29u)
+                                                      >> 8);
             }
         }
     }
