@@ -112,7 +112,9 @@ class CheckLicenses(unittest.TestCase):
         self.assertTrue(allowed("(MIT AND ISC) OR GPL-2.0-only"))
 
     def test_text_that_is_no_licence_expression_fails(self) -> None:
-        for text in ("(MIT", "MIT)", "MIT OR", "AND MIT", "MIT Proprietary", "MIT WITH", "()"):
+        for text in ("(MIT", "MIT)", "MIT OR", "AND MIT", "MIT Proprietary", "MIT WITH", "()",
+                     "MIT OR )", "MIT OR OR", "MIT OR AND", "MIT OR WITH", "MIT WITH (",
+                     "MIT WITH OR"):
             with self.subTest(text=text):
                 self.assertFalse(check_licenses.licence_allowed(text))
 

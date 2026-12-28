@@ -52,6 +52,9 @@ NO_LICENCE = {
     "third_party/airplay-esp32/main/rtsp/rtsp_fairplay.c": "Apple's FairPlay response tables",
 }
 
+# Words of an SPDX expression that are never the name of a licence or exception.
+OPERATORS = frozenset({"(", ")", "AND", "OR", "WITH"})
+
 LICENCE_FILE = re.compile(r"^(LICEN[CS]E|COPYING)([._-].*)?$", re.IGNORECASE)
 
 
@@ -109,10 +112,12 @@ def licence_allowed(expression: str) -> bool:
             if tokens[at:at + 1] != [")"]:
                 raise ValueError("a parenthesis is not closed")
             return allowed, at + 1
+        if tokens[at] in OPERATORS:
+            raise ValueError("a licence is missing")
         allowed, at = tokens[at] in ALLOWED, at + 1
         if tokens[at:at + 1] != ["WITH"]:
             return allowed, at
-        if at + 1 >= len(tokens):
+        if at + 1 >= len(tokens) or tokens[at + 1] in OPERATORS:
             raise ValueError("an exception is missing")
         # An exception only adds permissions to the licence it follows.
         return allowed, at + 2
