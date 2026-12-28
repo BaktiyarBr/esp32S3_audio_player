@@ -1,6 +1,6 @@
 # 045: Spotify Connect receiver (optional)
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Optional build flag: the player appears in the Spotify app as a Connect device (Premium accounts) using the open-source `cspot` approach, with login through the Spotify app over the local network.
