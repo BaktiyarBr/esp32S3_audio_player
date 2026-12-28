@@ -1,4 +1,5 @@
 // See aka_dlna_source.h. Plain C, tested on the host.
+#include <stdatomic.h>
 #include <string.h>
 #include <strings.h>
 
@@ -49,8 +50,12 @@ static bool reach(range_t *range, uint32_t wait_ms)
     return range->get != NULL;
 }
 
+typedef bool (*give_up_fn)(void *ctx);
+
+// The player's task may still be reading when the limit is lifted, so give_up is
+// loaded once; it is set last and the rest is read only after it.
 static struct {
-    bool (*give_up)(void *ctx); // NULL: no limit
+    _Atomic(give_up_fn) give_up; // NULL: no limit
     void *ctx;
     uint32_t since;
     uint32_t ms;
@@ -61,18 +66,19 @@ void aka_dlna_source_limit(uint32_t ms, bool (*give_up)(void *ctx), void *ctx)
     limit.since = aka_dlna_get_now_ms();
     limit.ms = ms;
     limit.ctx = ctx;
-    limit.give_up = give_up;
+    atomic_store(&limit.give_up, give_up);
 }
 
 void aka_dlna_source_unlimit(void)
 {
-    limit.give_up = NULL;
+    atomic_store(&limit.give_up, NULL);
 }
 
 static bool over_limit(void)
 {
-    return limit.give_up != NULL
-           && (aka_dlna_get_now_ms() - limit.since >= limit.ms || limit.give_up(limit.ctx));
+    const give_up_fn give_up = atomic_load(&limit.give_up);
+    return give_up != NULL
+           && (aka_dlna_get_now_ms() - limit.since >= limit.ms || give_up(limit.ctx));
 }
 
 // Connects if need be and reads once, within the credit. The bytes, or what

@@ -14,8 +14,11 @@
 #define AKA_DLNA_SOURCE "DLNA" // the session's source name
 #define AKA_DLNA_HINT_MAX 64
 #define AKA_DLNA_OPEN_MS 10000 // to be ready to play, at the most
-// What one call of the player that opens or seeks may take, at the most.
+// What one call of the player may take, at the most: to open, and to seek. A
+// seek in a long MP3 or AAC file reads all of it up to the place, so it gets
+// much longer; a Stop or another song ends either at once.
 #define AKA_DLNA_CALL_MS 30000
+#define AKA_DLNA_SEEK_MS (5 * 60 * 1000)
 // Read into memory to be seeked in, when the server gives no parts of a file.
 #define AKA_DLNA_COPY_MAX (8u * 1024 * 1024)
 

@@ -420,7 +420,7 @@ static void seek(aka_dlna_play_t *play, const aka_dlna_job_t *job)
     if (play->loaded && job->play_id == play->job.play_id && player_ours(play)) {
         code = play->seekable ? 0 : change_to_seekable(play);
         if (code == 0) {
-            aka_dlna_source_limit(AKA_DLNA_CALL_MS, given_up, play);
+            aka_dlna_source_limit(AKA_DLNA_SEEK_MS, given_up, play);
             code = seek_code(aka_player_seek(job->seek_ms));
             aka_dlna_source_unlimit();
         }
