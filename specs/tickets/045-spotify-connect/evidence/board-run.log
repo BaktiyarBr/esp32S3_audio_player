@@ -1,0 +1,592 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 11:49:45
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c1f0020 size=a1368h (660328) map
+I (291) esp_image: segment 1: paddr=001c1390 vaddr=3fc9b200 size=0aea8h ( 44712) load
+I (308) esp_image: segment 2: paddr=001cc240 vaddr=40374000 size=03dd8h ( 15832) load
+I (313) esp_image: segment 3: paddr=001d0020 vaddr=42000020 size=1ecf44h (2019140) map
+I (812) esp_image: segment 4: paddr=003bcf6c vaddr=40377dd8 size=1338ch ( 78732) load
+I (835) esp_image: segment 5: paddr=003d0300 vaddr=50000128 size=00024h (    36) load
+I (836) esp_image: segment 6: paddr=003d032c vaddr=600fe000 size=00058h (    88) load
+I (850) boot: Loaded app from partition at offset 0x120000
+I (850) boot: Disabling RNG early entropy source...
+I (861) MSPI Timing: Enter flash timing tuning
+I (862) octal_psram: vendor id    : 0x0d (AP)
+I (862) octal_psram: dev id       : 0x03 (generation 4)
+I (863) octal_psram: density      : 0x05 (128 Mbit)
+I (868) octal_psram: good-die     : 0x01 (Pass)
+I (872) octal_psram: Latency      : 0x01 (Fixed)
+I (876) octal_psram: VCC          : 0x00 (1.8V)
+I (881) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (886) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (890) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (895) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (900) octal_psram: DriveStrength: 0x00 (1/1)
+I (904) MSPI Timing: Enter psram timing tuning
+I (909) esp_psram: Found 16MB PSRAM device
+I (912) esp_psram: Speed: 80MHz
+I (955) mmu_psram: Read only data copied and mapped to SPIRAM
+I (1076) mmu_psram: Instructions copied and mapped to SPIRAM
+I (1077) cpu_start: Multicore app
+I (1789) esp_psram: SPI SRAM memory test OK
+I (1799) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1799) cpu_start: Pro cpu start user code
+I (1799) cpu_start: cpu freq: 240000000 Hz
+I (1801) app_init: Application information:
+I (1805) app_init: Project name:     aka_walkman
+I (1810) app_init: App version:      92f59f8
+I (1814) app_init: Compile time:     Dec 28 2026 04:32:41
+I (1819) app_init: ELF file SHA256:  9712a44cb...
+I (1823) app_init: ESP-IDF:          v6.1
+I (1827) efuse_init: Min chip rev:     v0.0
+I (1831) efuse_init: Max chip rev:     v0.99 
+I (1835) efuse_init: Chip rev:         v0.2
+I (1839) heap_init: Initializing. RAM available for dynamic allocation:
+I (1845) heap_init: At 3FCBB0C0 len 0002E650 (185 KiB): RAM
+I (1851) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1856) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1861) heap_init: At 600FE058 len 00001F90 (7 KiB): RTCRAM
+I (1867) esp_psram: Adding pool of 13630K of PSRAM memory to heap allocator
+I (1873) esp_psram: Adding pool of 59K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1885) spi_flash: detected chip: mxic (opi)
+I (1888) spi_flash: flash io: opi_dtr
+I (1894) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1898) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1905) esp_core_dump_flash: Init core dump to flash
+I (1909) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+I (1928) coexist: coex firmware version: a830d28
+I (1928) coexist: coexist rom version e7ae62f
+I (1928) main_task: Started on CPU0
+I (1928) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1936) main_task: Calling app_main()
+I (1980) core: module aka_ota_boot init rc=ESP_OK
+I (1980) core: module events init rc=ESP_OK
+I (1980) core: module aka_diag_record init rc=ESP_OK
+I (1984) core: assets mounted files=1
+I (1985) core: module assets init rc=ESP_OK
+I (1989) core: module screens_early init rc=ESP_OK
+I (1994) core: module aka_sd init rc=ESP_OK
+I (1998) SD_HOST: src_freq_hz: 160000000
+W (2043) SD_HOST: input line delay not supported, fallback to 0 delay
+W (2044) SD_HOST: input line delay not supported, fallback to 0 delay
+I (2048) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (2050) core: module aka_sd_mount init rc=ESP_OK
+I (2067) core: module lcd init rc=ESP_OK
+I (2068) core: module power init rc=ESP_OK
+I (2069) core: module input init rc=ESP_OK
+I (2112) cs43131: id=0x43131 rev=A1
+I (2128) core: module cs43131 init rc=ESP_OK
+I (2128) core: module aka_library init rc=ESP_OK
+I (2131) lib: loaded tracks=33
+I (2131) core: module aka_library_load init rc=ESP_OK
+I (2133) audio: ring_kb=4096 psram=1 feed core=1
+I (2137) core: module audio init rc=ESP_OK
+I (2141) core: module ui init rc=ESP_OK
+I (2147) ui: screen=splash
+I (2148) ui: splash shown
+I (2149) core: module screens init rc=ESP_OK
+I (2154) core: module aka_player init rc=ESP_OK
+I (2158) dsp: vol=30 db=-30.0
+I (2161) core: module aka_dsp init rc=ESP_OK
+I (2182) settings: restored volume=30
+I (2183) core: module aka_settings init rc=ESP_OK
+I (2183) hp: dac volume pcm=60 dsd=60 (half dB down)
+I (2184) core: module aka_headphones_safe init rc=ESP_OK
+I (2189) core: module aka_screen_bluetooth init rc=ESP_OK
+I (2194) core: module aka_screen_settings init rc=ESP_OK
+I (2200) ui: screen=now
+I (2202) core: module aka_screen_now_playing init rc=ESP_OK
+I (2205) ui: screen=splash
+I (2211) core: module aka_spoken init rc=ESP_OK
+I (2214) core: module aka_ams_ancs init rc=ESP_OK
+I (2218) core: module aka_lyrics init rc=ESP_OK
+I (2222) core: module aka_screen_library init rc=ESP_OK
+I (2228) core: module aka_scrobble init rc=ESP_OK
+I (2231) core: module aka_ble init rc=ESP_OK
+I (2235) core: module pm init rc=ESP_OK
+I (2240) core: module aka_ota init rc=ESP_OK
+I (2244) core: module aka_wifi init rc=ESP_OK
+I (2247) core: module aka_web init rc=ESP_OK
+I (2253) settings: task stack free=3972
+I (2255) core: module aka_settings_resume init rc=ESP_OK
+I (2260) core: module aka_spotify init rc=ESP_OK
+I (2264) core: module aka_headphones init rc=ESP_OK
+I (2269) core: module aka_mode init rc=ESP_OK
+I (2273) core: module aka_spoken_booted init rc=ESP_OK
+I (2278) core: module aka_usb_msc init rc=ESP_OK
+I (2282) core: module aka_usb_audio init rc=ESP_OK
+I (2286) core: module power_monitor init rc=ESP_OK
+I (2287) pm: state=active cpu_mhz=80
+I (2299) core: module console init rc=ESP_OK
+I (2300) core: module aka_diag init rc=ESP_OK
+I (2300) core: module aka_ota_confirm init rc=ESP_OK
+I (2300) aka_walkman: fw=92f59f8 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2300) aka_walkman: boot ok
+I (2300) main_task: Returned from app_main()
+aka> status
+status: uptime_s=0 heap_int_free=114263 heap_psram_free=9511484 tasks=28 heap_int_largest=40960
+OK
+aka> 
+I (2906) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> 
+I (3314) ui: screen=now
+aka> wifi connect
+I (3353) pp: pp rom version: e7ae62f
+I (3354) net80211: net80211 rom version: e7ae62f
+I (3356) wifi:wifi driver task: 3fcbf914, prio:23, stack:6656, core=0
+I (3365) wifi:wifi firmware version: e12a754
+I (3366) wifi:wifi certification version: v7.0
+I (3366) wifi:config NVS flash: enabled
+I (3366) wifi:config nano formatting: disabled
+I (3367) wifi:Init data frame dynamic rx buffer num: 32
+I (3367) wifi:Init static rx mgmt buffer num: 5
+I (3367) wifi:Init management short buffer num: 32
+I (3368) wifi:Init static tx buffer num: 8
+I (3370) wifi:Init tx cache buffer num: 32
+I (3370) wifi:Init static tx FG buffer num: 2
+I (3371) wifi:Init static rx buffer size: 1600
+I (3371) wifi:Init static rx buffer num: 4
+I (3371) wifi:Init dynamic rx buffer num: 32
+I (3373) wifi_init: rx ba win: 8
+I (3373) wifi_init: accept mbox: 6
+I (3374) wifi_init: tcpip mbox: 32
+I (3374) wifi_init: udp mbox: 6
+I (3374) wifi_init: tcp mbox: 24
+I (3374) wifi_init: tcp tx win: 23040
+I (3374) wifi_init: tcp rx win: 23040
+I (3374) wifi_init: tcp mss: 1440
+I (3374) wifi_init: WiFi/LWIP prefer SPIRAM
+I (3375) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+I (3418) wifi:mode : sta (<mac>)
+I (3418) wifi:enable tsf
+I (3421) wifi: connecting
+I (3549) wifi:state: init -> auth (0xb0)
+I (3551) wifi:state: auth -> assoc (0x0)
+I (3554) wifi:state: assoc -> run (0x10)
+I (3572) wifi:connected with <ssid>, aid = 3, channel 1, BW20, bssid = <mac>
+I (3572) wifi:security: WPA2-PSK, phy: bgn, rssi: -51, cipher(pairwise:0x3, group:0x3), pmf:1
+I (3573) wifi:pm start, type: 1
+
+I (3573) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+I (3624) wifi:AP's beacon interval = 204800 us, DTIM period = 1
+I (4241) wifi:<ba-add>idx:0 (ifx:0, <mac>), tid:0, ssn:2, winSize:64
+I (4837) esp_netif_handlers: sta ip: <ip>, mask: 255.255.255.0, gw: <ip>
+I (4840) wifi:Set ps type: 1, coexist: 0
+
+I (4844) wifi:<ba-add>idx:1 (ifx:0, <mac>), tid:6, ssn:0, winSize:64
+I (4845) mdns_mem: mDNS task will be created from SPIRAM
+I (4850) wifi: task stack free=6084
+I (4852) wifi: state=up ssid=<ssid> ip=<ip> rssi=-50
+I (4875) wifi: time synced
+OK
+aka> 
+I (4962) web: server up port=80 heap_int=78871 largest=31744
+aka> 
+I (12289) pm: state=dim cpu_mhz=80
+aka> status
+status: uptime_s=16 heap_int_free=70895 heap_psram_free=9430840 tasks=32 heap_int_largest=31744
+OK
+aka> mode set netclient:spotify
+I (20224) spotify: advertising as aka_walkman
+I (20235) mode: local -> netclient:spotify ok free_int=71659 free_psram=9134600 ms=849
+OK
+aka> status
+status: uptime_s=22 heap_int_free=63959 heap_psram_free=9134768 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=23 heap_int_free=63959 heap_psram_free=9134768 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=24 heap_int_free=63923 heap_psram_free=9132848 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=25 heap_int_free=63927 heap_psram_free=9132636 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=26 heap_int_free=63927 heap_psram_free=9132424 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=27 heap_int_free=63927 heap_psram_free=9130364 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=28 heap_int_free=63927 heap_psram_free=9132000 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=30 heap_int_free=63927 heap_psram_free=9131800 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=30 heap_int_free=63927 heap_psram_free=9133144 tasks=35 heap_int_largest=31744
+OK
+aka> 
+I (32698) cs43131: power down
+aka> status
+status: uptime_s=31 heap_int_free=63927 heap_psram_free=9131588 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=32 heap_int_free=63923 heap_psram_free=9132600 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=33 heap_int_free=63959 heap_psram_free=9132932 tasks=35 heap_int_largest=31744
+OK
+aka> spotify status
+spotify: mode=on login=logged out stored_login=- app_key=-
+OK
+aka> 
+I (62304) pm: state=display_off cpu_mhz=80
+aka> 
+aka> 
+aka> status
+status: uptime_s=70 heap_int_free=63975 heap_psram_free=9131288 tasks=35 heap_int_largest=31744
+OK
+aka> mode set local
+I (73574) wifi:state: run -> init (0x0)
+I (73575) wifi:pm stop, total sleep time: 60127609 us / 70002199 us
+
+I (73576) wifi:<ba-del>idx:0, tid:0
+I (73576) wifi:<ba-del>idx:1, tid:6
+I (73595) wifi:flush txq
+I (73595) wifi:stop sw txq
+I (73595) wifi:lmac stop hw txq
+I (73601) wifi:Deinit lldesc rx mblock:4
+I (73604) wifi: off
+I (73633) pm: state=idle_sleep cpu_mhz=80
+I (73633) pm: light sleep held off: console
+I (73633) mode: netclient:spotify -> local ok free_int=112499 free_psram=9498664 ms=263
+OK
+aka> 
+I (73806) web: server down port=80 heap_int=116451 largest=31744
+aka> status
+status: uptime_s=80 heap_int_free=108751 heap_psram_free=9507276 tasks=29 heap_int_largest=31744
+OK
+aka> mode set netclient:spotify
+I (83433) pp: pp rom version: e7ae62f
+I (83433) net80211: net80211 rom version: e7ae62f
+I (83435) wifi:wifi driver task: 3fcbf83c, prio:23, stack:6656, core=0
+I (83445) wifi:wifi firmware version: e12a754
+I (83445) wifi:wifi certification version: v7.0
+I (83445) wifi:config NVS flash: enabled
+I (83445) wifi:config nano formatting: disabled
+I (83446) wifi:Init data frame dynamic rx buffer num: 32
+I (83446) wifi:Init static rx mgmt buffer num: 5
+I (83447) wifi:Init management short buffer num: 32
+I (83447) wifi:Init static tx buffer num: 8
+I (83449) wifi:Init tx cache buffer num: 32
+I (83450) wifi:Init static tx FG buffer num: 2
+I (83450) wifi:Init static rx buffer size: 1600
+I (83450) wifi:Init static rx buffer num: 4
+I (83451) wifi:Init dynamic rx buffer num: 32
+I (83452) wifi_init: rx ba win: 8
+I (83453) wifi_init: accept mbox: 6
+I (83453) wifi_init: tcpip mbox: 32
+I (83453) wifi_init: udp mbox: 6
+I (83453) wifi_init: tcp mbox: 24
+I (83453) wifi_init: tcp tx win: 23040
+I (83453) wifi_init: tcp rx win: 23040
+I (83454) wifi_init: tcp mss: 1440
+I (83454) wifi_init: WiFi/LWIP prefer SPIRAM
+I (83456) wifi:mode : sta (<mac>)
+I (83456) wifi:enable tsf
+I (83459) wifi: connecting
+I (83588) wifi:state: init -> auth (0xb0)
+I (83590) wifi:state: auth -> assoc (0x0)
+I (83594) wifi:state: assoc -> run (0x10)
+I (83611) wifi:connected with <ssid>, aid = 3, channel 1, BW20, bssid = <mac>
+I (83611) wifi:security: WPA2-PSK, phy: bgn, rssi: -51, cipher(pairwise:0x3, group:0x3), pmf:1
+I (83612) wifi:pm start, type: 1
+
+I (83612) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+I (83621) pm: state=display_off cpu_mhz=80
+I (83622) mode: local -> netclient:spotify ok free_int=76563 free_psram=9145476 ms=244
+OK
+aka> 
+I (83702) wifi:AP's beacon interval = 204800 us, DTIM period = 1
+aka> 
+I (84915) esp_netif_handlers: sta ip: <ip>, mask: 255.255.255.0, gw: <ip>
+I (84918) wifi:Set ps type: 1, coexist: 0
+
+I (84922) mdns_mem: mDNS task will be created from SPIRAM
+I (84927) wifi:<ba-add>idx:0 (ifx:0, <mac>), tid:0, ssn:2, winSize:64
+I (84929) wifi: task stack free=6004
+I (84931) wifi: state=up ssid=<ssid> ip=<ip> rssi=-51
+I (84949) wifi:<ba-add>idx:1 (ifx:0, <mac>), tid:7, ssn:2, winSize:64
+I (84950) wifi: time synced
+
+I (85723) spotify: advertising as aka_walkman
+aka> 
+I (85733) web: server up port=80 heap_int=71351 largest=31744
+aka> status
+status: uptime_s=86 heap_int_free=63895 heap_psram_free=9131532 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=87 heap_int_free=63895 heap_psram_free=9131532 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=88 heap_int_free=63895 heap_psram_free=9131532 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=89 heap_int_free=63895 heap_psram_free=9131532 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=90 heap_int_free=63859 heap_psram_free=9129644 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=92 heap_int_free=63867 heap_psram_free=9129632 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=92 heap_int_free=63903 heap_psram_free=9129632 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=93 heap_int_free=63867 heap_psram_free=9129644 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=94 heap_int_free=63895 heap_psram_free=9131188 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=95 heap_int_free=63867 heap_psram_free=9129632 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=97 heap_int_free=63867 heap_psram_free=9129644 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=97 heap_int_free=63903 heap_psram_free=9131188 tasks=35 heap_int_largest=31744
+OK
+aka> spotify status
+spotify: mode=on login=logged out stored_login=- app_key=-
+OK
+aka> 
+aka> 
+aka> status
+status: uptime_s=134 heap_int_free=63915 heap_psram_free=9131312 tasks=35 heap_int_largest=31744
+OK
+aka> mode set local
+I (137573) wifi:state: run -> init (0x0)
+I (137573) wifi:pm stop, total sleep time: 47030537 us / 53961166 us
+
+I (137574) wifi:<ba-del>idx:0, tid:0
+I (137574) wifi:<ba-del>idx:1, tid:7
+I (137591) wifi:flush txq
+I (137591) wifi:stop sw txq
+I (137592) wifi:lmac stop hw txq
+I (137598) wifi:Deinit lldesc rx mblock:4
+I (137602) wifi: off
+I (137633) pm: state=idle_sleep cpu_mhz=80
+I (137633) pm: light sleep held off: console
+I (137633) mode: netclient:spotify -> local ok free_int=112367 free_psram=9498480 ms=267
+OK
+aka> 
+I (137801) web: server down port=80 heap_int=116319 largest=31744
+aka> status
+status: uptime_s=144 heap_int_free=108619 heap_psram_free=9507092 tasks=29 heap_int_largest=31744
+OK
+aka> mode set netclient:spotify
+I (147419) pp: pp rom version: e7ae62f
+I (147419) net80211: net80211 rom version: e7ae62f
+I (147421) wifi:wifi driver task: 3fcbf83c, prio:23, stack:6656, core=0
+I (147431) wifi:wifi firmware version: e12a754
+I (147431) wifi:wifi certification version: v7.0
+I (147432) wifi:config NVS flash: enabled
+I (147432) wifi:config nano formatting: disabled
+I (147432) wifi:Init data frame dynamic rx buffer num: 32
+I (147433) wifi:Init static rx mgmt buffer num: 5
+I (147433) wifi:Init management short buffer num: 32
+I (147434) wifi:Init static tx buffer num: 8
+I (147436) wifi:Init tx cache buffer num: 32
+I (147436) wifi:Init static tx FG buffer num: 2
+I (147437) wifi:Init static rx buffer size: 1600
+I (147437) wifi:Init static rx buffer num: 4
+I (147437) wifi:Init dynamic rx buffer num: 32
+I (147439) wifi_init: rx ba win: 8
+I (147439) wifi_init: accept mbox: 6
+I (147440) wifi_init: tcpip mbox: 32
+I (147440) wifi_init: udp mbox: 6
+I (147440) wifi_init: tcp mbox: 24
+I (147440) wifi_init: tcp tx win: 23040
+I (147440) wifi_init: tcp rx win: 23040
+I (147440) wifi_init: tcp mss: 1440
+I (147441) wifi_init: WiFi/LWIP prefer SPIRAM
+I (147442) wifi:mode : sta (<mac>)
+I (147443) wifi:enable tsf
+I (147445) wifi: connecting
+I (147456) pm: state=display_off cpu_mhz=80
+I (147457) mode: local -> netclient:spotify ok free_int=71491 free_psram=9146064 ms=93
+OK
+aka> 
+I (147722) wifi:state: init -> auth (0xb0)
+I (147725) wifi:state: auth -> assoc (0x0)
+aka> 
+I (147730) wifi:state: assoc -> run (0x10)
+I (147747) wifi:connected with <ssid>, aid = 3, channel 1, BW20, bssid = <mac>
+I (147747) wifi:security: WPA2-PSK, phy: bgn, rssi: -50, cipher(pairwise:0x3, group:0x3), pmf:1
+I (147748) wifi:pm start, type: 1
+
+I (147748) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+I (147805) wifi:AP's beacon interval = 204800 us, DTIM period = 1
+aka> 
+I (149018) esp_netif_handlers: sta ip: <ip>, mask: 255.255.255.0, gw: <ip>
+I (149020) wifi:Set ps type: 1, coexist: 0
+
+I (149024) mdns_mem: mDNS task will be created from SPIRAM
+I (149028) wifi:<ba-add>idx:0 (ifx:0, <mac>), tid:0, ssn:2, winSize:64
+I (149030) wifi: task stack free=6004
+I (149034) wifi: state=up ssid=<ssid> ip=<ip> rssi=-51
+I (149035) wifi:<ba-add>idx:1 (ifx:0, <mac>), tid:7, ssn:2, winSize:64
+aka> 
+I (149141) web: server up port=80 heap_int=72171 largest=31744
+I (149364) wifi: time synced
+I (150015) spotify: advertising as aka_walkman
+aka> status
+status: uptime_s=150 heap_int_free=63719 heap_psram_free=9131248 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=151 heap_int_free=63755 heap_psram_free=9131524 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=152 heap_int_free=63755 heap_psram_free=9131524 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=153 heap_int_free=63755 heap_psram_free=9131496 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=155 heap_int_free=63719 heap_psram_free=9129604 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=156 heap_int_free=63719 heap_psram_free=9129604 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=157 heap_int_free=63719 heap_psram_free=9129624 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=158 heap_int_free=63719 heap_psram_free=9125916 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=159 heap_int_free=63719 heap_psram_free=9129624 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=160 heap_int_free=63719 heap_psram_free=9129624 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=160 heap_int_free=63755 heap_psram_free=9129624 tasks=35 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=161 heap_int_free=63719 heap_psram_free=9131068 tasks=35 heap_int_largest=31744
+OK
+aka> spotify status
+spotify: mode=on login=logged out stored_login=- app_key=-
+OK
+aka> 
+aka> 
+aka> status
+status: uptime_s=198 heap_int_free=63767 heap_psram_free=9131252 tasks=35 heap_int_largest=31744
+OK
+aka> mode set local
+I (201459) wifi:state: run -> init (0x0)
+I (201460) wifi:pm stop, total sleep time: 44938810 us / 53712209 us
+
+I (201461) wifi:<ba-del>idx:0, tid:0
+I (201461) wifi:<ba-del>idx:1, tid:7
+I (201478) wifi:flush txq
+I (201478) wifi:stop sw txq
+I (201478) wifi:lmac stop hw txq
+I (201484) wifi:Deinit lldesc rx mblock:4
+I (201488) wifi: off
+I (201520) pm: state=idle_sleep cpu_mhz=80
+I (201521) pm: light sleep held off: console
+I (201521) mode: netclient:spotify -> local ok free_int=112351 free_psram=9498664 ms=166
+OK
+aka> 
+I (201688) web: server down port=80 heap_int=116319 largest=31744
+aka> status
+status: uptime_s=208 heap_int_free=108619 heap_psram_free=9507288 tasks=29 heap_int_largest=31744
+OK
+aka> ble on
+I (211362) BLE_INIT: BT controller compile version [51d9dfd]
+I (211363) BLE_INIT: Put all controller code in flash
+I (211363) BLE_INIT: Using main XTAL as clock source
+W (211363) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (211364) BLE_INIT: Bluetooth MAC: <mac>
+I (211391) ams: on bytes=4188
+I (211417) NimBLE: GAP procedure initiated: stop advertising.
+
+I (211419) ble: address <mac>
+I (211421) NimBLE: GAP procedure initiated: advertise; 
+I (211421) NimBLE: disc_mode=2
+I (211421) NimBLE:  adv_channel_map=0 own_addr_type=0 adv_filter_policy=0 adv_itvl_min=0 adv_itvl_max=0
+I (211421) NimBLE: 
+
+I (211423) ble: advertising name=aka_walkman
+I (211426) ble: on heap_int=91107 before=115995
+OK
+aka> mode set netclient:spotify
+W (217410) spotify: turn Bluetooth off: there is no memory for both
+E (217410) mode: start name=netclient:spotify rc=ESP_ERR_INVALID_STATE
+E (217410) mode: local -> netclient:spotify failed: start failed, now local
+ERR start failed
+aka> 
+I (218210) ui: toast Spotify: turn Bluetooth off
+aka> mode get
+mode: local
+OK
+aka> ble off
+I (224376) NimBLE: GAP procedure initiated: stop advertising.
+
+I (224377) ams: off
+I (224385) ble: off heap_int=115759
+OK
+aka> settings set spotify_devid ""
+settings: spotify_devid=
+OK
+aka> settings set path ""
+settings: path=
+OK
+aka> settings set pos_ms 0
+settings: pos_ms=0
+OK
+aka> settings set volume 30
+settings: volume=30
+OK
+aka> settings set boot_mode local
+settings: boot_mode=local
+OK
+aka> settings get spotify_vol
+settings: spotify_vol=-1
+OK
+aka> wifi off
+OK
+aka> status
+status: uptime_s=237 heap_int_free=108091 heap_psram_free=9501140 tasks=30 heap_int_largest=31744
+OK
+aka> mode get
+mode: local
+OK
+aka> wifi status
+wifi: state=off ssid=<ssid> rssi=0
+OK
+aka> 

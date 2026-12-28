@@ -1,0 +1,14 @@
+before, Wi-Fi off: int_free=114263 int_largest=40960 psram_free=9511484 tasks=28 samples=1
+before, Wi-Fi on: int_free=70895 int_largest=31744 psram_free=9430840 tasks=32 samples=1
+cycle 1 idle in the mode: int_free=63959 int_largest=31744 psram_free=9134768 tasks=35 samples=2
+cycle 1 during login attempts: int_free=63923 int_largest=31744 psram_free=9130364 tasks=35 samples=8
+cycle 1 whole time in the mode: int_free=63923 int_largest=31744 psram_free=9130364 tasks=35 samples=13
+cycle 1 after leaving: int_free=108751 int_largest=31744 psram_free=9507276 tasks=29 samples=1
+cycle 2 idle in the mode: int_free=63859 int_largest=31744 psram_free=9129644 tasks=35 samples=5
+cycle 2 during login attempts: int_free=63867 int_largest=31744 psram_free=9129632 tasks=35 samples=6
+cycle 2 whole time in the mode: int_free=63859 int_largest=31744 psram_free=9129632 tasks=35 samples=13
+cycle 2 after leaving: int_free=108619 int_largest=31744 psram_free=9507092 tasks=29 samples=1
+cycle 3 idle in the mode: int_free=63719 int_largest=31744 psram_free=9131248 tasks=35 samples=4
+cycle 3 during login attempts: int_free=63719 int_largest=31744 psram_free=9125916 tasks=35 samples=6
+cycle 3 whole time in the mode: int_free=63719 int_largest=31744 psram_free=9125916 tasks=35 samples=13
+cycle 3 after leaving: int_free=108619 int_largest=31744 psram_free=9507288 tasks=29 samples=1

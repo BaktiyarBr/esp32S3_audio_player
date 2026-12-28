@@ -1,0 +1,10 @@
+R-boot | PASS | boot ok, one reset, no panic lines
+E-2 | FAIL | avahi-browse lists [[], [], []] for _spotify-connect._tcp in 3 mode entries
+probe-cycle1-found | FAIL | not listed (ok)
+probe-cycle2-found | FAIL | not listed (ok)
+probe-cycle3-found | FAIL | not listed (ok)
+E-4 | PASS | mode on, nothing playing: internal used 50428 (from Wi-Fi off; 7060 from Wi-Fi on), PSRAM used 377272; lowest internal 63835, largest block 31744
+cycles-no-leak | PASS | internal free after leaving, cycles 1..3: [108751, 108751, 108751]; PSRAM [9510496, 9510448, 9510476]; before the mode 70895
+aes-192-on-the-chip | PASS | 0 error lines from the software AES-192 of the probe logins
+bluetooth-refusal | PASS | mode refused with Bluetooth on
+board-put-back | PASS | 50 settings read; changed: none; mode=local wifi=off version=fw=45d55b7-dirty idf=v6.1 settings_read=50 path_empty=True {'volume': '30', 'pos_ms': '0', 'boot_mode': 'local', 'autooff': '0', 'bluetooth': '0'} boot_ok=True
