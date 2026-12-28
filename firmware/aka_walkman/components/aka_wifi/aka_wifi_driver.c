@@ -24,6 +24,13 @@
 #define TAG AKA_WIFI_TAG
 #define HOSTNAME "walkman"
 #define AP_CHANNEL 1
+// Turning the radio off destroys the network interfaces while sockets may still
+// hold received data. Without the copy that data lies in the driver's buffers and
+// is given back through the destroyed interface when the socket is read or
+// closed: a jump to address 0.
+#if !CONFIG_LWIP_L2_TO_L3_COPY
+#error "turning Wi-Fi off needs CONFIG_LWIP_L2_TO_L3_COPY: remove sdkconfig and build again"
+#endif
 // Per channel: longer than a beacon interval of 204.8 ms, so that a network is
 // heard even when its answer to the probe is lost or withheld.
 #define LONG_DWELL_MS 300
