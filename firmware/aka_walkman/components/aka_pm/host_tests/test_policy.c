@@ -178,6 +178,24 @@ static void test_the_frequency_follows_the_format(void)
     TEST_ASSERT_EQUAL(240, aka_pm_max_mhz((aka_pm_load_t){.busy = true}));
 }
 
+static void test_a_file_over_the_network_gets_the_playing_clock(void)
+{
+    const aka_pm_load_t moving = {.transfer = true};
+    TEST_ASSERT_EQUAL(160, aka_pm_max_mhz(moving));
+    aka_pm_load_t load = moving;
+    load.rate = 192000; // the format of the last track: nothing plays it now
+    load.bits = 24;
+    TEST_ASSERT_EQUAL(160, aka_pm_max_mhz(load));
+    load = moving;
+    load.busy = true;
+    TEST_ASSERT_EQUAL(240, aka_pm_max_mhz(load));
+    load = moving;
+    load.streaming = true;
+    load.rate = 96000;
+    load.bits = 24;
+    TEST_ASSERT_EQUAL(240, aka_pm_max_mhz(load));
+}
+
 static void test_the_lock_table_is_read(void)
 {
     char line[64];
@@ -238,6 +256,7 @@ int main(void)
     RUN_TEST(test_a_screen_the_user_reads_wakes_a_dark_display);
     RUN_TEST(test_the_clock_may_wrap);
     RUN_TEST(test_the_frequency_follows_the_format);
+    RUN_TEST(test_a_file_over_the_network_gets_the_playing_clock);
     RUN_TEST(test_the_lock_table_is_read);
     RUN_TEST(test_the_bluetooth_controller_lock_forbids_sleep);
     RUN_TEST(test_a_bluetooth_update_holds_until_it_fails);

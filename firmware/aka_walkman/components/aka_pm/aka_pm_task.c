@@ -9,6 +9,7 @@
 #include "../aka_audio/aka_audio_port.h"
 #include "../aka_audio/aka_audio_priv.h"
 #include "../aka_ota/aka_ota_app.h"
+#include "../aka_web/aka_web_server.h"
 #include "aka_audio.h"
 #include "aka_ble.h"
 #include "aka_dsp.h"
@@ -254,6 +255,15 @@ static bool eq_active(void)
     return false; // flat: the equaliser does nothing
 }
 
+static bool web_transferring(void)
+{
+#if CONFIG_AKA_WEB
+    return aka_web_transferring();
+#else
+    return false;
+#endif
+}
+
 static void apply_frequency(bool streaming, bool working)
 {
     aka_audio_port_lock(AKA_AUDIO_LOCK_STATE);
@@ -264,6 +274,7 @@ static void apply_frequency(bool streaming, bool working)
     const aka_pm_load_t load = {
         .streaming = streaming,
         .busy = working || aka_pm_console_boost(),
+        .transfer = web_transferring(),
         .rate = rate,
         .bits = bits,
         .bitperfect = (flags & AKA_AUDIO_BITPERFECT) != 0,

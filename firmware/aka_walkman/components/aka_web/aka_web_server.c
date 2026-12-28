@@ -64,6 +64,7 @@ static httpd_handle_t server;
 static int port; // of `server`, 0 if it does not run
 static httpd_handle_t other_server; // somebody else's on port 80
 static atomic_bool stopping;
+static atomic_bool transferring;
 // Of the request being read; the server task alone uses these.
 static int64_t limit_us; // 0: no request under way
 static int limit_fd = -1;
@@ -78,6 +79,16 @@ esp_err_t __wrap_httpd_stop(httpd_handle_t handle);
 bool aka_web_server_stopping(void)
 {
     return atomic_load(&stopping);
+}
+
+void aka_web_server_set_transferring(bool on)
+{
+    atomic_store(&transferring, on);
+}
+
+bool aka_web_transferring(void)
+{
+    return atomic_load(&transferring);
 }
 
 static void wake(uint32_t why)
