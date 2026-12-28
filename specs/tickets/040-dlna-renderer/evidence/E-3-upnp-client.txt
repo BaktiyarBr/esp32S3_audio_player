@@ -1,0 +1,117 @@
+== AVTransport/Pause InstanceID=0 -> ok
+{
+    "timestamp": 1798420031.6995487,
+    "service_id": "urn:upnp-org:serviceId:AVTransport",
+    "service_type": "urn:schemas-upnp-org:service:AVTransport:1",
+    "action": "Pause",
+    "in_parameters": {
+        "InstanceID": 0
+    },
+    "out_parameters": {}
+}
+
+== AVTransport/Seek InstanceID=0 Unit=REL_TIME Target=00:00:05 -> ok
+{
+    "timestamp": 1798420039.2050288,
+    "service_id": "urn:upnp-org:serviceId:AVTransport",
+    "service_type": "urn:schemas-upnp-org:service:AVTransport:1",
+    "action": "Seek",
+    "in_parameters": {
+        "InstanceID": 0,
+        "Unit": "REL_TIME",
+        "Target": "00:00:05"
+    },
+    "out_parameters": {}
+}
+
+== AVTransport/GetPositionInfo InstanceID=0 -> ok
+{
+    "timestamp": 1798420044.9394808,
+    "service_id": "urn:upnp-org:serviceId:AVTransport",
+    "service_type": "urn:schemas-upnp-org:service:AVTransport:1",
+    "action": "GetPositionInfo",
+    "in_parameters": {
+        "InstanceID": 0
+    },
+    "out_parameters": {
+        "Track": 1,
+        "TrackDuration": "0:01:00",
+        "TrackMetaData": "",
+        "TrackURI": "http://<host>:8000/test.flac",
+        "RelTime": "0:00:05",
+        "AbsTime": "0:00:05",
+        "RelCount": 2147483647,
+        "AbsCount": 2147483647
+    }
+}
+
+== RenderingControl/SetMute InstanceID=0 Channel=Master DesiredMute=1 -> ok
+{
+    "timestamp": 1798420050.2644398,
+    "service_id": "urn:upnp-org:serviceId:RenderingControl",
+    "service_type": "urn:schemas-upnp-org:service:RenderingControl:1",
+    "action": "SetMute",
+    "in_parameters": {
+        "InstanceID": 0,
+        "Channel": "Master",
+        "DesiredMute": true
+    },
+    "out_parameters": {}
+}
+
+== RenderingControl/SetVolume InstanceID=0 Channel=Master DesiredVolume=40 -> ok
+{
+    "timestamp": 1798420056.4774318,
+    "service_id": "urn:upnp-org:serviceId:RenderingControl",
+    "service_type": "urn:schemas-upnp-org:service:RenderingControl:1",
+    "action": "SetVolume",
+    "in_parameters": {
+        "InstanceID": 0,
+        "Channel": "Master",
+        "DesiredVolume": 40
+    },
+    "out_parameters": {}
+}
+
+== RenderingControl/GetVolume InstanceID=0 Channel=Master -> ok
+{
+    "timestamp": 1798420061.1210563,
+    "service_id": "urn:upnp-org:serviceId:RenderingControl",
+    "service_type": "urn:schemas-upnp-org:service:RenderingControl:1",
+    "action": "GetVolume",
+    "in_parameters": {
+        "InstanceID": 0,
+        "Channel": "Master"
+    },
+    "out_parameters": {
+        "CurrentVolume": 40
+    }
+}
+
+== RenderingControl/SetVolume InstanceID=0 Channel=Master DesiredVolume=20 -> ok
+{
+    "timestamp": 1798420061.6422157,
+    "service_id": "urn:upnp-org:serviceId:RenderingControl",
+    "service_type": "urn:schemas-upnp-org:service:RenderingControl:1",
+    "action": "SetVolume",
+    "in_parameters": {
+        "InstanceID": 0,
+        "Channel": "Master",
+        "DesiredVolume": 20
+    },
+    "out_parameters": {}
+}
+
+== RenderingControl/SetMute InstanceID=0 Channel=Master DesiredMute=0 -> ok
+{
+    "timestamp": 1798420066.0342941,
+    "service_id": "urn:upnp-org:serviceId:RenderingControl",
+    "service_type": "urn:schemas-upnp-org:service:RenderingControl:1",
+    "action": "SetMute",
+    "in_parameters": {
+        "InstanceID": 0,
+        "Channel": "Master",
+        "DesiredMute": false
+    },
+    "out_parameters": {}
+}

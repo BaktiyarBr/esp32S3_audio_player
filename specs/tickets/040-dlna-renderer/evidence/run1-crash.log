@@ -1,0 +1,15 @@
+First board run, image of 327961c: the crash and its decoded backtrace (fixed in 9730fc6).
+aka> audio
+audio: state=playing rate=44100 bits=24 underruns=0 buffered_ms=11789
+I (46240) play: event paused
+Backtrace: 0x40384b65:0x3c853010 0x40384b2d:0x3c853030 0x403827c9:0x3c853050 0x40386e86:0x3c853170 0x40386d2c:0x3c853190 0x40376fd2:0x3c8531b0 0x420bc24d:0x3c8531d0 0x4209e68c:0x3c853200 0x4209e6da:0x3c853220 0x421de75e:0x3c853240
+rst:0xc (RTC_SW_CPU_RST),boot:0xb (SPI_FAST_FLASH_BOOT)
+W (2050) SD_HOST: input line delay not supported, fallback to 0 delay
+W (2051) SD_HOST: input line delay not supported, fallback to 0 delay
+I (2140) audio: ring_kb=4096 psram=1 feed core=1
+I (2165) dsp: vol=30 db=-30.0
+I (2297) aka_walkman: fw=743d946-dirty idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2297) aka_walkman: boot ok
+aka> I (7247) esp_core_dump_flash: Core dump data checksum is correct
+W (2713) crash: saved /sdcard/.aka/crash-5.txt reason=assert failed: tlsf_free tlsf.c:630 (!block_is_free(block) && "block already marked as free")
+decoded: tlsf_free <- vStreamBufferGenericDeleteWithCaps (idf_additions.c:442) <- part_with (aka_dlna_get.c:92) <- get_task (aka_dlna_get.c:276)
