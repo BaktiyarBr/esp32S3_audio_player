@@ -1,6 +1,6 @@
 # 050: Alarm clock and sleep timer
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 A sleep timer with fade-out and an alarm clock that starts a chosen source with a fade-in; both use the real-time clock set by NTP.
