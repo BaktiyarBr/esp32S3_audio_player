@@ -1,0 +1,24 @@
+git log --name-only --format= main..HEAD | sort -u  (HEAD 526d47f)
+firmware/aka_walkman/components/aka_ui/aka_ui_priv.h
+firmware/aka_walkman/components/aka_ui/include/aka_ui_widgets.h
+firmware/aka_walkman/components/screens/aka_screen_animation/aka_screen_animation.c
+firmware/aka_walkman/components/screens/aka_screen_animation/animation.1bpp
+firmware/aka_walkman/components/screens/aka_screen_animation/CMakeLists.txt
+firmware/aka_walkman/components/screens/aka_screen_animation/host_tests/test_animation.c
+firmware/aka_walkman/components/screens/aka_screen_animation/host_tests/test_animation.cmake
+firmware/aka_walkman/components/screens/aka_screen_animation/Kconfig
+firmware/aka_walkman/components/screens/aka_screen_animation/tools/convert_gif.py
+firmware/aka_walkman/components/screens/aka_screen_animation/tools/make_default.py
+firmware/aka_walkman/components/screens/aka_screen_settings/aka_konami.c
+firmware/aka_walkman/components/screens/aka_screen_settings/aka_konami.h
+firmware/aka_walkman/components/screens/aka_screen_settings/aka_screen_settings.c
+firmware/aka_walkman/components/screens/aka_screen_settings/CMakeLists.txt
+firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_konami.c
+firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_konami.cmake
+firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c
+firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.cmake
+firmware/aka_walkman/tests/golden/animation_first.txt
+.gitignore
+README.md
+entries matching gif or local/: 0
+cmp of committed animation.1bpp with tools/make_default.py output: exit 0 (10560 bytes)

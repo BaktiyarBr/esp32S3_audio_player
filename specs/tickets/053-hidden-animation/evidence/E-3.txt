@@ -1,0 +1,57 @@
+UpdateCTestConfiguration  from :<root>/.job/tmp/host-build/DartConfiguration.tcl
+Test project <root>/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 162
+    Start 162: aka_screen_animation.test_animation
+
+162: Test command: <root>/.job/tmp/host-build/aka_screen_animation__test_animation
+162: Working Directory: <root>/.job/tmp/host-build/run/aka_screen_animation__test_animation
+162: Test timeout computed to be: 30
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: <root>/firmware/aka_walkman/components/screens/aka_screen_animation/host_tests/test_animation.c:113:test_first_frame:PASS
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: <root>/firmware/aka_walkman/components/screens/aka_screen_animation/host_tests/test_animation.c:114:test_frames_change_and_loop:PASS
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: I ui: screen=settings_about
+162: <root>/firmware/aka_walkman/components/screens/aka_screen_animation/host_tests/test_animation.c:115:test_any_key_leaves:PASS
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: I ui: screen=settings_about
+162: <root>/firmware/aka_walkman/components/screens/aka_screen_animation/host_tests/test_animation.c:116:test_back_leaves_one_screen_only:PASS
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: I ui: screen=settings_about
+162: <root>/firmware/aka_walkman/components/screens/aka_screen_animation/host_tests/test_animation.c:117:test_two_keys_at_once_leave_one_screen:PASS
+162: I ui: screen=settings_about
+162: I ui: screen=animation
+162: I ui: screen=sources
+162: I ui: screen=settings_about
+162: <root>/firmware/aka_walkman/components/screens/aka_screen_animation/host_tests/test_animation.c:118:test_src_ends_on_about_despite_the_source_picker:PASS
+162: 
+162: -----------------------
+162: 6 Tests 0 Failures 0 Ignored 
+162: OK
+1/1 Test #162: aka_screen_animation.test_animation ...   Passed    0.00 sec
+
+The following tests passed:
+	aka_screen_animation.test_animation
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec

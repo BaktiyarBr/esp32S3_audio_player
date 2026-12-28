@@ -1,0 +1,5 @@
+E-5 (HEAD 526d47f), idf.py reconfigure + ninja -C build -j4 in place of idf.py reconfigure build
+step 1: own Pillow GIF, 5 frames of 200 ms; convert_gif.py printed: 10 frames, 5280 bytes
+map: _start 0x3c251e74, _end 0x3c253314 -> 5280 bytes apart; ninja exit 0
+step 2: git status --short shows only '?? specs/tickets/053-hidden-animation/evidence/'; with --ignored: '!! components/screens/aka_screen_animation/local/'
+step 3: local/ deleted, rebuild exit 0; map: _start 0x3c251e74, _end 0x3c2547b4 -> 10560 bytes apart
