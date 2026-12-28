@@ -1,0 +1,7 @@
+menu "aka_clock"
+
+    config AKA_CLOCK
+        bool "Sleep timer and alarm clock"
+        default y
+
+endmenu
