@@ -110,7 +110,7 @@ bash firmware/aka_walkman/tools/format_check.sh --fix    # formats them
 ```
 
 It covers `main/` and `components/aka_*`, screens included. Vendored code and
-the generated test vectors are left alone (`.clang-format-ignore`).
+generated files are left alone (`.clang-format-ignore`).
 
 ## Static analysis
 

@@ -15,3 +15,9 @@ components/aka_codec_wma/rockbox/**
 # Written by make_vectors.py.
 components/aka_codec_aac/host_tests/support/vectors.h
 components/aka_codec_vorbis/host_tests/support/vectors.h
+
+# Written by components/aka_lcd/tools/gen_fonts.py.
+components/aka_lcd/aka_lcd_font_data.c
+
+# Table generated from the Unicode decompositions.
+components/aka_library/aka_lib_fold_table.c
