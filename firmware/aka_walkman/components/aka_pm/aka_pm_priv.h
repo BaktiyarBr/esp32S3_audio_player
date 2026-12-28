@@ -153,8 +153,8 @@ aka_pm_battery_step_t aka_pm_battery_tick(aka_pm_battery_t battery, uint32_t now
 
 // ---------------- DAC power (aka_pm_dac.c) ----------------
 
-// Powers the idle DAC down. ESP_ERR_INVALID_STATE if it is off already, or
-// audio is being put out.
+// Powers the idle DAC down. ESP_ERR_INVALID_STATE if it is off already, audio
+// is being put out, or it was used within the last AKA_PM_DAC_OFF_MS.
 esp_err_t aka_pm_dac_down(void);
 // Powers it up again with the volume, gain and DoP it had; on failure it stays
 // off. Does nothing if aka_pm did not power it down.

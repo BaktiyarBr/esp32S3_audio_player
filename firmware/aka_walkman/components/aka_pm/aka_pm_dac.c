@@ -67,8 +67,8 @@ uint32_t aka_pm_dac_used_ms(void)
 
 void aka_pm_dac_output(bool on, uint32_t now_ms)
 {
+    aka_pm_dac_touch(now_ms); // first: an output that has stopped is not an idle one
     atomic_store(&output_on, on);
-    aka_pm_dac_touch(now_ms);
 }
 
 bool aka_pm_dac_output_on(void)
@@ -76,9 +76,18 @@ bool aka_pm_dac_output_on(void)
     return atomic_load(&output_on);
 }
 
+// The caller chose its moment without the DAC lock: since then the DAC may have
+// been powered up, with no output running yet. The stamp is read before the
+// clock, so that it is never later than now.
+static bool used_lately(void)
+{
+    const uint32_t used = atomic_load(&used_ms);
+    return aka_pm_port_now_ms() - used < AKA_PM_DAC_OFF_MS;
+}
+
 static esp_err_t down_locked(void)
 {
-    if (atomic_load(&output_on) || !aka_pm_port_dac_snapshot().on) {
+    if (atomic_load(&output_on) || used_lately() || !aka_pm_port_dac_snapshot().on) {
         return ESP_ERR_INVALID_STATE;
     }
     // From here on a change of the volume counts as one to keep.
