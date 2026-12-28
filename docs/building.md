@@ -110,7 +110,8 @@ bash firmware/aka_walkman/tools/format_check.sh --fix    # formats them
 ```
 
 It covers `main/` and `components/aka_*`, screens included. Vendored code and
-generated files are left alone (`.clang-format-ignore`).
+generated files are left alone (`.clang-format-ignore`), and so are the bodies of
+macros, where white space can matter.
 
 ## Static analysis
 

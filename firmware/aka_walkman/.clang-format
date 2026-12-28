@@ -1,13 +1,16 @@
 # The project's style, chosen to stay close to the code as it was written.
 # clang-format 23; check with tools/format_check.sh, see docs/building.md.
-# A formatting run may only move white space: the first three "Never/false"
-# settings below keep it away from include order, comment text and strings.
+# A formatting run may only move white space: the four settings below the base
+# style keep it away from include order, comment text, strings and macro bodies.
 ---
 BasedOnStyle: LLVM
 
 SortIncludes: Never
 ReflowComments: Never
 BreakStringLiterals: false
+# A macro body can be turned into text: clang-format writes TinyUSB's include
+# path "freertos/" as "freertos /", which does not compile.
+SkipMacroDefinitionBody: true
 
 IndentWidth: 4
 ContinuationIndentWidth: 4
