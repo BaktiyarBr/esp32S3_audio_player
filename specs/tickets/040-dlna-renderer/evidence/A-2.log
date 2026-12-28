@@ -1,0 +1,13 @@
+A-2: host tests (configure, build -j4, ctest --output-on-failure)
+Commit 401a319: configure 0, build 0, ctest 0, compiler warnings 0
+ 52/166 Test  #52: aka_dlna.test_av ...........................   Passed    0.00 sec
+ 53/166 Test  #53: aka_dlna.test_play .........................   Passed    0.00 sec
+ 54/166 Test  #54: aka_dlna.test_protocol .....................   Passed    0.00 sec
+ 55/166 Test  #55: aka_dlna.test_service ......................   Passed    1.75 sec
+100% tests passed out of 166
+With the uncommitted aka_dlna changes: configure 0, build 0, ctest 0, compiler warnings 0
+ 52/166 Test  #52: aka_dlna.test_av ...........................   Passed    0.00 sec
+ 53/166 Test  #53: aka_dlna.test_play .........................   Passed    0.00 sec
+ 54/166 Test  #54: aka_dlna.test_protocol .....................   Passed    0.00 sec
+ 55/166 Test  #55: aka_dlna.test_service ......................   Passed    1.68 sec
+100% tests passed out of 166

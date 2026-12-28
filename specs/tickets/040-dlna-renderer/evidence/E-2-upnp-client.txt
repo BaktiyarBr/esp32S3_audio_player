@@ -1,0 +1,23 @@
+{
+    "timestamp": 1798420008.6887589,
+    "service_id": "urn:upnp-org:serviceId:AVTransport",
+    "service_type": "urn:schemas-upnp-org:service:AVTransport:1",
+    "action": "SetAVTransportURI",
+    "in_parameters": {
+        "InstanceID": 0,
+        "CurrentURI": "http://<host>:8000/test.flac",
+        "CurrentURIMetaData": ""
+    },
+    "out_parameters": {}
+}
+{
+    "timestamp": 1798420009.4541092,
+    "service_id": "urn:upnp-org:serviceId:AVTransport",
+    "service_type": "urn:schemas-upnp-org:service:AVTransport:1",
+    "action": "Play",
+    "in_parameters": {
+        "InstanceID": 0,
+        "Speed": "1"
+    },
+    "out_parameters": {}
+}

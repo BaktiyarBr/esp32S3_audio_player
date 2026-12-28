@@ -1,0 +1,22 @@
+== eval.md command
+HTTP/1.1 200 OK
+CACHE-CONTROL: max-age=1800
+EXT:
+LOCATION: http://<ip>:49152/dlna/desc.xml
+SERVER: FreeRTOS UPnP/1.0 aka_walkman/1.0
+ST: urn:schemas-upnp-org:device:MediaRenderer:1
+USN: uuid:616b6100-646c-4e61-8000-<device>::urn:schemas-upnp-org:device:MediaRenderer:1
+CONTENT-LENGTH: 0
+
+
+
+== this script
+HTTP/1.1 200 OK
+CACHE-CONTROL: max-age=1800
+EXT:
+LOCATION: http://<ip>:49152/dlna/desc.xml
+SERVER: FreeRTOS UPnP/1.0 aka_walkman/1.0
+ST: urn:schemas-upnp-org:device:MediaRenderer:1
+USN: uuid:616b6100-646c-4e61-8000-<device>::urn:schemas-upnp-org:device:MediaRenderer:1
+CONTENT-LENGTH: 0
+

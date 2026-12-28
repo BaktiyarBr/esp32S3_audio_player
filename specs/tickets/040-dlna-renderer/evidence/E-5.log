@@ -1,0 +1,16 @@
+E-5: ctest -R aka_dlna -V, commit 401a319
+52: test_av.c:240:test_the_event_carries_the_transport_state:PASS
+52: 10 Tests 0 Failures 0 Ignored 
+53: 21 Tests 0 Failures 0 Ignored 
+54: 16 Tests 0 Failures 0 Ignored 
+55: test_service.c:369:test_a_subscriber_hears_of_a_change:PASS
+55: 10 Tests 0 Failures 0 Ignored 
+Same with the uncommitted changes:
+52: test_av.c:240:test_the_event_carries_the_transport_state:PASS
+52: 10 Tests 0 Failures 0 Ignored 
+53: 22 Tests 0 Failures 0 Ignored 
+54: 16 Tests 0 Failures 0 Ignored 
+55: test_service.c:369:test_a_subscriber_hears_of_a_change:PASS
+55: 10 Tests 0 Failures 0 Ignored 
+test_a_subscriber_hears_of_a_change (test_service.c): SUBSCRIBE over a loopback socket, SetAVTransportURI changes the state,
+the NOTIFY received is asserted to contain <LastChange> and TransportState val=STOPPED.

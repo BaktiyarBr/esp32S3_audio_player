@@ -1,0 +1,11 @@
+{
+    "timestamp": 1798420266.127138,
+    "service_id": "urn:upnp-org:serviceId:ConnectionManager",
+    "service_type": "urn:schemas-upnp-org:service:ConnectionManager:1",
+    "action": "GetProtocolInfo",
+    "in_parameters": {},
+    "out_parameters": {
+        "Source": "",
+        "Sink": "http-get:*:audio/flac:*,http-get:*:audio/x-flac:*,http-get:*:audio/mpeg:*,http-get:*:audio/mp4:*,http-get:*:audio/x-m4a:*,http-get:*:audio/aac:*,http-get:*:audio/L16;rate=44100;channels=2:*,http-get:*:audio/L16;rate=48000;channels=2:*,http-get:*:audio/L16:*,http-get:*:audio/wav:*,http-get:*:audio/x-wav:*,http-get:*:audio/ogg:*"
+    }
+}
