@@ -1,6 +1,6 @@
 # 040: DLNA/UPnP media renderer
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Make the player a UPnP AV MediaRenderer: discoverable by SSDP, accepts a stream URL from a control point (BubbleUPnP, foobar2000, VLC) and plays it.
