@@ -1,6 +1,6 @@
 # 052: Developer tooling, CI file and GPL compliance
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Formatting and static-analysis config, a CI workflow file, pinned dependencies, licence notices for the GPL-3.0 firmware, a docs index and a browser-flash manifest.

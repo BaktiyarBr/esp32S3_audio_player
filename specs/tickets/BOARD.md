@@ -50,5 +50,5 @@
 | 049 | Lyrics display (.lrc and embedded) | done | solo | waits for 023: needs now-playing screen |
 | 050 | Alarm clock and sleep timer | done | solo | waits for 027, 041: needs sleep states, HTTP source |
 | 051 | Headphone detect, automatic gain and per-headphone EQ profiles | done | solo | waits for 025: needs settings registry |
-| 052 | Developer tooling, CI file and GPL compliance | ready | solo | waits for 001, 002, 003, 004, 005, 006, 007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018, 019, 020, 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032, 033, 035, 036, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046, 047, 048, 049, 050, 051, 053: reformats every component, runs last |
+| 052 | Developer tooling, CI file and GPL compliance | done | solo | waits for 001, 002, 003, 004, 005, 006, 007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018, 019, 020, 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032, 033, 035, 036, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046, 047, 048, 049, 050, 051, 053: reformats every component, runs last |
 | 053 | Hidden animation behind the Konami code | done | solo | alongside |
