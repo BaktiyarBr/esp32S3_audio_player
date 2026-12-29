@@ -3,33 +3,46 @@
 // snoozed. Plain C, tested on the host.
 //
 //   ringing: any key snoozes (aka_clock sees the keys itself), a held knob stops
+#include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
 
+#include "aka_look.h"
 #include "aka_screen_alarm_priv.h"
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
 #include "esp_log.h"
 
 #define MENU_ORDER 40
-#define ROW(n) (AKA_UI_ROW_PIXELS * (n))
 #define TITLE_BYTES 16
-#define ROWS 5
+#define HINT_BYTES 40
 #define OFF_ROW 0
 #define TRACK_ROW 8
 #define POWER_ROW 9
 #define ITEMS 10
 #define S_PER_MIN 60u
+// The time that is left goes down by about a minute from one change to the
+// next; a larger step is a new timer.
+#define NEW_TIMER_STEP_S 90u
 
 static const char *TAG = "sleep";
 
 // Of the rows from 1 on.
 static const uint16_t MINUTES[TRACK_ROW] = {0, 5, 15, 30, 45, 60, 90, 120};
 
+static const char *const NAMES[POWER_ROW] = {"Off",    "5 min",  "15 min",  "30 min",      "45 min",
+                                             "60 min", "90 min", "120 min", "End of track"};
+// The list value holds the selection only; the kit draws the rows.
+static const char *const NO_ITEMS[] = {""};
+
+// How long the running timer was set for and how much was left of it, for the
+// progress; 0 without one. Any task.
+static atomic_uint timer_total_s;
+static atomic_uint timer_left_s;
+
 // The UI task's.
-static const char *items[ITEMS] = {"Off",    "5 min",  "15 min",  "30 min",       "45 min",
-                                   "60 min", "90 min", "120 min", "End of track", "Power off: no"};
 static aka_list_t list;
+static bool timer_shown; // the running timer covers the choices
 static bool ring_visible;
 static bool back_is_the_alarms; // the UI task only
 static bool loaded;
@@ -55,27 +68,33 @@ static void set_menu_title(const aka_clock_status_t *status)
     memcpy(menu_title, title, TITLE_BYTES - 1);
 }
 
+static void follow_timer(const aka_clock_status_t *status)
+{
+    const unsigned left = status->sleep == AKA_CLOCK_SLEEP_TIMED ? (unsigned)status->sleep_left_s
+                                                                 : 0u;
+    const unsigned before = atomic_exchange(&timer_left_s, left);
+    if (left == 0 || before == 0 || left > before || before - left > NEW_TIMER_STEP_S) {
+        atomic_store(&timer_total_s, left);
+    }
+}
+
 void aka_screen_alarm_changed(void)
 {
     const aka_clock_status_t status = aka_clock_status();
+    follow_timer(&status);
     set_menu_title(&status);
     aka_ui_redraw();
 }
 
 // ---------------- the sleep timer ----------------
 
-static void power_row(void)
-{
-    items[POWER_ROW] = aka_screen_alarm_port_sleep_power_off() ? "Power off: yes" : "Power off: no";
-}
-
 static void sleep_enter(void)
 {
-    power_row();
     if (!loaded) {
-        list = aka_list_init(items, ITEMS, ROWS, AKA_LCD_FONT_6X8);
+        list = aka_list_init(NO_ITEMS, ITEMS, 1, AKA_LCD_FONT_6X8);
         loaded = true;
     }
+    timer_shown = aka_clock_status().sleep != AKA_CLOCK_SLEEP_OFF;
 }
 
 static void choose(int row)
@@ -83,7 +102,6 @@ static void choose(int row)
     esp_err_t err = ESP_OK;
     if (row == POWER_ROW) {
         err = aka_screen_alarm_port_set_sleep_power_off(!aka_screen_alarm_port_sleep_power_off());
-        power_row();
         if (err != ESP_OK) {
             (void)aka_ui_toast("Not saved");
         }
@@ -95,6 +113,9 @@ static void choose(int row)
         err = aka_clock_sleep_track();
     } else {
         err = aka_clock_sleep_minutes(MINUTES[row]);
+        if (err == ESP_OK) {
+            atomic_store(&timer_total_s, MINUTES[row] * S_PER_MIN);
+        }
     }
     if (err == ESP_ERR_NOT_SUPPORTED) {
         (void)aka_ui_toast("No end of track");
@@ -107,12 +128,16 @@ static void choose(int row)
     }
 }
 
+// The keys do the same whether the choices or the running timer are on the
+// screen; a turn brings the choices.
 static bool sleep_event(const aka_event_key_t *key)
 {
     const int steps = aka_list_steps(key);
     if (steps != 0) {
+        timer_shown = false;
         list = aka_list_scroll(list, steps);
     } else if (key->key == AKA_KEY_ENC && key->action == AKA_KEY_PUSH) {
+        timer_shown = false;
         choose(aka_list_selected(list));
     } else {
         return false;
@@ -121,17 +146,62 @@ static bool sleep_event(const aka_event_key_t *key)
     return true;
 }
 
+// The choice that a push takes.
+static const char *chosen_name(void)
+{
+    const int row = aka_list_selected(list);
+    return row >= 0 && row < POWER_ROW ? NAMES[row] : "Power off";
+}
+
+// What runs now, then the choices.
+static aka_look_row_t sleep_row(int index, void *ctx)
+{
+    const char *now = ctx;
+    if (index == 0) {
+        return (aka_look_row_t){.label = "Timer", .value = now};
+    }
+    if (index - 1 == POWER_ROW) {
+        return (aka_look_row_t){.label = "Power off",
+                                .value = aka_screen_alarm_port_sleep_power_off() ? "yes" : "no"};
+    }
+    return (aka_look_row_t){.label = NAMES[index - 1]};
+}
+
+// With what a push does, as the choices are not on the screen.
+static void draw_timer(const aka_clock_status_t *status)
+{
+    char hint[HINT_BYTES];
+    if (status->sleep == AKA_CLOCK_SLEEP_TRACK) {
+        snprintf(hint, sizeof(hint), "At end of track - push: %s", chosen_name());
+        aka_look_notice(AKA_LOOK_ICON_SLEEP, "Sleep", hint);
+        return;
+    }
+    const unsigned left = (unsigned)status->sleep_left_s;
+    unsigned total = atomic_load(&timer_total_s);
+    total = total < left ? left : total;
+    snprintf(hint, sizeof(hint), "%u min left - push: %s", minutes_left(status) % 1000u,
+             chosen_name());
+    aka_look_progress("Sleep", hint, total > 0 ? (int)((total - left) * 100u / total) : 0);
+}
+
 static void sleep_draw(void)
 {
     const aka_clock_status_t status = aka_clock_status();
-    char left[TITLE_BYTES] = "off";
-    if (status.sleep == AKA_CLOCK_SLEEP_TIMED) {
-        snprintf(left, sizeof(left), "%u min", minutes_left(&status) % 1000u);
-    } else if (status.sleep == AKA_CLOCK_SLEEP_TRACK) {
-        snprintf(left, sizeof(left), "track");
+    if (timer_shown && status.sleep != AKA_CLOCK_SLEEP_OFF) {
+        draw_timer(&status);
+        return;
     }
-    aka_ui_header(0, "SLEEP", left);
-    aka_list_draw(list, ROW(1));
+    char now[TITLE_BYTES] = "off";
+    if (status.sleep == AKA_CLOCK_SLEEP_TIMED) {
+        snprintf(now, sizeof(now), "%u min", minutes_left(&status) % 1000u);
+    } else if (status.sleep == AKA_CLOCK_SLEEP_TRACK) {
+        snprintf(now, sizeof(now), "track");
+    }
+    aka_look_rows(&(aka_look_list_t){.count = ITEMS + 1,
+                                     .selected = aka_list_selected(list) + 1,
+                                     .row = sleep_row,
+                                     .ctx = now,
+                                     .values = true});
 }
 
 static const aka_screen_ops_t SLEEP_OPS = {
@@ -190,30 +260,49 @@ static bool ring_event(const aka_event_key_t *key)
     return false;
 }
 
+// A line in the middle of the screen.
+static void centred(const char *text, int y, aka_ink_t ink)
+{
+    aka_type_mini(text, (AKA_LCD_WIDTH - aka_type_mini_width(text)) / 2, y, ink);
+}
+
+// The time as a poster, or how long the snooze still lasts, and what the keys do.
 static void ring_draw(void)
 {
     const aka_clock_status_t status = aka_clock_status();
-    char title[TITLE_BYTES];
-    char right[TITLE_BYTES] = "";
-    if (status.ring == AKA_CLOCK_RING_SNOOZED) {
-        snprintf(title, sizeof(title), "SNOOZE");
-        snprintf(right, sizeof(right), "%u:%02u",
-                 (unsigned)(status.snooze_left_s / S_PER_MIN) % 100u,
+    const bool snoozed = status.ring == AKA_CLOCK_RING_SNOOZED;
+    const char *title = snoozed ? "Snooze" : "Alarm";
+    char time[TITLE_BYTES];
+    if (snoozed) {
+        snprintf(time, sizeof(time), "%u:%02u", (unsigned)(status.snooze_left_s / S_PER_MIN) % 100u,
                  (unsigned)(status.snooze_left_s % S_PER_MIN));
     } else {
-        snprintf(title, sizeof(title), "ALARM %02u:%02u", status.ring_hour % 24u,
-                 status.ring_minute % 60u);
+        snprintf(time, sizeof(time), "%u:%02u", status.ring_hour % 24u, status.ring_minute % 60u);
     }
-    aka_ui_header(0, title, right[0] != '\0' ? right : NULL);
-    if (status.ring == AKA_CLOCK_RING_SNOOZED) {
-        aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "Hold knob:");
-        aka_lcd_text(0, ROW(3), AKA_LCD_FONT_6X8, "stop");
+    char snooze[HINT_BYTES];
+    snprintf(snooze, sizeof(snooze), "snooze %d min", AKA_CLOCK_SNOOZE_MIN);
+    if (aka_look() == AKA_LOOK_LOUD) {
+        centred(title, 1, AKA_INK_DARK);
+        aka_look_poster(2, 7, 80, 22, time);
+        if (!snoozed) {
+            char any[HINT_BYTES + 12];
+            snprintf(any, sizeof(any), "Any key: %s", snooze);
+            centred(any, 31, AKA_INK_DARK);
+        }
+        aka_type_rect(0, 38, AKA_LCD_WIDTH, 10, AKA_INK_DARK);
+        centred("Hold knob: stop", 41, AKA_INK_CLEAR);
         return;
     }
-    aka_lcd_text(0, ROW(1), AKA_LCD_FONT_6X8, "Any key:");
-    aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "snooze 9 min");
-    aka_lcd_text(0, ROW(4), AKA_LCD_FONT_6X8, "Hold knob:");
-    aka_lcd_text(0, ROW(5), AKA_LCD_FONT_6X8, "stop");
+    aka_type_box(0, 0, AKA_LCD_WIDTH, AKA_LCD_HEIGHT, AKA_INK_DARK); // a frame
+    aka_type_box(3, 3, 78, 42, AKA_INK_CLEAR);
+    centred(title, 4, AKA_INK_DARK);
+    aka_look_poster(6, 10, 72, 14, time);
+    aka_type_rect(3, 25, 78, 1, AKA_INK_DARK);
+    if (!snoozed) {
+        centred("Any key:", 27, AKA_INK_DARK);
+        centred(snooze, 33, AKA_INK_DARK);
+    }
+    centred("Hold knob: stop", snoozed ? 33 : 39, AKA_INK_DARK);
 }
 
 static const aka_screen_ops_t RING_OPS = {

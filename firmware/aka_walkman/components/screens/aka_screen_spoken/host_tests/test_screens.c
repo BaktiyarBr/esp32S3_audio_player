@@ -3,12 +3,13 @@
 #include <string.h>
 
 #include "aka_lcd.h"
+#include "aka_look.h"
 #include "aka_spoken.h"
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
 #include "unity.h"
 
-static char drawn[512]; // every text of the frame, one per line
+static char drawn[512]; // the notice and rows of the frame, one per line
 static const aka_screen_ops_t *files;
 static const aka_screen_ops_t *chapters;
 static struct {
@@ -37,12 +38,31 @@ static void note(const char *text)
     snprintf(drawn + n, sizeof(drawn) - n, "%s\n", text);
 }
 
+// The looks' kit: a row is "label|value", the chosen one with "> " before it.
+void aka_look_rows(const aka_look_list_t *list)
+{
+    for (int i = 0; i < list->count; i++) {
+        const aka_look_row_t row = list->row(i, list->ctx);
+        char text[128];
+        snprintf(text, sizeof(text), "%s%s|%s", i == list->selected ? "> " : "  ", row.label,
+                 row.value != NULL ? row.value : "");
+        note(text);
+    }
+}
+
+void aka_look_notice(aka_look_icon_t icon, const char *title, const char *text)
+{
+    TEST_ASSERT_EQUAL(AKA_LOOK_ICON_SPOKEN, icon);
+    note(title);
+    note(text);
+}
+
 void aka_lcd_text(int x, int y, aka_lcd_font_t font, const char *text)
 {
     (void)x;
     (void)y;
     (void)font;
-    note(text);
+    (void)text;
 }
 
 void aka_lcd_invert_rect(int x, int y, int width, int height)
@@ -84,13 +104,6 @@ void aka_ui_text_box(int x, int y, int width, aka_lcd_font_t font, const char *t
     (void)font;
     (void)text;
     (void)skip;
-}
-
-void aka_ui_header(int y, const char *title, const char *right)
-{
-    (void)y;
-    note(title);
-    note(right != NULL ? right : "");
 }
 
 esp_err_t aka_ui_toast(const char *text)
@@ -219,14 +232,13 @@ static void test_each_file_has_its_bar_or_new(void)
 {
     fake.items = 2;
     draw(files);
-    TEST_ASSERT_NOT_NULL(strstr(drawn, "a very long  [###---]\n"));
-    TEST_ASSERT_NOT_NULL(strstr(drawn, "test              new\n"));
+    TEST_ASSERT_EQUAL_STRING("> a very long title of a book|###---\n  test|new\n", drawn);
 }
 
 static void test_an_empty_list_says_so(void)
 {
     draw(files);
-    TEST_ASSERT_NOT_NULL(strstr(drawn, "No spoken files"));
+    TEST_ASSERT_EQUAL_STRING("Spoken\nNo spoken files\n", drawn);
     key(files, AKA_KEY_ENC, AKA_KEY_PUSH);
     TEST_ASSERT_EQUAL_INT(0, fake.played);
 }
@@ -247,11 +259,19 @@ static void test_the_chapters_with_the_one_that_plays(void)
     fake.chapter_count = 3;
     chapters->on_enter();
     draw(chapters);
-    TEST_ASSERT_NOT_NULL(strstr(drawn, " 0:00 Part 1\n"));
-    TEST_ASSERT_NOT_NULL(strstr(drawn, ">1:05 Part 2\n"));
+    TEST_ASSERT_NOT_NULL(strstr(drawn, "  0:00 Part 1|\n"));
+    TEST_ASSERT_NOT_NULL(strstr(drawn, "> 1:05 Part 2|NOW\n"));
+    TEST_ASSERT_NOT_NULL(strstr(drawn, "Speed 1x")); // the speed, as a message
     key(chapters, AKA_KEY_ENC, AKA_KEY_ROTATE);
     key(chapters, AKA_KEY_ENC, AKA_KEY_PUSH);
     TEST_ASSERT_EQUAL_INT(3, fake.went);
+}
+
+static void test_the_chapters_of_nothing_say_so(void)
+{
+    chapters->on_enter();
+    draw(chapters);
+    TEST_ASSERT_EQUAL_STRING("Chapters\nNo spoken file is playing\n", drawn);
 }
 
 static void test_short_keys_skip_and_long_ones_step(void)
@@ -259,7 +279,7 @@ static void test_short_keys_skip_and_long_ones_step(void)
     fake.active = true;
     chapters->on_enter();
     draw(chapters);
-    TEST_ASSERT_NOT_NULL(strstr(drawn, "No chapters"));
+    TEST_ASSERT_NOT_NULL(strstr(drawn, "Chapters\nNo chapters. MX2 -15s  MX3 +30s\n"));
     key(chapters, AKA_KEY_MX2, AKA_KEY_PRESS);
     key(chapters, AKA_KEY_MX2, AKA_KEY_RELEASE);
     TEST_ASSERT_EQUAL_INT(-15, fake.skipped);
@@ -288,6 +308,7 @@ int main(void)
     RUN_TEST(test_an_empty_list_says_so);
     RUN_TEST(test_a_push_plays_and_shows_the_chapters);
     RUN_TEST(test_the_chapters_with_the_one_that_plays);
+    RUN_TEST(test_the_chapters_of_nothing_say_so);
     RUN_TEST(test_short_keys_skip_and_long_ones_step);
     RUN_TEST(test_a_long_push_sets_the_next_speed);
     return UNITY_END();

@@ -6,6 +6,7 @@
 
 #include "aka_screen_alarm_priv.h"
 #include "fake_ui.h"
+#include "look_spy.h"
 #include "unity.h"
 
 static struct {
@@ -159,7 +160,43 @@ static void test_says_that_it_needs_power(void)
     fake.alarms[0] = (aka_clock_alarm_t){
         .used = true, .on = true, .hour = 7, .days = 0x3E, .volume = 30, .source = "last"};
     show("alarm");
-    fake_ui_assert_golden("alarm_screen.txt");
+    TEST_ASSERT_EQUAL(LOOK_SPY_ROWS, look_spy.kind);
+    TEST_ASSERT_EQUAL_INT(5, look_spy.count);
+    TEST_ASSERT_EQUAL_STRING("1 07:00=mo-fr", look_spy_row(0));
+    TEST_ASSERT_EQUAL_STRING("2 --:--", look_spy_row(1));
+    TEST_ASSERT_EQUAL_STRING("3 --:--", look_spy_row(2));
+    TEST_ASSERT_EQUAL_STRING("Zone=UTC", look_spy_row(3));
+    TEST_ASSERT_EQUAL_STRING("needs power on", look_spy_row(4));
+}
+
+// ticket 056, E-3
+static void test_the_rows_of_an_alarm_and_the_warnings(void)
+{
+    fake.alarms[1] = (aka_clock_alarm_t){.used = true,
+                                         .hour = 6,
+                                         .minute = 5,
+                                         .days = 0x7F,
+                                         .volume = 9,
+                                         .source = "/sdcard/Playlists/Morning.m3u8"};
+    fake.status.time_set = false;
+    show("alarm");
+    TEST_ASSERT_EQUAL_STRING("no time", look_spy_row(0));
+    TEST_ASSERT_EQUAL_STRING("2 06:05=off", look_spy_row(2));
+    TEST_ASSERT_EQUAL_INT(1, look_spy.selected);
+    turn(1);
+    push();
+    TEST_ASSERT_EQUAL_STRING("Alarm 2", look_spy_row(0));
+    TEST_ASSERT_EQUAL_STRING("On=no", look_spy_row(1));
+    TEST_ASSERT_EQUAL_STRING("Hour=06", look_spy_row(2));
+    TEST_ASSERT_EQUAL_STRING("Min=05", look_spy_row(3));
+    TEST_ASSERT_EQUAL_STRING("Days=daily", look_spy_row(4));
+    TEST_ASSERT_EQUAL_STRING("From=Morning", look_spy_row(5));
+    TEST_ASSERT_EQUAL_STRING("Vol=9", look_spy_row(6));
+    TEST_ASSERT_FALSE(look_spy.editing);
+    turn(1);
+    push();
+    TEST_ASSERT_TRUE(look_spy.editing);
+    TEST_ASSERT_EQUAL_INT(2, look_spy.selected);
 }
 
 static void test_a_new_alarm_is_saved_on_the_way_back(void)
@@ -232,6 +269,51 @@ static void test_menu_title_shows_what_is_left(void)
     TEST_ASSERT_EQUAL_STRING("Sleep timer", title);
 }
 
+#define ITEMS_IN_THE_LIST 10
+
+// ticket 056, E-3
+static void test_the_choices_say_what_runs(void)
+{
+    show("sleeptimer");
+    TEST_ASSERT_EQUAL_INT(11, look_spy.count);
+    TEST_ASSERT_EQUAL_STRING("Timer=off", look_spy_row(0));
+    TEST_ASSERT_EQUAL_STRING("Off", look_spy_row(1));
+    TEST_ASSERT_EQUAL_STRING("End of track", look_spy_row(9));
+    TEST_ASSERT_EQUAL_STRING("Power off=no", look_spy_row(10));
+}
+
+static void test_a_running_timer_shows_its_progress_until_a_key(void)
+{
+    fake.status.sleep = AKA_CLOCK_SLEEP_TIMED;
+    for (unsigned minutes = 30; minutes >= 15; minutes--) {
+        fake.status.sleep_left_s = minutes * 60;
+        aka_screen_alarm_changed();
+    }
+    show("sleeptimer");
+    TEST_ASSERT_EQUAL(LOOK_SPY_PROGRESS, look_spy.kind);
+    TEST_ASSERT_EQUAL_STRING("Sleep", look_spy.title);
+    TEST_ASSERT_EQUAL_STRING("15 min left - push: Off", look_spy.text);
+    TEST_ASSERT_EQUAL_INT(50, look_spy.percent);
+    turn(1); // brings the choices and moves, as ever
+    TEST_ASSERT_EQUAL(LOOK_SPY_ROWS, look_spy.kind);
+    TEST_ASSERT_EQUAL_STRING("Timer=15 min", look_spy_row(0));
+    TEST_ASSERT_EQUAL_INT(2, look_spy.selected);
+    turn(-1);
+    show("home");
+    show("sleeptimer");
+    push(); // takes the choice the screen names, as before
+    TEST_ASSERT_EQUAL(1, fake.cancels);
+    TEST_ASSERT_EQUAL_STRING("home", top());
+
+    fake.status.sleep = AKA_CLOCK_SLEEP_TRACK;
+    aka_screen_alarm_changed();
+    show("sleeptimer");
+    TEST_ASSERT_EQUAL(LOOK_SPY_NOTICE, look_spy.kind);
+    TEST_ASSERT_EQUAL_STRING("At end of track - push: Off", look_spy.text);
+    fake.status.sleep = AKA_CLOCK_SLEEP_OFF;
+    aka_screen_alarm_changed();
+}
+
 static void test_choosing_a_time(void)
 {
     show("sleeptimer");
@@ -251,6 +333,45 @@ static void test_choosing_a_time(void)
 }
 
 // ---------------- the ring screen ----------------
+
+// ticket 056, E-3
+static void test_the_time_of_the_alarm_is_a_poster(void)
+{
+    fake.status.ring = AKA_CLOCK_RING_ON;
+    fake.status.ring_hour = 7;
+    fake.status.ring_minute = 30;
+    show("ringing");
+    for (int look = AKA_LOOK_CASSETTE; look <= AKA_LOOK_LOUD; look++) {
+        aka_look_set((aka_look_t)look);
+        aka_ui_redraw();
+        fake_ui_pump();
+        TEST_ASSERT_TRUE(look_spy_drew("7:30"));
+        TEST_ASSERT_TRUE(look_spy_drew("Hold knob: stop"));
+    }
+    aka_look_set(AKA_LOOK_CASSETTE);
+    aka_ui_redraw();
+    fake_ui_pump();
+    TEST_ASSERT_TRUE(look_spy_drew("snooze 9 min"));
+    fake.status.ring = AKA_CLOCK_RING_SNOOZED;
+    fake.status.snooze_left_s = 540;
+    aka_ui_redraw();
+    fake_ui_pump();
+    TEST_ASSERT_TRUE(look_spy_drew("Snooze"));
+    TEST_ASSERT_TRUE(look_spy_drew("9:00"));
+}
+
+// ticket 056, E-6
+static void test_the_alarm_comes_on_top_of_a_message(void)
+{
+    show("sleeptimer");
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_toast("A message"));
+    fake_ui_pump();
+    fake.status.ring = AKA_CLOCK_RING_ON;
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_push("ringing"));
+    fake_ui_pump();
+    TEST_ASSERT_EQUAL_STRING("ringing", top());
+    TEST_ASSERT_TRUE(look_spy_drew("Alarm"));
+}
 
 static void test_ringing_takes_every_key(void)
 {
@@ -311,11 +432,16 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_says_that_it_needs_power);
+    RUN_TEST(test_the_rows_of_an_alarm_and_the_warnings);
     RUN_TEST(test_a_new_alarm_is_saved_on_the_way_back);
     RUN_TEST(test_looking_does_not_save);
     RUN_TEST(test_the_time_zone_row);
     RUN_TEST(test_menu_title_shows_what_is_left);
+    RUN_TEST(test_the_choices_say_what_runs);
+    RUN_TEST(test_a_running_timer_shows_its_progress_until_a_key);
     RUN_TEST(test_choosing_a_time);
+    RUN_TEST(test_the_time_of_the_alarm_is_a_poster);
+    RUN_TEST(test_the_alarm_comes_on_top_of_a_message);
     RUN_TEST(test_ringing_takes_every_key);
     RUN_TEST(test_a_held_knob_stops_a_snooze);
     RUN_TEST(test_the_press_that_snoozes_keeps_the_screen);

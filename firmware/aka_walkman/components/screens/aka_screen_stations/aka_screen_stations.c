@@ -5,6 +5,7 @@
 //         push  play            hold       favourite on / off
 #include <stdio.h>
 
+#include "aka_look.h"
 #include "aka_radio.h"
 #include "aka_screen_stations_priv.h"
 #include "aka_ui.h"
@@ -12,9 +13,7 @@
 #include "esp_log.h"
 
 #define MENU_ORDER 25 // after the library and the queue
-#define ROWS 5
-#define ROW(n) (AKA_UI_ROW_PIXELS * (n))
-#define FAVOURITE_MARK "*"
+#define FAVOURITE_MARK "+" // the type has no star
 #define ROW_BYTES (AKA_STREAM_NAME_MAX + 1) // the mark and the name
 
 static const char *TAG = "stations";
@@ -23,10 +22,12 @@ static const char *TAG = "stations";
 typedef struct {
     aka_station_t stations[AKA_RADIO_STATIONS_MAX];
     char rows[AKA_RADIO_STATIONS_MAX][ROW_BYTES];
-    const char *items[AKA_RADIO_STATIONS_MAX];
     size_t index[AKA_RADIO_STATIONS_MAX]; // of each row, in the file
     size_t count;
 } view_t;
+
+// The list value holds the selection only; the kit draws the rows.
+static const char *const NO_ITEMS[] = {""};
 
 // The UI task's.
 static view_t *view;
@@ -39,7 +40,6 @@ static void add_row(size_t station)
     snprintf(view->rows[row], ROW_BYTES, "%s%.*s",
              view->stations[station].favourite ? FAVOURITE_MARK : "", AKA_STREAM_NAME_MAX - 1,
              view->stations[station].name);
-    view->items[row] = view->rows[row];
 }
 
 // Reads the card again and selects the row of station `keep`.
@@ -55,7 +55,7 @@ static void fill(size_t keep)
             }
         }
     }
-    list = aka_list_init(view->items, (int)view->count, ROWS, AKA_LCD_FONT_6X8);
+    list = aka_list_init(NO_ITEMS, (int)view->count, 1, AKA_LCD_FONT_6X8);
     for (size_t row = 0; row < view->count; row++) {
         if (view->index[row] == keep) {
             list = aka_list_scroll(list, (int)row);
@@ -66,7 +66,7 @@ static void fill(size_t keep)
 static void on_enter(void)
 {
     view = aka_screen_stations_port_alloc(sizeof(*view));
-    list = aka_list_init(NULL, 0, ROWS, AKA_LCD_FONT_6X8);
+    list = aka_list_init(NULL, 0, 1, AKA_LCD_FONT_6X8);
     if (view == NULL) {
         ESP_LOGE(TAG, "no memory");
         return;
@@ -131,15 +131,20 @@ static bool on_event(const aka_event_key_t *key)
     return false;
 }
 
+static aka_look_row_t station_row(int index, void *ctx)
+{
+    (void)ctx;
+    return (aka_look_row_t){.label = view->rows[index], .value = "LIVE"};
+}
+
 static void draw(void)
 {
-    aka_ui_header(0, "RADIO", NULL);
     if (view == NULL || view->count == 0) {
-        aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "No stations");
-        aka_lcd_text(0, ROW(4), AKA_LCD_FONT_4X6, "radio add");
+        aka_look_notice(AKA_LOOK_ICON_RADIO, "Radio", "No stations, use: radio add");
         return;
     }
-    aka_list_draw(list, ROW(1));
+    aka_look_rows(&(aka_look_list_t){
+        .count = (int)view->count, .selected = aka_list_selected(list), .row = station_row});
 }
 
 static const aka_screen_ops_t STATIONS_OPS = {

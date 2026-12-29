@@ -17,8 +17,9 @@ endif()
 
 idf_component_register(SRCS ${srcs}
     PRIV_INCLUDE_DIRS . tusb_config
-    PRIV_REQUIRES aka_audio aka_console aka_core aka_cs43131 aka_dsp aka_lcd aka_mode
-        aka_player aka_settings aka_ui esp_driver_i2s esp_event esp_hw_support esp_pm soc)
+    PRIV_REQUIRES aka_audio aka_ble aka_console aka_core aka_cs43131 aka_dsp aka_lcd aka_mode
+        aka_player aka_power aka_sd aka_settings aka_ui aka_wifi
+        esp_driver_i2s esp_event esp_hw_support esp_pm soc)
 
 # TinyUSB takes its configuration from a tusb_config.h that another component
 # gives it. aka_usb_msc leaves its own out when this component is in the build.

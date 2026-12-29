@@ -11,3 +11,4 @@ list(APPEND AKA_TEST_SOURCES
 list(APPEND AKA_TEST_INCLUDES "${screen_dir}" "${components}/aka_ble/include"
     "${components}/aka_settings/include" "${components}/aka_settings"
     "${components}/aka_ui" "${components}/aka_ui/include")
+include("${components}/screens/aka_screen_library/host_tests/support/look_spy.cmake")

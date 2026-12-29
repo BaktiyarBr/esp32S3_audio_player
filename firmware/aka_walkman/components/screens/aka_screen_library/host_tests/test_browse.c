@@ -1,5 +1,5 @@
-// The browse screens, driven by key events and `ui` commands, read back from the
-// display's framebuffer.
+// The browse screens, driven by key events and `ui` commands, read back from
+// what they hand to the looks' kit; the pictures from the framebuffer.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,14 +9,15 @@
 #include "aka_player_port.h"
 #include "aka_queue.h"
 #include "aka_session.h"
+#include "browse_picker.h"
 #include "browse_play.h"
 #include "browse_port.h"
 #include "browse_store.h"
 #include "fake_ui.h"
 #include "host_port.h"
+#include "look_spy.h"
 #include "unity.h"
 
-#define ROW_BYTES 24
 #define QUERY_TEXT_BYTES 64
 
 // What the heap stand-in of aka_tags allows for one PSRAM allocation.
@@ -157,82 +158,39 @@ uint32_t aka_player_port_random(void)
     return state >> 8;
 }
 
-// ---- reading the screen ----
+// ---- reading what the screen hands to the kit ----
 
-static bool cell_is(const aka_lcd_fb_t *screen, int x, int y, aka_lcd_font_t font, const char *text)
+static const char *label(int index)
 {
-    const int width = font == AKA_LCD_FONT_6X8 ? 6 : 4;
-    const int height = font == AKA_LCD_FONT_6X8 ? 8 : 6;
-    aka_lcd_fb_t glyph;
-    aka_fb_clear(&glyph);
-    aka_fb_text(&glyph, 0, 0, font, text);
-    bool same = true;
-    bool inverse = true;
-    for (int dy = 0; dy < height; dy++) {
-        for (int dx = 0; dx < width; dx++) {
-            const bool on = aka_fb_get(screen, x + dx, y + dy);
-            const bool want = aka_fb_get(&glyph, dx, dy);
-            same = same && on == want;
-            inverse = inverse && on != want;
-        }
-    }
-    return same || inverse;
+    return index >= 0 && index < look_spy.count ? look_spy.labels[index] : "";
 }
 
-// The characters of the text row whose top is at `y`; '?' where there is none.
-static const char *row_at(int y, aka_lcd_font_t font)
+static const char *value(int index)
 {
-    static char text[ROW_BYTES];
-    const int width = font == AKA_LCD_FONT_6X8 ? 6 : 4;
-    aka_lcd_fb_t screen;
-    aka_lcd_snapshot(&screen);
-    int used = 0;
-    for (int x = 0; x + width <= AKA_LCD_WIDTH; x += width, used++) {
-        char glyph[2] = {'?', '\0'};
-        for (char c = ' '; c <= '~'; c++) {
-            const char candidate[2] = {c, '\0'};
-            if (cell_is(&screen, x, y, font, candidate)) {
-                glyph[0] = c;
-                break;
-            }
-        }
-        text[used] = glyph[0];
-    }
-    while (used > 0 && (text[used - 1] == ' ' || text[used - 1] == '?')) {
-        used--;
-    }
-    text[used] = '\0';
-    return text;
+    return index >= 0 && index < look_spy.count ? look_spy.row_values[index] : "";
 }
 
-#define ASSERT_HEADER(expected) TEST_ASSERT_EQUAL_STRING(expected, row_at(0, AKA_LCD_FONT_6X8))
-#define ASSERT_ROW(row, expected) \
-    TEST_ASSERT_EQUAL_STRING(expected, row_at(8 * ((row) + 1), AKA_LCD_FONT_6X8))
-#define ASSERT_MENU_ROW(row, expected) \
-    TEST_ASSERT_EQUAL_STRING(expected, row_at(8 + 6 * (row), AKA_LCD_FONT_4X6))
+// A list whose row `at`, counted from 1, of `count` is the chosen one.
+#define ASSERT_AT(at, of)                              \
+    do {                                               \
+        TEST_ASSERT_EQUAL(LOOK_SPY_ROWS, look_spy.kind); \
+        TEST_ASSERT_EQUAL_INT((at) - 1, look_spy.selected); \
+        TEST_ASSERT_EQUAL_INT((of), look_spy.count);   \
+    } while (0)
+#define ASSERT_ROW(index, expected) TEST_ASSERT_EQUAL_STRING(expected, label(index))
+#define ASSERT_VALUE(index, expected) TEST_ASSERT_EQUAL_STRING(expected, value(index))
 
-// A message stands centred, so its cells are not those of a row.
 static bool shows_message(const char *text)
 {
-    aka_lcd_fb_t expected;
-    aka_fb_clear(&expected);
-    const int x = (AKA_LCD_WIDTH - (int)strlen(text) * 6) / 2;
-    aka_fb_text(&expected, x, 20, AKA_LCD_FONT_6X8, text);
-    aka_lcd_fb_t screen;
-    aka_lcd_snapshot(&screen);
-    bool same = true;
-    for (int y = 20; y < 28; y++) {
-        for (int px = 0; px < AKA_LCD_WIDTH; px++) {
-            same = same && aka_fb_get(&screen, px, y) == aka_fb_get(&expected, px, y);
-        }
-    }
-    return same;
+    return look_spy.kind == LOOK_SPY_NOTICE && strcmp(look_spy.text, text) == 0;
 }
 
-static bool row_inverted(int row)
-{
-    return fake_ui_pixels(0, 8 * (row + 1), 82, 8 * (row + 2)) > 82 * 4;
-}
+// What is typed, as the picker shows it.
+#define ASSERT_TYPED(expected)                           \
+    do {                                                 \
+        TEST_ASSERT_EQUAL(LOOK_SPY_PICKER, look_spy.kind); \
+        TEST_ASSERT_EQUAL_STRING(expected, look_spy.text); \
+    } while (0)
 
 // ---- keys ----
 
@@ -284,6 +242,7 @@ void setUp(void)
     memset(&player, 0, sizeof(player));
     aka_queue_clear();
     fake_ui_start();
+    aka_look_set(AKA_LOOK_CASSETTE);
     // Another screen than the last test's starts it afresh.
     command("ui show genres");
     command("ui show demo");

@@ -17,8 +17,8 @@ endif()
 
 idf_component_register(SRCS ${srcs}
     PRIV_INCLUDE_DIRS . tusb_config
-    PRIV_REQUIRES aka_core aka_cs43131 aka_lcd aka_library aka_mode aka_player aka_sd
-        aka_ui esp_driver_sdmmc esp_event esp_hw_support esp_pm fatfs sdmmc)
+    PRIV_REQUIRES aka_ble aka_core aka_cs43131 aka_lcd aka_library aka_mode aka_player aka_power aka_sd
+        aka_ui aka_wifi esp_driver_sdmmc esp_event esp_hw_support esp_pm fatfs sdmmc)
 
 # TinyUSB takes its configuration from a tusb_config.h that another component
 # gives it. There is one build of it, so only one component may give one.

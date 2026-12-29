@@ -7,6 +7,7 @@
 #include "aka_mpd.h"
 #include "aka_screen_mpd_priv.h"
 #include "fake_ui.h"
+#include "look_spy.h"
 #include "unity.h"
 
 #define ODD_ARTIST "Guns N' \"Roses\""
@@ -202,6 +203,36 @@ static void test_pages_of_fifty(void)
     answer(AKA_MPD_PAGE, true);
 }
 
+// ticket 056, E-3
+static void test_what_the_screen_shows(void)
+{
+    TEST_ASSERT_EQUAL(LOOK_SPY_NOTICE, look_spy.kind);
+    TEST_ASSERT_EQUAL_STRING("MPD artists", look_spy.title);
+    TEST_ASSERT_EQUAL_STRING("Loading...", look_spy.text);
+    answer(0, false);
+    TEST_ASSERT_EQUAL_STRING("Nothing here", look_spy.text);
+    back();
+    show();
+    fake.first = "";
+    answer(2, true);
+    TEST_ASSERT_EQUAL(LOOK_SPY_ROWS, look_spy.kind);
+    TEST_ASSERT_EQUAL_INT(3, look_spy.count);
+    TEST_ASSERT_EQUAL_STRING("(unknown)", look_spy_row(0));
+    TEST_ASSERT_EQUAL_STRING("Name 1", look_spy_row(1));
+    TEST_ASSERT_EQUAL_STRING("More...", look_spy_row(2));
+    turn(2);
+    press();
+    fake.first = NULL;
+    answer(1, false);
+    TEST_ASSERT_TRUE(look_spy.values); // so that Cassette shows it above the chosen row
+    TEST_ASSERT_EQUAL_STRING("Previous=Page 2", look_spy_row(0));
+    TEST_ASSERT_EQUAL_STRING("Name 50", look_spy_row(1));
+    TEST_ASSERT_EQUAL_INT(1, look_spy.selected);
+    turn(-1);
+    press();
+    answer(AKA_MPD_PAGE, true);
+}
+
 static void test_back_goes_up_one_level_then_leaves(void)
 {
     answer(3, false);
@@ -228,6 +259,7 @@ static void test_no_answer_and_retry(void)
     fake.result = ESP_FAIL;
     aka_ui_redraw();
     fake_ui_pump();
+    TEST_ASSERT_EQUAL_STRING("No answer - push: retry", look_spy.text);
     fake.answered = 0;
     press();
     TEST_ASSERT_EQUAL(first + 1, fake.ticket);
@@ -240,6 +272,7 @@ int main(void)
     RUN_TEST(test_down_to_a_track_and_play_it);
     RUN_TEST(test_hold_adds_a_track);
     RUN_TEST(test_pages_of_fifty);
+    RUN_TEST(test_what_the_screen_shows);
     RUN_TEST(test_back_goes_up_one_level_then_leaves);
     RUN_TEST(test_no_answer_and_retry);
     return UNITY_END();

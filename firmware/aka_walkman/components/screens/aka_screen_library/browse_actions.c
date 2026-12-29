@@ -46,25 +46,25 @@ static bool succeeded(esp_err_t err)
 }
 
 static aka_browse_level_t *enter_level(aka_browse_level_type_t type, aka_browse_kind_t kind,
-                                       const char *text, const char *title)
+                                       const char *text)
 {
-    aka_browse_level_t *level = aka_browse_push_level(type, kind, text, title);
+    aka_browse_level_t *level = aka_browse_push_level(type, kind, text);
     if (level == NULL) {
         toast("Too deep");
     }
     return level;
 }
 
-static void open_list(aka_browse_kind_t kind, const char *text, const char *title)
+static void open_list(aka_browse_kind_t kind, const char *text)
 {
-    (void)enter_level(AKA_BROWSE_LIST, kind, text, title);
+    (void)enter_level(AKA_BROWSE_LIST, kind, text);
 }
 
 // ---- the character picker ----
 
 static void open_picker(aka_browse_purpose_t purpose, const char *text)
 {
-    aka_browse_level_t *level = enter_level(AKA_BROWSE_PICKER, AKA_BROWSE_PLAYLISTS, text, NULL);
+    aka_browse_level_t *level = enter_level(AKA_BROWSE_PICKER, AKA_BROWSE_PLAYLISTS, text);
     if (level != NULL) {
         level->purpose = purpose;
         level->picker = aka_browse_picker_init(purpose == AKA_BROWSE_FOR_RENAME ? text : "");
@@ -117,7 +117,7 @@ static void submit(const aka_browse_level_t *level)
         if (level->picker.text[0] == '\0') {
             toast("Type a name");
         } else {
-            open_list(AKA_BROWSE_SEARCH, level->picker.text, "RESULTS");
+            open_list(AKA_BROWSE_SEARCH, level->picker.text);
         }
         break;
     case AKA_BROWSE_FOR_NEW:
@@ -168,7 +168,7 @@ static void track_menu_select(int row)
     switch ((aka_browse_track_row_t)row) {
     case AKA_BROWSE_PLAY_NEXT: queue_target(true); break;
     case AKA_BROWSE_ADD_TO_QUEUE: queue_target(false); break;
-    case AKA_BROWSE_ADD_TO_PLAYLIST: open_list(AKA_BROWSE_PICK_PLAYLIST, "", "ADD TO"); break;
+    case AKA_BROWSE_ADD_TO_PLAYLIST: open_list(AKA_BROWSE_PICK_PLAYLIST, ""); break;
     case AKA_BROWSE_FAVOURITE: toggle_favourite(); break;
     case AKA_BROWSE_PLAY_ALBUM: play_album(); break;
     case AKA_BROWSE_REMOVE: remove_entry(); break;
@@ -223,7 +223,7 @@ static void select_playlist(const aka_browse_level_t *level, const aka_library_i
     } else if (adding) {
         add_target(row->name);
     } else {
-        open_list(AKA_BROWSE_PLAYLIST, row->name, row->name);
+        open_list(AKA_BROWSE_PLAYLIST, row->name);
     }
 }
 
@@ -234,12 +234,11 @@ static void list_select(const aka_browse_level_t *level)
         return;
     }
     switch (level->kind) {
-    case AKA_BROWSE_ARTISTS: open_list(AKA_BROWSE_ARTIST_ALBUMS, row->name, row->name); break;
+    case AKA_BROWSE_ARTISTS: open_list(AKA_BROWSE_ARTIST_ALBUMS, row->name); break;
     case AKA_BROWSE_ALBUMS:
     case AKA_BROWSE_ARTIST_ALBUMS: {
         const uint32_t id = row->id;
-        aka_browse_level_t *tracks = enter_level(AKA_BROWSE_LIST, AKA_BROWSE_ALBUM_TRACKS, "",
-                                                 row->name);
+        aka_browse_level_t *tracks = enter_level(AKA_BROWSE_LIST, AKA_BROWSE_ALBUM_TRACKS, "");
         if (tracks != NULL) {
             tracks->album_id = id;
         }
@@ -249,7 +248,7 @@ static void list_select(const aka_browse_level_t *level)
     case AKA_BROWSE_GENRES: toast("Genres cannot be opened yet"); break;
     case AKA_BROWSE_FOLDER:
         if (row->kind == AKA_LIBRARY_ITEM_FOLDER) {
-            open_list(AKA_BROWSE_FOLDER, row->path, row->name);
+            open_list(AKA_BROWSE_FOLDER, row->path);
         } else {
             play(level);
         }
@@ -290,8 +289,7 @@ static void open_track_menu(const aka_browse_level_t *level, const aka_library_i
     }
     target->favourite = aka_browse_fav_has(target->item.path);
     const bool removable = level->kind == AKA_BROWSE_PLAYLIST;
-    aka_browse_level_t *menu = enter_level(AKA_BROWSE_TRACK_MENU, level->kind, "",
-                                           target->item.name);
+    aka_browse_level_t *menu = enter_level(AKA_BROWSE_TRACK_MENU, level->kind, "");
     if (menu != NULL) {
         menu->list.count = removable ? AKA_BROWSE_TRACK_MENU_ROWS : AKA_BROWSE_REMOVE;
     }
@@ -310,7 +308,7 @@ static void list_hold(const aka_browse_level_t *level)
         confirm("Remove", row->name, remove_answered);
     } else if (level->kind == AKA_BROWSE_PLAYLISTS && row->id != AKA_BROWSE_NEW_PLAYLIST) {
         aka_browse_level_t *menu = enter_level(AKA_BROWSE_PLAYLIST_MENU, AKA_BROWSE_PLAYLISTS,
-                                               row->name, row->name);
+                                               row->name);
         if (menu != NULL) {
             menu->list.count = AKA_BROWSE_PLAYLIST_MENU_ROWS;
         }

@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "aka_look.h"
 #include "aka_mode.h"
 #include "aka_settings.h"
 #include "aka_ui.h"
-#include "aka_ui_widgets.h"
 #include "aka_wifi_priv.h"
 #include "unity.h"
 
@@ -45,20 +45,28 @@ esp_err_t aka_ui_pop(void)
 
 void aka_ui_redraw(void) {}
 
-void aka_ui_header(int y, const char *title, const char *right)
+// The looks' kit: "title|text|" of what is drawn.
+static void note(const char *title, const char *text)
 {
-    (void)y;
-    (void)title;
-    (void)right;
+    snprintf(drawn, sizeof(drawn), "%s|%s|", title, text);
 }
 
-void aka_lcd_text(int x, int y, aka_lcd_font_t font, const char *text)
+void aka_look_notice(aka_look_icon_t icon, const char *title, const char *text)
 {
-    (void)x;
-    (void)y;
-    (void)font;
-    strncat(drawn, text, sizeof(drawn) - strlen(drawn) - 1);
-    strncat(drawn, "|", sizeof(drawn) - strlen(drawn) - 1);
+    TEST_ASSERT_EQUAL(AKA_LOOK_ICON_WIFI, icon);
+    note(title, text);
+}
+
+static aka_look_t look;
+
+aka_look_t aka_look(void)
+{
+    return look;
+}
+
+void aka_look_confirm(const char *title, const char *text)
+{
+    note(title, text);
 }
 
 const char *aka_mode_current(void)
@@ -127,9 +135,23 @@ static void test_shows_the_network_and_password(void)
 {
     aka_wifi_port_setup_screen("aka_walkman-BEEF", "12345678");
     TEST_ASSERT_EQUAL_INT(1, shows);
+    // In Cassette the password is the line that does not scroll, in Loud type the
+    // large one.
     screen("wifi_setup")->draw();
-    TEST_ASSERT_NOT_NULL(strstr(drawn, "aka_walkman-BEEF|"));
-    TEST_ASSERT_NOT_NULL(strstr(drawn, "12345678|"));
+    TEST_ASSERT_EQUAL_STRING("aka walkman-BEEF - join it - MX4: cancel|Password 12345678|", drawn);
+    look = AKA_LOOK_LOUD;
+    screen("wifi_setup")->draw();
+    TEST_ASSERT_EQUAL_STRING("12345678|Password. Join network: aka walkman-BEEF - MX4: cancel|",
+                             drawn);
+    look = AKA_LOOK_CASSETTE;
+}
+
+static void test_says_that_setup_is_off_and_asks_before_forgetting(void)
+{
+    screen("wifi_setup")->draw();
+    TEST_ASSERT_EQUAL_STRING("Wi-Fi setup|Setup is off|", drawn);
+    screen("wifi_forget")->draw();
+    TEST_ASSERT_EQUAL_STRING("Forget all?|Wi-Fi networks|", drawn);
 }
 
 static void test_closing_the_access_point_takes_the_screen_away(void)
@@ -190,6 +212,7 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_shows_the_network_and_password);
+    RUN_TEST(test_says_that_setup_is_off_and_asks_before_forgetting);
     RUN_TEST(test_closing_the_access_point_takes_the_screen_away);
     RUN_TEST(test_back_ends_the_setup_mode);
     RUN_TEST(test_back_closes_a_portal_that_opened_by_itself);

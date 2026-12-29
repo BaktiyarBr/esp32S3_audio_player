@@ -2,6 +2,7 @@ idf_component_register(SRCS
         browse_actions.c
         browse_console.c
         browse_data.c
+        browse_draw.c
         browse_fav.c
         browse_lines.c
         browse_picker.c

@@ -1,15 +1,17 @@
 // The screen behind the main menu entry "Update". The install starts on a push
 // of the knob, so that coming back to the screen never starts one by itself.
 // While it runs, the progress screen lies on top.
+#include <stdio.h>
+
 #include "aka_events.h"
+#include "aka_look.h"
 #include "aka_ota_app.h"
 #include "aka_ota_files.h"
 #include "aka_ui.h"
-#include "aka_ui_widgets.h"
 #include "esp_app_desc.h"
 
 #define MENU_ORDER 80
-#define ROW(n) (AKA_UI_ROW_PIXELS * (n))
+#define TEXT_BYTES 160
 
 // Looked at when the screen opens, not on every draw: the card may be busy.
 static bool file_found;
@@ -32,23 +34,18 @@ static bool on_event(const aka_event_key_t *key)
     return true;
 }
 
+// What is on the card, the version that runs and how the last install failed.
 static void draw(void)
 {
-    aka_ui_header(0, "UPDATE", NULL);
-    aka_lcd_text(0, ROW(1), AKA_LCD_FONT_4X6, "now ");
-    aka_lcd_text(16, ROW(1), AKA_LCD_FONT_4X6, esp_app_get_description()->version);
-    if (file_found) {
-        aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "File found");
-        aka_lcd_text(0, ROW(3), AKA_LCD_FONT_6X8, "Push knob to");
-        aka_lcd_text(0, ROW(4), AKA_LCD_FONT_6X8, "install");
-    } else {
-        aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "No update file");
-        aka_lcd_text(0, ROW(3), AKA_LCD_FONT_4X6, "/update on the card");
-    }
     const aka_ota_result_t last = aka_ota_app_last_result();
-    if (last != AKA_OTA_NO_FILE && last != AKA_OTA_OK) {
-        aka_lcd_text(0, ROW(5), AKA_LCD_FONT_4X6, aka_ota_result_text(last));
-    }
+    const bool failed = last != AKA_OTA_NO_FILE && last != AKA_OTA_OK;
+    char text[TEXT_BYTES];
+    snprintf(text, sizeof(text), "%s - now %s%s%s",
+             file_found ? "File found - Push knob to install"
+                        : "No update file - /update on the card",
+             esp_app_get_description()->version, failed ? " - " : "",
+             failed ? aka_ota_result_text(last) : "");
+    aka_look_notice(AKA_LOOK_ICON_UPDATE, "Update", text);
 }
 
 static const aka_screen_ops_t UPDATE_OPS = {

@@ -7,16 +7,16 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "aka_look.h"
 #include "aka_screen_alarm_priv.h"
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
 #include "esp_log.h"
 
 #define MENU_ORDER 41 // behind the sleep timer
-#define ROW(n) (AKA_UI_ROW_PIXELS * (n))
-#define ROW_BYTES 15  // 14 characters of 6 x 8
-#define LIST_ROWS 4   // the alarms and the zone
-#define EDIT_ROWS 5
+#define LIST_ITEMS (AKA_CLOCK_ALARMS + 1) // the alarms and the zone
+#define LABEL_BYTES 16
+#define VALUE_BYTES AKA_CLOCK_SOURCE_MAX
 #define NEW_HOUR 7
 #define NEW_VOLUME 30
 #define SCHOOL_DAYS 0x3Eu // monday to friday
@@ -61,10 +61,13 @@ typedef struct {
     aka_clock_alarm_t draft; // the alarm that is open
     aka_screen_source_t sources[AKA_SCREEN_ALARM_SOURCES_MAX];
     size_t source_count;
-    char rows[FIELD_COUNT][ROW_BYTES];
-    const char *items[FIELD_COUNT];
+    char label[LABEL_BYTES]; // of the row the kit asked for last
+    char value[VALUE_BYTES];
     char zone[AKA_SCREEN_ALARM_ZONE_MAX];
 } view_t;
+
+// The list values hold the selection only; the kit draws the rows.
+static const char *const NO_ITEMS[] = {""};
 
 // The UI task's.
 static view_t *view;
@@ -116,47 +119,96 @@ static int zone_index(void)
     return -1;
 }
 
-static void list_rows(void)
+// ---------------- the rows ----------------
+
+// What stands above the alarms: why one may not ring.
+static const char *warning(void)
 {
-    for (int i = 0; i < AKA_CLOCK_ALARMS; i++) {
-        const aka_clock_alarm_t *alarm = &view->alarms[i];
-        char days[6] = "off";
-        if (alarm->used && alarm->on) {
-            days_text(alarm->days, days, sizeof(days));
-        }
-        if (alarm->used) {
-            snprintf(view->rows[i], ROW_BYTES, "%c %02u:%02u %.5s", (char)('1' + i),
-                     alarm->hour % 24u, alarm->minute % 60u, days);
-        } else {
-            snprintf(view->rows[i], ROW_BYTES, "%c --:--", (char)('1' + i));
-        }
+    const aka_clock_status_t status = aka_clock_status();
+    if (status.ring == AKA_CLOCK_RING_SNOOZED) {
+        return "snooze";
     }
-    const int zone = zone_index();
-    snprintf(view->rows[AKA_CLOCK_ALARMS], ROW_BYTES, "Zone%c%s", editing ? '>' : ' ',
-             zone >= 0 ? ZONES[zone].name : "custom");
+    if (status.syncing) {
+        return "sync";
+    }
+    if (!status.time_set) {
+        return "no time";
+    }
+    return aka_screen_alarm_port_auto_off_min() > 0 ? "auto-off" : NULL;
 }
 
-static void field_row(field_t field, const char *label, const char *value)
+static aka_look_row_t shown_row(void)
 {
-    const bool marked = editing && aka_list_selected(fields) == (int)field;
-    snprintf(view->rows[field], ROW_BYTES, "%-4s%c%.9s", label, marked ? '>' : ' ', value);
+    return (aka_look_row_t){.label = view->label, .value = view->value};
 }
 
-static void field_rows(void)
+static void alarm_text(int slot)
+{
+    const aka_clock_alarm_t *alarm = &view->alarms[slot];
+    if (!alarm->used) {
+        snprintf(view->label, sizeof(view->label), "%c --:--", (char)('1' + slot));
+        return;
+    }
+    snprintf(view->label, sizeof(view->label), "%c %02u:%02u", (char)('1' + slot),
+             alarm->hour % 24u, alarm->minute % 60u);
+    if (alarm->on) {
+        days_text(alarm->days, view->value, sizeof(view->value));
+    } else {
+        snprintf(view->value, sizeof(view->value), "off");
+    }
+}
+
+// The warning if there is one, the alarms, the zone, and what is to be known.
+static aka_look_row_t list_row(int index, void *ctx)
+{
+    const char *above = ctx; // the warning, or NULL
+    view->label[0] = '\0';
+    view->value[0] = '\0';
+    if (above != NULL && index-- == 0) {
+        return (aka_look_row_t){.label = above};
+    }
+    if (index < AKA_CLOCK_ALARMS) {
+        alarm_text(index);
+    } else if (index == AKA_CLOCK_ALARMS) {
+        const int zone = zone_index();
+        snprintf(view->label, sizeof(view->label), "Zone");
+        snprintf(view->value, sizeof(view->value), "%s", zone >= 0 ? ZONES[zone].name : "custom");
+    } else {
+        const bool snoozed = aka_clock_status().ring == AKA_CLOCK_RING_SNOOZED;
+        return (aka_look_row_t){.label = snoozed ? "hold knob:stop" : "needs power on"};
+    }
+    return shown_row();
+}
+
+static void field_text(field_t field)
 {
     const aka_clock_alarm_t *draft = &view->draft;
-    char text[16];
-    field_row(FIELD_ON, "On", draft->on ? "yes" : "no");
-    snprintf(text, sizeof(text), "%02u", (unsigned)draft->hour);
-    field_row(FIELD_HOUR, "Hour", text);
-    snprintf(text, sizeof(text), "%02u", (unsigned)draft->minute);
-    field_row(FIELD_MINUTE, "Min", text);
-    days_text(draft->days, text, sizeof(text));
-    field_row(FIELD_DAYS, "Days", text);
-    source_text(draft->source, text, sizeof(text));
-    field_row(FIELD_SOURCE, "From", text);
-    snprintf(text, sizeof(text), "%u", (unsigned)draft->volume);
-    field_row(FIELD_VOLUME, "Vol", text);
+    static const char *const NAMES[FIELD_COUNT] = {"On", "Hour", "Min", "Days", "From", "Vol"};
+    char *value = view->value;
+    const size_t size = sizeof(view->value);
+    snprintf(view->label, sizeof(view->label), "%s", NAMES[field]);
+    switch (field) {
+    case FIELD_ON: snprintf(value, size, "%s", draft->on ? "yes" : "no"); break;
+    case FIELD_HOUR: snprintf(value, size, "%02u", (unsigned)draft->hour); break;
+    case FIELD_MINUTE: snprintf(value, size, "%02u", (unsigned)draft->minute); break;
+    case FIELD_DAYS: days_text(draft->days, value, size); break;
+    case FIELD_SOURCE: source_text(draft->source, value, size); break;
+    case FIELD_VOLUME: snprintf(value, size, "%u", (unsigned)draft->volume); break;
+    case FIELD_COUNT: break;
+    }
+}
+
+// Which alarm is open, then its values.
+static aka_look_row_t field_row(int index, void *ctx)
+{
+    (void)ctx;
+    view->value[0] = '\0';
+    if (index == 0) {
+        snprintf(view->label, sizeof(view->label), "Alarm %c", (char)('1' + open_slot));
+    } else {
+        field_text((field_t)(index - 1));
+    }
+    return shown_row();
 }
 
 // ---------------- the alarms ----------------
@@ -186,7 +238,7 @@ static void open_alarm(int slot)
                                           .source = "last"};
     }
     view->source_count = aka_screen_alarm_port_sources(view->sources, AKA_SCREEN_ALARM_SOURCES_MAX);
-    fields = aka_list_init(view->items, FIELD_COUNT, EDIT_ROWS, AKA_LCD_FONT_6X8);
+    fields = aka_list_init(NO_ITEMS, FIELD_COUNT, 1, AKA_LCD_FONT_6X8);
 }
 
 static void save(void)
@@ -291,10 +343,7 @@ static void on_enter(void)
         return;
     }
     *view = (view_t){0};
-    for (int i = 0; i < FIELD_COUNT; i++) {
-        view->items[i] = view->rows[i];
-    }
-    list = aka_list_init(view->items, AKA_CLOCK_ALARMS + 1, LIST_ROWS, AKA_LCD_FONT_6X8);
+    list = aka_list_init(NO_ITEMS, LIST_ITEMS, 1, AKA_LCD_FONT_6X8);
     load();
 }
 
@@ -360,41 +409,28 @@ static bool on_event(const aka_event_key_t *key)
     return true;
 }
 
-// What stands at the right of the header: why an alarm may not ring.
-static const char *warning(void)
-{
-    const aka_clock_status_t status = aka_clock_status();
-    if (status.ring == AKA_CLOCK_RING_SNOOZED) {
-        return "snooze";
-    }
-    if (status.syncing) {
-        return "sync";
-    }
-    if (!status.time_set) {
-        return "no time";
-    }
-    return aka_screen_alarm_port_auto_off_min() > 0 ? "auto-off" : NULL;
-}
-
 static void draw(void)
 {
     if (view == NULL) {
-        aka_ui_header(0, "ALARM", NULL);
+        aka_look_notice(AKA_LOOK_ICON_ALARM, "Alarm", "No memory");
         return;
     }
     if (open_slot >= 0) {
-        char title[ROW_BYTES];
-        snprintf(title, sizeof(title), "ALARM %c", (char)('1' + open_slot));
-        aka_ui_header(0, title, NULL);
-        field_rows();
-        aka_list_draw(fields, ROW(1));
+        aka_look_rows(&(aka_look_list_t){.count = FIELD_COUNT + 1,
+                                         .selected = aka_list_selected(fields) + 1,
+                                         .row = field_row,
+                                         .values = true,
+                                         .editing = editing});
         return;
     }
-    aka_ui_header(0, "ALARM", warning());
-    list_rows();
-    aka_list_draw(list, ROW(1));
-    const bool snoozed = aka_clock_status().ring == AKA_CLOCK_RING_SNOOZED;
-    aka_lcd_text(0, ROW(5), AKA_LCD_FONT_6X8, snoozed ? "hold knob:stop" : "needs power on");
+    const char *above = warning();
+    const int lead = above != NULL ? 1 : 0;
+    aka_look_rows(&(aka_look_list_t){.count = lead + LIST_ITEMS + 1,
+                                     .selected = lead + aka_list_selected(list),
+                                     .row = list_row,
+                                     .ctx = (void *)above,
+                                     .values = true,
+                                     .editing = editing});
 }
 
 static const aka_screen_ops_t ALARM_OPS = {

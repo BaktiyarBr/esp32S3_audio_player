@@ -1,17 +1,17 @@
 // The system information screen: a list of what aka_diag reads, again every
 // second while it is visible. The knob scrolls, MX4 goes back.
 #include "aka_diag.h"
+#include "aka_look.h"
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
 
-#define LIST_Y AKA_UI_ROW_PIXELS
-#define LIST_ROWS 6 // of 6 pixels each
 #define MENU_ORDER 90
 
 // Used by the UI task only. Not on its stack, which is small.
 static aka_diag_sysinfo_t info;
 static char rows[AKA_DIAG_SYSINFO_ROWS][AKA_DIAG_ROW_BYTES];
-static const char *items[AKA_DIAG_SYSINFO_ROWS];
+// The list value holds the selection only; the kit draws the rows.
+static const char *const NO_ITEMS[] = {""};
 static aka_list_t list;
 
 // Runs in the diagnostics task.
@@ -22,7 +22,7 @@ static void changed(void)
 
 static void on_enter(void)
 {
-    list = aka_list_init(items, 0, LIST_ROWS, AKA_LCD_FONT_4X6);
+    list = aka_list_init(NO_ITEMS, 0, 1, AKA_LCD_FONT_6X8);
     aka_diag_sysinfo_watch(changed);
 }
 
@@ -51,22 +51,28 @@ static int fill_rows(void)
     int count = 0;
     while (count < AKA_DIAG_SYSINFO_ROWS
            && aka_diag_sysinfo_row(&info, count, rows[count], sizeof(rows[count]))) {
-        items[count] = rows[count];
         count++;
     }
     return count;
 }
 
+static aka_look_row_t info_row(int index, void *ctx)
+{
+    (void)ctx;
+    return (aka_look_row_t){.label = rows[index]};
+}
+
 static void draw(void)
 {
-    aka_ui_header(0, "SYSINFO", NULL);
     const int count = fill_rows();
     if (count == 0) {
-        aka_lcd_text(0, LIST_Y, AKA_LCD_FONT_4X6, "Reading...");
+        aka_look_notice(AKA_LOOK_ICON_INFO, "System info", "Reading...");
         return;
     }
     list.count = count;
-    aka_list_draw(list, LIST_Y);
+    list = aka_list_scroll(list, 0); // back into range
+    aka_look_rows(
+        &(aka_look_list_t){.count = count, .selected = aka_list_selected(list), .row = info_row});
 }
 
 static const aka_screen_ops_t OPS = {

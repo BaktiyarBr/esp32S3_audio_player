@@ -8,3 +8,4 @@ list(APPEND AKA_TEST_SOURCES "${screen_dir}/aka_screen_mpd.c")
 list(APPEND AKA_TEST_INCLUDES "${screen_dir}" "${components}/aka_mpd/include"
     "${components}/aka_codec/host_tests/stubs" "${components}/aka_ui"
     "${components}/aka_ui/include")
+include("${components}/screens/aka_screen_library/host_tests/support/look_spy.cmake")

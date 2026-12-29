@@ -4,29 +4,31 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "aka_ble.h"
+#include "aka_look.h"
+#include "aka_power.h"
+#include "aka_sd.h"
 #include "aka_uac_flow.h"
 #include "aka_uac_screen.h"
 #include "aka_ui.h"
+#include "aka_wifi.h"
 #include "aka_ui_widgets.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
+#include "sdkconfig.h"
 
 #define TAG "usb"
 #define SCREEN "usbdac"
 #define TITLE "USB DAC"
-#define HEADER_Y 8
-#define FIRST_ROW_Y 16
-#define ROW_CHARS 24 // 14 fit the display
+#define STATE_BYTES 24
+#define TEXT_BYTES 224
+#define BATTERY_BYTES 32
+#define STATUS_BYTES 96
 
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
 static aka_uac_view_t shown; // under `lock`
 
-static void row(int index, const char *text)
-{
-    aka_lcd_text(0, FIRST_ROW_Y + index * AKA_UI_ROW_PIXELS, AKA_LCD_FONT_6X8, text);
-}
-
-static void stream_row(const aka_uac_view_t *view, char *out, size_t size)
+static void stream_text(const aka_uac_view_t *view, char *out, size_t size)
 {
     char rate[8];
     aka_uac_rate_text(view->format.rate, rate, sizeof(rate));
@@ -35,9 +37,30 @@ static void stream_row(const aka_uac_view_t *view, char *out, size_t size)
     } else if (view->format.rate == 0) {
         snprintf(out, size, "Waiting");
     } else {
-        // "176.4kHz 16bit": 14 characters.
         snprintf(out, size, "%skHz %ubit", rate, (unsigned)view->format.bits);
     }
+}
+
+// What the status bar showed, as far as it holds:
+// " - Wi-Fi - Bluetooth - SD card - Battery 80% charging - Locked".
+static void status_text(char *out, size_t size)
+{
+    bool wifi = false;
+    bool bluetooth = false;
+#if CONFIG_AKA_WIFI
+    wifi = aka_wifi_is_up();
+#endif
+#if CONFIG_AKA_BLE
+    bluetooth = aka_ble_state() != AKA_BLE_OFF;
+#endif
+    const aka_power_status_t power = aka_power_status();
+    char battery[BATTERY_BYTES] = "";
+    if (power.soc_percent >= 0) {
+        snprintf(battery, sizeof(battery), " - Battery %d%%%s", power.soc_percent,
+                 power.state == AKA_CHARGE_CHARGING ? " charging" : "");
+    }
+    snprintf(out, size, "%s%s%s%s%s", wifi ? " - Wi-Fi" : "", bluetooth ? " - Bluetooth" : "",
+             aka_sd_is_mounted() ? " - SD card" : "", battery, aka_ui_locked() ? " - Locked" : "");
 }
 
 static void draw(void)
@@ -45,22 +68,22 @@ static void draw(void)
     portENTER_CRITICAL(&lock);
     const aka_uac_view_t view = shown;
     portEXIT_CRITICAL(&lock);
-    char text[ROW_CHARS];
-    aka_ui_status_bar();
-    aka_ui_header(HEADER_Y, TITLE, NULL);
-    stream_row(&view, text, sizeof(text));
-    row(0, text);
+    char stream[STATE_BYTES];
+    char host[STATE_BYTES];
+    stream_text(&view, stream, sizeof(stream));
     if (view.format.rate != 0 && !view.format.on && view.connected) {
-        row(1, "not possible"); // 24 bit above 96 kHz
+        snprintf(host, sizeof(host), "not possible"); // 24 bit above 96 kHz
     } else if (view.mute) {
-        row(1, "Muted");
+        snprintf(host, sizeof(host), "Muted");
     } else {
-        snprintf(text, sizeof(text), "Host %d dB", view.volume / 256);
-        row(1, text);
+        snprintf(host, sizeof(host), "Host %d dB", view.volume / 256);
     }
-    snprintf(text, sizeof(text), "Max volume %d", view.max_volume);
-    row(2, text);
-    row(3, "SRC: go back");
+    char status[STATUS_BYTES];
+    status_text(status, sizeof(status));
+    char text[TEXT_BYTES];
+    snprintf(text, sizeof(text), "%s - %s - Max volume %d - SRC: go back%s", stream, host,
+             view.max_volume, status);
+    aka_look_notice(AKA_LOOK_ICON_USB, TITLE, text);
 }
 
 static bool on_event(const aka_event_key_t *key)

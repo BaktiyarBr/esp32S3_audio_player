@@ -141,6 +141,7 @@ static void take_titles(aka_library_item_t *items, size_t count, const aka_libra
             if (items[i].id == AKA_BROWSE_UNTITLED && found[f].kind == AKA_LIBRARY_ITEM_TRACK
                 && strcasecmp(found[f].path, items[i].path) == 0) {
                 items[i].id = found[f].id;
+                items[i].duration_ms = found[f].duration_ms;
                 memcpy(items[i].name, found[f].name, sizeof(items[i].name));
                 memcpy(items[i].artist, found[f].artist, sizeof(items[i].artist));
                 memcpy(items[i].album, found[f].album, sizeof(items[i].album));

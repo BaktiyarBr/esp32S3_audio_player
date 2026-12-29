@@ -7,6 +7,7 @@
 #include "aka_radio.h"
 #include "aka_screen_stations_priv.h"
 #include "fake_ui.h"
+#include "look_spy.h"
 #include "unity.h"
 
 #define LIST "./card/stations.m3u"
@@ -70,6 +71,7 @@ void setUp(void)
     fake.plays = 0;
     fake.current = -1;
     fake_ui_start();
+    aka_look_set(AKA_LOOK_CASSETTE);
 }
 
 void tearDown(void) {}
@@ -78,7 +80,7 @@ static void test_one_station(void)
 {
     add("test", "http://h:8000/stream");
     show("stations");
-    fake_ui_assert_golden("stations_test.txt");
+    TEST_ASSERT_EQUAL_STRING("test=LIVE", look_spy_row(0));
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_PUSH, 0);
     TEST_ASSERT_EQUAL(1, fake.plays);
     TEST_ASSERT_EQUAL(0, fake.played);
@@ -91,6 +93,8 @@ static void test_favourites_come_first(void)
     add("Three", "http://three/");
     TEST_ASSERT_EQUAL(ESP_OK, aka_stations_set_favourite(LIST, 2, true));
     show("stations");
+    TEST_ASSERT_EQUAL_STRING("+Three=LIVE", look_spy_row(0));
+    TEST_ASSERT_EQUAL_STRING("One=LIVE", look_spy_row(1));
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_PUSH, 0); // the selected one is station 0
     TEST_ASSERT_EQUAL(0, fake.played);
     show("stations");
@@ -120,7 +124,30 @@ static void test_empty_list(void)
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_PUSH, 0);
     TEST_ASSERT_EQUAL(0, fake.plays);
     TEST_ASSERT_EQUAL_STRING("stations", top());
-    TEST_ASSERT_GREATER_THAN(0, fake_ui_pixels(0, 16, 84, 48));
+    TEST_ASSERT_EQUAL(LOOK_SPY_NOTICE, look_spy.kind);
+    TEST_ASSERT_EQUAL_STRING("Radio", look_spy.title);
+    TEST_ASSERT_EQUAL_STRING("No stations, use: radio add", look_spy.text);
+}
+
+// ticket 056, E-2
+static void test_the_list_looks_like_the_mock_up(void)
+{
+    static const char *const NAMES[] = {"FIP", "KEXP", "NTS 1", "SomaFM Drone Zone",
+                                        "Radio Paradise"};
+    static const char *const LOOKS[] = {"tape", "type"};
+    for (int i = 0; i < 5; i++) {
+        add(NAMES[i], "http://h:8000/stream");
+    }
+    show("stations");
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 1);
+    for (int look = AKA_LOOK_CASSETTE; look <= AKA_LOOK_LOUD; look++) {
+        aka_look_set((aka_look_t)look);
+        fake_ui_pump();
+        fake_ui_advance(800); // past a slide
+        char path[64];
+        snprintf(path, sizeof(path), "screens/%s_stations.txt", LOOKS[look]);
+        fake_ui_assert_close(path, 40);
+    }
 }
 
 int main(void)
@@ -130,5 +157,6 @@ int main(void)
     RUN_TEST(test_favourites_come_first);
     RUN_TEST(test_hold_toggles_the_favourite);
     RUN_TEST(test_empty_list);
+    RUN_TEST(test_the_list_looks_like_the_mock_up);
     return UNITY_END();
 }

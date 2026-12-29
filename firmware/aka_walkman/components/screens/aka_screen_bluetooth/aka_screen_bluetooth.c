@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "aka_ble.h"
+#include "aka_look.h"
 #include "aka_screen_bluetooth_priv.h"
 #include "aka_settings.h"
 #include "aka_ui.h"
@@ -13,22 +14,12 @@
 #include "esp_log.h"
 
 #define MENU_ORDER 70
-#define ROW(n) (AKA_UI_ROW_PIXELS * (n))
-#define CELL_WIDTH 6
-
-#define MAIN_ROWS 2
+#define MAIN_ROWS 2 // that can be chosen
 #define ROW_SWITCH 0
 #define ROW_PAIRED 1
-#define ROW_BYTES 15 // 14 cells
-#define STATE_Y 30
-#define NAME_Y 38
-
-#define PAIRED_ROWS 6 // of 6 pixels each
-#define PAIRED_ITEMS (AKA_BLE_BONDS_MAX + 1) // and "Forget all"
-
-#define PASSKEY_Y 16
-#define HINT_Y 30
-#define CANCEL_Y 40
+#define ROW_NAME (-1) // above them, to read only, while Bluetooth is on
+#define VALUE_BYTES 16
+#define PASSKEY_BYTES 8 // "123 456"
 
 static const char *TAG = AKA_BLE_SETTING;
 
@@ -38,14 +29,13 @@ AKA_SETTING_ITEM(bt_paired, "Paired", 110);
 
 // State of the UI task only, but for `passkey_shown`. Not on its stack, which
 // is small.
-static char main_rows[MAIN_ROWS][ROW_BYTES];
-static const char *main_items[MAIN_ROWS];
+// The list values hold the selection only; the kit draws the rows.
+static const char *const NO_ITEMS[] = {""};
 static aka_list_t main_list;
 
 static aka_ble_addr_t bonds[AKA_BLE_BONDS_MAX];
 static int bond_count;
 static char addresses[AKA_BLE_BONDS_MAX][AKA_BLE_ADDR_TEXT_BYTES];
-static const char *paired_items[PAIRED_ITEMS];
 static aka_list_t paired_list;
 static aka_ble_addr_t chosen; // the device the popup asks about
 
@@ -67,21 +57,9 @@ static bool push_key(const aka_event_key_t *key)
 
 // ---------------- "bluetooth" ----------------
 
-static void fill_main(void)
-{
-    aka_ble_addr_t unused[AKA_BLE_BONDS_MAX];
-    snprintf(main_rows[ROW_SWITCH], ROW_BYTES, "%-11s%3s", "Bluetooth",
-             aka_ble_enabled() ? "on" : "off");
-    snprintf(main_rows[ROW_PAIRED], ROW_BYTES, "%-11s%3d", "Paired",
-             aka_ble_bonds(unused, AKA_BLE_BONDS_MAX));
-    for (int i = 0; i < MAIN_ROWS; i++) {
-        main_items[i] = main_rows[i];
-    }
-}
-
 static void main_enter(void)
 {
-    main_list = aka_list_init(main_items, MAIN_ROWS, MAIN_ROWS, AKA_LCD_FONT_6X8);
+    main_list = aka_list_init(NO_ITEMS, MAIN_ROWS, 1, AKA_LCD_FONT_6X8);
 }
 
 static bool main_event(const aka_event_key_t *key)
@@ -107,18 +85,38 @@ static bool main_event(const aka_event_key_t *key)
     return true;
 }
 
-static void main_draw(void)
+// The name to look for, the switch with what it is doing, and the devices.
+static aka_look_row_t main_row(int index, void *ctx)
 {
     static const char *const STATES[] = {
         [AKA_BLE_OFF] = "off", [AKA_BLE_VISIBLE] = "visible", [AKA_BLE_CONNECTED] = "connected"};
-    aka_ui_header(0, "BLUETOOTH", NULL);
-    fill_main();
-    aka_list_draw(main_list, ROW(1));
-    const aka_ble_state_t state = aka_ble_state();
-    aka_lcd_text(0, STATE_Y, AKA_LCD_FONT_4X6, STATES[state]);
-    if (state != AKA_BLE_OFF) {
-        aka_lcd_text(0, NAME_Y, AKA_LCD_FONT_4X6, AKA_BLE_DEVICE_NAME);
+    static char text[VALUE_BYTES];
+    const int lead = *(const int *)ctx;
+    switch (index - lead) {
+    case ROW_NAME: // the name the phone finds, without the '_' the type cannot write
+        snprintf(text, sizeof(text), "%s", AKA_BLE_DEVICE_NAME);
+        for (char *at = text; *at != '\0'; at++) {
+            *at = *at == '_' ? ' ' : *at;
+        }
+        return (aka_look_row_t){.label = text};
+    case ROW_SWITCH:
+        return (aka_look_row_t){.label = "Bluetooth", .value = STATES[aka_ble_state()]};
+    default: {
+        aka_ble_addr_t unused[AKA_BLE_BONDS_MAX];
+        snprintf(text, sizeof(text), "%d", aka_ble_bonds(unused, AKA_BLE_BONDS_MAX));
+        return (aka_look_row_t){.label = "Paired", .value = text};
     }
+    }
+}
+
+static void main_draw(void)
+{
+    int lead = aka_ble_state() == AKA_BLE_OFF ? 0 : 1;
+    aka_look_rows(&(aka_look_list_t){.count = lead + MAIN_ROWS,
+                                     .selected = lead + aka_list_selected(main_list),
+                                     .row = main_row,
+                                     .ctx = &lead,
+                                     .values = true});
 }
 
 // ---------------- "bt_paired" ----------------
@@ -129,10 +127,6 @@ static void fill_paired(void)
     bond_count = aka_ble_bonds(bonds, AKA_BLE_BONDS_MAX);
     for (int i = 0; i < bond_count; i++) {
         aka_ble_addr_format(&bonds[i], addresses[i]);
-        paired_items[i] = addresses[i];
-    }
-    if (bond_count > 0) {
-        paired_items[bond_count] = "Forget all";
     }
     paired_list.count = bond_count > 0 ? bond_count + 1 : 0;
     paired_list = aka_list_scroll(paired_list, 0); // back into range
@@ -140,7 +134,7 @@ static void fill_paired(void)
 
 static void paired_enter(void)
 {
-    paired_list = aka_list_init(paired_items, 0, PAIRED_ROWS, AKA_LCD_FONT_4X6);
+    paired_list = aka_list_init(NO_ITEMS, 0, 1, AKA_LCD_FONT_6X8);
     fill_paired();
 }
 
@@ -191,15 +185,22 @@ static bool paired_event(const aka_event_key_t *key)
     return true;
 }
 
+// The devices, and below them "Forget all".
+static aka_look_row_t paired_row(int index, void *ctx)
+{
+    (void)ctx;
+    return (aka_look_row_t){.label = index < bond_count ? addresses[index] : "Forget all"};
+}
+
 static void paired_draw(void)
 {
-    aka_ui_header(0, "PAIRED", NULL);
     fill_paired();
     if (bond_count == 0) {
-        aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "No devices");
+        aka_look_notice(AKA_LOOK_ICON_BLUETOOTH, "Paired", "No devices");
         return;
     }
-    aka_list_draw(paired_list, ROW(1));
+    aka_look_rows(&(aka_look_list_t){
+        .count = paired_list.count, .selected = aka_list_selected(paired_list), .row = paired_row});
 }
 
 // ---------------- "bt_pair" ----------------
@@ -238,20 +239,38 @@ static bool pair_event(const aka_event_key_t *key)
     return true;
 }
 
+// A line in the middle of the screen.
+static void centred(const char *text, int y, aka_ink_t ink)
+{
+    aka_type_mini(text, (AKA_LCD_WIDTH - aka_type_mini_width(text)) / 2, y, ink);
+}
+
+// The passkey as large as there is room for, with what to do with it.
 static void pair_draw(void)
 {
-    aka_ui_header(0, "BLUETOOTH", NULL);
     const uint32_t passkey = aka_ble_passkey();
     if (passkey == AKA_BLE_NO_PASSKEY) {
+        aka_look_notice(AKA_LOOK_ICON_BLUETOOTH, "Bluetooth", "");
         return;
     }
-    char text[ROW_BYTES];
-    snprintf(text, sizeof(text), "PAIR %06u", (unsigned)(passkey % 1000000));
-    const int width = (int)strlen(text) * CELL_WIDTH;
-    aka_lcd_text((AKA_LCD_WIDTH - width) / 2, PASSKEY_Y, AKA_LCD_FONT_6X8, text);
-    aka_lcd_text(0, HINT_Y, AKA_LCD_FONT_4X6, "Type it on the other");
-    aka_lcd_text(0, HINT_Y + 6, AKA_LCD_FONT_4X6, "device");
-    aka_lcd_text(0, CANCEL_Y + 2, AKA_LCD_FONT_4X6, "Back: cancel");
+    char text[PASSKEY_BYTES];
+    snprintf(text, sizeof(text), "%03u %03u", (unsigned)(passkey / 1000 % 1000),
+             (unsigned)(passkey % 1000));
+    if (aka_look() == AKA_LOOK_LOUD) {
+        centred("Pair: type it on", 1, AKA_INK_DARK);
+        centred("the other device", 7, AKA_INK_DARK);
+        aka_look_poster(2, 14, 80, 23, text);
+        aka_type_rect(0, 39, AKA_LCD_WIDTH, 9, AKA_INK_DARK);
+        centred("Back: cancel", 41, AKA_INK_CLEAR);
+        return;
+    }
+    aka_type_box(0, 0, AKA_LCD_WIDTH, AKA_LCD_HEIGHT, AKA_INK_DARK); // a frame
+    aka_type_box(3, 3, 78, 42, AKA_INK_CLEAR);
+    centred("Pair: type it on", 5, AKA_INK_DARK);
+    centred("the other device", 11, AKA_INK_DARK);
+    aka_look_poster(6, 18, 72, 16, text);
+    aka_type_rect(3, 36, 78, 1, AKA_INK_DARK);
+    centred("Back: cancel", 39, AKA_INK_DARK);
 }
 
 static const aka_screen_ops_t MAIN_OPS = {
