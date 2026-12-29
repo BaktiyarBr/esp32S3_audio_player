@@ -52,7 +52,7 @@
 | 051 | Headphone detect, automatic gain and per-headphone EQ profiles | done | solo | waits for 025: needs settings registry |
 | 052 | Developer tooling, CI file and GPL compliance | done | solo | waits for 001, 002, 003, 004, 005, 006, 007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018, 019, 020, 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032, 033, 035, 036, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046, 047, 048, 049, 050, 051, 053: reformats every component, runs last |
 | 053 | Hidden animation behind the Konami code | done | solo | alongside |
-| 054 | Screen looks: type, drawing kit, settings, menu | ready | solo | alongside |
+| 054 | Screen looks: type, drawing kit, settings, menu | done | solo | alongside |
 | 055 | Now playing, visualizer and system pictures in both looks | ready | solo | waits for 054: needs the kit and both looks |
 | 056 | All other screens in both looks | ready | solo | waits for 054: needs the kit and both looks |
 | 057 | Jump by letter, and removal of the old text look | ready | solo | waits for 055, 056: every screen must be on the kit first |

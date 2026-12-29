@@ -1,6 +1,6 @@
 # 054: Screen looks: type, drawing kit, settings, menu
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 The base of the new design: the stretch type, a kit that draws every kind of screen in the Cassette or the Loud type look, the settings `Look` and `Motion`, and the main menu, settings, toasts and popups on the kit.
