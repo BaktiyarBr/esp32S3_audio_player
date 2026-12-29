@@ -15,6 +15,7 @@ static const char *TAG = "ui";
 
 // Of the draw that is running: what it asked for with aka_ui_redraw_in().
 static uint32_t frame_redraw_ms = AKA_UI_NO_DEADLINE;
+static bool frame_no_toast; // it called aka_ui_no_toast()
 
 // The first screen until a real one replaces it.
 static void home_draw(void)
@@ -35,6 +36,11 @@ uint32_t aka_ui_now_ms(void)
 void aka_ui_redraw_in(uint32_t ms)
 {
     frame_redraw_ms = ms < frame_redraw_ms ? ms : frame_redraw_ms;
+}
+
+void aka_ui_no_toast(void)
+{
+    frame_no_toast = true;
 }
 
 static const aka_screen_t *top_of(const aka_ui_t *ui)
@@ -216,6 +222,7 @@ static aka_ui_t render(aka_ui_t ui)
 {
     const uint32_t start = aka_ui_port_now_ms();
     frame_redraw_ms = AKA_UI_NO_DEADLINE;
+    frame_no_toast = false;
     ui.drawn_status = aka_ui_status_now();
 
     aka_lcd_clear();
@@ -224,7 +231,7 @@ static aka_ui_t render(aka_ui_t ui)
     if (ui.popup.shown) {
         aka_ui_popup_draw(ui.popup.text);
     }
-    if (ui.toast.shown) {
+    if (ui.toast.shown && !frame_no_toast) {
         aka_ui_toast_draw(ui.toast.text, ui.toast.start_ms);
     }
     // A failed transfer is logged by the display driver, which sends the whole

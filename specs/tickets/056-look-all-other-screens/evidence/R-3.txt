@@ -1,0 +1,3 @@
+R-3 BLOCKED
+firmware/aka_walkman/tools/hwlog.sh 40 "play /sdcard/test.flac" "@wait 30" "session" -> exit 1:
+hwlog: [Errno 16] could not open port /dev/ttyUSB0: Device or resource busy

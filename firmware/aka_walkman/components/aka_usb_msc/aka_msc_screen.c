@@ -3,6 +3,7 @@
 // to browse or to play. The button of the source picker still works, which is
 // how one gets back without the computer.
 #include <stdio.h>
+#include <string.h>
 
 #include "aka_ble.h"
 #include "aka_extra_priv.h"
@@ -12,6 +13,7 @@
 #include "aka_msc_session.h"
 #include "aka_msc_usb.h"
 #include "aka_power.h"
+#include "aka_sd.h"
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
 #include "aka_wifi.h"
@@ -20,6 +22,7 @@
 
 #define SCREEN "usb_storage"
 #define MODE_NAME "usb_storage"
+#define DAC_MODE "usb_dac" // aka_usb_audio's
 #define TITLE "USB storage"
 #define MENU_TITLE "USB storage"
 #define MENU_ORDER 55 // below "Sources"
@@ -32,9 +35,13 @@ static const char *TAG = AKA_MSC_TAG;
 static bool closing; // the UI task's: a pop is on its way
 
 // What the status bar showed, as far as it holds:
-// " - Wi-Fi - Bluetooth - Battery 80% charging - Locked".
+// " - USB - Wi-Fi - Bluetooth - SD card - Battery 80% charging - Locked".
 static void status_text(char *out, size_t size)
 {
+    // The status bar's source and card icons, for the question before the card
+    // goes: the sound card mode, and the card while it is the player's.
+    const bool usb = strcmp(aka_mode_current(), DAC_MODE) == 0;
+    const bool card = aka_sd_is_mounted() && !aka_msc_session_owns_card();
     bool wifi = false;
     bool bluetooth = false;
 #if CONFIG_AKA_WIFI
@@ -49,8 +56,9 @@ static void status_text(char *out, size_t size)
         snprintf(battery, sizeof(battery), " - Battery %d%%%s", power.soc_percent,
                  power.state == AKA_CHARGE_CHARGING ? " charging" : "");
     }
-    snprintf(out, size, "%s%s%s%s", wifi ? " - Wi-Fi" : "", bluetooth ? " - Bluetooth" : "",
-             battery, aka_ui_locked() ? " - Locked" : "");
+    snprintf(out, size, "%s%s%s%s%s%s", usb ? " - USB" : "", wifi ? " - Wi-Fi" : "",
+             bluetooth ? " - Bluetooth" : "", card ? " - SD card" : "", battery,
+             aka_ui_locked() ? " - Locked" : "");
 }
 
 static void draw(void)

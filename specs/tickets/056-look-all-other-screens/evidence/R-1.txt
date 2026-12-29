@@ -1,0 +1,2 @@
+R-1 PASS
+Same command as A-2: ctest exit 0, 210/210 passed, including every untouched component.

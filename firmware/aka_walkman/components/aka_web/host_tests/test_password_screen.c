@@ -79,7 +79,8 @@ static void test_turning_brings_the_choices(void)
     snprintf(stored, sizeof(stored), "secret");
     show();
     TEST_ASSERT_EQUAL_STRING("Password set", look_spy.title);
-    TEST_ASSERT_EQUAL_STRING("Needed to change - Push: back - Turn: more", look_spy.text);
+    TEST_ASSERT_EQUAL_STRING("Web password needed to change - Push: back - Turn: more",
+                             look_spy.text);
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 2);
     TEST_ASSERT_EQUAL(LOOK_SPY_ROWS, look_spy.kind);
     TEST_ASSERT_EQUAL_STRING("Password set", look_spy_row(0));

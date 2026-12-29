@@ -310,6 +310,19 @@ static void test_a_running_timer_shows_its_progress_until_a_key(void)
     show("sleeptimer");
     TEST_ASSERT_EQUAL(LOOK_SPY_NOTICE, look_spy.kind);
     TEST_ASSERT_EQUAL_STRING("At end of track - push: Off", look_spy.text);
+
+    // On "Power off" a push changes the setting, and the hint says to what.
+    fake.status.sleep = AKA_CLOCK_SLEEP_OFF;
+    aka_screen_alarm_changed();
+    show("sleeptimer");
+    turn(ITEMS_IN_THE_LIST - 1);
+    show("home");
+    fake.status.sleep = AKA_CLOCK_SLEEP_TRACK;
+    aka_screen_alarm_changed();
+    show("sleeptimer");
+    TEST_ASSERT_EQUAL_STRING("At end of track - push: set Power off to yes", look_spy.text);
+    turn(-ITEMS_IN_THE_LIST); // back to "Off" for the tests that follow
+    show("home");
     fake.status.sleep = AKA_CLOCK_SLEEP_OFF;
     aka_screen_alarm_changed();
 }
@@ -363,14 +376,46 @@ static void test_the_time_of_the_alarm_is_a_poster(void)
 // ticket 056, E-6
 static void test_the_alarm_comes_on_top_of_a_message(void)
 {
-    show("sleeptimer");
+    fake.status.ring_hour = 7;
+    fake.status.ring_minute = 30;
+    for (int look = AKA_LOOK_CASSETTE; look <= AKA_LOOK_LOUD; look++) {
+        aka_look_set((aka_look_t)look);
+        fake.status.ring = AKA_CLOCK_RING_OFF;
+        show("sleeptimer");
+        TEST_ASSERT_EQUAL(ESP_OK, aka_ui_toast("A message"));
+        fake_ui_pump();
+        fake.status.ring = AKA_CLOCK_RING_ON;
+        TEST_ASSERT_EQUAL(ESP_OK, aka_ui_push("ringing"));
+        fake_ui_pump();
+        TEST_ASSERT_EQUAL_STRING("ringing", top());
+        TEST_ASSERT_TRUE(look_spy_drew("7:30"));
+        char with_message[FAKE_DUMP_BYTES];
+        fake_ui_dump(with_message);
+
+        fake_ui_advance(AKA_UI_TOAST_MS + 100); // the message's time is up
+        aka_ui_redraw();
+        fake_ui_pump();
+        char alone[FAKE_DUMP_BYTES];
+        fake_ui_dump(alone);
+        TEST_ASSERT_EQUAL_STRING(alone, with_message);
+        TEST_ASSERT_EQUAL(ESP_OK, aka_ui_pop());
+        fake_ui_pump();
+    }
+}
+
+// Only a ringing alarm: snoozed, a message shows as on every screen.
+static void test_a_message_shows_over_a_snooze(void)
+{
+    fake.status.ring = AKA_CLOCK_RING_SNOOZED;
+    fake.status.snooze_left_s = 540;
+    show("ringing");
+    char alone[FAKE_DUMP_BYTES];
+    fake_ui_dump(alone);
     TEST_ASSERT_EQUAL(ESP_OK, aka_ui_toast("A message"));
     fake_ui_pump();
-    fake.status.ring = AKA_CLOCK_RING_ON;
-    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_push("ringing"));
-    fake_ui_pump();
-    TEST_ASSERT_EQUAL_STRING("ringing", top());
-    TEST_ASSERT_TRUE(look_spy_drew("Alarm"));
+    char with_message[FAKE_DUMP_BYTES];
+    fake_ui_dump(with_message);
+    TEST_ASSERT_TRUE(strcmp(alone, with_message) != 0);
 }
 
 static void test_ringing_takes_every_key(void)
@@ -442,6 +487,7 @@ int main(void)
     RUN_TEST(test_choosing_a_time);
     RUN_TEST(test_the_time_of_the_alarm_is_a_poster);
     RUN_TEST(test_the_alarm_comes_on_top_of_a_message);
+    RUN_TEST(test_a_message_shows_over_a_snooze);
     RUN_TEST(test_ringing_takes_every_key);
     RUN_TEST(test_a_held_knob_stops_a_snooze);
     RUN_TEST(test_the_press_that_snoozes_keeps_the_screen);

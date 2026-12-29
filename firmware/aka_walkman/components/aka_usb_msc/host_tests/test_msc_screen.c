@@ -6,6 +6,7 @@
 #include "aka_msc_usb.h"
 #include "aka_ble.h"
 #include "aka_power.h"
+#include "aka_sd.h"
 #include "aka_ui_priv.h"
 #include "aka_wifi.h"
 #include "fake_ui.h"
@@ -20,9 +21,18 @@ bool aka_msc_usb_connected(void)
     return connected;
 }
 
+static bool owns_card;
+
 bool aka_msc_session_owns_card(void)
 {
-    return true;
+    return owns_card;
+}
+
+static const char *mode = "local";
+
+const char *aka_mode_current(void)
+{
+    return mode;
 }
 
 esp_err_t aka_mode_request(const char *name)
@@ -35,10 +45,16 @@ static int battery = AKA_SOC_UNKNOWN;
 static aka_charge_state_t charge;
 static bool wifi_up;
 static bool bluetooth_on;
+static bool sd_in;
 
 aka_ble_state_t aka_ble_state(void)
 {
     return bluetooth_on ? AKA_BLE_VISIBLE : AKA_BLE_OFF;
+}
+
+bool aka_sd_is_mounted(void)
+{
+    return sd_in;
 }
 
 bool aka_wifi_is_up(void)
@@ -60,6 +76,10 @@ static void show(const char *name)
 
 void setUp(void)
 {
+    owns_card = true;
+    wifi_up = false;
+    bluetooth_on = false;
+    sd_in = false;
     connected = false;
     requested[0] = '\0';
     fake_ui_start();
@@ -98,6 +118,25 @@ static void test_says_what_to_do_with_the_cable(void)
     bluetooth_on = false;
 }
 
+static void test_the_question_says_what_the_status_bar_showed(void)
+{
+    owns_card = false; // the question comes before the computer has the card
+    sd_in = true;
+    wifi_up = true;
+    bluetooth_on = true;
+    battery = 55;
+    charge = AKA_CHARGE_CHARGING;
+    show("usbshare");
+    TEST_ASSERT_EQUAL_STRING("use the card? - Wi-Fi - Bluetooth - SD card - Battery 55% charging",
+                             look_spy.text);
+    mode = "usb_dac";
+    aka_ui_redraw();
+    fake_ui_pump();
+    TEST_ASSERT_EQUAL_STRING(
+        "use the card? - USB - Wi-Fi - Bluetooth - SD card - Battery 55% charging", look_spy.text);
+    mode = "local";
+}
+
 static void test_asks_before_the_card_goes(void)
 {
     show("usbshare");
@@ -112,6 +151,7 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_says_what_to_do_with_the_cable);
+    RUN_TEST(test_the_question_says_what_the_status_bar_showed);
     RUN_TEST(test_asks_before_the_card_goes);
     return UNITY_END();
 }

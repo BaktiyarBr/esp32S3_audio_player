@@ -1,0 +1,8 @@
+E-2 PASS
+Host tests in both looks, limit 40 pixels:
+screens/aka_screen_library/host_tests/test_browse.c:263:test_the_library_looks_like_the_mock_up:PASS
+screens/aka_screen_library/host_tests/test_browse.c:263:test_the_queue_looks_like_the_mock_up:PASS
+screens/aka_screen_lyrics/host_tests/test_screen.c:270:test_the_lyrics_look_like_the_mock_up:PASS
+screens/aka_screen_stations/host_tests/test_stations_screen.c:160:test_the_list_looks_like_the_mock_up:PASS
+References rendered fresh with design/lcd/render.js (library 2, queue 0, radio 1, lyrics 0 '{"t":3}', tape and type)
+are identical to tests/golden/screens/*.txt (diff exit 0).

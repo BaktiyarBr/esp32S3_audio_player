@@ -115,11 +115,19 @@ static void test_says_what_the_status_bar_showed(void)
     aka_ui_lock_set(false);
 }
 
+static void test_says_that_the_sound_comes_from_usb(void)
+{
+    battery = AKA_SOC_UNKNOWN;
+    show("usb_dac");
+    TEST_ASSERT_EQUAL_STRING("Renderer off - Push: on - USB", look_spy.text);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_off_says_how_to_switch_it_on);
     RUN_TEST(test_on_says_the_name_to_look_for);
+    RUN_TEST(test_says_that_the_sound_comes_from_usb);
     RUN_TEST(test_says_what_the_status_bar_showed);
     return UNITY_END();
 }

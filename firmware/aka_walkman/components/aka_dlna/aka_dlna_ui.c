@@ -20,6 +20,7 @@
 #define BATTERY_BYTES 32
 #define STATUS_BYTES 96
 #define MENU_ORDER 61
+#define DAC_MODE "usb_dac" // aka_usb_audio's
 
 static bool with_airplay(void)
 {
@@ -32,7 +33,7 @@ static bool on(void)
 }
 
 // What the status bar showed, as far as it holds:
-// " - Wi-Fi - Bluetooth - SD card - Battery 80% charging - Locked".
+// " - USB - Wi-Fi - Bluetooth - SD card - Battery 80% charging - Locked".
 static void status_text(char *out, size_t size)
 {
     bool wifi = false;
@@ -49,8 +50,10 @@ static void status_text(char *out, size_t size)
         snprintf(battery, sizeof(battery), " - Battery %d%%%s", power.soc_percent,
                  power.state == AKA_CHARGE_CHARGING ? " charging" : "");
     }
-    snprintf(out, size, "%s%s%s%s%s", wifi ? " - Wi-Fi" : "", bluetooth ? " - Bluetooth" : "",
-             aka_sd_is_mounted() ? " - SD card" : "", battery, aka_ui_locked() ? " - Locked" : "");
+    const bool usb = strcmp(aka_mode_current(), DAC_MODE) == 0; // the sound's source
+    snprintf(out, size, "%s%s%s%s%s%s", usb ? " - USB" : "", wifi ? " - Wi-Fi" : "",
+             bluetooth ? " - Bluetooth" : "", aka_sd_is_mounted() ? " - SD card" : "", battery,
+             aka_ui_locked() ? " - Locked" : "");
 }
 
 // The name to look for on the phone, what a push does and the status. Without

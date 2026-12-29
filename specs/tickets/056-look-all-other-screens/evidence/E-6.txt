@@ -1,0 +1,8 @@
+E-6 PASS
+aka_ams_ancs/host_tests/test_screens.c:261:test_the_last_word_of_a_long_message_comes_into_view:PASS
+screens/aka_screen_alarm/host_tests/test_alarm_screens.c:489:test_the_alarm_comes_on_top_of_a_message:PASS
+screens/aka_screen_alarm/host_tests/test_alarm_screens.c:490:test_a_message_shows_over_a_snooze:PASS
+screens/aka_screen_library/host_tests/test_browse.c:263:test_empty_library_shows_no_music:PASS
+Empty albums/artists/genres/tracks/folders: notice 'No music'.
+Phone message of 200+ letters: the last word 'zebra' is in the picture after the scroll (Cassette).
+Alarm pushed during a toast: picture equals the alarm without a toast, both looks.

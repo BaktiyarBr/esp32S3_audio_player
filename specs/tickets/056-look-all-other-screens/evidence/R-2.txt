@@ -1,0 +1,3 @@
+R-2 BLOCKED
+firmware/aka_walkman/tools/hwlog.sh -f 12 -> exit 1: could not open /dev/ttyUSB0 (busy, held by a screen session).
+No boot log; nothing was flashed.

@@ -134,7 +134,7 @@ static void draw_state(void)
     }
     char text[TEXT_BYTES];
     snprintf(text, sizeof(text), "%s - Push: %s - Turn: more",
-             is_set ? "Needed to change" : "Web is read only",
+             is_set ? "Web password needed to change" : "Web is read only",
              aka_list_selected(list) == ITEM_NEW ? "make one" : "back");
     aka_look_notice(AKA_LOOK_ICON_SETTINGS, is_set ? "Password set" : "No password", text);
 }

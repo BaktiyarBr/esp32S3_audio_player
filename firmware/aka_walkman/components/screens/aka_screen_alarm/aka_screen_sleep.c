@@ -15,7 +15,7 @@
 
 #define MENU_ORDER 40
 #define TITLE_BYTES 16
-#define HINT_BYTES 40
+#define HINT_BYTES 56
 #define OFF_ROW 0
 #define TRACK_ROW 8
 #define POWER_ROW 9
@@ -146,11 +146,15 @@ static bool sleep_event(const aka_event_key_t *key)
     return true;
 }
 
-// The choice that a push takes.
+// What a push does: it takes this choice. On the last one it does not switch
+// anything off, it changes whether the timer does at its end.
 static const char *chosen_name(void)
 {
     const int row = aka_list_selected(list);
-    return row >= 0 && row < POWER_ROW ? NAMES[row] : "Power off";
+    if (row >= 0 && row < POWER_ROW) {
+        return NAMES[row];
+    }
+    return aka_screen_alarm_port_sleep_power_off() ? "set Power off to no" : "set Power off to yes";
 }
 
 // What runs now, then the choices.
@@ -270,6 +274,9 @@ static void centred(const char *text, int y, aka_ink_t ink)
 static void ring_draw(void)
 {
     const aka_clock_status_t status = aka_clock_status();
+    if (status.ring == AKA_CLOCK_RING_STARTING || status.ring == AKA_CLOCK_RING_ON) {
+        aka_ui_no_toast(); // the alarm is on top of everything
+    }
     const bool snoozed = status.ring == AKA_CLOCK_RING_SNOOZED;
     const char *title = snoozed ? "Snooze" : "Alarm";
     char time[TITLE_BYTES];

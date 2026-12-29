@@ -24,7 +24,14 @@ static bool on_event(const aka_event_key_t *key)
     return true;
 }
 
-static void draw(void) {}
+static bool refuses_toasts;
+
+static void draw(void)
+{
+    if (refuses_toasts) {
+        aka_ui_no_toast();
+    }
+}
 
 static const aka_screen_ops_t OPS = {.on_event = on_event, .draw = draw};
 AKA_SCREEN(blank, OPS);
@@ -34,6 +41,7 @@ void setUp(void)
     popup_ends = 0;
     popup_ctx = NULL;
     screen_keys = 0;
+    refuses_toasts = false;
     fake_ui_start();
     TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("blank"));
     fake_ui_pump();
@@ -175,6 +183,19 @@ static void test_empty_toast_is_a_box_that_goes_away(void)
     TEST_ASSERT_EQUAL(0, pixels());
 }
 
+static void test_a_draw_that_asks_for_no_toast_is_not_covered(void)
+{
+    refuses_toasts = true;
+    toast("Hello");
+    TEST_ASSERT_EQUAL_INT(0, pixels());
+
+    // Asked for one picture at a time: the toast is still there for the next.
+    refuses_toasts = false;
+    aka_ui_redraw();
+    fake_ui_pump();
+    TEST_ASSERT_TRUE(shows_toast("Hello"));
+}
+
 static void test_popup_takes_every_key_until_select(void)
 {
     int context = 0;
@@ -246,6 +267,7 @@ int main(void)
     RUN_TEST(test_a_word_too_long_for_the_title_is_the_title);
     RUN_TEST(test_very_long_utf8_text_is_cut_at_a_character);
     RUN_TEST(test_empty_toast_is_a_box_that_goes_away);
+    RUN_TEST(test_a_draw_that_asks_for_no_toast_is_not_covered);
     RUN_TEST(test_popup_takes_every_key_until_select);
     RUN_TEST(test_popup_ends_with_back);
     RUN_TEST(test_a_second_popup_cancels_the_first);
