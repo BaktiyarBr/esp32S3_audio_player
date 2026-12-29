@@ -104,6 +104,9 @@ void aka_look_notice(aka_look_icon_t icon, const char *title, const char *text);
 void aka_look_confirm(const char *title, const char *text);
 // Something that runs, `percent` of it done (0..100).
 void aka_look_progress(const char *title, const char *hint, int percent);
+// One letter over the whole screen, while a long list jumps from letter to
+// letter. A list drawn after it stands at its row and does not slide there.
+void aka_look_letter(const char *letter);
 // Text entry: what is typed so far, and the letter to add, `selected` of the
 // characters of `letters` (it goes round).
 void aka_look_picker(const char *text, const char *letters, int selected);

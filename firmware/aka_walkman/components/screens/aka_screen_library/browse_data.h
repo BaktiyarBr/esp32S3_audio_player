@@ -41,6 +41,11 @@ typedef struct {
 esp_err_t aka_browse_fetch(const aka_browse_query_t *query, size_t offset,
                            aka_library_item_t *items, size_t max, aka_library_result_t *result);
 
+// aka_library_letter() on the list `query`. ESP_ERR_NOT_SUPPORTED: a list that
+// is not the library's or has no letters.
+esp_err_t aka_browse_letter_of(const aka_browse_query_t *query, size_t at, int step,
+                               aka_library_letter_t *out);
+
 // Gives the untitled rows among `items` the title, artist and album that the
 // library has for their path. One it does not know keeps its file name.
 void aka_browse_titles(aka_library_item_t *items, size_t count);

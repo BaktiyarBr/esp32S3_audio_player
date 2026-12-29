@@ -1,15 +1,11 @@
 // The screen stack, key routing, overlays and drawing. Plain C, tested on the
 // host.
-#include <string.h>
-
 #include "aka_look_priv.h"
 #include "aka_ui_priv.h"
 #include "esp_log.h"
 
 #define HOME_SCREEN "home"
 #define MENU_SCREEN "menu"
-#define HOME_TITLE "aka_walkman"
-#define HOME_TITLE_Y 20
 
 static const char *TAG = "ui";
 
@@ -20,9 +16,8 @@ static bool frame_no_toast; // it called aka_ui_no_toast()
 // The first screen until a real one replaces it.
 static void home_draw(void)
 {
-    aka_ui_status_bar();
-    const int width = (int)strlen(HOME_TITLE) * aka_ui_cell_width(AKA_LCD_FONT_6X8);
-    aka_lcd_text((AKA_LCD_WIDTH - width) / 2, HOME_TITLE_Y, AKA_LCD_FONT_6X8, HOME_TITLE);
+    const bool locked = (aka_ui_status_now().icons & (1u << AKA_ICON_LOCK)) != 0;
+    aka_look_notice(AKA_LOOK_ICON_INFO, "aka", locked ? "Locked" : "walkman");
 }
 
 static const aka_screen_ops_t HOME_OPS = {.draw = home_draw};

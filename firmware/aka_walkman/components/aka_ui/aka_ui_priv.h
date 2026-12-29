@@ -6,7 +6,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "aka_lcd_priv.h"
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
 
@@ -24,11 +23,6 @@ size_t aka_ui_char_bytes(const char *text);
 int aka_ui_chars(const char *text);
 // Copies as many whole characters as fit into `size` bytes with the terminator.
 void aka_ui_copy_text(char *out, size_t size, const char *text);
-int aka_ui_cell_width(aka_lcd_font_t font);
-int aka_ui_cell_height(aka_lcd_font_t font);
-// Draws text cut to [x, x + width), its first `skip` pixels left out. The rest
-// of the box is cleared.
-void aka_ui_text_box(int x, int y, int width, aka_lcd_font_t font, const char *text, int skip);
 
 // Marquee (aka_ui_marquee.c)
 
@@ -39,7 +33,7 @@ typedef struct {
 
 aka_marquee_step_t aka_marquee_at(int text_width, int box_width, uint32_t elapsed_ms);
 
-// Status bar (aka_ui_status.c)
+// States (aka_ui_api.c)
 
 typedef struct {
     uint32_t icons; // bit n: icon n is on
@@ -48,9 +42,8 @@ typedef struct {
     bool charging;
 } aka_ui_status_t;
 
-// What the status bar shows now.
+// The states now and the battery: a change of one draws the screen again.
 aka_ui_status_t aka_ui_status_now(void);
-void aka_ui_status_draw(const aka_ui_status_t *status);
 
 // Overlays (aka_ui_overlay.c)
 

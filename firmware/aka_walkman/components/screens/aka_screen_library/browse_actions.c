@@ -384,7 +384,11 @@ bool aka_browse_on_event(const aka_event_key_t *key)
                       && (key->action == AKA_KEY_PUSH || key->action == AKA_KEY_LONG);
     if (steps != 0) {
         aka_browse_sync(); // the knob moves in the list as it is now
-        turn(level, steps);
+        if (!aka_browse_letter_step(level, steps)) {
+            turn(level, steps);
+        }
+    } else if (knob && aka_browse_letter_end()) {
+        // The push ends letter mode and does not open the row.
     } else if (knob && key->action == AKA_KEY_PUSH) {
         push_knob(level);
     } else if (knob && level->type == AKA_BROWSE_LIST) {

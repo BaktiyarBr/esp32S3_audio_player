@@ -461,6 +461,7 @@ static void test_scrolls_through_every_result_in_pages(void)
     ASSERT_AT(1, 130);
 
     for (int i = 0; i < 129; i++) {
+        fake_ui_advance(100); // a fast spin would jump from letter to letter
         turn(1);
     }
     ASSERT_AT(130, 130);

@@ -6,7 +6,7 @@
 
 #define NOT_FOUND UINT32_MAX
 #define MAX_KINDS UINT16_MAX // genres, held in 16 bits in a track
-#define FIXED_BYTES 1024     // the header and the index structure
+#define FIXED_BYTES 4096     // the header, the index structure and its letter lists
 
 static const char *text_at(const aka_lib_builder_t *builder, uint32_t offset)
 {

@@ -94,5 +94,19 @@ const aka_library_item_t *aka_browse_selected(void);
 aka_browse_query_t aka_browse_query_of(const aka_browse_level_t *level);
 aka_browse_target_t *aka_browse_target(void);
 
+// Letter mode (browse_letter.c): a fast spin of the knob in a long alphabetical
+// list jumps from letter to letter until the knob rests.
+
+// A step of the knob in the list on top. True if letter mode took it, and the
+// selection is where it wants it; false to move by rows.
+bool aka_browse_letter_step(aka_browse_level_t *level, int steps);
+// The letter that fills the screen now, or NULL; `left_ms`: how long it stays
+// without another step.
+const char *aka_browse_letter_shown(uint32_t *left_ms);
+// Ends letter mode with the chosen row chosen; true if it was on.
+bool aka_browse_letter_end(void);
+// Forgets the steps and the mode: the list on top is another one.
+void aka_browse_letter_reset(void);
+
 // The keys (browse_actions.c).
 bool aka_browse_on_event(const aka_event_key_t *key);

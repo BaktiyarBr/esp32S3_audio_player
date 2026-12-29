@@ -158,3 +158,56 @@ does) gets 411.
 - **rclone:** `rclone copy song.flac :webdav:/Music --webdav-url http://walkman.local/dav/ --webdav-user user --webdav-pass "$(rclone obscure PASSWORD)"`
 - **davfs2:** `mount -t davfs http://walkman.local/dav/ /mnt/walkman`, with
   `use_locks 0` in `davfs2.conf`.
+
+## Screen looks: `aka_look.h`
+
+For firmware code, not for clients of the player. `components/aka_ui/include/aka_look.h` is the
+kit that draws every screen in the look the user chose, Cassette or Loud type. A screen says what
+it shows; the kit draws it, scrolls text that is too long and asks for the draws that its
+animations need.
+
+| Call | Draws |
+|---|---|
+| `aka_look_rows(list)` | A list; `list->row` gives the label and value of a row by its index |
+| `aka_look_notice(icon, title, text)` | A message or a state |
+| `aka_look_confirm(title, text)` | A yes or no question; the keys are the screen's |
+| `aka_look_progress(title, hint, percent)` | Something that runs |
+| `aka_look_letter(letter)` | One letter over the whole screen, as a long list jumps |
+| `aka_look_picker(text, letters, selected)` | Text entry |
+| `aka_look_toast(text)` | A short message over what is drawn (`aka_ui_toast()` shows one for a while) |
+| `aka_look_poster(x, y, width, height, text)` | Lines that each fill the width of a box |
+| `aka_look_icon(x, y, icon, ink)` | A 21 x 21 pixel icon |
+
+`aka_look()` and `aka_look_set()` read and change the look, `aka_look_motion_set()` the motion
+setting, and `aka_ui_may_move()` says whether pictures may move now. The draw calls are for a
+screen's draw callback only.
+
+Example, a list screen:
+
+```c
+#include "aka_look.h"
+#include "aka_ui_widgets.h"
+
+static const char *const NAMES[] = {"Morning", "Evening", "Night"};
+static aka_list_t list; // count and selection, moved by the knob
+
+static void on_enter(void)
+{
+    list = aka_list_init(NAMES, 3, 3, AKA_LCD_FONT_6X8);
+}
+
+static aka_look_row_t row(int index, void *ctx)
+{
+    (void)ctx;
+    return (aka_look_row_t){.label = NAMES[index]};
+}
+
+static void draw(void)
+{
+    aka_look_rows(&(aka_look_list_t){
+        .count = list.count,
+        .selected = aka_list_selected(list),
+        .row = row,
+    });
+}
+```

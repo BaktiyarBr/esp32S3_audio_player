@@ -1,4 +1,4 @@
-// Text measures and clipped text.
+// Characters of UTF-8 text.
 #include <string.h>
 
 #include "aka_ui_priv.h"
@@ -57,42 +57,4 @@ void aka_ui_copy_text(char *out, size_t size, const char *text)
     }
     memcpy(out, text, used);
     out[used] = '\0';
-}
-
-int aka_ui_cell_width(aka_lcd_font_t font)
-{
-    return font == AKA_LCD_FONT_4X6 ? 4 : 6;
-}
-
-int aka_ui_cell_height(aka_lcd_font_t font)
-{
-    return font == AKA_LCD_FONT_4X6 ? 6 : 8;
-}
-
-void aka_ui_text_box(int x, int y, int width, aka_lcd_font_t font, const char *text, int skip)
-{
-    if (width <= 0) {
-        return;
-    }
-    const int box = width < AKA_LCD_WIDTH ? width : AKA_LCD_WIDTH;
-    const int height = aka_ui_cell_height(font);
-    const int cell = aka_ui_cell_width(font);
-
-    // Whole characters that are scrolled out are stepped over, so that x stays
-    // small for a text of any length.
-    int left = -skip;
-    while (left <= -cell && *text != '\0') {
-        text += aka_ui_char_bytes(text);
-        left += cell;
-    }
-    if (x <= -box || x >= AKA_LCD_WIDTH) {
-        return;
-    }
-    if (*text == '\0') {
-        left = 0; // of a text that is scrolled out altogether
-    }
-    aka_lcd_fb_t *fb = aka_lcd_frame_lock();
-    const int end = aka_fb_text_within(fb, x + left, y, font, text, x, x + box);
-    aka_fb_rect(fb, end, y, x + box - end, height, AKA_LCD_FILLED, false);
-    aka_lcd_frame_unlock();
 }

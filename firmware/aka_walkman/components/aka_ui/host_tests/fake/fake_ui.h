@@ -2,6 +2,7 @@
 // display driver with its fake port.
 #pragma once
 
+#include "aka_lcd_priv.h"
 #include "aka_ui_priv.h"
 
 #define FAKE_QUEUE_LENGTH 32

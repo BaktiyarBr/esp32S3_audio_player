@@ -3,6 +3,6 @@
 list(APPEND AKA_TEST_SOURCES "${CMAKE_CURRENT_LIST_DIR}/look_spy.c")
 list(APPEND AKA_TEST_INCLUDES "${CMAKE_CURRENT_LIST_DIR}")
 foreach(call look_frame_begin look_rows look_notice look_confirm look_progress look_picker
-             look_poster look_toast_since type_mini type_bold type_stretch)
+             look_letter look_poster look_toast_since type_mini type_bold type_stretch)
     list(APPEND AKA_TEST_LIBS "-Wl,--wrap=aka_${call}")
 endforeach()

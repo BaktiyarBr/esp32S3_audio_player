@@ -233,6 +233,13 @@ void aka_browse_view_draw(void)
         draw_message(AKA_BROWSE_TRACKS, "No memory");
         return;
     }
+    uint32_t left_ms = 0;
+    const char *letter = aka_browse_letter_shown(&left_ms);
+    if (letter != NULL) {
+        aka_look_letter(letter);
+        aka_ui_redraw_in(left_ms);
+        return;
+    }
     switch (level->type) {
     case AKA_BROWSE_LIST: draw_list(level); break;
     case AKA_BROWSE_TRACK_MENU:

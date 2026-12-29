@@ -303,6 +303,27 @@ esp_err_t aka_library_query(const aka_library_query_t *query, aka_library_item_t
     return err;
 }
 
+esp_err_t aka_library_letter(const aka_library_query_t *query, size_t at, int step,
+                             aka_library_letter_t *out)
+{
+    if (query == NULL || out == NULL) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    *out = (aka_library_letter_t){0};
+    const int64_t started = esp_timer_get_time();
+    aka_lib_index_t *index = acquire();
+    if (index == NULL) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    const esp_err_t err = aka_lib_run_letter(index, query, at, step, out);
+    release(index);
+    if (err == ESP_OK) {
+        ESP_LOGI(AKA_LIB_TAG, "letter=%s at=%u ms=%u", out->letter, (unsigned)out->index,
+                 (unsigned)((esp_timer_get_time() - started) / US_PER_MS));
+    }
+    return err;
+}
+
 esp_err_t aka_library_get_stats(aka_library_stats_t *out)
 {
     if (out == NULL) {

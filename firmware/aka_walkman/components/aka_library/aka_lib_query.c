@@ -129,27 +129,37 @@ static void mark_albums(const aka_lib_index_t *index, const char *needle, const 
     }
 }
 
-// The albums whose album artist, or one of whose track artists, is `needle`.
-static esp_err_t albums_of(page_t *page, const char *needle)
+uint8_t *aka_lib_albums_by(const aka_lib_index_t *index, const char *needle)
 {
-    const aka_lib_index_t *index = page->index;
     uint8_t *artists = flags(index->header->artist_count);
     uint8_t *albums = flags(index->header->album_count);
-    const bool ok = artists != NULL && albums != NULL;
-    if (ok) {
+    if (artists == NULL || albums == NULL) {
+        aka_lib_free(albums);
+        albums = NULL;
+    } else {
         for (uint32_t i = 0; i < index->header->artist_count; i++) {
             artists[i] = strcmp(index->folded + index->artist_folded[i], needle) == 0;
         }
         mark_albums(index, needle, artists, albums);
-        for (uint32_t i = 0; i < index->header->album_count; i++) {
-            if (albums[i]) {
-                add_album(page, i);
-            }
-        }
     }
     aka_lib_free(artists);
+    return albums;
+}
+
+// The albums whose album artist, or one of whose track artists, is `needle`.
+static esp_err_t albums_of(page_t *page, const char *needle)
+{
+    uint8_t *albums = aka_lib_albums_by(page->index, needle);
+    if (albums == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    for (uint32_t i = 0; i < page->index->header->album_count; i++) {
+        if (albums[i]) {
+            add_album(page, i);
+        }
+    }
     aka_lib_free(albums);
-    return ok ? ESP_OK : ESP_ERR_NO_MEM;
+    return ESP_OK;
 }
 
 // ---- search ----

@@ -109,6 +109,16 @@ static void big_library(int count)
     load_library();
 }
 
+esp_err_t aka_library_letter(const aka_library_query_t *query, size_t at, int step,
+                             aka_library_letter_t *out)
+{
+    queries.calls++;
+    if (library == NULL) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    return aka_lib_run_letter(library, query, at, step, out);
+}
+
 // ---- the player and the queue's port ----
 
 static struct {
@@ -256,10 +266,12 @@ void tearDown(void)
 }
 
 #include "browse_cases.h"
+#include "browse_letter_cases.h"
 
 int main(void)
 {
     UNITY_BEGIN();
     RUN_CASES();
+    RUN_LETTER_CASES();
     return UNITY_END();
 }

@@ -188,6 +188,10 @@ typedef struct {
     char *folded;
     uint32_t *album_folded;
     uint32_t *artist_folded;
+    // Where each letter begins in the three lists of names (aka_lib_letters.c).
+    aka_lib_vec_t artist_letters;
+    aka_lib_vec_t album_letters;
+    aka_lib_vec_t genre_letters;
     size_t memory_bytes;
     int holders; // of the device: the index in use and the queries on it
 } aka_lib_index_t;
@@ -213,6 +217,17 @@ bool aka_lib_join(char *out, size_t out_size, const char *root, const char *name
 esp_err_t aka_lib_run_query(const aka_lib_index_t *index, const char *root,
                             const aka_library_query_t *query, aka_library_item_t *items,
                             size_t max_items, aka_library_result_t *result);
+
+// One byte per album: whether the artist `needle`, folded, is its album artist
+// or that of one of its tracks. NULL when there is no memory; free with
+// aka_lib_free().
+uint8_t *aka_lib_albums_by(const aka_lib_index_t *index, const char *needle);
+
+// Lists where the letters begin, once the names are folded. ESP_ERR_NO_MEM.
+esp_err_t aka_lib_make_letters(aka_lib_index_t *index);
+// As aka_library_letter(), on a loaded index.
+esp_err_t aka_lib_run_letter(const aka_lib_index_t *index, const aka_library_query_t *query,
+                             size_t at, int step, aka_library_letter_t *out);
 
 // ---- scanning ----
 
