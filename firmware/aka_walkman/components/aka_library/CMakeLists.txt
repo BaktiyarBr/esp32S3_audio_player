@@ -5,6 +5,7 @@ idf_component_register(SRCS
         aka_lib_finish.c
         aka_lib_fold_table.c
         aka_lib_index.c
+        aka_lib_letters.c
         aka_lib_mem.c
         aka_lib_query.c
         aka_lib_scan.c

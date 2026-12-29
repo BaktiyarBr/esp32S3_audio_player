@@ -1,15 +1,16 @@
-// Menu entries and status bar icons as another component registers them.
+// Menu entries as another component registers them, the states and the home
+// screen that shows one of them.
 #include <string.h>
 
 #include "aka_look.h"
 #include "fake_ui.h"
 #include "unity.h"
 
-#define ROW(n) ((n) * 8)
+static int draws;
 
 static void page_draw(void)
 {
-    aka_ui_status_bar();
+    draws++;
 }
 
 static const aka_screen_ops_t PAGE_OPS = {.draw = page_draw};
@@ -133,62 +134,55 @@ static void test_an_entry_without_its_screen_stays_in_the_menu(void)
     TEST_ASSERT_EQUAL_STRING("menu", top());
 }
 
-static void test_status_icons_appear_and_disappear(void)
+static void test_a_changed_state_draws_again(void)
 {
     TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("sooner"));
     fake_ui_pump();
-    // The first place after the source icon.
-    TEST_ASSERT_EQUAL(0, fake_ui_pixels(10, 0, 18, 8));
+    const int drawn = draws;
 
     aka_ui_status_set(AKA_ICON_WIFI, true);
     fake_ui_pump();
-    aka_lcd_fb_t with;
-    aka_lcd_snapshot(&with);
-    aka_lcd_clear();
-    aka_ui_icon(10, 0, AKA_ICON_WIFI);
-    aka_lcd_fb_t icon;
-    aka_lcd_snapshot(&icon);
-    TEST_ASSERT_EQUAL_MEMORY(&icon.bytes[10], &with.bytes[10], 8);
-
-    aka_ui_status_set(AKA_ICON_WIFI, false);
+    aka_ui_status_set(AKA_ICON_WIFI, true); // as it was
     fake_ui_pump();
-    TEST_ASSERT_EQUAL(0, fake_ui_pixels(10, 0, 18, 8));
+    TEST_ASSERT_EQUAL(drawn + 1, draws);
+
+    aka_ui_status_source(AKA_ICON_USB);
+    fake_ui_pump();
+    TEST_ASSERT_EQUAL(drawn + 2, draws);
+    TEST_ASSERT_EQUAL(AKA_ICON_USB, aka_ui_status_now().source);
+    aka_ui_status_source(AKA_ICON_NOTE);
 }
 
-static void test_every_icon_on_leaves_the_battery_readable(void)
+static void test_every_state_on_and_off(void)
 {
-    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("sooner"));
-    fake_ui_pump();
-    const int battery = fake_ui_pixels(59, 0, 84, 8);
-
     for (int icon = 0; icon < AKA_ICON_COUNT; icon++) {
         aka_ui_status_set((aka_icon_t)icon, true);
     }
-    fake_ui_pump();
-    TEST_ASSERT_EQUAL(battery, fake_ui_pixels(59, 0, 84, 8));
+    TEST_ASSERT_EQUAL((1u << AKA_ICON_COUNT) - 1, aka_ui_status_now().icons);
     for (int icon = 0; icon < AKA_ICON_COUNT; icon++) {
         aka_ui_status_set((aka_icon_t)icon, false);
     }
-    aka_ui_status_set(AKA_ICON_COUNT, true); // no such icon
+    aka_ui_status_set(AKA_ICON_COUNT, true); // no such state
     TEST_ASSERT_EQUAL(0, aka_ui_status_now().icons);
 }
 
-static void test_the_source_icon_and_an_unknown_battery(void)
+static void test_the_home_screen_says_that_the_buttons_are_locked(void)
 {
-    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("sooner"));
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("home"));
     fake_ui_pump();
-    aka_lcd_fb_t note;
-    aka_lcd_snapshot(&note);
+    char unlocked[FAKE_DUMP_BYTES];
+    char locked[FAKE_DUMP_BYTES];
+    fake_ui_dump(unlocked);
 
-    aka_ui_status_source(AKA_ICON_USB);
-    fake_ui.battery_percent = AKA_SOC_UNKNOWN;
+    aka_ui_status_set(AKA_ICON_LOCK, true);
     fake_ui_pump();
-    aka_lcd_fb_t usb;
-    aka_lcd_snapshot(&usb);
-
-    TEST_ASSERT_TRUE(memcmp(&note.bytes[0], &usb.bytes[0], 8) != 0);
-    TEST_ASSERT_TRUE(memcmp(&note.bytes[68], &usb.bytes[68], 16) != 0);
-    aka_ui_status_source(AKA_ICON_NOTE);
+    fake_ui_dump(locked);
+    TEST_ASSERT_TRUE(strcmp(unlocked, locked) != 0);
+    aka_lcd_clear();
+    aka_look_notice(AKA_LOOK_ICON_INFO, "aka", "Locked");
+    fake_ui_dump(unlocked);
+    TEST_ASSERT_EQUAL_STRING(unlocked, locked);
+    aka_ui_status_set(AKA_ICON_LOCK, false);
 }
 
 int main(void)
@@ -199,8 +193,8 @@ int main(void)
     RUN_TEST(test_the_menu_goes_round_at_both_ends);
     RUN_TEST(test_select_opens_the_entry_and_mx4_returns_to_it);
     RUN_TEST(test_an_entry_without_its_screen_stays_in_the_menu);
-    RUN_TEST(test_status_icons_appear_and_disappear);
-    RUN_TEST(test_every_icon_on_leaves_the_battery_readable);
-    RUN_TEST(test_the_source_icon_and_an_unknown_battery);
+    RUN_TEST(test_a_changed_state_draws_again);
+    RUN_TEST(test_every_state_on_and_off);
+    RUN_TEST(test_the_home_screen_says_that_the_buttons_are_locked);
     return UNITY_END();
 }

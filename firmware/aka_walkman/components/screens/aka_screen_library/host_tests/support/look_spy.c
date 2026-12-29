@@ -15,6 +15,7 @@ void __real_aka_look_notice(aka_look_icon_t icon, const char *title, const char 
 void __real_aka_look_confirm(const char *title, const char *text);
 void __real_aka_look_progress(const char *title, const char *hint, int percent);
 void __real_aka_look_picker(const char *text, const char *letters, int selected);
+void __real_aka_look_letter(const char *letter);
 void __real_aka_look_poster(int x, int y, int width, int height, const char *text);
 void __real_aka_look_toast_since(const char *text, uint32_t start_ms);
 void __real_aka_type_mini(const char *text, int x, int y, aka_ink_t ink);
@@ -87,6 +88,13 @@ void __wrap_aka_look_picker(const char *text, const char *letters, int selected)
     look_spy.letter = selected;
     keep(look_spy.text, sizeof(look_spy.text), text);
     __real_aka_look_picker(text, letters, selected);
+}
+
+void __wrap_aka_look_letter(const char *letter)
+{
+    look_spy.kind = LOOK_SPY_LETTER;
+    keep(look_spy.text, sizeof(look_spy.text), letter);
+    __real_aka_look_letter(letter);
 }
 
 void __wrap_aka_look_poster(int x, int y, int width, int height, const char *text)

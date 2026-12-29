@@ -1,7 +1,9 @@
-// The `ui` console command and the demo screen's golden pictures.
+// The `ui` console command and the demo screen.
+#include <stdio.h>
 #include <string.h>
 
 #include "aka_console_priv.h"
+#include "aka_look.h"
 #include "fake_ui.h"
 #include "unity.h"
 
@@ -23,38 +25,42 @@ static const char *top(void)
     return fake_ui.ui.stack[fake_ui.ui.depth - 1]->name;
 }
 
-// As `lcd dump` 1 s after `ui show demo`.
-static void test_demo_screen_matches_the_golden(void)
+static void shows_the_demo(char out[FAKE_DUMP_BYTES])
 {
-    run("ui show demo");
-    fake_ui_advance(1000);
-
-    fake_ui_assert_golden("ui_demo_main.txt");
+    fake_ui_advance(1000); // past a slide
+    fake_ui_dump(out);
 }
 
-static void test_demo_after_two_steps_matches_the_golden(void)
+static void test_the_demo_follows_the_knob(void)
 {
+    char first[FAKE_DUMP_BYTES];
+    char later[FAKE_DUMP_BYTES];
     run("ui show demo");
-    fake_ui_advance(1000);
-    run("ui key enc rot +1");
-    fake_ui_advance(1000);
-    run("ui key enc rot +1");
-    fake_ui_advance(1000);
+    shows_the_demo(first);
+    run("ui key enc rot +2");
+    shows_the_demo(later);
+    TEST_ASSERT_TRUE(strcmp(first, later) != 0);
 
-    fake_ui_assert_golden("ui_demo_sel2.txt");
+    run("ui key enc rot -2");
+    shows_the_demo(later);
+    TEST_ASSERT_EQUAL_STRING(first, later);
 }
 
 // The demo shows sample values, whatever the board's state is.
-static void test_demo_looks_the_same_with_any_battery_and_icons(void)
+static void test_demo_looks_the_same_with_any_battery_and_states(void)
 {
+    char plain[FAKE_DUMP_BYTES];
+    char other[FAKE_DUMP_BYTES];
+    run("ui show demo");
+    shows_the_demo(plain);
+
     fake_ui.battery_percent = 3;
     fake_ui.charging = true;
     aka_ui_status_set(AKA_ICON_LOCK, true);
+    fake_ui_pump();
+    shows_the_demo(other);
 
-    run("ui show demo");
-    fake_ui_advance(1000);
-
-    fake_ui_assert_golden("ui_demo_main.txt");
+    TEST_ASSERT_EQUAL_STRING(plain, other);
     aka_ui_status_set(AKA_ICON_LOCK, false);
 }
 
@@ -139,9 +145,8 @@ static void test_bad_arguments_change_nothing(void)
 int main(void)
 {
     UNITY_BEGIN();
-    RUN_TEST(test_demo_screen_matches_the_golden);
-    RUN_TEST(test_demo_after_two_steps_matches_the_golden);
-    RUN_TEST(test_demo_looks_the_same_with_any_battery_and_icons);
+    RUN_TEST(test_the_demo_follows_the_knob);
+    RUN_TEST(test_demo_looks_the_same_with_any_battery_and_states);
     RUN_TEST(test_show_and_back);
     RUN_TEST(test_key_reaches_the_screen);
     RUN_TEST(test_the_demo_opens_a_popup_on_push);

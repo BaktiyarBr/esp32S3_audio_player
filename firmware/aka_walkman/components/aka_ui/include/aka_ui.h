@@ -8,7 +8,7 @@
 //   AKA_MENU_ITEM("About", about, 90);
 //
 // and lists aka_ui in its PRIV_REQUIRES. The looks' kit is in aka_look.h, the
-// widgets of the older screens in aka_ui_widgets.h.
+// clock, the states and the list selection in aka_ui_widgets.h.
 //
 // One task draws and runs every screen callback, so a screen needs no lock for
 // state that only its callbacks touch. Every other function here may be called
@@ -38,7 +38,7 @@ typedef struct {
     void (*on_leave)(void);
     // Returns true if it used the event. Optional.
     bool (*on_event)(const aka_event_key_t *key);
-    // Draws the whole screen onto a cleared framebuffer (aka_lcd.h, widgets).
+    // Draws the whole screen onto a cleared framebuffer (aka_look.h, aka_lcd.h).
     // Do not flush. Required.
     void (*draw)(void);
 } aka_screen_ops_t;

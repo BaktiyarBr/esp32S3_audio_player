@@ -19,6 +19,7 @@ typedef enum {
     LOOK_SPY_CONFIRM,
     LOOK_SPY_PROGRESS,
     LOOK_SPY_PICKER,
+    LOOK_SPY_LETTER, // of a long list; it is in `text`
 } look_spy_kind_t;
 
 // Of the last frame that was drawn.

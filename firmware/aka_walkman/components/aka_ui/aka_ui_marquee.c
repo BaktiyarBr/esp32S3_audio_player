@@ -25,20 +25,3 @@ aka_marquee_step_t aka_marquee_at(int text_width, int box_width, uint32_t elapse
                                 .next_ms = AKA_UI_MARQUEE_STEP_MS
                                            - scrolled % AKA_UI_MARQUEE_STEP_MS};
 }
-
-aka_marquee_t aka_marquee_start(void)
-{
-    return (aka_marquee_t){.start_ms = aka_ui_now_ms()};
-}
-
-void aka_marquee_draw(aka_marquee_t marquee, int x, int y, int width, aka_lcd_font_t font,
-                      const char *text)
-{
-    const int text_width = aka_ui_chars(text) * aka_ui_cell_width(font);
-    const aka_marquee_step_t step = aka_marquee_at(text_width, width,
-                                                   aka_ui_now_ms() - marquee.start_ms);
-    aka_ui_text_box(x, y, width, font, text, step.offset);
-    if (step.next_ms != AKA_UI_NO_DEADLINE) {
-        aka_ui_redraw_in(step.next_ms);
-    }
-}

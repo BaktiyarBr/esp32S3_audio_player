@@ -1,0 +1,1 @@
+BLOCKED: needs the board (hwlog.sh -f 12). /dev/ttyUSB0 must not be touched in this round (the device there is probably not the player and is in use). Not run.

@@ -68,6 +68,7 @@ aka_browse_level_t *aka_browse_push_level(aka_browse_level_type_t type, aka_brow
         level->picker = aka_browse_picker_init("");
     }
     browser.loaded = false;
+    aka_browse_letter_reset();
     return level;
 }
 
@@ -76,6 +77,7 @@ void aka_browse_pop_level(void)
     if (browser.depth > 1) {
         browser.depth--;
         browser.loaded = false;
+        aka_browse_letter_reset();
     }
 }
 
@@ -251,6 +253,7 @@ void aka_browse_view_open(aka_browse_level_type_t type, aka_browse_kind_t kind)
         return; // draw() says so
     }
     browser.loaded = false;
+    aka_browse_letter_reset();
     if (!browser.started || browser.root_type != type || browser.root_kind != kind) {
         browser.started = true;
         browser.root_type = type;

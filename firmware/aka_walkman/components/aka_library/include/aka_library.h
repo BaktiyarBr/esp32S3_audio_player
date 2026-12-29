@@ -66,6 +66,13 @@ typedef struct {
     size_t total; // matches there are, whatever the offset
 } aka_library_result_t;
 
+#define AKA_LIBRARY_LETTER_BYTES 5 // one character with the NUL
+
+typedef struct {
+    size_t index;                          // of an entry in the list of the query
+    char letter[AKA_LIBRARY_LETTER_BYTES]; // what it is listed under: a capital or "#"
+} aka_library_letter_t;
+
 typedef struct {
     bool loaded;
     bool scanning;
@@ -83,6 +90,21 @@ typedef struct {
 // or folder. ESP_ERR_INVALID_ARG, ESP_ERR_NO_MEM.
 esp_err_t aka_library_query(const aka_library_query_t *query, aka_library_item_t *items,
                             size_t max_items, aka_library_result_t *result);
+
+// Jumping from letter to letter in an alphabetical list: ARTISTS, ALBUMS,
+// GENRES, or every track (SEARCH with the text ""), which are in the order of
+// their albums and so listed under their album's letter. The offset of `query`
+// does not count. `step` 0: the letter of the entry `at`. Above 0: the next
+// letter that the list has, below 0: the one before. At the last or first
+// letter: the same as 0. The index is that of the letter's first entry. An
+// accented Latin letter is its base letter, a leading "The " of an artist or
+// album does not count, and digits, signs and other scripts than Latin and
+// Cyrillic are "#". An `at` past the end counts as the last entry. Reads none
+// of the entries in between, and logs "lib: letter=<c> at=<n> ms=<n>".
+// ESP_ERR_NOT_SUPPORTED: a list that has no letters. ESP_ERR_NOT_FOUND: an
+// empty one. ESP_ERR_INVALID_STATE, ESP_ERR_INVALID_ARG, ESP_ERR_NO_MEM.
+esp_err_t aka_library_letter(const aka_library_query_t *query, size_t at, int step,
+                             aka_library_letter_t *out);
 
 esp_err_t aka_library_get_stats(aka_library_stats_t *out);
 

@@ -139,97 +139,51 @@ The MX keys, with the display upright:
 
 ## 12. Display UI design (Nokia 5110, 84×48 mono, kept)
 
-Display stays PCD8544 84×48, 1-bit. Look: retro text-mode / pixel-art, in the spirit of
-classic Walkman and tracker UIs. Each cell below is one 6×8 glyph: **14 columns × 6 rows**.
+Display stays PCD8544 84×48, 1-bit. The screens come in two looks, after the mock-up in
+`design/lcd/`; `node design/lcd/render.js <tape|type> <screen>` prints one as text.
 
-### Layout principles
+### The two looks
 
-- Two font sizes: 6×8 normal, 4×6 dense (21×8 grid) for lists/info screens
-- Inverted (white-on-black) row = selection highlight
-- Inverted header bar for screen title
-- Scrolling marquee for long titles, 1-px scrollbar for lists
-- Custom 8×8 icon glyphs: play, pause, battery, Bluetooth, SD, USB, repeat, shuffle, lock
-- Partial redraw and dirty-rect updates over SPI; contrast and backlight adjustable
-- Optional 1-bit dithered cover art thumbnail (up to 32×32) on now-playing
+| | Cassette (default) | Loud type |
+|---|---|---|
+| Idea | The screen is the tape | The words fill the screen |
+| Now playing | Reels turn and tape moves from the left pack to the right, so the packs show how far the track is | The title fills the screen, each letter is a level bar, and the screen turns dark from left to right as the track plays; the bottom line takes turns between artist and format |
+| Lists | Spines on a shelf, the chosen one large | The chosen row swells; its neighbours stay small |
+| Jump by letter | The letter on a framed card | The letter, white on black |
 
-### Now playing (text only)
-
-```
-┌──────────────┐
-│FLAC 24/96 76%│
-│Teardrop      │
-│Massive Attack│
-│[=====>-----] │
-│1:32      2:29│
-│|<  ||  >| V42│
-└──────────────┘
-```
-
-### Now playing (with dithered cover art, dense font)
-
-```
-┌─────────────────────┐
-│▓▒░▓▒░▓▒ Teardrop    │
-│░▓▒░▓▒░▓ Massive Att.│
-│▒░▓▒░▓▒░ Mezzanine   │
-│▓▒░▓▒░▓▒ FLAC 24/96  │
-│░▓▒░▓▒░▓ BT ▮▮▮▯ 76% │
-│[=======>-------]    │
-│1:32          -2:29  │
-│ |<   ||   >|  V42   │
-└─────────────────────┘
-```
-
-### Library browse
-
-```
-┌──────────────┐
-│ALBUMS    3/42│   <- inverted header
-│>Mezzanine    │   <- inverted selection
-│ Kind of Blue │
-│ Blue Lines   │
-│ OK Computer  │
-│ Daft Punk    │
-└──────────────┘
-```
+Menus, messages, questions, progress, text entry and toasts have both forms. The screens say what
+they show and one kit draws it in the chosen look (`aka_look.h`, see [api.md](api.md)).
 
 ### Settings
 
-```
-┌──────────────┐
-│SETTINGS      │
-│>Volume   42  │
-│ EQ     Flat  │
-│ Gain    High │
-│ Bluetooth  ON│
-│ Backlight  5s│
-└──────────────┘
-```
+In the Settings menu:
 
-### EQ graph (dense font)
+- **Look:** Cassette or Loud type.
+- **Motion:** Auto, On or Off. Auto moves pictures (reels, level letters, sliding rows) while the
+  backlight is on or dimmed; Off draws only what changed, and the sound is not analysed.
 
-```
-┌─────────────────────┐
-│EQ: Warm             │
-│      █              │
-│  █ █ █ █            │
-│█ █ █ █ █ █   █ █    │
-│█ █ █ █ █ █ █ █ █ █  │
-│32 64 125 250 500 1k │
-│Gain +6dB            │
-└─────────────────────┘
-```
+### Lists
+
+- The knob moves row by row; previous and next do the same, and repeat when held.
+- **Jump by letter:** in artists, albums, tracks and genres with 12 or more entries, four clicks
+  within 250 ms in one direction show a large letter. Each further click goes to the next or
+  previous letter that the list has, and stays at the first and last one. 0.6 s without a click,
+  or a push, ends it with the first entry of that letter chosen, not opened.
+- Accented letters count as their base letter, Cyrillic letters have their own, and digits,
+  signs and other scripts are `#`. "The " before an artist or album does not count. The tracks
+  list is ordered by album, so it jumps by the albums' letters.
+- Folders, queue, playlists and search results have no letter mode.
 
 ### Other screens
 
-- Boot splash: logo + firmware version
-- Spectrum / VU meter screen (animated bars, peak hold)
-- Source picker: SD / BT / USB with icons
+- Boot splash: name and firmware version
+- Spectrum and VU meter screen
+- Source picker: SD, AirPlay, USB, streaming clients
 - Bluetooth pairing list and pairing PIN
-- Low-battery warning and charging animation
-- Firmware update progress bar
-- Error screens (no SD, codec fault) with text codes
-- Lock screen (button lock indicator)
+- Low-battery warning and charging screen
+- Firmware update progress
+- Errors (no SD card, DAC fault, failed update) with text codes
+- Lock notice while the buttons are locked
 
 ### Hardware notes
 

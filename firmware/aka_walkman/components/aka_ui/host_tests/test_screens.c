@@ -1,6 +1,7 @@
 // The screen stack, key routing, back and menu, drawing only on change.
 #include <string.h>
 
+#include "aka_lcd_type.h"
 #include "fake_port.h"
 #include "fake_ui.h"
 #include "host_log.h"
@@ -29,7 +30,7 @@ static void draw(void)
 {
     draws++;
     fake_ui.now_ms += draw_takes_ms;
-    aka_ui_header(0, "TEST", NULL);
+    aka_type_bold("Test", 0, 0, AKA_INK_DARK);
 }
 
 #define SCREEN(name_)                                                       \

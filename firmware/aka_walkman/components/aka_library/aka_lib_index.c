@@ -222,6 +222,9 @@ esp_err_t aka_lib_index_open(uint8_t *image, size_t bytes, aka_lib_index_t **out
     if (err == ESP_OK) {
         err = make_names(index);
     }
+    if (err == ESP_OK) {
+        err = aka_lib_make_letters(index);
+    }
     if (err != ESP_OK) {
         aka_lib_index_free(index);
         return err;
@@ -240,6 +243,9 @@ void aka_lib_index_free(aka_lib_index_t *index)
     aka_lib_free(index->folded);
     aka_lib_free(index->album_folded);
     aka_lib_free(index->artist_folded);
+    aka_lib_vec_free(&index->artist_letters);
+    aka_lib_vec_free(&index->album_letters);
+    aka_lib_vec_free(&index->genre_letters);
     aka_lib_free(index);
 }
 

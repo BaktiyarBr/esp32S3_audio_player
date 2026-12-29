@@ -519,6 +519,37 @@ void aka_look_progress(const char *title, const char *hint, int percent)
     aka_type_rect(0, 0, (84 * percent + 50) / 100, SCREEN_HEIGHT, AKA_INK_FLIP);
 }
 
+// ---------------- a letter of a long list ----------------
+
+#define STROKE_WIDE 2 // of a bold letter that is one stroke, as "I"
+
+// The letter as large as the box. One stroke cannot be widened, so it is put in
+// the middle as it comes out.
+static void big_letter(const char *letter, int x, int y, int width, int height, aka_ink_t ink)
+{
+    static const aka_stretch_t HEAVY = {.max = 8};
+    if (aka_type_bold_width(letter) <= STROKE_WIDE) {
+        x += (width - STROKE_WIDE * (height / AKA_TYPE_BOLD_HEIGHT)) / 2;
+    }
+    aka_type_stretch(letter, x, y, width, height, ink, &HEAVY);
+}
+
+void aka_look_letter(const char *letter)
+{
+    letter = letter != NULL ? letter : "";
+    aka_look_rows_restart(); // the list that comes back is far from where it was
+    if (aka_look() == AKA_LOOK_LOUD) {
+        aka_look_fill(AKA_INK_DARK);
+        big_letter(letter, 20, 4, 44, 40, AKA_INK_CLEAR);
+        return;
+    }
+    // The letter on the card of a divider.
+    aka_look_fill(AKA_INK_CLEAR);
+    aka_type_box(0, 0, 84, 48, AKA_INK_DARK);
+    aka_type_box(3, 3, 78, 42, AKA_INK_CLEAR);
+    big_letter(letter, 27, 9, 30, 30, AKA_INK_DARK);
+}
+
 // ---------------- picker ----------------
 
 #define CHAR_BYTES 5

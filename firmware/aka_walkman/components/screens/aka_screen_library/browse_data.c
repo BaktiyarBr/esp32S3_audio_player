@@ -84,29 +84,47 @@ static esp_err_t fetch_playlists(page_t *page)
     return ESP_OK;
 }
 
+// What aka_library is asked for a list that comes from it. False for the others.
+static bool library_query(const aka_browse_query_t *query, aka_library_query_t *ask)
+{
+    *ask = (aka_library_query_t){.text = query->text, .album_id = query->album_id};
+    switch (query->kind) {
+    case AKA_BROWSE_ARTISTS: ask->kind = AKA_LIBRARY_ARTISTS; break;
+    case AKA_BROWSE_ALBUMS:
+        ask->kind = AKA_LIBRARY_ALBUMS;
+        ask->text = NULL;
+        break;
+    case AKA_BROWSE_ARTIST_ALBUMS: ask->kind = AKA_LIBRARY_ALBUMS; break;
+    case AKA_BROWSE_ALBUM_TRACKS: ask->kind = AKA_LIBRARY_TRACKS; break;
+    case AKA_BROWSE_GENRES: ask->kind = AKA_LIBRARY_GENRES; break;
+    case AKA_BROWSE_FOLDER: ask->kind = AKA_LIBRARY_FOLDER; break;
+    case AKA_BROWSE_SEARCH: ask->kind = AKA_LIBRARY_SEARCH; break;
+    case AKA_BROWSE_TRACKS: // every title holds the empty text
+        ask->kind = AKA_LIBRARY_SEARCH;
+        ask->text = "";
+        break;
+    default: return false;
+    }
+    return true;
+}
+
 static esp_err_t fetch_library(const aka_browse_query_t *query, size_t offset,
                                aka_library_item_t *items, size_t max, aka_library_result_t *result)
 {
-    aka_library_query_t ask = {
-        .text = query->text, .album_id = query->album_id, .offset = (uint32_t)offset};
-    switch (query->kind) {
-    case AKA_BROWSE_ARTISTS: ask.kind = AKA_LIBRARY_ARTISTS; break;
-    case AKA_BROWSE_ALBUMS:
-        ask.kind = AKA_LIBRARY_ALBUMS;
-        ask.text = NULL;
-        break;
-    case AKA_BROWSE_ARTIST_ALBUMS: ask.kind = AKA_LIBRARY_ALBUMS; break;
-    case AKA_BROWSE_ALBUM_TRACKS: ask.kind = AKA_LIBRARY_TRACKS; break;
-    case AKA_BROWSE_GENRES: ask.kind = AKA_LIBRARY_GENRES; break;
-    case AKA_BROWSE_FOLDER: ask.kind = AKA_LIBRARY_FOLDER; break;
-    case AKA_BROWSE_SEARCH: ask.kind = AKA_LIBRARY_SEARCH; break;
-    case AKA_BROWSE_TRACKS: // every title holds the empty text
-        ask.kind = AKA_LIBRARY_SEARCH;
-        ask.text = "";
-        break;
-    default: return ESP_ERR_INVALID_ARG;
+    aka_library_query_t ask;
+    if (!library_query(query, &ask)) {
+        return ESP_ERR_INVALID_ARG;
     }
+    ask.offset = (uint32_t)offset;
     return aka_library_query(&ask, items, max, result);
+}
+
+esp_err_t aka_browse_letter_of(const aka_browse_query_t *query, size_t at, int step,
+                               aka_library_letter_t *out)
+{
+    aka_library_query_t ask;
+    return library_query(query, &ask) ? aka_library_letter(&ask, at, step, out)
+                                      : ESP_ERR_NOT_SUPPORTED;
 }
 
 esp_err_t aka_browse_fetch(const aka_browse_query_t *query, size_t offset,

@@ -9,7 +9,7 @@ The firmware is written in C with ESP-IDF v6.1 and its own drivers.
 - **Output:** stereo to a 3.5 mm headphone jack (CS43131 DAC with integrated headphone amp)
 - **Files from microSD (FAT32 / exFAT):** FLAC, WAV, AIFF, ALAC, APE, WavPack, MP3, AAC, Ogg Vorbis, Opus, WMA, and DSD (DSF / DFF)
 - **Listening:** gapless playback, ReplayGain, parametric EQ, per-headphone profiles, lyrics, podcast and audiobook mode, sleep timer and alarm
-- **Library:** tags, cover art, search, playlists, queue and favourites
+- **Library:** tags, cover art, search, playlists, queue and favourites; long lists jump by letter
 - **Wi-Fi sources:** AirPlay, DLNA, internet radio, Lyrion Music Server, Snapcast, MPD, and Spotify Connect (unofficial, off by default)
 - **USB-C (port J2):** USB sound card, or the SD card as a USB drive
 - **Bluetooth LE:** remote control and notifications for an iPhone, and firmware updates. The ESP32-S3 has no Classic Bluetooth, so there is **no audio over Bluetooth**
