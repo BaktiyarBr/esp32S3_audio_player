@@ -17,8 +17,8 @@
 #define AKA_EXTRA_SILENCE_DB (-120.0f)
 #define AKA_EXTRA_PEAK_FALL_MS 60 // per pixel
 
-#define AKA_EXTRA_SPECTRUM_PIXELS 39 // height of a full spectrum bar
-#define AKA_EXTRA_VU_PIXELS 72       // width of a full VU bar
+#define AKA_EXTRA_SPECTRUM_PIXELS 46 // height of a full spectrum bar
+#define AKA_EXTRA_VU_PIXELS 80       // steps of a full VU level
 
 // The last frames that were played. The audio tap writes, one other task reads.
 typedef struct {

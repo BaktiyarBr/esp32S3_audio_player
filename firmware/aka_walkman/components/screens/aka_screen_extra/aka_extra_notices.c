@@ -3,28 +3,23 @@
 #include <string.h>
 
 #include "aka_extra_priv.h"
+#include "aka_look.h"
 
-#define HEADER_Y 8
+typedef struct {
+    const char *code;
+    aka_look_icon_t icon;
+    const char *title;
+    const char *text; // the code and what to do
+} error_t;
 
-#define TEXT_Y 17
-#define TEXT_ROWS 2
-#define BAR_X 2
-#define BAR_Y 34
-#define BAR_WIDTH 80
-#define BAR_HEIGHT 7
-#define BAR_INSIDE (BAR_WIDTH - 4)
-#define PERCENT_Y 42
+static const error_t ERRORS[] = {
+    {"E01", AKA_LOOK_ICON_SOURCES, "No card", "E01 Put an SD card in"},
+    {"E02", AKA_LOOK_ICON_INFO, "DAC fault", "E02 Turn off and on"},
+    {"E03", AKA_LOOK_ICON_UPDATE, "Update failed", "E03 Try again"},
+};
 
-#define ONE_ROW_Y 26
-#define CODE_Y 22
-#define MESSAGE_Y 32
-#define COLUMNS (AKA_LCD_WIDTH / 6)
-
-#define BOX_X 14
-#define BOX_Y 20
-#define BOX_WIDTH 56
-#define BOX_HEIGHT 16
-#define BOX_ROW_Y (BOX_Y + 4)
+// Used by the UI task only.
+static uint32_t progress_since_ms;
 
 static void draw_progress(void)
 {
@@ -36,50 +31,18 @@ static void draw_progress(void)
             aka_extra_close(AKA_EXTRA_PROGRESS);
         }
     }
-    aka_ui_status_bar();
-    aka_ui_header(HEADER_Y, "UPDATE", NULL);
-    aka_extra_wrap(TEXT_Y, TEXT_ROWS, text);
-    aka_lcd_rect(BAR_X, BAR_Y, BAR_WIDTH, BAR_HEIGHT, AKA_LCD_OUTLINE, true);
-    const int filled = percent * BAR_INSIDE / 100;
-    if (filled > 0) {
-        aka_lcd_rect(BAR_X + 2, BAR_Y + 2, filled, BAR_HEIGHT - 4, AKA_LCD_FILLED, true);
-    }
-    char label[12];
-    snprintf(label, sizeof(label), "%d%%", percent);
-    aka_extra_center(PERCENT_Y, AKA_LCD_FONT_4X6, label);
+    aka_extra_progress_draw(text[0] != '\0' ? text : "Updating", "Keep it on", percent,
+                            progress_since_ms);
 }
 
-static const char *message_of(const char *code)
+static const error_t *error_of(const char *code)
 {
-    static const struct {
-        const char *code;
-        const char *message;
-    } errors[] = {{"E01", "NO SD"}, {"E02", "DAC FAULT"}, {"E03", "UPDATE FAILED"}};
-    for (size_t i = 0; i < sizeof(errors) / sizeof(errors[0]); i++) {
-        if (strcmp(errors[i].code, code) == 0) {
-            return errors[i].message;
+    for (size_t i = 0; i < sizeof(ERRORS) / sizeof(ERRORS[0]); i++) {
+        if (strcmp(ERRORS[i].code, code) == 0) {
+            return &ERRORS[i];
         }
     }
     return NULL;
-}
-
-// "E01 NO SD" on one row, or on two if that is too long; "E?? <code>" for a
-// code nobody knows.
-static void draw_code(const char *code)
-{
-    const char *message = message_of(code);
-    char row[32];
-    if (message == NULL) {
-        snprintf(row, sizeof(row), "E?? %s", code);
-    } else {
-        snprintf(row, sizeof(row), "%s %s", code, message);
-    }
-    if (message != NULL && strlen(row) > COLUMNS) {
-        aka_extra_center(CODE_Y, AKA_LCD_FONT_6X8, code);
-        aka_extra_center(MESSAGE_Y, AKA_LCD_FONT_6X8, message);
-    } else {
-        aka_extra_center(ONE_ROW_Y, AKA_LCD_FONT_6X8, row);
-    }
 }
 
 static void draw_error(void)
@@ -89,9 +52,14 @@ static void draw_error(void)
     }
     char code[AKA_EXTRA_CODE_BYTES];
     aka_extra_error_now(code);
-    aka_ui_status_bar();
-    aka_ui_header(HEADER_Y, "ERROR", NULL);
-    draw_code(code);
+    const error_t *known = error_of(code);
+    if (known != NULL) {
+        aka_look_notice(known->icon, known->title, known->text);
+        return;
+    }
+    char text[AKA_EXTRA_CODE_BYTES + 4];
+    snprintf(text, sizeof(text), "E?? %s", code);
+    aka_look_notice(AKA_LOOK_ICON_INFO, "Error", text);
 }
 
 static void draw_locked(void)
@@ -99,14 +67,12 @@ static void draw_locked(void)
     if (!aka_extra_lock_notice_due()) {
         aka_extra_close(AKA_EXTRA_LOCKED);
     }
-    aka_ui_status_bar();
-    aka_lcd_rect(BOX_X, BOX_Y, BOX_WIDTH, BOX_HEIGHT, AKA_LCD_OUTLINE, true);
-    aka_ui_icon(BOX_X + 4, BOX_ROW_Y, AKA_ICON_LOCK);
-    aka_lcd_text(BOX_X + 16, BOX_ROW_Y, AKA_LCD_FONT_6X8, "LOCKED");
+    aka_look_toast("Locked");
 }
 
 static void progress_enter(void)
 {
+    progress_since_ms = aka_extra_port_now_ms();
     aka_extra_shown(AKA_EXTRA_PROGRESS, true);
 }
 

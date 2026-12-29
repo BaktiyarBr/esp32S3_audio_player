@@ -1,0 +1,2 @@
+E-6 HUMAN
+Play music in both looks; reels turn visibly, title stays readable, note smearing letters.

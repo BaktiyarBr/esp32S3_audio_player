@@ -1,0 +1,21 @@
+A-2 PASS
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build -j4 && ctest --test-dir $TMPDIR/host-build -j4 --output-on-failure   (TMPDIR=.job/tmp; rerun on final sources)
+203/203 Test #191: aka_screen_now_playing.test_format .........   Passed    0.00 sec
+
+100% tests passed out of 203
+
+Total Test time (real) =  44.45 sec
+EXIT=0
+$ ctest -V -R ^aka_screen_(now_playing|extra)\.
+185: 10 Tests 0 Failures 0 Ignored 
+1/5 Test #185: aka_screen_extra.test_meter ..........   Passed    0.01 sec
+186: 54 Tests 0 Failures 0 Ignored 
+2/5 Test #186: aka_screen_extra.test_screens ........   Passed    0.02 sec
+191: 11 Tests 0 Failures 0 Ignored 
+3/5 Test #191: aka_screen_now_playing.test_format ...   Passed    0.00 sec
+192: 11 Tests 0 Failures 0 Ignored 
+4/5 Test #192: aka_screen_now_playing.test_media ....   Passed    0.00 sec
+193: 25 Tests 0 Failures 0 Ignored 
+5/5 Test #193: aka_screen_now_playing.test_screen ...   Passed    0.01 sec
+The following tests passed:
+100% tests passed out of 5

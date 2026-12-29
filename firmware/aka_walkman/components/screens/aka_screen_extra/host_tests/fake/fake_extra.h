@@ -10,6 +10,8 @@ typedef struct {
     bool sd_mounted;
     int battery_percent;
     unsigned sources;
+    int minutes_to_full; // of the charge, -1: not known
+    const char *mode;    // of the mode manager
     char posted[32]; // the last source selected
     int posts;
     int listening; // taps added and not removed

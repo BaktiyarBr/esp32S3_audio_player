@@ -13,7 +13,8 @@
 #define DSD_BITS_PER_FRAME 16u // of one DoP frame, at the carrier rate
 #define CD_RATE 44100u
 #define SECONDS_PER_MINUTE 60u
-#define MINUTES_MAX 999u
+#define MINUTES_PER_HOUR 60u
+#define SECONDS_PER_HOUR 3600u
 
 // The session's "EXT bits/kHz", taken apart.
 typedef struct {
@@ -111,32 +112,23 @@ void aka_np_badge(char *out, size_t size, const char *format, aka_np_kind_t kind
 
 void aka_np_time(char *out, size_t size, uint32_t seconds)
 {
-    uint32_t minutes = seconds / SECONDS_PER_MINUTE;
-    uint32_t rest = seconds % SECONDS_PER_MINUTE;
-    if (minutes > MINUTES_MAX) {
-        minutes = MINUTES_MAX;
-        rest = SECONDS_PER_MINUTE - 1;
+    const uint32_t hours = seconds / SECONDS_PER_HOUR;
+    const uint32_t minutes = seconds / SECONDS_PER_MINUTE % MINUTES_PER_HOUR;
+    const uint32_t rest = seconds % SECONDS_PER_MINUTE;
+    if (hours > 0) {
+        snprintf(out, size, "%" PRIu32 ":%02" PRIu32 ":%02" PRIu32, hours, minutes, rest);
+    } else {
+        snprintf(out, size, "%" PRIu32 ":%02" PRIu32, minutes, rest);
     }
-    snprintf(out, size, "%u:%02u", (unsigned)minutes, (unsigned)rest);
 }
 
-void aka_np_bar(char *out, size_t size, int inner, uint32_t position_ms, uint32_t duration_ms)
+void aka_np_split_badge(const char *badge, char *codec, char *bits, size_t size)
 {
-    if (inner < 1 || size < (size_t)inner + 3) {
-        if (size > 0) {
-            out[0] = '\0';
-        }
-        return;
-    }
-    int head = -1; // unknown length
-    if (duration_ms > 0) {
-        const uint64_t at = (uint64_t)position_ms * (uint32_t)inner / duration_ms;
-        head = at < (uint64_t)inner ? (int)at : inner - 1;
-    }
-    out[0] = '[';
-    for (int i = 0; i < inner; i++) {
-        out[1 + i] = i < head ? '=' : i == head ? '>' : '-';
-    }
-    out[1 + inner] = ']';
-    out[2 + inner] = '\0';
+    const char *space = strrchr(badge, ' ');
+    const char *last = space != NULL ? space + 1 : badge;
+    // "24/96": bits and rate, else the whole of it names the codec.
+    const bool numbers = isdigit((unsigned char)last[0]) && strchr(last, '/') != NULL;
+    const size_t head = !numbers ? strlen(badge) : space != NULL ? (size_t)(space - badge) : 0;
+    snprintf(codec, size, "%.*s", (int)head, badge);
+    snprintf(bits, size, "%s", numbers ? last : "");
 }

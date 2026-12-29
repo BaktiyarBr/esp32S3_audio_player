@@ -12,6 +12,8 @@ void fake_extra_reset(void)
         .sd_mounted = true,
         .battery_percent = 42,
         .sources = 1u << AKA_EXTRA_SOURCE_LOCAL,
+        .minutes_to_full = -1,
+        .mode = "local",
     };
 }
 
@@ -36,7 +38,7 @@ void aka_extra_port_wake(void) {}
 
 const char *aka_extra_port_version(void)
 {
-    return "1.2.3";
+    return "1.4.0";
 }
 
 bool aka_extra_port_idle(void)
@@ -52,6 +54,16 @@ bool aka_extra_port_sd_mounted(void)
 int aka_extra_port_battery_percent(void)
 {
     return fake_extra.battery_percent;
+}
+
+int aka_extra_port_minutes_to_full(void)
+{
+    return fake_extra.minutes_to_full;
+}
+
+const char *aka_extra_port_mode(void)
+{
+    return fake_extra.mode;
 }
 
 unsigned aka_extra_port_sources(void)

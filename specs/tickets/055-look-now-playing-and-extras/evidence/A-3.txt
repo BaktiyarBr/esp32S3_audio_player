@@ -1,0 +1,4 @@
+A-3 PASS
+$ firmware/aka_walkman/tools/format_check.sh
+format_check: 1137 files formatted
+EXIT=0

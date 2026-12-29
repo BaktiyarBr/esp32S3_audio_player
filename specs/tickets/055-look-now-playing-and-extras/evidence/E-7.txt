@@ -1,0 +1,7 @@
+E-7 PASS
+test_screen.c:645:test_radio_is_live_without_progress:PASS
+test_screen.c:646:test_without_tags_the_session_title_is_the_file_name:PASS
+test_screen.c:648:test_nothing_to_play:PASS
+test_screen.c:649:test_times_from_an_hour_on:PASS
+test_format.c:257:test_times:PASS
+Asserted: LIVE at the foot with length 0 (Loud type); title = file name and no cover, Library icon on the card; notice 'No track' / 'Queue: 12' (both looks); 3723 s shown as 1:02:03.

@@ -1,4 +1,4 @@
-// The badge (E-4), the times, the bar and the look into MP4 and Ogg files.
+// The badge and its two parts, the times and the look into MP4 and Ogg files.
 #include <stdio.h>
 #include <string.h>
 
@@ -68,34 +68,33 @@ static void test_times(void)
     TEST_ASSERT_EQUAL_STRING("0:00", text);
     aka_np_time(text, sizeof(text), 92);
     TEST_ASSERT_EQUAL_STRING("1:32", text);
-    aka_np_time(text, sizeof(text), 3725);
-    TEST_ASSERT_EQUAL_STRING("62:05", text);
+    aka_np_time(text, sizeof(text), 3599);
+    TEST_ASSERT_EQUAL_STRING("59:59", text);
+    aka_np_time(text, sizeof(text), 3600);
+    TEST_ASSERT_EQUAL_STRING("1:00:00", text);
+    aka_np_time(text, sizeof(text), 3723);
+    TEST_ASSERT_EQUAL_STRING("1:02:03", text);
     aka_np_time(text, sizeof(text), UINT32_MAX);
-    TEST_ASSERT_EQUAL_STRING("999:59", text);
+    TEST_ASSERT_EQUAL_STRING("1193046:28:15", text);
 }
 
-static void assert_bar(const char *expected, uint32_t position_ms, uint32_t duration_ms)
+static void assert_parts(const char *badge, const char *codec, const char *bits)
 {
-    char bar[AKA_NP_ROW_BYTES];
-    aka_np_bar(bar, sizeof(bar), 11, position_ms, duration_ms);
-    TEST_ASSERT_EQUAL_STRING(expected, bar);
+    char first[AKA_SESSION_FORMAT_MAX];
+    char second[AKA_SESSION_FORMAT_MAX];
+    aka_np_split_badge(badge, first, second, sizeof(first));
+    TEST_ASSERT_EQUAL_STRING_MESSAGE(codec, first, badge);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE(bits, second, badge);
 }
 
-static void test_bar(void)
+static void test_the_parts_of_a_badge(void)
 {
-    assert_bar("[>----------]", 0, 120000);
-    assert_bar("[=====>-----]", 60000, 120000);
-    assert_bar("[========>--]", 92000, 120000);
-    assert_bar("[==========>]", 120000, 120000);
-    assert_bar("[==========>]", UINT32_MAX, 1000);
-    assert_bar("[-----------]", 5000, 0);
-}
-
-static void test_bar_without_room_is_empty(void)
-{
-    char bar[4] = "xyz";
-    aka_np_bar(bar, sizeof(bar), 11, 0, 1000);
-    TEST_ASSERT_EQUAL_STRING("", bar);
+    assert_parts("FLAC 24/96", "FLAC", "24/96");
+    assert_parts("DSD64", "DSD64", "");
+    assert_parts("MP3", "MP3", "");
+    assert_parts("16/44", "", "16/44");
+    assert_parts("Lossless stream", "Lossless stream", "");
+    assert_parts("", "", "");
 }
 
 // Files for the sniffer are built here: boxes of an MP4, the head of an Ogg.
@@ -256,8 +255,7 @@ int main(void)
     RUN_TEST(test_badges_that_need_a_look_into_the_file);
     RUN_TEST(test_a_format_of_another_shape_is_kept);
     RUN_TEST(test_times);
-    RUN_TEST(test_bar);
-    RUN_TEST(test_bar_without_room_is_empty);
+    RUN_TEST(test_the_parts_of_a_badge);
     RUN_TEST(test_sniff_mp4);
     RUN_TEST(test_sniff_broken_mp4);
     RUN_TEST(test_sniff_ogg);

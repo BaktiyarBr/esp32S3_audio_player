@@ -13,7 +13,9 @@ void fake_np_reset(void)
         .volume = 30,
         .power = {.soc_percent = 76, .state = AKA_CHARGE_DISCHARGING},
         .session = {.source = "local"},
+        .bluetooth = true,
     };
+    memset(fake_np.levels, AKA_BANDS_FULL, sizeof(fake_np.levels));
     aka_np_media_reset();
 }
 
@@ -33,6 +35,7 @@ void fake_np_playing(const char *title, const char *format, uint32_t position_ms
 esp_err_t aka_session_info(aka_session_info_t *out)
 {
     *out = fake_np.session;
+    fake_np.pictures++;
     return ESP_OK;
 }
 
@@ -106,4 +109,23 @@ void aka_np_port_wake(void)
 void aka_np_port_visible(bool visible)
 {
     fake_np.visible = visible;
+}
+
+bool aka_np_port_bluetooth_on(void)
+{
+    return fake_np.bluetooth;
+}
+
+void aka_bands_listen(bool on)
+{
+    fake_np.listening = on;
+}
+
+void aka_bands_levels(uint8_t levels[AKA_BANDS_COUNT])
+{
+    if (fake_np.listening) {
+        memcpy(levels, fake_np.levels, AKA_BANDS_COUNT);
+    } else {
+        memset(levels, 0, AKA_BANDS_COUNT);
+    }
 }
