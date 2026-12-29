@@ -1,0 +1,5 @@
+aka_ui__test_look (limit 40 of 4032 pixels)
+test_look.c:479:test_type_matches_the_mock_up:PASS
+test_look.c:484:test_cassette_matches_the_mock_up:PASS
+test_look.c:485:test_loud_type_matches_the_mock_up:PASS
+tape_* and type_* goldens for library 2, settings 0, nocard, confirm, search 6, sleep, menu, toast Locked: byte-identical to fresh node design/lcd/render.js output

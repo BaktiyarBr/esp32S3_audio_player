@@ -119,6 +119,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     case AKA_EVENT_WIFI_UP: aka_ui_status_set(AKA_ICON_WIFI, true); break;
     case AKA_EVENT_WIFI_DOWN: aka_ui_status_set(AKA_ICON_WIFI, false); break;
     case AKA_EVENT_CHARGE_CHANGED: aka_ui_redraw(); break;
+    case AKA_EVENT_LOCK_CHANGED: aka_ui_lock_set(((const aka_event_lock_t *)data)->locked); break;
     default: break;
     }
 }

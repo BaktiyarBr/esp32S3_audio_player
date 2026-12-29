@@ -1,0 +1,14 @@
+The R-3 steps with an MP3 that is on the card, run by the worker (test.flac is missing); this does not replace R-3.
+commands: play "/sdcard/test/Caramelldansen (Swedish).mp3", @wait 30, session, audio, stop
+I (2656) aka_walkman: boot ok
+aka> play "/sdcard/test/Caramelldansen (Swedish).mp3"
+I (2783) play: start file=/sdcard/test/Caramelldansen (Swedish).mp3 rate=48000 bits=16
+I (2783) play: event track changed
+I (2783) play: event started
+I (12786) play: pos_ms=10010 underruns=0
+I (22787) play: pos_ms=20010 underruns=0
+I (32811) play: pos_ms=30040 underruns=0
+aka> session
+session: src=local title=Caramelldansen (Swedish) state=playing pos_ms=30930
+audio: state=playing rate=48000 bits=16 underruns=0 buffered_ms=10854
+I (35822) play: event stopped

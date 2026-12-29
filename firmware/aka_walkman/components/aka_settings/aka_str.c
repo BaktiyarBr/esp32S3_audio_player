@@ -16,6 +16,8 @@ typedef struct {
 
 static const entry_t ENGLISH[] = {
     {"settings.title", "SETTINGS"},
+    {"settings.look", "Look"},
+    {"settings.motion", "Motion"},
     {"settings.volume", "Volume"},
     {"settings.eq", "EQ"},
     {"settings.gain", "Gain"},
@@ -27,10 +29,13 @@ static const entry_t ENGLISH[] = {
     {"settings.gapless", "Gapless"},
     {"settings.about", "About"},
     {"settings.reset", "Factory reset"},
-    {"settings.confirm", "Factory reset?"},
+    {"settings.confirm", "Reset all?\nFactory reset"},
     {"settings.failed", "Not saved"},
     {"settings.reset_failed", "Reset failed"},
     {"settings.menu", "Settings"},
+    {"value.cassette", "Cassette"},
+    {"value.loud", "Loud type"},
+    {"value.auto", "Auto"},
     {"value.on", "On"},
     {"value.off", "Off"},
     {"value.low", "Low"},
@@ -45,8 +50,9 @@ static const entry_t ENGLISH[] = {
     {"eq.vocal", "Vocal"},
     {"eq.custom", "Custom"},
     {"about.title", "ABOUT"},
-    {"about.name", "aka_walkman"},
+    {"about.name", "aka walkman"},
     {"about.firmware", "Firmware"},
+    {"about.idf", "ESP-IDF"},
 };
 
 static entry_t loaded[LOADED_MAX];

@@ -1,0 +1,1 @@
+firmware/aka_walkman/tools/format_check.sh: format_check: 1126 files formatted, exit=0
