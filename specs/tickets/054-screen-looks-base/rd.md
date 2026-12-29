@@ -19,9 +19,11 @@ About 40 screens follow. If a screen only says what it shows, each look is drawn
 - **FR-4**: Setting `look` (0 Cassette, 1 Loud type, default 0) and `motion` (0 Auto, 1 On, 2 Off, default 0) must be the first two rows of the settings, take effect at once and last over a restart.
 - **FR-5**: `aka_ui_may_move()` must be true for On, false for Off, and for Auto true while the backlight is on or dimmed; `aka_pm` reports the backlight to `aka_ui`.
 - **FR-6**: `aka_ui` must tell screens whether the buttons are locked (`aka_ui_locked()`).
+- **FR-7**: Filled boxes, inverted boxes, shades, discs and all text (old fonts and new type) must be written to the framebuffer a byte at a time: one byte holds 8 pixels of a column, so each byte is changed once with a mask. Pixel by pixel stays only for lines, bitmaps and marks smaller than a byte. The pictures stay exactly the same.
 
 ## Non-functional requirements
 - **NFR-1**: A frame takes at most 20 ms with flush: `ui: slow draw` does not appear.
+- **NFR-2**: `aka_lcd` and `aka_ui` must be compiled with `-O2` (`target_compile_options`, as `aka_tags` does); the project-wide setting stays as it is.
 
 ## Edge cases & error handling
 - Text too long for its place scrolls with the existing marquee.
@@ -31,6 +33,8 @@ About 40 screens follow. If a screen only says what it shows, each look is drawn
 ## Out of scope
 - Now playing and the other screens (055, 056): they keep the old text until then
 - Removing the old widgets (057)
+- Assembly or vector instructions, and changing how the changed area is sent to the display
+- A faster display clock (2 to 4 MHz): it saves about 1 ms per full picture and can only be judged on the board
 
 ## Affected areas
 - `firmware/aka_walkman/components/aka_lcd/`, `firmware/aka_walkman/components/aka_ui/`: new sources, headers and host tests
@@ -51,6 +55,7 @@ About 40 screens follow. If a screen only says what it shows, each look is drawn
 - **Agreed with the user**: Lists get jump-by-letter (ticket 057)
 - **Agreed with the user**: Motion setting: Auto / On / Off; Auto moves only while the backlight is on
 - **Agreed with the user**: The mock-up in `design/lcd/` is the design; the Night drive design is not built
+- **Agreed with the user**: Drawing is made faster in plain C: byte-wise writes and `-O2` for the two drawing components
 - **Decided by the ticket writer**: Popups always offer Yes and No
 - **Decided by the ticket writer**: The menu goes round at both ends, lists stop
 - **Decided by the ticket writer**: While a value is edited it blinks

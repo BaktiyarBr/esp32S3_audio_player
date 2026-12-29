@@ -51,6 +51,13 @@ All commands run from the project root.
   1. Play music in both looks
 - **Expected**: Reels turn visibly, the title stays readable. If letters smear, note it: the speed can be lowered.
 
+### E-8: Tables (covers FR-7)
+- **Type**: automated
+- **Steps**:
+  1. `git grep -nE "\b(sin|cos|sqrt)f?\(" -- firmware/aka_walkman/components/screens/aka_screen_now_playing firmware/aka_walkman/components/screens/aka_screen_extra ":!*host_tests*" ":!*aka_extra_meter.c"` (that file only fills the tables of the audio analysis, once)
+  2. Host test in Cassette: `now` with the reels at 8 angles spread over a full turn and the tape at 0, 50 and 100 %, and `meter` with levels 0, 50 and 100 %, against the mock-up code
+- **Expected**: No line; within 80 pixels.
+
 ## Edge case checks
 
 ### E-7: Missing data (covers edge:radio, edge:tags, edge:idle, edge:hours)
@@ -73,6 +80,7 @@ All commands run from the project root.
 | FR-4 | E-3 |
 | FR-5 | E-4, E-6 |
 | FR-6 | E-5 |
+| FR-7 | E-8 |
 | NFR-1 | E-4 |
 | edge:radio | E-7 |
 | edge:tags | E-7 |
@@ -81,5 +89,5 @@ All commands run from the project root.
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All checks E-1…E-7 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

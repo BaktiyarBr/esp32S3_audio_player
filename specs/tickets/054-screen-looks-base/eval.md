@@ -48,6 +48,20 @@ All commands run from the project root.
   1. Turn through menu and settings in both looks
 - **Expected**: Readable at arm's length, no smearing.
 
+### E-7: Byte-wise drawing (covers FR-7)
+- **Type**: automated
+- **Steps**:
+  1. Host test with a fixed random seed: 2,000 filled, inverted and shaded boxes, discs and texts at positions from -20 to 100, with and without a clip area, on a framebuffer with random content; each is also drawn by a simple pixel-by-pixel version kept in the test
+  2. The existing `aka_lcd` host tests and their golden pictures, unchanged
+- **Expected**: Every framebuffer is identical, byte for byte; the existing tests pass.
+
+### E-8: Compiler setting (covers NFR-2)
+- **Type**: CLI
+- **Steps**:
+  1. After the build: `python3 -c "import json; c=[e for e in json.load(open('firmware/aka_walkman/build/compile_commands.json')) if '/components/aka_lcd/' in e['file'] or '/components/aka_ui/' in e['file']]; print(len(c), all([o for o in e['command'].split() if o.startswith('-O')][-1]=='-O2' for e in c))"`
+  2. `git diff main -- firmware/aka_walkman/sdkconfig.defaults`
+- **Expected**: A number above 0 and `True`; no `CONFIG_COMPILER_OPTIMIZATION` line in the diff.
+
 ## Edge case checks
 
 ### E-6: Odd input (covers edge:long, edge:empty, edge:range)
@@ -70,12 +84,14 @@ All commands run from the project root.
 | FR-4 | E-3 |
 | FR-5 | E-3 |
 | FR-6 | E-4 |
+| FR-7 | E-7 |
 | NFR-1 | E-4 |
+| NFR-2 | E-8 |
 | edge:long | E-6 |
 | edge:empty | E-6 |
 | edge:range | E-6 |
 
 ## Definition of done
 - [ ] All automated checks pass
-- [ ] All checks E-1…E-6 pass (`human` checks are marked HUMAN in results.md and left to the user)
+- [ ] All checks E-1…E-8 pass (`human` checks are marked HUMAN in results.md and left to the user)
 - [ ] No items from "Out of scope" were built

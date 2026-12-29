@@ -18,6 +18,7 @@ The part of the design that is seen most and moves.
 - **FR-4**: Reels and letters must move at about 15 pictures a second only while playing and `aka_ui_may_move()` is true; otherwise the screen is drawn once a second and no audio analysis runs for it.
 - **FR-5**: The visualizer must draw as `meter`: needles in Cassette, bars in Loud type; a knob push still switches between the two. It always moves.
 - **FR-6**: Splash, charging, update progress, errors (`E01` `No card`, `E02` `DAC fault`, `E03` `Update failed`), battery warning, lock notice and source picker (`On`, `Off`, `N/A`) must use the kit. When they open and close stays as it is.
+- **FR-7**: The turning spokes, the size of the tape packs and the needles must come from constant tables, not from `sin`, `cos` or `sqrt` while drawing. Spokes repeat every sixth of a turn: at least 24 steps for that sixth; needles at least 64 steps over their swing.
 
 ## Non-functional requirements
 - **NFR-1**: No underruns with FLAC 24/96 while the screen moves, and no `ui: slow draw`.
@@ -50,5 +51,6 @@ The part of the design that is seen most and moves.
 - **Agreed with the user**: Lists get jump-by-letter (ticket 057)
 - **Agreed with the user**: Motion setting: Auto / On / Off; Auto moves only while the backlight is on
 - **Agreed with the user**: The mock-up in `design/lcd/` is the design; the Night drive design is not built
+- **Agreed with the user**: Reel positions are worked out beforehand, in plain C, no assembly
 - **Decided by the ticket writer**: Letters take the 12 bands in turn
 - **Decided by the ticket writer**: Battery percentage only on the card
