@@ -1,0 +1,7 @@
+host tests on the final code: cmake configure, build -j4 and ctest -j4 exit 0, no 'warning:' lines
+203/203 Test #200: fixtures.tools .............................   Passed   32.66 sec
+
+100% tests passed out of 203
+
+Total Test time (real) =  43.21 sec
+cmake configure, build -j4 and ctest -j4 exit 0 (203/203); lines matching 'warning:': 0

@@ -1,11 +1,7 @@
-// Text measures and clipped text. aka_lcd_text() cannot clip to a box, so the
-// text is drawn into a spare framebuffer and the wanted part is copied over.
+// Text measures and clipped text.
 #include <string.h>
 
 #include "aka_ui_priv.h"
-
-#define BOX_STRIDE ((AKA_LCD_WIDTH + 7) / 8)
-#define TALLEST_CELL 8
 
 // Follows aka_lcd_text.c: a byte that does not start a complete, shortest-form
 // sequence is one character.
@@ -89,18 +85,14 @@ void aka_ui_text_box(int x, int y, int width, aka_lcd_font_t font, const char *t
         text += aka_ui_char_bytes(text);
         left += cell;
     }
-    aka_lcd_fb_t scratch;
-    aka_fb_clear(&scratch);
-    aka_fb_text(&scratch, left, 0, font, text);
-
-    uint8_t bits[TALLEST_CELL * BOX_STRIDE] = {0};
-    const int stride = (box + 7) / 8;
-    for (int row = 0; row < height; row++) {
-        for (int column = 0; column < box; column++) {
-            if (aka_fb_get(&scratch, column, row)) {
-                bits[row * stride + column / 8] |= (uint8_t)(0x80u >> (column % 8));
-            }
-        }
+    if (x <= -box || x >= AKA_LCD_WIDTH) {
+        return;
     }
-    aka_lcd_bitmap(x, y, box, height, bits);
+    if (*text == '\0') {
+        left = 0; // of a text that is scrolled out altogether
+    }
+    aka_lcd_fb_t *fb = aka_lcd_frame_lock();
+    const int end = aka_fb_text_within(fb, x + left, y, font, text, x, x + box);
+    aka_fb_rect(fb, end, y, x + box - end, height, AKA_LCD_FILLED, false);
+    aka_lcd_frame_unlock();
 }

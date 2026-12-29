@@ -1,0 +1,16 @@
+The same step on main's firmware (dd53211, built from a git archive copy), flashed to the board by the worker:
+commands: 'ui show menu' 'ui key enc rot +4' 'ui key enc push' '@wait 3'
+mode:SLOW_RD, clock div:1
+I (2245) ui: screen=splash
+I (2246) ui: splash shown
+I (2300) ui: screen=now
+I (2304) ui: screen=splash
+I (2646) aka_walkman: boot ok
+I (2680) ui: screen=now
+I (2688) ui: screen=menu
+I (4748) ui: screen=mpd
+I (4835) mode: local -> netclient:mpd ok free_int=104783 free_psram=8965772 ms=78
+E (4838) mpd: error set mpd_server
+I (4840) ui: toast MPD: set mpd_server
+W (4933) ui: slow draw ms=93
+W (14841) mpd: error set mpd_server

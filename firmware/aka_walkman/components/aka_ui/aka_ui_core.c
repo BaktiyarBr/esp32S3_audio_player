@@ -2,6 +2,7 @@
 // host.
 #include <string.h>
 
+#include "aka_look_priv.h"
 #include "aka_ui_priv.h"
 #include "esp_log.h"
 
@@ -60,6 +61,7 @@ static aka_ui_t changed_from(aka_ui_t before, aka_ui_t after)
     if (old_top->ops->on_leave != NULL) {
         old_top->ops->on_leave();
     }
+    aka_look_screen_changed();
     enter(new_top);
     after.dirty = true;
     after.redraw_pending = false; // asked for by the screen that is gone
@@ -157,8 +159,9 @@ static aka_ui_t key(aka_ui_t ui, const aka_event_key_t *event)
 
 static aka_ui_t open_toast(aka_ui_t ui, const char *text)
 {
-    ui.toast = (aka_ui_toast_t){.shown = true, .until_ms = aka_ui_port_now_ms() + AKA_UI_TOAST_MS};
+    ui.toast = (aka_ui_toast_t){.shown = true, .start_ms = aka_ui_port_now_ms()};
     aka_ui_copy_text(ui.toast.text, sizeof(ui.toast.text), text);
+    ui.toast.until_ms = ui.toast.start_ms + aka_look_toast_ms(ui.toast.text);
     ui.dirty = true;
     ESP_LOGI(TAG, "toast %s", ui.toast.text);
     return ui;
@@ -216,12 +219,13 @@ static aka_ui_t render(aka_ui_t ui)
     ui.drawn_status = aka_ui_status_now();
 
     aka_lcd_clear();
+    aka_look_frame_begin();
     top_of(&ui)->ops->draw();
     if (ui.popup.shown) {
         aka_ui_popup_draw(ui.popup.text);
     }
     if (ui.toast.shown) {
-        aka_ui_toast_draw(ui.toast.text);
+        aka_ui_toast_draw(ui.toast.text, ui.toast.start_ms);
     }
     // A failed transfer is logged by the display driver, which sends the whole
     // frame again next time.

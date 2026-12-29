@@ -2,6 +2,7 @@
 // FR-7).
 #include <string.h>
 
+#include "aka_look.h"
 #include "aka_screen_settings_priv.h"
 #include "aka_settings_builtin.h"
 #include "aka_settings_priv.h"
@@ -87,6 +88,7 @@ static void go_to(const char *target)
     if (row > 0) {
         turn(row);
     }
+    fake_ui_advance(800); // the rows have slid to their places
 }
 
 void setUp(void)
@@ -99,6 +101,7 @@ void setUp(void)
     aka_settings_state_reset();
     fake_ui_start();
     aka_settings_builtin_apply();
+    aka_screen_settings_apply_looks(); // as at boot
     TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("settings"));
     fake_ui_pump();
     turn(-100); // the screen keeps its selection between visits
@@ -117,9 +120,54 @@ static void test_shows_the_first_rows_with_their_values(void)
     fake_ui_assert_golden("settings_menu.txt");
 }
 
+static void test_look_and_motion_are_the_first_rows(void)
+{
+    TEST_ASSERT_EQUAL(0, row_of("look"));
+    TEST_ASSERT_EQUAL(1, row_of("motion"));
+}
+
+static void test_the_look_changes_at_once(void)
+{
+    char value[24];
+    TEST_ASSERT_EQUAL(AKA_LOOK_CASSETTE, aka_look());
+    push_knob(); // Look
+    turn(1);
+    TEST_ASSERT_EQUAL(AKA_LOOK_LOUD, aka_look());
+    TEST_ASSERT_EQUAL(1, value_of("look"));
+    aka_screen_settings_value("look", value, sizeof(value));
+    TEST_ASSERT_EQUAL_STRING("Loud type", value);
+    turn(5); // there are only two
+    TEST_ASSERT_EQUAL(1, value_of("look"));
+    push_knob();
+    fake_ui_assert_golden("settings_loud.txt");
+}
+
+static void test_a_stored_look_out_of_range_reads_as_cassette(void)
+{
+    aka_look_set(AKA_LOOK_LOUD);
+    fake_nvs_put_int("look", 7);
+    aka_settings_store_reset(); // as after a restart
+
+    aka_screen_settings_apply_looks();
+
+    TEST_ASSERT_EQUAL(AKA_LOOK_CASSETTE, value_of("look"));
+    TEST_ASSERT_EQUAL(AKA_LOOK_CASSETTE, aka_look());
+}
+
+static void test_motion_off_stops_all_moving(void)
+{
+    go_to("motion");
+    TEST_ASSERT_TRUE(aka_ui_may_move());
+    push_knob();
+    turn(2);
+    TEST_ASSERT_EQUAL(AKA_MOTION_OFF, value_of("motion"));
+    TEST_ASSERT_FALSE(aka_ui_may_move());
+}
+
 static void test_the_knob_changes_a_number_and_saves_each_step(void)
 {
-    push_knob(); // Volume
+    go_to("volume");
+    push_knob();
     turn(-5);
     TEST_ASSERT_EQUAL(25, value_of("volume"));
     TEST_ASSERT_EQUAL(25, fake_devices.volume);
@@ -134,6 +182,7 @@ static void test_the_knob_changes_a_number_and_saves_each_step(void)
 
 static void test_back_ends_the_change_before_it_leaves_the_screen(void)
 {
+    go_to("volume");
     push_knob();
     click_back();
     TEST_ASSERT_EQUAL_STRING("settings", top());
@@ -252,6 +301,7 @@ static void test_factory_reset_asks_first(void)
 static void test_a_value_that_cannot_be_kept_says_so(void)
 {
     fake_store.write_error = ESP_ERR_NO_MEM;
+    go_to("volume");
     push_knob();
     turn(-1);
     TEST_ASSERT_EQUAL(29, fake_devices.volume);
@@ -262,6 +312,10 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_shows_the_first_rows_with_their_values);
+    RUN_TEST(test_look_and_motion_are_the_first_rows);
+    RUN_TEST(test_the_look_changes_at_once);
+    RUN_TEST(test_a_stored_look_out_of_range_reads_as_cassette);
+    RUN_TEST(test_motion_off_stops_all_moving);
     RUN_TEST(test_the_knob_changes_a_number_and_saves_each_step);
     RUN_TEST(test_back_ends_the_change_before_it_leaves_the_screen);
     RUN_TEST(test_on_off_rows_toggle_on_a_push);

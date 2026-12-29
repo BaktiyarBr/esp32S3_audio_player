@@ -16,6 +16,8 @@
 static const char *const PRESETS[] = {"eq.flat", "eq.warm", "eq.bass", "eq.vocal", "eq.custom"};
 static const char *const GAINS[] = {"value.low", "value.mid", "value.high"};
 static const char *const RG_MODES[] = {"value.off", "value.rg_track", "value.rg_album"};
+static const char *const LOOKS[] = {"value.cassette", "value.loud"};
+static const char *const MOTIONS[] = {"value.auto", "value.on", "value.off"};
 static const int32_t AUTOOFF_MINUTES[] = {0, 5, 15, 30, 60};
 
 #define COUNT(array) ((int32_t)(sizeof(array) / sizeof((array)[0])))
@@ -26,8 +28,8 @@ static const struct {
     const char *const *words;
     int32_t count;
 } WORDS[] = {
-    {"eq_preset", PRESETS, COUNT(PRESETS)},
-    {"gain", GAINS, COUNT(GAINS)},
+    {"look", LOOKS, COUNT(LOOKS)},          {"motion", MOTIONS, COUNT(MOTIONS)},
+    {"eq_preset", PRESETS, COUNT(PRESETS)}, {"gain", GAINS, COUNT(GAINS)},
     {"rg", RG_MODES, COUNT(RG_MODES)},
 };
 

@@ -1,6 +1,7 @@
 // Menu entries and status bar icons as another component registers them.
 #include <string.h>
 
+#include "aka_look.h"
 #include "fake_ui.h"
 #include "unity.h"
 
@@ -19,6 +20,8 @@ AKA_MENU_ITEM("Later", later, 20);
 AKA_MENU_ITEM("Sooner", sooner, 10);
 AKA_MENU_ITEM("Broken", nowhere, 30);
 
+static int menu_offset; // of the selection from the first entry
+
 void setUp(void)
 {
     fake_ui_start();
@@ -28,6 +31,12 @@ void setUp(void)
 
 void tearDown(void)
 {
+    // Back to the first entry, which the screen would otherwise keep.
+    while (menu_offset % 3 != 0) {
+        menu_offset++;
+        TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("menu"));
+        fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 1);
+    }
     aka_ui_status_set(AKA_ICON_WIFI, false);
 }
 
@@ -38,6 +47,7 @@ static const char *top(void)
 
 static void turn(int steps)
 {
+    menu_offset += (steps % 3 + 3) % 3;
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, steps);
 }
 
@@ -56,25 +66,49 @@ static void test_entries_are_listed_by_order(void)
     TEST_ASSERT_EQUAL_STRING("Broken", items[2]->title);
 }
 
-// The row of pixels that `title` alone would give, against what is shown.
-static void assert_row_reads(int row, const char *title, bool selected)
+// Under the strip of icons the menu names the chosen entry, in the middle.
+static void assert_menu_names(const char *title)
 {
-    aka_lcd_fb_t wanted;
     aka_lcd_fb_t shown;
-    aka_fb_clear(&wanted);
-    aka_fb_text(&wanted, 0, ROW(row), AKA_LCD_FONT_6X8, title);
-    if (selected) {
-        aka_fb_invert_rect(&wanted, 0, ROW(row), AKA_LCD_WIDTH, 8);
-    }
+    aka_lcd_fb_t wanted;
     aka_lcd_snapshot(&shown);
-    TEST_ASSERT_EQUAL_MEMORY(&wanted.bytes[row * AKA_LCD_WIDTH], &shown.bytes[row * AKA_LCD_WIDTH],
-                             AKA_LCD_WIDTH);
+    aka_lcd_clear();
+    aka_type_bold(title, 2 + (80 - aka_type_bold_width(title) + 1) / 2, 38, AKA_INK_DARK);
+    aka_lcd_snapshot(&wanted);
+    for (int y = 34; y < AKA_LCD_HEIGHT; y++) {
+        for (int x = 0; x < AKA_LCD_WIDTH; x++) {
+            TEST_ASSERT_EQUAL_MESSAGE(aka_fb_get(&wanted, x, y), aka_fb_get(&shown, x, y), title);
+        }
+    }
 }
 
-static void test_the_menu_shows_order_10_above_order_20(void)
+static void settle(void)
 {
-    assert_row_reads(1, "Sooner", true);
-    assert_row_reads(2, "Later", false);
+    fake_ui_advance(800); // the icons have slid to their places
+}
+
+static void test_the_menu_shows_order_10_before_order_20(void)
+{
+    assert_menu_names("Sooner");
+    aka_ui_redraw();
+    fake_ui_pump();
+    turn(1);
+    settle();
+    assert_menu_names("Later");
+}
+
+static void test_the_menu_goes_round_at_both_ends(void)
+{
+    turn(-1);
+    settle();
+    assert_menu_names("Broken");
+    turn(1);
+    settle();
+    assert_menu_names("Sooner");
+    turn(7); // twice round and one more
+    settle();
+    assert_menu_names("Later");
+    turn(-7);
 }
 
 static void test_select_opens_the_entry_and_mx4_returns_to_it(void)
@@ -87,12 +121,12 @@ static void test_select_opens_the_entry_and_mx4_returns_to_it(void)
     fake_ui_key(AKA_KEY_MX4, AKA_KEY_RELEASE, 0);
 
     TEST_ASSERT_EQUAL_STRING("menu", top());
-    assert_row_reads(2, "Later", true);
+    assert_menu_names("Later");
 }
 
 static void test_an_entry_without_its_screen_stays_in_the_menu(void)
 {
-    turn(5);
+    turn(-1);
 
     push_knob();
 
@@ -161,7 +195,8 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_entries_are_listed_by_order);
-    RUN_TEST(test_the_menu_shows_order_10_above_order_20);
+    RUN_TEST(test_the_menu_shows_order_10_before_order_20);
+    RUN_TEST(test_the_menu_goes_round_at_both_ends);
     RUN_TEST(test_select_opens_the_entry_and_mx4_returns_to_it);
     RUN_TEST(test_an_entry_without_its_screen_stays_in_the_menu);
     RUN_TEST(test_status_icons_appear_and_disappear);

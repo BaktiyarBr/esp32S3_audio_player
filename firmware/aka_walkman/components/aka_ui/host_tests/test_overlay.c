@@ -1,6 +1,7 @@
 // Toasts and popups.
 #include <string.h>
 
+#include "aka_look_priv.h"
 #include "fake_ui.h"
 #include "unity.h"
 
@@ -57,31 +58,39 @@ static void popup(const char *text, void *ctx)
     fake_ui_pump();
 }
 
-// Whether `text` stands at (x, y) on the display.
-static bool reads(int x, int y, const char *text)
+// Whether the screen shows what `draw` alone gives. It is drawn over: the UI
+// draws its own picture again when something changes.
+static bool shows(const aka_lcd_fb_t *shown)
 {
     aka_lcd_fb_t wanted;
+    aka_lcd_snapshot(&wanted);
+    return memcmp(wanted.bytes, shown->bytes, sizeof(wanted.bytes)) == 0;
+}
+
+static bool shows_toast(const char *text)
+{
     aka_lcd_fb_t shown;
-    aka_fb_clear(&wanted);
-    aka_fb_text(&wanted, x, y, AKA_LCD_FONT_6X8, text);
     aka_lcd_snapshot(&shown);
-    for (int row = y; row < y + 8; row++) {
-        for (int column = x; column < x + 6 * (int)strlen(text); column++) {
-            if (aka_fb_get(&wanted, column, row) != aka_fb_get(&shown, column, row)) {
-                return false;
-            }
-        }
-    }
-    return true;
+    aka_lcd_clear();
+    aka_look_toast(text);
+    return shows(&shown);
+}
+
+static bool shows_question(const char *title, const char *detail)
+{
+    aka_lcd_fb_t shown;
+    aka_lcd_snapshot(&shown);
+    aka_look_confirm(title, detail);
+    return shows(&shown);
 }
 
 static void test_toast_is_shown_for_2_seconds(void)
 {
     toast("Hello");
-    TEST_ASSERT_TRUE(reads((84 - 30) / 2, 20, "Hello"));
+    TEST_ASSERT_TRUE(shows_toast("Hello"));
 
     fake_ui_advance(1999);
-    TEST_ASSERT_TRUE(reads((84 - 30) / 2, 20, "Hello"));
+    TEST_ASSERT_TRUE(pixels() > 0);
     fake_ui_advance(1);
 
     TEST_ASSERT_EQUAL(0, pixels());
@@ -94,25 +103,51 @@ static void test_a_new_toast_replaces_the_old_and_starts_again(void)
     toast("two");
     fake_ui_advance(1500);
 
-    TEST_ASSERT_TRUE(reads((84 - 18) / 2, 20, "two"));
+    TEST_ASSERT_TRUE(shows_toast("two"));
 }
 
-static void test_long_text_wraps_at_spaces_into_three_lines(void)
+static void test_a_long_toast_scrolls_to_its_end(void)
 {
-    toast("first line of a rather long message that does not end here");
+    const char *text = "first line of a rather long message";
+    toast(text);
+    aka_lcd_fb_t first;
+    aka_lcd_snapshot(&first);
 
-    // "first line of" / "a rather long" / "message that"
-    TEST_ASSERT_TRUE(reads((84 - 13 * 6) / 2, 12, "first line of"));
-    TEST_ASSERT_TRUE(reads((84 - 13 * 6) / 2, 20, "a rather long"));
-    TEST_ASSERT_TRUE(reads((84 - 12 * 6) / 2, 28, "message that"));
+    fake_ui_advance(aka_look_toast_ms(text) - 1);
+
+    aka_lcd_fb_t last;
+    aka_lcd_snapshot(&last);
+    TEST_ASSERT_TRUE(memcmp(first.bytes, last.bytes, sizeof(first.bytes)) != 0);
+    fake_ui_advance(1);
+    TEST_ASSERT_EQUAL(0, pixels());
 }
 
-static void test_a_word_longer_than_a_line_is_cut(void)
+static void test_a_popup_asks_with_its_text(void)
 {
-    toast("abcdefghijklmnopqrstuvwxyz");
+    popup("Delete?", NULL);
 
-    TEST_ASSERT_TRUE(reads((84 - 13 * 6) / 2, 16, "abcdefghijklm"));
-    TEST_ASSERT_TRUE(reads((84 - 13 * 6) / 2, 24, "nopqrstuvwxyz"));
+    TEST_ASSERT_TRUE(shows_question("Delete?", ""));
+}
+
+static void test_a_long_question_is_parted_between_words(void)
+{
+    popup("Forget all devices?", NULL);
+
+    TEST_ASSERT_TRUE(shows_question("Forget all", "devices?"));
+}
+
+static void test_a_line_break_parts_title_and_detail(void)
+{
+    popup("Reset all?\nFactory reset", NULL);
+
+    TEST_ASSERT_TRUE(shows_question("Reset all?", "Factory reset"));
+}
+
+static void test_a_word_too_long_for_the_title_is_the_title(void)
+{
+    popup("abcdefghijklmnopqrstuvwxyz", NULL);
+
+    TEST_ASSERT_TRUE(shows_question("abcdefghijklmnopqrstuvwxyz", ""));
 }
 
 static void test_very_long_utf8_text_is_cut_at_a_character(void)
@@ -144,7 +179,7 @@ static void test_popup_takes_every_key_until_select(void)
 {
     int context = 0;
     popup("Delete?", &context);
-    TEST_ASSERT_TRUE(reads((84 - 42) / 2, 16, "Delete?"));
+    TEST_ASSERT_TRUE(shows_question("Delete?", ""));
 
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 1);
     fake_ui_key(AKA_KEY_MX1, AKA_KEY_PRESS, 0);
@@ -204,8 +239,11 @@ int main(void)
     UNITY_BEGIN();
     RUN_TEST(test_toast_is_shown_for_2_seconds);
     RUN_TEST(test_a_new_toast_replaces_the_old_and_starts_again);
-    RUN_TEST(test_long_text_wraps_at_spaces_into_three_lines);
-    RUN_TEST(test_a_word_longer_than_a_line_is_cut);
+    RUN_TEST(test_a_long_toast_scrolls_to_its_end);
+    RUN_TEST(test_a_popup_asks_with_its_text);
+    RUN_TEST(test_a_long_question_is_parted_between_words);
+    RUN_TEST(test_a_line_break_parts_title_and_detail);
+    RUN_TEST(test_a_word_too_long_for_the_title_is_the_title);
     RUN_TEST(test_very_long_utf8_text_is_cut_at_a_character);
     RUN_TEST(test_empty_toast_is_a_box_that_goes_away);
     RUN_TEST(test_popup_takes_every_key_until_select);

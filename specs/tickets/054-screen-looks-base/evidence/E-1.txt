@@ -1,0 +1,101 @@
+UpdateCTestConfiguration  from :/tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/DartConfiguration.tcl
+Test project /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 159
+    Start 159: aka_ui.test_look
+
+159: Test command: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/aka_ui__test_look
+159: Working Directory: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/run/aka_ui__test_look
+159: Test timeout computed to be: 30
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:479:test_type_matches_the_mock_up:PASS
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:480:test_a_mark_written_on_its_own_joins_its_letter:PASS
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:481:test_widths:PASS
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:482:test_nothing_is_drawn_outside_the_clip_area:PASS
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:483:test_coordinates_far_off_the_screen_are_harmless:PASS
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:484:test_cassette_matches_the_mock_up:PASS
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:485:test_loud_type_matches_the_mock_up:PASS
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:486:test_the_look_setting_of_no_look_is_cassette:PASS
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:487:test_may_move_follows_the_setting_and_the_backlight:PASS
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:488:test_the_lock_is_told:PASS
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:489:test_rows_slide_only_if_they_may_move:PASS
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:490:test_the_menu_slides_the_short_way_round_and_settles:PASS
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:491:test_a_value_that_is_edited_blinks:PASS
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:492:test_a_long_label_scrolls_and_leaves_the_value_alone:PASS
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:493:test_an_empty_list_shows_a_notice:PASS
+159: I ui: screen=kit
+159: I ui: screen=home
+159: I ui: screen=kit
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:494:test_missing_and_oversized_input_is_harmless:PASS
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:495:test_a_long_toast_stays_until_it_has_scrolled:PASS
+159: 
+159: -----------------------
+159: 17 Tests 0 Failures 0 Ignored 
+159: OK
+1/1 Test #159: aka_ui.test_look .................   Passed    0.04 sec
+
+The following tests passed:
+	aka_ui.test_look
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.05 sec

@@ -1,0 +1,10 @@
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:486:test_the_look_setting_of_no_look_is_cassette:PASS
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:492:test_a_long_label_scrolls_and_leaves_the_value_alone:PASS
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:493:test_an_empty_list_shows_a_notice:PASS
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:494:test_missing_and_oversized_input_is_harmless:PASS
+159: 17 Tests 0 Failures 0 Ignored 
+195: W settings: bad value key=look
+195: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/screens/aka_screen_settings/host_tests/test_menu.c:317:test_a_stored_look_out_of_range_reads_as_cassette:PASS
+195: 14 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 2

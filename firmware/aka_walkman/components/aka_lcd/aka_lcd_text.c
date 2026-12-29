@@ -62,7 +62,7 @@ static size_t glyph_index(uint32_t codepoint)
 // Reads one character and moves past it. A byte that does not start a complete,
 // shortest-form sequence counts as one invalid character. Never reads past the
 // terminator: it is not a continuation byte.
-static uint32_t next_codepoint(const uint8_t **cursor)
+uint32_t aka_lcd_next_codepoint(const uint8_t **cursor)
 {
     const uint8_t *bytes = *cursor;
     const uint8_t lead = bytes[0];
@@ -101,33 +101,50 @@ static uint32_t next_codepoint(const uint8_t **cursor)
     return codepoint;
 }
 
-static void draw_glyph(aka_lcd_fb_t *fb, int x, int y, const font_t *font, size_t glyph)
+// The columns in [from, to) of a character's cell, background and all.
+static void draw_glyph(aka_lcd_fb_t *fb, int x, int y, const font_t *font, size_t glyph, int from,
+                       int to)
 {
     const uint8_t *columns = font->data + glyph * (size_t)font->columns;
+    const aka_rows_t cell = aka_fb_rows(y, font->cell_height);
     for (int column = 0; column < font->cell_width; column++) {
-        const unsigned bits = column < font->columns ? columns[column] : 0u;
-        for (int row = 0; row < font->cell_height; row++) {
-            aka_fb_pixel(fb, x + column, y + row, (bits & (1u << row)) != 0);
+        if (x + column < from || x + column >= to) {
+            continue;
+        }
+        const aka_rows_t bits = column < font->columns ? columns[column] : 0u;
+        // y is above the screen by less than a cell: the caller has checked.
+        aka_fb_column(fb, x + column, cell, (y >= 0 ? bits << y : bits >> -y) & cell);
+    }
+}
+
+int aka_fb_text_within(aka_lcd_fb_t *fb, int x, int y, aka_lcd_font_t font_id, const char *text,
+                       int from, int to)
+{
+    if (text == NULL || (size_t)font_id >= sizeof(FONTS) / sizeof(FONTS[0])) {
+        return from;
+    }
+    const font_t *font = &FONTS[font_id];
+    if (y <= -font->cell_height || y >= AKA_LCD_HEIGHT) {
+        return from;
+    }
+    const uint8_t *cursor = (const uint8_t *)text;
+    int end = from;
+    // Stops at the right edge: no wrap, and x cannot overflow.
+    while (*cursor != '\0' && x < to) {
+        const size_t glyph = glyph_index(aka_lcd_next_codepoint(&cursor));
+        const bool covers = x > from - font->cell_width;
+        if (covers) {
+            draw_glyph(fb, x, y, font, glyph, from, to);
+        }
+        x += font->cell_width;
+        if (covers) {
+            end = x < to ? x : to;
         }
     }
+    return end;
 }
 
 void aka_fb_text(aka_lcd_fb_t *fb, int x, int y, aka_lcd_font_t font_id, const char *text)
 {
-    if (text == NULL || (size_t)font_id >= sizeof(FONTS) / sizeof(FONTS[0])) {
-        return;
-    }
-    const font_t *font = &FONTS[font_id];
-    if (y <= -font->cell_height || y >= AKA_LCD_HEIGHT) {
-        return;
-    }
-    const uint8_t *cursor = (const uint8_t *)text;
-    // Stops at the right edge: no wrap, and x cannot overflow.
-    while (*cursor != '\0' && x < AKA_LCD_WIDTH) {
-        const size_t glyph = glyph_index(next_codepoint(&cursor));
-        if (x > -font->cell_width) {
-            draw_glyph(fb, x, y, font, glyph);
-        }
-        x += font->cell_width;
-    }
+    (void)aka_fb_text_within(fb, x, y, font_id, text, 0, AKA_LCD_WIDTH);
 }

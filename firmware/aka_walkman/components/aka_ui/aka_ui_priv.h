@@ -54,7 +54,7 @@ void aka_ui_status_draw(const aka_ui_status_t *status);
 
 // Overlays (aka_ui_overlay.c)
 
-void aka_ui_toast_draw(const char *text);
+void aka_ui_toast_draw(const char *text, uint32_t start_ms);
 void aka_ui_popup_draw(const char *text);
 
 // Registries (aka_ui_registry.c)
@@ -89,6 +89,7 @@ typedef struct {
 
 typedef struct {
     bool shown;
+    uint32_t start_ms;
     uint32_t until_ms;
     char text[AKA_UI_TEXT_BYTES];
 } aka_ui_toast_t;
@@ -123,6 +124,8 @@ uint32_t aka_ui_core_wait_ms(const aka_ui_t *ui);
 
 // API (aka_ui_api.c)
 
+// The button lock, as aka_input reports it.
+void aka_ui_lock_set(bool locked);
 // Whether aka_ui_redraw() was called since the last time, and forgets it.
 bool aka_ui_take_redraw(void);
 // Sends a message and waits until the UI has handled and drawn it.

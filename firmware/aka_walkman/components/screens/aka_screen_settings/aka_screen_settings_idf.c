@@ -1,5 +1,6 @@
 // The settings screen on the board.
 #include <stdatomic.h>
+#include <string.h>
 
 #include "aka_module.h"
 #include "aka_screen_settings_priv.h"
@@ -42,7 +43,10 @@ static void on_changed(void *arg, esp_event_base_t base, int32_t id, void *data)
     (void)arg;
     (void)base;
     (void)id;
-    (void)data;
+    const char *key = ((const aka_event_setting_t *)data)->key;
+    if (strcmp(key, "look") == 0 || strcmp(key, "motion") == 0) {
+        aka_screen_settings_apply_looks(); // set on the console
+    }
     if (atomic_load(&shown)) {
         aka_ui_redraw();
     }
@@ -51,6 +55,7 @@ static void on_changed(void *arg, esp_event_base_t base, int32_t id, void *data)
 static esp_err_t screen_init(void)
 {
     aka_screen_settings_translate(); // aka_settings read the language at 225
+    aka_screen_settings_apply_looks();
     return esp_event_handler_register(AKA_EVENT, AKA_EVENT_SETTING_CHANGED, on_changed, NULL);
 }
 
