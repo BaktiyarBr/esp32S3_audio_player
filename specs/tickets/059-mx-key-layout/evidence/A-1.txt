@@ -1,0 +1,6 @@
+cd firmware/aka_walkman && idf.py build : exit 0 (incremental)
+Project build complete. To flash, run:
+ idf.py flash
+
+supplement, full rebuild: idf.py -B .job/tmp/tester-fwbuild build : exit 0, 2067 objects compiled
+lines matching file:line:col: warning: (all paths): 0

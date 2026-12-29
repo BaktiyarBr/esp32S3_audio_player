@@ -1,0 +1,3 @@
+test_ladder.c:124:test_both_keys_of_a_ladder_are_delivered:PASS
+test_ladder.c:125:test_a_second_key_joins_and_leaves:PASS
+test_ladder.c:126:test_a_failed_read_changes_nothing:PASS

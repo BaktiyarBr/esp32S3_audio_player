@@ -1,0 +1,2 @@
+test_ladder.c KEYS table: ladder0 520=MX1 640=MX4; ladder1 520=MX2 640=MX3, one press each
+test_ladder.c:122:test_noisy_levels_press_the_right_keys:PASS

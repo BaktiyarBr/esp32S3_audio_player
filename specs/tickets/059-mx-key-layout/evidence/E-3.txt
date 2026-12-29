@@ -1,0 +1,5 @@
+test_console.c:73:test_log_on_and_off:PASS
+test_console.c:74:test_inject:PASS
+test_console.c:75:test_bad_lines_send_nothing:PASS
+test_key_map.c:31:test_default_map:PASS
+git diff --stat of test_key_map.c and test_console.c: (empty)
