@@ -1,6 +1,6 @@
 # 057: Jump by letter, and removal of the old text look
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Fast knob turns in long alphabetical lists jump from letter to letter. The widgets of the old look go, and the docs describe the new one.
