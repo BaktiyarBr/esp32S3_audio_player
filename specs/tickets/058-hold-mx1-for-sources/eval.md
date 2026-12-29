@@ -46,7 +46,7 @@ All commands run from the project root.
   1. `git grep -nwE "SRC" -- firmware/aka_walkman/components/aka_usb_msc firmware/aka_walkman/components/aka_usb_audio firmware/aka_walkman/components/screens`
   2. `git grep -niE "Hold pause" -- firmware/aka_walkman/components/aka_usb_msc firmware/aka_walkman/components/aka_usb_audio`
   3. `git grep -nE '"[^"]*MX[1-4][^"]*"' -- firmware/aka_walkman/components ":!*host_tests*"`
-- **Expected**: 1: no line. 2: `aka_msc_screen.c` has it for both the waiting and the connected text, `aka_uac_screen.c` once. 3: only log messages (`ESP_LOG`), no text for the display.
+- **Expected**: 1: no line. 2: `aka_msc_screen.c` has it for both the waiting and the connected text, `aka_uac_screen.c` once. 3: only log messages (`ESP_LOG`) and code comments, no text for the display.
 
 ### E-6: Docs (covers FR-7)
 - **Type**: CLI
