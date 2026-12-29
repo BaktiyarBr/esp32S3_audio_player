@@ -2,16 +2,24 @@
 
 A portable, battery-powered hi-fi audio player built around the **ESP32-S3** and the
 **Cirrus Logic CS43131** DAC/headphone amplifier, designed in **KiCad** on a custom PCB.
-Firmware is planned with ESP-IDF / ESP-ADF and custom drivers.
+The firmware is written in C with ESP-IDF v6.1 and its own drivers.
 
 ## Features
 
-- Stereo hi-fi playback to a 3.5 mm headphone jack (CS43131 DAC + integrated headphone amp, 24.576 MHz audio clock)
-- Audio sources: microSD card, Bluetooth, (optionally) USB
-- Single-cell (1S) Li-ion battery with USB-C charging and a fuel gauge
-- Push-button power on/off with a hard power cut when off (LTC2954 controller)
-- UI: Nokia 5110 LCD, rotary encoder with push switch, 4× Cherry MX keys + 2 tactile buttons
-- USB-C with ESD protection and a CP2102N USB-UART bridge for flashing / debug
+- **Output:** stereo to a 3.5 mm headphone jack (CS43131 DAC with integrated headphone amp)
+- **Files from microSD (FAT32 / exFAT):** FLAC, WAV, AIFF, ALAC, APE, WavPack, MP3, AAC, Ogg Vorbis, Opus, WMA, and DSD (DSF / DFF)
+- **Listening:** gapless playback, ReplayGain, parametric EQ, per-headphone profiles, lyrics, podcast and audiobook mode, sleep timer and alarm
+- **Library:** tags, cover art, search, playlists, queue and favourites
+- **Wi-Fi sources:** AirPlay, DLNA, internet radio, Lyrion Music Server, Snapcast, MPD, and Spotify Connect (unofficial, off by default)
+- **USB-C (port J2):** USB sound card, or the SD card as a USB drive
+- **Bluetooth LE:** remote control and notifications for an iPhone, and firmware updates. The ESP32-S3 has no Classic Bluetooth, so there is **no audio over Bluetooth**
+- **Web interface:** file upload, WebDAV share, settings and updates; scrobbling to Last.fm and ListenBrainz
+- **Updates:** signed images, two firmware slots with rollback, and a recovery app
+- **Power:** single-cell (1S) Li-ion battery with USB-C charging, a fuel gauge, and a hard power cut when off (LTC2954)
+- **Controls:** Nokia 5110 LCD, rotary encoder with push switch, 4× Cherry MX keys, 2 tactile buttons
+
+Network sources run one at a time, as modes you switch between. Some have only
+been tested against stand-in servers and senders; see [Status](#status).
 
 ## Key components
 
@@ -41,6 +49,12 @@ power.kicad_sch            Power sheet (charger, buck-boost, LDOs, fuel gauge, o
 Audio.kicad_sch            Audio sheet (CS43131, clock, level shifters)
 aka_walkman.kicad_pcb      PCB layout
 aka_walkman.kicad_dru      Custom design rules
+firmware/aka_walkman/      Player firmware (ESP-IDF project)
+firmware/recovery/         Recovery app
+web-flash/                 Page and script for flashing from a browser
+docs/                      Documentation, start at docs/index.md
+specs/tickets/             Work tickets, their test results and the board (BOARD.md)
+design/lcd/                Screen designs
 libs/                      Project symbol / footprint / 3D libraries (easyeda)
 datasheets/                Key datasheets
 production/                Fabrication outputs (gerbers zip, BOM, CPL, IPC netlist)
@@ -55,6 +69,60 @@ production/                Fabrication outputs (gerbers zip, BOM, CPL, IPC netli
 
 Fabrication files in `production/` are generated with the KiCad *Fabrication Toolkit* plugin
 (settings in `fabrication-toolkit-options.json`) for JLCPCB-style ordering.
+
+## Building and flashing the firmware
+
+### Build
+
+With ESP-IDF v6.1 installed in `~/lib/esp-idf`, from the project root:
+
+```sh
+git submodule update --init     # once: AirPlay receiver
+. ~/lib/esp-idf/export.sh       # in every new shell
+cd firmware/aka_walkman
+idf.py set-target esp32s3       # once per checkout
+idf.py build
+```
+
+### Flash
+
+Connect USB to port **J5** (the CP2102N serial bridge), not J2, which is the
+player's own USB port.
+
+```sh
+idf.py -p /dev/ttyUSB0 flash monitor     # Ctrl+] leaves the monitor
+```
+
+This keeps the player's settings. The recovery app is a separate project and has
+to be flashed once. On a blank board, flash the player first.
+
+```sh
+cd ../recovery
+idf.py set-target esp32s3       # once
+idf.py build
+idf.py -p /dev/ttyUSB0 app-flash
+```
+
+If flashing fails:
+
+- **No such port:** look for the right number with `ls /dev/ttyUSB*`.
+- **Permission denied:** add yourself to the group that owns the port (`uucp` on
+  Arch, `dialout` on Debian and Ubuntu), then log in again.
+- **The chip does not connect:** hold BOOT (SW5), press reset (SW6), release BOOT
+  and try again.
+
+### Other ways to update
+
+- **SD card or web interface:** installs a signed update without a cable; see
+  [`docs/ota.md`](docs/ota.md) and [`docs/api.md`](docs/api.md).
+- **Browser:** writes one whole image from Chrome or Edge and **erases the player's
+  settings**; see [`docs/building.md`](docs/building.md#a-single-image-for-the-browser).
+
+Without a key of your own, the build signs updates with a **test key**. Before you
+rely on the player, [use your own](docs/ota.md#your-own-key).
+
+[`docs/building.md`](docs/building.md) also covers installing ESP-IDF, host tests
+and formatting. [`docs/index.md`](docs/index.md) lists all the documentation.
 
 ## Hidden animation
 
@@ -82,11 +150,23 @@ built-in animation back.
 
 ## Status
 
-Work in progress — hardware design stage.
+Work in progress. The firmware runs on the real board, and most of the planned
+features are built. Still open:
+
+- **To build:** multi-room AirPlay (ticket 039) and the new screen design (tickets 054-057).
+- **To test with real devices:** the iPhone features (AirPlay, USB audio, Bluetooth
+  remote), Lyrion and Snapcast servers, and Spotify playback with a Premium account.
+- **Known issue:** as a USB sound card, the player also offers 24-bit at 176.4 and
+  192 kHz on Linux, but plays silence at those settings.
+
+Progress is on the [ticket board](specs/tickets/BOARD.md); each ticket's `results.md`
+says what was tested and how.
 
 ## Licence
 
-The firmware in `firmware/aka_walkman/` is **GPL-3.0** (see [`LICENSE`](LICENSE)),
+The firmware in `firmware/aka_walkman/` and `firmware/recovery/` is **GPL-3.0** (see [`LICENSE`](LICENSE)),
 because its AirPlay receiver is built on the GPL project airplay-esp32. That
 project also carries an Apple RSA key and FairPlay tables that no licence covers;
-read [`docs/airplay.md`](docs/airplay.md) before you give the firmware to others.
+read [`docs/airplay.md`](docs/airplay.md) and
+[`docs/licensing.md`](docs/licensing.md) before you give the firmware to others.
+Third-party code is listed in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
