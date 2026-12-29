@@ -1,0 +1,7 @@
+Round 3, HEAD 05d70a1. TMPDIR=<worktree>/.job/tmp, existing build dir $TMPDIR/h used in place of $TMPDIR/host-build (long paths break test_browse/test_store).
+cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/h && cmake --build $TMPDIR/h -j4 && ctest --test-dir $TMPDIR/h -j4 --output-on-failure : exit 0
+100% tests passed out of 210
+Total Test time (real) =  49.59 sec
+ 45/210 Test #193: aka_screen_library.test_browse .............   Passed    0.93 sec
+104/210 Test #194: aka_screen_library.test_store ..............   Passed    0.24 sec
+209/210 Test  #94: aka_library.test_letters ...................   Passed    0.00 sec

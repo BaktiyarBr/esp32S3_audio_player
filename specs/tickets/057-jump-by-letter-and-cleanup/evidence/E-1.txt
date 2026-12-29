@@ -1,0 +1,17 @@
+ctest -R 'test_browse|test_letters' -V (test_browse: 53 Tests 0 Failures)
+200 artists (10cc, Olafur with accent, 198 more): many_artists() in browse_letter_cases.h
+test_browse.c: test_three_fast_steps_move_three_rows:PASS
+test_browse.c: test_a_fast_spin_goes_from_letter_to_letter:PASS
+test_browse.c: test_a_push_ends_letter_mode_and_opens_nothing:PASS
+test_browse.c: test_a_held_push_ends_letter_mode_and_opens_no_menu:PASS
+test_browse.c: test_ending_at_once_chooses_the_first_of_the_letter:PASS
+test_browse.c: test_a_push_let_go_just_after_the_letter_left_opens_nothing:PASS
+test_browse.c: test_a_later_push_opens_the_row:PASS
+test_browse.c: test_accents_are_the_base_letter_and_digits_a_hash:PASS
+test_letters.c:
+test_letters.c: test_letters_follow_the_order_of_the_names:PASS
+test_letters.c: test_albums_genres_and_the_albums_of_an_artist:PASS
+test_letters.c: test_tracks_are_listed_by_the_letters_of_their_albums:PASS
+test_letters.c: test_lists_without_letters:PASS
+test_letters.c: test_an_empty_library_has_no_letters:PASS
+94: 5 Tests 0 Failures 0 Ignored 

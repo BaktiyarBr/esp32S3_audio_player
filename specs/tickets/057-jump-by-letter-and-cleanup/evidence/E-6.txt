@@ -1,0 +1,5 @@
+ctest -R test_browse -V
+test_browse.c: test_a_queue_moves_row_by_row:PASS
+test_browse.c: test_a_list_of_8_moves_row_by_row:PASS
+test_browse.c: test_a_list_of_12_has_letters:PASS
+test_browse.c: test_at_the_last_and_first_letter_it_stays:PASS

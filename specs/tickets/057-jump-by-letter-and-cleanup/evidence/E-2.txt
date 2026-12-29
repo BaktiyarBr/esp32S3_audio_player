@@ -1,0 +1,5 @@
+5,000 tracks on the fake card, one letter step:
+test_browse.c: test_a_letter_step_with_5000_tracks_reads_the_index_twice:PASS
+The test asserts queries.calls <= 2 (library calls made for the step: the letter query and the page of rows), then push chooses row 201 of 5000.
+It counts library calls, not memory accesses inside the index. The index is held in memory (aka_lib_letters.c: letter runs listed once at load), so a step reads no file.
+Board timing (at most 100 ms with a large library on the card): not measured, board not accessed.

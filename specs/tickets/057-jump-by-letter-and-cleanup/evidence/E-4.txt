@@ -1,0 +1,5 @@
+grep -nE "14 columns|text only" docs/features.md
+no output, exit 1 (no line)
+grep -n aka_look_rows docs/api.md (exit 0)
+171:| `aka_look_rows(list)` | A list; `list->row` gives the label and value of a row by its index |
+207:    aka_look_rows(&(aka_look_list_t){

@@ -1,0 +1,4 @@
+Round 3, HEAD 05d70a1.
+100% tests passed out of 210
+Total Test time (real) =  49.59 sec
+Same ctest run as A-2: all 210 tests, including those of untouched components, passed.

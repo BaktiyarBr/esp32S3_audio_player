@@ -1,0 +1,2 @@
+git grep -nE "aka_ui_header|aka_ui_status_bar|aka_list_draw" -- firmware/aka_walkman
+no output, exit 1 (no line)

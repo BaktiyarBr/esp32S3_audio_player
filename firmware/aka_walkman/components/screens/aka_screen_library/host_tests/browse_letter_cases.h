@@ -288,7 +288,8 @@ static void test_at_the_last_and_first_letter_it_stays(void)
 
 // ---- the other lists ----
 
-static void test_tracks_jump_by_the_letter_of_their_album(void)
+// Six tracks each of the albums "Abbey", "Blue" and "Cars".
+static void eighteen_tracks(void)
 {
     static const char *const ALBUMS[] = {"Abbey", "Blue", "Cars"};
     for (int i = 0; i < 18; i++) {
@@ -300,12 +301,35 @@ static void test_tracks_jump_by_the_letter_of_their_album(void)
     }
     load_library();
     command("ui show tracks");
+}
+
+static void test_tracks_jump_by_the_letter_of_their_album(void)
+{
+    eighteen_tracks();
     spin(5, 1, FAST_MS);
     ASSERT_LETTER("B");
     push();
 
     ASSERT_AT(7, 18);
     TEST_ASSERT_EQUAL_INT(0, player.starts);
+}
+
+// Among tracks a long push opens the menu of one, unless it ends letter mode.
+static void test_a_long_push_for_letter_mode_opens_no_track_menu(void)
+{
+    eighteen_tracks();
+    spin(5, 1, FAST_MS);
+    hold();
+    ASSERT_AT(7, 18);
+
+    spin(4, 1, FAST_MS);
+    fake_ui_advance(END_MS + 600); // let go after the letter left
+    hold();
+    ASSERT_AT(7, 18);
+
+    fake_ui_advance(END_MS);
+    hold();
+    TEST_ASSERT_TRUE(look_spy.count != 18); // the menu
 }
 
 static void test_the_albums_of_an_artist_and_the_genres_have_letters(void)
@@ -387,6 +411,7 @@ static void test_a_letter_step_with_5000_tracks_reads_the_index_twice(void)
         RUN_TEST(test_a_list_of_12_has_letters);                          \
         RUN_TEST(test_at_the_last_and_first_letter_it_stays);             \
         RUN_TEST(test_tracks_jump_by_the_letter_of_their_album);          \
+        RUN_TEST(test_a_long_push_for_letter_mode_opens_no_track_menu);   \
         RUN_TEST(test_the_albums_of_an_artist_and_the_genres_have_letters); \
         RUN_TEST(test_a_letter_step_with_5000_tracks_reads_the_index_twice); \
     } while (0)
