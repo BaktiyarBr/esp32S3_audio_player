@@ -27,7 +27,9 @@ typedef struct {
     bool scroll_repeat;  // sends repeat events while held, to scroll lists
 } aka_key_map_entry_t;
 
-// Indexed by aka_key_id_t. SW5 is the tactile button; holding MX4 is the lock.
+// Indexed by aka_key_id_t. The MX ids stand for functions: MX1 is the bottom
+// left key (SW1), MX2 top left (SW3), MX3 top right (SW4), MX4 bottom right
+// (SW2). SW5 is the tactile button; holding MX4 is the lock.
 static const aka_key_map_entry_t AKA_KEY_MAP[AKA_KEY_COUNT] = {
     [AKA_KEY_MX1] = {.name = "mx1", .press = AKA_ACTION_PLAY_PAUSE},
     [AKA_KEY_MX2] = {.name = "mx2", .press = AKA_ACTION_PREVIOUS, .scroll_repeat = true},

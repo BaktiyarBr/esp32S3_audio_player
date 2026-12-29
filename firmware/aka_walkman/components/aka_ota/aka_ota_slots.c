@@ -8,7 +8,7 @@
 #define ASIDE_LABEL "aka:aside"
 
 // MX1 alone pulls the ladder to 0.52 of the supply (11 k under 10 k), both keys
-// of the ladder to 0.41, MX2 alone to 0.64, none to 1.0.
+// of the ladder to 0.41, MX4 alone to 0.64, none to 1.0.
 #define MX1_MIN 490
 #define MX1_MAX 560
 #define MX1_SPREAD 20

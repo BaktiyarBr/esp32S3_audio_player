@@ -8,6 +8,14 @@
 
 static const char *TAG = "input";
 
+// The key id of each switch, by ladder and by bit of aka_input_ladder_decode().
+// The ids stand for functions, so they follow the places of the keys, not the
+// switch numbers.
+static const aka_key_id_t LADDER_KEYS[AKA_INPUT_LADDERS][KEYS_PER_LADDER] = {
+    {AKA_KEY_MX1, AKA_KEY_MX4}, // SW1 bottom left, SW2 bottom right
+    {AKA_KEY_MX2, AKA_KEY_MX3}, // SW3 top left, SW4 top right
+};
+
 const char *const AKA_INPUT_ACTION_NAMES[AKA_INPUT_ACTION_COUNT] = {
     [AKA_KEY_PRESS] = "press", [AKA_KEY_RELEASE] = "release", [AKA_KEY_PUSH] = "push",
     [AKA_KEY_LONG] = "long",   [AKA_KEY_DOUBLE] = "double",   [AKA_KEY_REPEAT] = "repeat",
@@ -110,7 +118,10 @@ static unsigned keys_down(const aka_input_t *input)
 {
     unsigned down = 0;
     for (int ladder = 0; ladder < AKA_INPUT_LADDERS; ladder++) {
-        down |= (unsigned)input->ladder[ladder].stable << (AKA_KEY_MX1 + ladder * KEYS_PER_LADDER);
+        for (int bit = 0; bit < KEYS_PER_LADDER; bit++) {
+            const unsigned pressed = (input->ladder[ladder].stable >> bit) & 1u;
+            down |= pressed << LADDER_KEYS[ladder][bit];
+        }
     }
     return down | ((unsigned)input->tactile.stable << AKA_KEY_SRC);
 }

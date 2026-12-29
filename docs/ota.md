@@ -151,8 +151,8 @@ new image keeps the trial itself: as one of its first steps it marks its own
 - **An image that dies before that step is not rolled back.** The step runs early
   in ESP-IDF's start-up, as soon as the flash driver is ready. A fault before it
   (in the C runtime, memory or flash setup) makes the player restart over and
-  over. Holding MX1 does not help, because that check comes later still. The way
-  back is a serial flash.
+  over. Holding MX1 (the play/pause key, bottom left) does not help, because
+  that check comes later still. The way back is a serial flash.
 - An image built without the `aka_ota` component is not on trial at all.
 
 Closing the first limit takes the bootloader's own rollback: set
@@ -169,8 +169,9 @@ would boot otherwise.
 
 It starts:
 
-- when **MX1 is held while the player is switched on**. MX1 has to read clearly;
-  if in doubt the player starts normally,
+- when **MX1 (play/pause, the bottom left key) is held while the player is
+  switched on**. MX1 has to read clearly; if in doubt the player starts
+  normally,
 - with the console command `ota recovery`,
 - by itself when neither slot holds a bootable image.
 

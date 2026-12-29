@@ -51,8 +51,10 @@ static void run_noisy(int ladder, int permille, uint32_t duration_ms)
 
 static void test_noisy_levels_press_the_right_keys(void)
 {
-    static const aka_key_id_t KEYS[AKA_INPUT_LADDERS][2] = {{AKA_KEY_MX1, AKA_KEY_MX2},
-                                                            {AKA_KEY_MX3, AKA_KEY_MX4}};
+    static const aka_key_id_t KEYS[AKA_INPUT_LADDERS][2] = {
+        {AKA_KEY_MX1, AKA_KEY_MX4}, // SW1 bottom left, SW2 bottom right
+        {AKA_KEY_MX2, AKA_KEY_MX3}, // SW3 top left, SW4 top right
+    };
     for (int ladder = 0; ladder < AKA_INPUT_LADDERS; ladder++) {
         for (int key = 0; key < 2; key++) {
             setUp();
@@ -80,26 +82,26 @@ static void test_both_keys_of_a_ladder_are_delivered(void)
 
     TEST_ASSERT_EQUAL_INT(2, fake_event_count());
     fake_expect_key(0, AKA_EVENT_KEY, AKA_KEY_MX1, AKA_KEY_PRESS);
-    fake_expect_key(1, AKA_EVENT_KEY, AKA_KEY_MX2, AKA_KEY_PRESS);
+    fake_expect_key(1, AKA_EVENT_KEY, AKA_KEY_MX4, AKA_KEY_PRESS);
 
     fake_clear_events();
     fake.ladder[0] = FAKE_RELEASED;
     fake_run(50);
     TEST_ASSERT_EQUAL_INT(2, fake_event_count());
     fake_expect_key(0, AKA_EVENT_KEY, AKA_KEY_MX1, AKA_KEY_RELEASE);
-    fake_expect_key(1, AKA_EVENT_KEY, AKA_KEY_MX2, AKA_KEY_RELEASE);
+    fake_expect_key(1, AKA_EVENT_KEY, AKA_KEY_MX4, AKA_KEY_RELEASE);
 }
 
 static void test_a_second_key_joins_and_leaves(void)
 {
-    run_noisy(1, 520, 100); // MX3
-    run_noisy(1, 410, 100); // MX4 too
-    run_noisy(1, 640, 100); // MX3 let go
+    run_noisy(1, 520, 100); // MX2
+    run_noisy(1, 410, 100); // MX3 too
+    run_noisy(1, 640, 100); // MX2 let go
 
     TEST_ASSERT_EQUAL_INT(3, fake_event_count());
-    fake_expect_key(0, AKA_EVENT_KEY, AKA_KEY_MX3, AKA_KEY_PRESS);
-    fake_expect_key(1, AKA_EVENT_KEY, AKA_KEY_MX4, AKA_KEY_PRESS);
-    fake_expect_key(2, AKA_EVENT_KEY, AKA_KEY_MX3, AKA_KEY_RELEASE);
+    fake_expect_key(0, AKA_EVENT_KEY, AKA_KEY_MX2, AKA_KEY_PRESS);
+    fake_expect_key(1, AKA_EVENT_KEY, AKA_KEY_MX3, AKA_KEY_PRESS);
+    fake_expect_key(2, AKA_EVENT_KEY, AKA_KEY_MX2, AKA_KEY_RELEASE);
 }
 
 static void test_a_failed_read_changes_nothing(void)

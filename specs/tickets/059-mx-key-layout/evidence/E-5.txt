@@ -1,0 +1,33 @@
+--- 1
+92:| top left | SW3 | previous | repeats (scrolls up in lists); previous chapter in a spoken file |
+93:| top right | SW4 | next | repeats (scrolls down in lists); next chapter in a spoken file |
+94:| bottom left | SW1 | play/pause | held while switching on: starts the recovery app |
+95:| bottom right | SW2 | menu/back | locks and unlocks the buttons |
+--- 2
+154:  over. Holding MX1 (the play/pause key, bottom left) does not help, because
+172:- when **MX1 (play/pause, the bottom left key) is held while the player is
+173:  switched on**. MX1 has to read clearly; if in doubt the player starts
+--- 3
+firmware/aka_walkman/components/aka_core/include/aka_events.h:72:// MX1 to MX4 stand for functions (play/pause, previous, next, menu/back), not
+firmware/aka_walkman/components/aka_core/include/aka_events.h:75:    AKA_KEY_MX1,
+firmware/aka_walkman/components/aka_core/include/aka_events.h:76:    AKA_KEY_MX2,
+firmware/aka_walkman/components/aka_core/include/aka_events.h:77:    AKA_KEY_MX3,
+firmware/aka_walkman/components/aka_core/include/aka_events.h:78:    AKA_KEY_MX4,
+firmware/aka_walkman/components/aka_input/include/key_map.h:30:// Indexed by aka_key_id_t. The MX ids stand for functions: MX1 is the bottom
+firmware/aka_walkman/components/aka_input/include/key_map.h:31:// left key (SW1), MX2 top left (SW3), MX3 top right (SW4), MX4 bottom right
+firmware/aka_walkman/components/aka_input/include/key_map.h:32:// (SW2). SW5 is the tactile button; holding MX4 is the lock.
+firmware/aka_walkman/components/aka_input/include/key_map.h:34:    [AKA_KEY_MX1] = {.name = "mx1", .press = AKA_ACTION_PLAY_PAUSE},
+firmware/aka_walkman/components/aka_input/include/key_map.h:35:    [AKA_KEY_MX2] = {.name = "mx2", .press = AKA_ACTION_PREVIOUS, .scroll_repeat = true},
+firmware/aka_walkman/components/aka_input/include/key_map.h:36:    [AKA_KEY_MX3] = {.name = "mx3", .press = AKA_ACTION_NEXT, .scroll_repeat = true},
+firmware/aka_walkman/components/aka_input/include/key_map.h:37:    [AKA_KEY_MX4] = {.name = "mx4", .press = AKA_ACTION_MENU_BACK},
+firmware/aka_walkman/components/aka_ota/aka_ota_slots.c:10:// MX1 alone pulls the ladder to 0.52 of the supply (11 k under 10 k), both keys
+firmware/aka_walkman/components/aka_ota/aka_ota_slots.c:11:// of the ladder to 0.41, MX4 alone to 0.64, none to 1.0.
+firmware/aka_walkman/components/aka_ota/aka_ota_slots.c:12:#define MX1_MIN 490
+firmware/aka_walkman/components/aka_ota/aka_ota_slots.c:13:#define MX1_MAX 560
+firmware/aka_walkman/components/aka_ota/aka_ota_slots.c:14:#define MX1_SPREAD 20
+firmware/aka_walkman/components/aka_ota/aka_ota_slots.c:15:#define MX1_MIN_SAMPLES 4
+firmware/aka_walkman/components/aka_ota/aka_ota_slots.c:285:    if (permille == NULL || count < MX1_MIN_SAMPLES) {
+firmware/aka_walkman/components/aka_ota/aka_ota_slots.c:291:        if (permille[i] < MX1_MIN || permille[i] > MX1_MAX) {
+firmware/aka_walkman/components/aka_ota/aka_ota_slots.c:297:    return highest - lowest <= MX1_SPREAD;
+firmware/aka_walkman/main/board_pins.h:8://   PIN_KEYS_12_ADC (key ids MX1 and MX4), SW3 and SW4 on PIN_KEYS_34_ADC (MX2
+firmware/aka_walkman/main/board_pins.h:9://   and MX3).

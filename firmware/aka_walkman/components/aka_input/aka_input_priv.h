@@ -16,7 +16,7 @@
 #define AKA_INPUT_REPEAT_DELAY_MS 500
 #define AKA_INPUT_REPEAT_PERIOD_MS 150
 #define AKA_INPUT_ACTION_COUNT (AKA_KEY_ROTATE + 1)
-#define AKA_INPUT_PHYSICAL_KEYS AKA_KEY_ENC // MX1..MX4 and the tactile button
+#define AKA_INPUT_PHYSICAL_KEYS AKA_KEY_ENC // the MX keys and the tactile button
 #define AKA_INPUT_LADDERS 2
 #define AKA_INPUT_PERMILLE 1000
 
@@ -46,7 +46,8 @@ aka_input_encoder_step_t aka_input_encoder_update(aka_input_encoder_t encoder, u
 // Key ladders and debounce (aka_input_keys.c)
 
 // Which keys of a ladder are down (bit 0 the first, bit 1 the second), from the
-// voltage as a fraction of the supply in thousandths.
+// voltage as a fraction of the supply in thousandths. Ladder 0 has SW1 and SW2,
+// ladder 1 SW3 and SW4; the engine turns them into key ids.
 uint8_t aka_input_ladder_decode(int permille);
 
 typedef struct {

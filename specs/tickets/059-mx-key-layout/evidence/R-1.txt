@@ -1,0 +1,2 @@
+same command as A-2 (whole host suite, includes untouched components)
+100% tests passed out of 203
