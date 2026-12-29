@@ -40,7 +40,7 @@ static step_t step_of(aka_konami_t state, const aka_event_key_t *key)
     case AKA_KEY_MX1: return STEP_B;
     case AKA_KEY_MX2: return STEP_LEFT;
     case AKA_KEY_MX3: return STEP_RIGHT;
-    default: return STEP_WRONG; // SRC and MX4 are not in the code
+    default: return STEP_WRONG; // MX4 is not in the code
     }
 }
 

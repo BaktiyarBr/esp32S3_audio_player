@@ -138,10 +138,10 @@ static void test_shows_the_network_and_password(void)
     // In Cassette the password is the line that does not scroll, in Loud type the
     // large one.
     screen("wifi_setup")->draw();
-    TEST_ASSERT_EQUAL_STRING("aka walkman-BEEF - join it - MX4: cancel|Password 12345678|", drawn);
+    TEST_ASSERT_EQUAL_STRING("aka walkman-BEEF - join it - Menu: cancel|Password 12345678|", drawn);
     look = AKA_LOOK_LOUD;
     screen("wifi_setup")->draw();
-    TEST_ASSERT_EQUAL_STRING("12345678|Password. Join network: aka walkman-BEEF - MX4: cancel|",
+    TEST_ASSERT_EQUAL_STRING("12345678|Password. Join network: aka walkman-BEEF - Menu: cancel|",
                              drawn);
     look = AKA_LOOK_CASSETTE;
 }

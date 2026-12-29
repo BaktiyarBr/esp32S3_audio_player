@@ -63,12 +63,12 @@ static void setup_draw(void)
     // network's name starts the title, to be seen at once.
     char text[TEXT_BYTES];
     if (aka_look() == AKA_LOOK_LOUD) {
-        snprintf(text, sizeof(text), "Password. Join network: %s - MX4: cancel", name);
+        snprintf(text, sizeof(text), "Password. Join network: %s - Menu: cancel", name);
         aka_look_notice(AKA_LOOK_ICON_WIFI, pass, text);
         return;
     }
     char title[TEXT_BYTES];
-    snprintf(title, sizeof(title), "%s - join it - MX4: cancel", name);
+    snprintf(title, sizeof(title), "%s - join it - Menu: cancel", name);
     snprintf(text, sizeof(text), "Password %s", pass);
     aka_look_notice(AKA_LOOK_ICON_WIFI, title, text);
 }

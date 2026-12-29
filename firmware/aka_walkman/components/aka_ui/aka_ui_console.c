@@ -9,7 +9,7 @@
 #include "key_map.h"
 
 #define USAGE "usage: ui show <name> | back | key <name> <evt> [val] | toast <text>"
-#define KEY_USAGE "usage: ui key <mx1|mx2|mx3|mx4|src|enc> <evt> [val]"
+#define KEY_USAGE "usage: ui key <mx1|mx2|mx3|mx4|enc> <evt> [val]"
 
 // As `input inject` names them.
 static const char *const ACTIONS[] = {

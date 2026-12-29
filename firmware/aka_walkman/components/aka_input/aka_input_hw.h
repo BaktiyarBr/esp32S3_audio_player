@@ -1,4 +1,4 @@
-// The encoder pins, the key ladders on the ADC, the tactile button and event
+// The encoder pins, the key ladders on the ADC and event
 // posting.
 #pragma once
 
@@ -6,7 +6,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 
-// Sets up the tactile button and the two ladder channels. Logs what failed.
+// Sets up the two ladder channels. Logs what failed.
 esp_err_t aka_input_hw_keys_init(void);
 // Makes PIN_ENC_A and PIN_ENC_B inputs.
 esp_err_t aka_input_hw_encoder_init(void);

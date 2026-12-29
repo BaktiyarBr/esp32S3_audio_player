@@ -166,7 +166,7 @@ static void chapters_draw(void)
     }
     shown_chapter = now;
     if (chapters.count == 0) {
-        aka_look_notice(AKA_LOOK_ICON_SPOKEN, "Chapters", "No chapters. MX2 -15s  MX3 +30s");
+        aka_look_notice(AKA_LOOK_ICON_SPOKEN, "Chapters", "No chapters. Prev -15s  Next +30s");
         return;
     }
     aka_look_rows(&(aka_look_list_t){

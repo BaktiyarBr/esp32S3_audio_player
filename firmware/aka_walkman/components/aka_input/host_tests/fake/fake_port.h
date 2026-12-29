@@ -1,6 +1,6 @@
-// Fake hardware of aka_input for the host tests: the clock, the ladder voltages,
-// the tactile button, and a record of the posted events. It also drives the
-// engine the way the input task does.
+// Fake hardware of aka_input for the host tests: the clock, the ladder voltages
+// and a record of the posted events. It also drives the engine the way the input
+// task does.
 #pragma once
 
 #include "aka_input_priv.h"
@@ -21,7 +21,6 @@ typedef struct {
     uint32_t now_ms;
     int ladder[AKA_INPUT_LADDERS]; // permille
     esp_err_t ladder_result;
-    bool tactile_down;
     int sent_count; // messages handed to aka_input_send()
     aka_input_msg_t sent;
 } fake_port_t;

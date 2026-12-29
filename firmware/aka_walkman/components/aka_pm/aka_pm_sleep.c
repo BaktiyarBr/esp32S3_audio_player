@@ -41,7 +41,6 @@ typedef struct {
 
 static const wake_pin_t WAKE_PINS[] = {
     {PIN_PWR_INT, GPIO_INTR_ANYEDGE},
-    {PIN_BOOT_KEY, GPIO_INTR_DISABLE},
     {PIN_ENC_A, GPIO_INTR_ANYEDGE},
     {PIN_ENC_B, GPIO_INTR_ANYEDGE},
 };
@@ -78,7 +77,7 @@ void aka_pm_sleep_setup(void)
 
 bool aka_pm_controls_held(void)
 {
-    return gpio_get_level(PIN_PWR_INT) == 0 || gpio_get_level(PIN_BOOT_KEY) == 0;
+    return gpio_get_level(PIN_PWR_INT) == 0;
 }
 
 static int encoder_levels(void)

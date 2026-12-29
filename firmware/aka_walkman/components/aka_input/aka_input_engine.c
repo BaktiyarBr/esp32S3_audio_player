@@ -4,7 +4,6 @@
 #include "esp_log.h"
 
 #define KEYS_PER_LADDER 2
-#define TACTILE_DOWN 1u
 
 static const char *TAG = "input";
 
@@ -123,7 +122,7 @@ static unsigned keys_down(const aka_input_t *input)
             down |= pressed << LADDER_KEYS[ladder][bit];
         }
     }
-    return down | ((unsigned)input->tactile.stable << AKA_KEY_SRC);
+    return down;
 }
 
 static aka_input_t update_key(aka_input_t input, aka_key_id_t key, bool down, uint32_t now_ms)
@@ -151,8 +150,6 @@ aka_input_t aka_input_engine_tick(aka_input_t input, uint32_t now_ms)
     for (int ladder = 0; ladder < AKA_INPUT_LADDERS; ladder++) {
         input = sample_ladder(input, ladder);
     }
-    input.tactile = aka_input_debounce(input.tactile,
-                                       aka_input_port_tactile_down() ? TACTILE_DOWN : 0);
 
     const unsigned down = keys_down(&input);
     for (int key = 0; key < AKA_INPUT_PHYSICAL_KEYS; key++) {

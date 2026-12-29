@@ -1,0 +1,6 @@
+firmware/aka_walkman/components/screens/aka_screen_extra/host_tests/test_screens.c:1025:holding_mx1_opens_the_source_picker:PASS
+firmware/aka_walkman/components/screens/aka_screen_extra/host_tests/test_screens.c:1026:a_short_press_of_mx1_does_not_open_the_source_picker:PASS
+firmware/aka_walkman/components/screens/aka_screen_extra/host_tests/test_screens.c:1027:holding_mx1_twice_opens_the_source_picker_once:PASS
+56 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 1

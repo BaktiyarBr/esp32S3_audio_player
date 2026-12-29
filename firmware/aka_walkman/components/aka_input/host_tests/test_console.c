@@ -36,7 +36,7 @@ static void test_inject(void)
     expect_inject("input inject mx1 release", AKA_KEY_MX1, AKA_KEY_RELEASE, 0);
     expect_inject("input inject mx4 long", AKA_KEY_MX4, AKA_KEY_LONG, 0);
     expect_inject("input inject mx2 repeat", AKA_KEY_MX2, AKA_KEY_REPEAT, 0);
-    expect_inject("input inject src double", AKA_KEY_SRC, AKA_KEY_DOUBLE, 0);
+    expect_inject("input inject mx3 double", AKA_KEY_MX3, AKA_KEY_DOUBLE, 0);
     expect_inject("input inject enc push", AKA_KEY_ENC, AKA_KEY_PUSH, 0);
     expect_inject("input inject enc rot +3", AKA_KEY_ENC, AKA_KEY_ROTATE, 3);
     expect_inject("input inject enc rot -2", AKA_KEY_ENC, AKA_KEY_ROTATE, -2);
@@ -51,6 +51,7 @@ static void test_bad_lines_send_nothing(void)
         "input inject",
         "input inject mx1",
         "input inject mx5 press",
+        "input inject src press",
         "input inject mx1 squeeze",
         "input inject mx1 rot 1",
         "input inject mx1 push",

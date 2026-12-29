@@ -1,0 +1,1 @@
+hwlog.sh not run: the user said not to touch /dev/ttyUSB0 (the device there is probably not the player).

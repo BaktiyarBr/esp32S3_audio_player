@@ -81,11 +81,6 @@ esp_err_t aka_input_port_ladder_read(int ladder, int *permille)
     return fake.ladder_result;
 }
 
-bool aka_input_port_tactile_down(void)
-{
-    return fake.tactile_down;
-}
-
 esp_err_t aka_input_send(const aka_input_msg_t *msg)
 {
     fake.sent = *msg;

@@ -62,11 +62,6 @@ static void press_mx4(void)
     fake.ladder[0] = 640;
 }
 
-static void press_tactile(void)
-{
-    fake.tactile_down = true;
-}
-
 static void check(const char *name, void (*change_pin)(void))
 {
     const uint32_t worst_ms = worst_latency(change_pin);
@@ -79,11 +74,6 @@ static void test_mx_keys(void)
     check("mx1", press_mx1);
     check("mx3", press_mx3);
     check("mx4", press_mx4);
-}
-
-static void test_tactile_button(void)
-{
-    check("src", press_tactile);
 }
 
 // The encoder is not sampled: the edge that completes a detent posts at once.
@@ -102,7 +92,6 @@ int main(void)
 {
     UNITY_BEGIN();
     RUN_TEST(test_mx_keys);
-    RUN_TEST(test_tactile_button);
     RUN_TEST(test_encoder);
     return UNITY_END();
 }

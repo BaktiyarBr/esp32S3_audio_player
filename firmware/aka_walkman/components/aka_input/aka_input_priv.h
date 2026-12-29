@@ -10,13 +10,13 @@
 #include "esp_err.h"
 #include "key_map.h"
 
-#define AKA_INPUT_SAMPLE_MS 5 // MX keys and tactile button
+#define AKA_INPUT_SAMPLE_MS 5 // MX keys
 #define AKA_INPUT_LONG_MS 700
 #define AKA_INPUT_DOUBLE_MS 300 // from one press to the next
 #define AKA_INPUT_REPEAT_DELAY_MS 500
 #define AKA_INPUT_REPEAT_PERIOD_MS 150
 #define AKA_INPUT_ACTION_COUNT (AKA_KEY_ROTATE + 1)
-#define AKA_INPUT_PHYSICAL_KEYS AKA_KEY_ENC // the MX keys and the tactile button
+#define AKA_INPUT_PHYSICAL_KEYS AKA_KEY_ENC // the MX keys
 #define AKA_INPUT_LADDERS 2
 #define AKA_INPUT_PERMILLE 1000
 
@@ -126,7 +126,6 @@ typedef struct {
 typedef struct {
     aka_input_encoder_t encoder;
     aka_input_debounce_t ladder[AKA_INPUT_LADDERS];
-    aka_input_debounce_t tactile;
     aka_input_key_t keys[AKA_INPUT_PHYSICAL_KEYS];
     aka_input_lock_t lock;
     uint32_t next_sample_ms;
@@ -152,4 +151,3 @@ esp_err_t aka_input_send(const aka_input_msg_t *msg);
 void aka_input_port_post(aka_event_id_t id, const void *payload, size_t size);
 // The voltage of a key ladder as thousandths of the supply.
 esp_err_t aka_input_port_ladder_read(int ladder, int *permille);
-bool aka_input_port_tactile_down(void);

@@ -134,28 +134,6 @@ static void test_mx1_repeats_only_when_told_to(void)
     TEST_ASSERT_EQUAL_INT(3, fake_event_count()); // press, long, release
 }
 
-static void test_tactile_button_press(void)
-{
-    fake.tactile_down = true;
-    fake_run(100);
-    fake.tactile_down = false;
-    fake_run(SETTLE_MS);
-
-    TEST_ASSERT_EQUAL_INT(2, fake_event_count());
-    fake_expect_key(0, AKA_EVENT_KEY, AKA_KEY_SRC, AKA_KEY_PRESS);
-    fake_expect_key(1, AKA_EVENT_KEY, AKA_KEY_SRC, AKA_KEY_RELEASE);
-}
-
-static void test_tactile_glitch_shorter_than_the_debounce_is_ignored(void)
-{
-    fake.tactile_down = true;
-    fake_run(4);
-    fake.tactile_down = false;
-    fake_run(SETTLE_MS);
-
-    TEST_ASSERT_EQUAL_INT(0, fake_event_count());
-}
-
 static void push(uint32_t hold_ms)
 {
     fake_message((aka_input_msg_t){.type = AKA_INPUT_MSG_PWR_KEY_UP, .value = hold_ms});
@@ -195,8 +173,6 @@ int main(void)
     RUN_TEST(test_a_third_press_is_not_a_second_double);
     RUN_TEST(test_scroll_key_held_2_s_repeats_from_500_ms_every_150_ms);
     RUN_TEST(test_mx1_repeats_only_when_told_to);
-    RUN_TEST(test_tactile_button_press);
-    RUN_TEST(test_tactile_glitch_shorter_than_the_debounce_is_ignored);
     RUN_TEST(test_encoder_push_by_hold_time);
     RUN_TEST(test_encoder_push_limits);
     return UNITY_END();
