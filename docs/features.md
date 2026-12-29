@@ -78,7 +78,8 @@ These affect what "supported" can mean:
 - Nokia 5110 (PCD8544) LCD UI with backlight control and timeout
 - Rotary encoder: volume / scroll, push = select
 - 4× Cherry MX keys: play/pause, next, previous, menu/back (configurable), laid out as below
-- 1× usable tactile button (SW5, BOOT): source picker. SW6 is the chip reset
+- Source picker: hold the bottom left key (play/pause) for 0.7 s, on every screen; this is also the way out of USB storage and USB audio. "Sources" in the menu opens it too
+- The two tactile buttons are not controls: SW5 (BOOT) is only for flashing and does nothing in use, SW6 is the chip reset
 - Button lock: hold the bottom right key (menu/back)
 - Long-press and double-press actions
 - Menu system: settings, library, sources, bluetooth, system info
@@ -91,7 +92,7 @@ The MX keys, with the display upright:
 |---|---|---|---|
 | top left | SW3 | previous | repeats (scrolls up in lists); previous chapter in a spoken file |
 | top right | SW4 | next | repeats (scrolls down in lists); next chapter in a spoken file |
-| bottom left | SW1 | play/pause | held while switching on: starts the recovery app |
+| bottom left | SW1 | play/pause (on release) | opens the source picker; held while switching on: starts the recovery app |
 | bottom right | SW2 | menu/back | locks and unlocks the buttons |
 
 ## 7. Power and battery

@@ -4,8 +4,11 @@
 // analysed. Plain C, tested on the host.
 //
 //   knob: turn  volume          MX2  previous track
-//         push  play / pause    MX1  play / pause
+//         push  play / pause    MX1  play / pause, on its release
 //         hold  track card      MX3  next track
+//
+// Holding MX1 opens the source picker (aka_screen_extra), so it must not play or
+// pause on its press.
 #include <string.h>
 
 #include "aka_dsp.h"
@@ -34,6 +37,7 @@ static const char *TAG = "now";
 static struct {
     bool card; // open; in RAM only
     bool volume;
+    bool play_due; // MX1 went down here and has not been held
     uint32_t volume_until_ms;
     uint32_t track; // hash of what plays, 0: nothing yet
     uint32_t track_ms; // since when
@@ -97,11 +101,28 @@ static bool pressed(const aka_event_key_t *key, aka_session_cmd_t cmd)
     return true;
 }
 
+// Play / pause on the release of a press that this screen got and that did not
+// turn into a long one.
+static bool play_key(const aka_event_key_t *key)
+{
+    switch (key->action) {
+    case AKA_KEY_PRESS: screen.play_due = true; return true;
+    case AKA_KEY_LONG: screen.play_due = false; return true;
+    case AKA_KEY_RELEASE:
+        if (screen.play_due) {
+            screen.play_due = false;
+            command(AKA_SESSION_CMD_PLAY_PAUSE, 0);
+        }
+        return true;
+    default: return false;
+    }
+}
+
 static bool on_event(const aka_event_key_t *key)
 {
     switch (key->key) {
     case AKA_KEY_ENC: return knob(key);
-    case AKA_KEY_MX1: return pressed(key, AKA_SESSION_CMD_PLAY_PAUSE);
+    case AKA_KEY_MX1: return play_key(key);
     case AKA_KEY_MX2: return pressed(key, AKA_SESSION_CMD_PREV);
     case AKA_KEY_MX3: return pressed(key, AKA_SESSION_CMD_NEXT);
     default: return false; // MX4 opens the menu
@@ -112,6 +133,7 @@ static bool on_event(const aka_event_key_t *key)
 static void restart(void)
 {
     screen.volume = false;
+    screen.play_due = false;
     screen.track = 0;
     screen.state = AKA_SESSION_STOPPED;
     screen.turned = false;

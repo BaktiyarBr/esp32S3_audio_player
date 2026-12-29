@@ -1,0 +1,20 @@
+$ git grep -nwE "SRC" -- aka_usb_msc aka_usb_audio screens
+(exit 1)
+$ git grep -niE "Hold pause" -- aka_usb_msc aka_usb_audio
+firmware/aka_walkman/components/aka_usb_audio/aka_uac_screen.c:84:    snprintf(text, sizeof(text), "%s - %s - Max volume %d - Hold pause: go back%s", stream, host,
+firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_screen.c:58:    TEST_ASSERT_EQUAL_STRING("No host - Host 0 dB - Max volume 60 - Hold pause: go back",
+firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_screen.c:61:        "Waiting - Muted - Max volume 60 - Hold pause: go back",
+firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_screen.c:67:    TEST_ASSERT_EQUAL_STRING("44.1kHz 16bit - Host -6 dB - Max volume 60 - Hold pause: go back",
+firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_screen.c:71:    TEST_ASSERT_EQUAL_STRING("192kHz 24bit - not possible - Max volume 60 - Hold pause: go back",
+firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_screen.c:75:        "No host - Host 0 dB - Max volume 60 - Hold pause: go back - Battery 100%",
+firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_screen.c:80:        "No host - Host 0 dB - Max volume 60 - Hold pause: go back - Battery 100% charging - Locked",
+firmware/aka_walkman/components/aka_usb_audio/host_tests/test_uac_screen.c:86:        "No host - Host 0 dB - Max volume 60 - Hold pause: go back - Wi-Fi - Bluetooth"
+firmware/aka_walkman/components/aka_usb_msc/aka_msc_screen.c:67:                           ? "Eject it on the computer, or hold pause and Local SD."
+firmware/aka_walkman/components/aka_usb_msc/aka_msc_screen.c:68:                           : "Plug charge port into a computer. Hold pause: go back";
+firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_screen.c:95:    TEST_ASSERT_EQUAL_STRING("Plug charge port into a computer. Hold pause: go back",
+firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_screen.c:101:    TEST_ASSERT_EQUAL_STRING("Eject it on the computer, or hold pause and Local SD. - Battery 55%",
+firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_screen.c:107:    TEST_ASSERT_EQUAL_STRING("Eject it on the computer, or hold pause and Local SD."
+firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_screen.c:114:    TEST_ASSERT_EQUAL_STRING("Eject it on the computer, or hold pause and Local SD."
+$ git grep -nE "\"[^\"]*MX[1-4][^\"]*\"" -- components, without host_tests
+firmware/aka_walkman/components/aka_ota/aka_ota_boot.c:107:    ESP_LOGI(TAG, "MX1 held, starting recovery");
+firmware/aka_walkman/components/aka_ota/include/aka_ota_slots.h:95:// is clearly "MX1 alone" and they agree. Anything doubtful: false.

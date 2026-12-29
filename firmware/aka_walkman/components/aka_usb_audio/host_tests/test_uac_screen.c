@@ -55,34 +55,35 @@ void tearDown(void) {}
 
 static void test_says_what_the_host_does(void)
 {
-    TEST_ASSERT_EQUAL_STRING("No host - Host 0 dB - Max volume 60 - SRC: go back",
+    TEST_ASSERT_EQUAL_STRING("No host - Host 0 dB - Max volume 60 - Hold pause: go back",
                              shown((aka_uac_view_t){.max_volume = 60}));
     TEST_ASSERT_EQUAL_STRING(
-        "Waiting - Muted - Max volume 60 - SRC: go back",
+        "Waiting - Muted - Max volume 60 - Hold pause: go back",
         shown((aka_uac_view_t){.connected = true, .mute = true, .max_volume = 60}));
     const aka_uac_view_t playing = {.connected = true,
                                     .format = {.rate = 44100, .bits = 16, .on = true},
                                     .volume = -6 * 256,
                                     .max_volume = 60};
-    TEST_ASSERT_EQUAL_STRING("44.1kHz 16bit - Host -6 dB - Max volume 60 - SRC: go back",
+    TEST_ASSERT_EQUAL_STRING("44.1kHz 16bit - Host -6 dB - Max volume 60 - Hold pause: go back",
                              shown(playing));
     const aka_uac_view_t refused = {
         .connected = true, .format = {.rate = 192000, .bits = 24}, .max_volume = 60};
-    TEST_ASSERT_EQUAL_STRING("192kHz 24bit - not possible - Max volume 60 - SRC: go back",
+    TEST_ASSERT_EQUAL_STRING("192kHz 24bit - not possible - Max volume 60 - Hold pause: go back",
                              shown(refused));
     battery = 100;
-    TEST_ASSERT_EQUAL_STRING("No host - Host 0 dB - Max volume 60 - SRC: go back - Battery 100%",
-                             shown((aka_uac_view_t){.max_volume = 60}));
+    TEST_ASSERT_EQUAL_STRING(
+        "No host - Host 0 dB - Max volume 60 - Hold pause: go back - Battery 100%",
+        shown((aka_uac_view_t){.max_volume = 60}));
     charge = AKA_CHARGE_CHARGING;
     aka_ui_lock_set(true);
     TEST_ASSERT_EQUAL_STRING(
-        "No host - Host 0 dB - Max volume 60 - SRC: go back - Battery 100% charging - Locked",
+        "No host - Host 0 dB - Max volume 60 - Hold pause: go back - Battery 100% charging - Locked",
         shown((aka_uac_view_t){.max_volume = 60}));
     wifi_up = true;
     bluetooth_on = true;
     sd_in = true;
     TEST_ASSERT_EQUAL_STRING(
-        "No host - Host 0 dB - Max volume 60 - SRC: go back - Wi-Fi - Bluetooth"
+        "No host - Host 0 dB - Max volume 60 - Hold pause: go back - Wi-Fi - Bluetooth"
         " - SD card - Battery 100% charging - Locked",
         shown((aka_uac_view_t){.max_volume = 60}));
     aka_ui_lock_set(false);

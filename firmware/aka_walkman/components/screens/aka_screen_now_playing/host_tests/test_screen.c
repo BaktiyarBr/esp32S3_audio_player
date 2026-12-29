@@ -269,6 +269,7 @@ static void test_keys_go_to_the_session(void)
     key(AKA_KEY_MX3, AKA_KEY_REPEAT, 0);
     key(AKA_KEY_MX2, AKA_KEY_PRESS, 0);
     key(AKA_KEY_MX1, AKA_KEY_PRESS, 0);
+    key(AKA_KEY_MX1, AKA_KEY_RELEASE, 0);
     key(AKA_KEY_ENC, AKA_KEY_ROTATE, 2);
 
     assert_command(0, AKA_SESSION_CMD_PLAY_PAUSE, 0);
@@ -277,6 +278,57 @@ static void test_keys_go_to_the_session(void)
     assert_command(3, AKA_SESSION_CMD_PLAY_PAUSE, 0);
     assert_command(4, AKA_SESSION_CMD_VOLUME, 32);
     TEST_ASSERT_EQUAL(5, fake_np.command_count);
+}
+
+static void test_mx1_plays_or_pauses_on_its_release(void)
+{
+    play(&TRACKS[0], 60);
+    show_now();
+
+    key(AKA_KEY_MX1, AKA_KEY_PRESS, 0);
+    TEST_ASSERT_EQUAL(0, fake_np.command_count);
+
+    key(AKA_KEY_MX1, AKA_KEY_RELEASE, 0);
+    assert_command(0, AKA_SESSION_CMD_PLAY_PAUSE, 0);
+    TEST_ASSERT_EQUAL(1, fake_np.command_count);
+}
+
+static void test_a_held_mx1_does_not_play_or_pause(void)
+{
+    play(&TRACKS[0], 60);
+    show_now();
+
+    key(AKA_KEY_MX1, AKA_KEY_PRESS, 0);
+    key(AKA_KEY_MX1, AKA_KEY_LONG, 0);
+    key(AKA_KEY_MX1, AKA_KEY_RELEASE, 0);
+
+    TEST_ASSERT_EQUAL(0, fake_np.command_count);
+}
+
+// The key went down on another screen: its release is nothing here.
+static void test_a_release_of_mx1_alone_does_nothing(void)
+{
+    play(&TRACKS[0], 60);
+    show_now();
+
+    key(AKA_KEY_MX1, AKA_KEY_RELEASE, 0);
+
+    TEST_ASSERT_EQUAL(0, fake_np.command_count);
+}
+
+static void test_a_press_of_mx1_is_forgotten_with_the_screen(void)
+{
+    play(&TRACKS[0], 60);
+    show_now();
+
+    key(AKA_KEY_MX1, AKA_KEY_PRESS, 0);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_push("demo"));
+    fake_ui_pump();
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_pop());
+    fake_ui_pump();
+    key(AKA_KEY_MX1, AKA_KEY_RELEASE, 0);
+
+    TEST_ASSERT_EQUAL(0, fake_np.command_count);
 }
 
 static void test_the_knob_cannot_jump_loud(void)
@@ -632,6 +684,10 @@ int main(void)
     RUN_TEST(test_the_volume_stays_for_a_moment_after_the_last_step);
     RUN_TEST(test_holding_the_knob_opens_and_closes_the_card);
     RUN_TEST(test_keys_go_to_the_session);
+    RUN_TEST(test_mx1_plays_or_pauses_on_its_release);
+    RUN_TEST(test_a_held_mx1_does_not_play_or_pause);
+    RUN_TEST(test_a_release_of_mx1_alone_does_nothing);
+    RUN_TEST(test_a_press_of_mx1_is_forgotten_with_the_screen);
     RUN_TEST(test_the_knob_cannot_jump_loud);
     RUN_TEST(test_a_failed_command_changes_nothing);
     RUN_TEST(test_mx4_opens_the_menu_and_back_returns);

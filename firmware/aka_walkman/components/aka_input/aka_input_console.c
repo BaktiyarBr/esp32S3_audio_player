@@ -71,7 +71,7 @@ static esp_err_t run_inject(int argc, char **argv)
 {
     const int key = find_key(argv[0]);
     if (key < 0) {
-        return aka_console_fail("key must be mx1|mx2|mx3|mx4|src|enc");
+        return aka_console_fail("key must be mx1|mx2|mx3|mx4|enc");
     }
     const int action = find_action(argv[1]);
     if (action < 0) {

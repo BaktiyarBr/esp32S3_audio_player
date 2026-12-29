@@ -1,6 +1,6 @@
 // The screen of the mode. It takes the transport and volume keys, which do
-// nothing here; MX4 goes back to the menus and the button of the source picker
-// leaves the mode.
+// nothing here; MX4 goes back to the menus. Holding play/pause opens the source
+// picker, which leaves the mode.
 #include <stdio.h>
 #include <string.h>
 
@@ -81,7 +81,7 @@ static void draw(void)
     char status[STATUS_BYTES];
     status_text(status, sizeof(status));
     char text[TEXT_BYTES];
-    snprintf(text, sizeof(text), "%s - %s - Max volume %d - SRC: go back%s", stream, host,
+    snprintf(text, sizeof(text), "%s - %s - Max volume %d - Hold pause: go back%s", stream, host,
              view.max_volume, status);
     aka_look_notice(AKA_LOOK_ICON_USB, TITLE, text);
 }

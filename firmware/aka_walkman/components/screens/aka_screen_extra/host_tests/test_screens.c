@@ -611,13 +611,45 @@ static void unlocking_ends_the_notice_and_the_lock_icon_follows(void)
     TEST_ASSERT_EQUAL_STRING(unlocked, locked);
 }
 
-static void src_key_opens_the_source_picker(void)
+// A key as on the board: the screens get it, and so does the event handler.
+static void board_key(aka_key_id_t key, aka_key_action_t action)
 {
-    const aka_event_key_t press = {.key = AKA_KEY_SRC, .action = AKA_KEY_PRESS};
-
+    const aka_event_key_t press = {.key = key, .action = action};
+    fake_ui_key(key, action, 0);
     event(AKA_EVENT_KEY, &press);
+}
 
-    TEST_ASSERT_EQUAL_STRING("sources", top());
+static void holding_mx1_opens_the_source_picker(void)
+{
+    board_key(AKA_KEY_MX1, AKA_KEY_PRESS);
+    TEST_ASSERT_EQUAL_STRING("home", top());
+
+    board_key(AKA_KEY_MX1, AKA_KEY_LONG);
+
+    TEST_ASSERT_EQUAL_STRING("sources", top()); // while still held
+}
+
+static void a_short_press_of_mx1_does_not_open_the_source_picker(void)
+{
+    board_key(AKA_KEY_MX1, AKA_KEY_PRESS);
+    board_key(AKA_KEY_MX1, AKA_KEY_RELEASE);
+
+    TEST_ASSERT_EQUAL_STRING("home", top());
+}
+
+static void holding_mx1_twice_opens_the_source_picker_once(void)
+{
+    for (int hold = 0; hold < 2; hold++) {
+        board_key(AKA_KEY_MX1, AKA_KEY_PRESS);
+        board_key(AKA_KEY_MX1, AKA_KEY_LONG);
+        board_key(AKA_KEY_MX1, AKA_KEY_RELEASE);
+        TEST_ASSERT_EQUAL_STRING("sources", top());
+    }
+
+    board_key(AKA_KEY_MX4, AKA_KEY_PRESS);
+    board_key(AKA_KEY_MX4, AKA_KEY_RELEASE);
+
+    TEST_ASSERT_EQUAL_STRING("home", top());
 }
 
 static void built_source_is_selected_and_posted(void)
@@ -990,7 +1022,9 @@ int main(void)
     RUN_TEST(refused_key_shows_locked_for_about_a_second);
     RUN_TEST(release_alone_shows_no_notice);
     RUN_TEST(unlocking_ends_the_notice_and_the_lock_icon_follows);
-    RUN_TEST(src_key_opens_the_source_picker);
+    RUN_TEST(holding_mx1_opens_the_source_picker);
+    RUN_TEST(a_short_press_of_mx1_does_not_open_the_source_picker);
+    RUN_TEST(holding_mx1_twice_opens_the_source_picker_once);
     RUN_TEST(built_source_is_selected_and_posted);
     RUN_TEST(source_that_is_not_built_cannot_be_selected);
     RUN_TEST(every_network_client_has_a_row_of_its_own);

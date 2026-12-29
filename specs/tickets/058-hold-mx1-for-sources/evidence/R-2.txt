@@ -1,0 +1,1 @@
+check_pins.py: exit 0

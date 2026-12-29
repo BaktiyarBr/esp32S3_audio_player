@@ -1,7 +1,7 @@
 // What the display says while the computer has the card, and the menu entry
 // that starts it. Every key is taken while the card is away: there is nothing
-// to browse or to play. The button of the source picker still works, which is
-// how one gets back without the computer.
+// to browse or to play. Holding play/pause still opens the source picker, which
+// is how one gets back without the computer.
 #include <stdio.h>
 #include <string.h>
 
@@ -64,8 +64,8 @@ static void status_text(char *out, size_t size)
 static void draw(void)
 {
     const char *what = aka_msc_usb_connected()
-                           ? "Eject it on the computer, or press SRC and Local SD."
-                           : "Plug charge port into a computer. SRC: go back";
+                           ? "Eject it on the computer, or hold pause and Local SD."
+                           : "Plug charge port into a computer. Hold pause: go back";
     char status[STATUS_BYTES];
     status_text(status, sizeof(status));
     char text[TEXT_BYTES];

@@ -1,4 +1,4 @@
-// The encoder pins, the key ladders on the ADC, the tactile button and event
+// The encoder pins, the key ladders on the ADC and event
 // posting.
 #include "aka_input_hw.h"
 #include "board_pins.h"
@@ -76,22 +76,9 @@ static esp_err_t ladder_init(int index)
     return ESP_OK;
 }
 
-static esp_err_t tactile_init(void)
-{
-    const gpio_config_t config = {
-        .pin_bit_mask = 1ULL << PIN_BOOT_KEY,
-        .mode = GPIO_MODE_INPUT,
-        .pull_up_en = GPIO_PULLUP_ENABLE,
-    };
-    return gpio_config(&config);
-}
-
 esp_err_t aka_input_hw_keys_init(void)
 {
-    esp_err_t result = tactile_init();
-    if (result != ESP_OK) {
-        ESP_LOGE(TAG, "tactile pin rc=%s", esp_err_to_name(result));
-    }
+    esp_err_t result = ESP_OK;
     for (int i = 0; i < AKA_INPUT_LADDERS; i++) {
         const esp_err_t err = ladder_init(i);
         if (err != ESP_OK) {
@@ -121,11 +108,6 @@ esp_err_t aka_input_port_ladder_read(int ladder, int *permille)
     }
     *permille = millivolts * AKA_INPUT_PERMILLE / SUPPLY_MV;
     return ESP_OK;
-}
-
-bool aka_input_port_tactile_down(void)
-{
-    return gpio_get_level(PIN_BOOT_KEY) == 0;
 }
 
 esp_err_t aka_input_hw_encoder_init(void)

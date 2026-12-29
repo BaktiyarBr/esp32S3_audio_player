@@ -13,7 +13,7 @@
 #pragma once
 
 // Buttons, encoder, power
-#define PIN_BOOT_KEY 0 // tactile button SW5
+#define PIN_BOOT_KEY 0 // SW5 (BOOT): only for flashing, not a control
 #define PIN_KEYS_12_ADC 4
 #define PIN_KEYS_34_ADC 5
 #define PIN_ENC_A 18

@@ -279,7 +279,7 @@ static void test_short_keys_skip_and_long_ones_step(void)
     fake.active = true;
     chapters->on_enter();
     draw(chapters);
-    TEST_ASSERT_NOT_NULL(strstr(drawn, "Chapters\nNo chapters. MX2 -15s  MX3 +30s\n"));
+    TEST_ASSERT_NOT_NULL(strstr(drawn, "Chapters\nNo chapters. Prev -15s  Next +30s\n"));
     key(chapters, AKA_KEY_MX2, AKA_KEY_PRESS);
     key(chapters, AKA_KEY_MX2, AKA_KEY_RELEASE);
     TEST_ASSERT_EQUAL_INT(-15, fake.skipped);
