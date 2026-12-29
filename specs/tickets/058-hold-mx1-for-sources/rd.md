@@ -3,7 +3,7 @@
 **Status:** ready
 
 ## Summary
-Holding MX1 (play/pause) for 0.7 s opens the source picker on every screen. The tactile button SW5 loses its function in the firmware.
+Holding the play/pause key (`AKA_KEY_MX1`, called MX1 here) for 0.7 s opens the source picker on every screen. The tactile button SW5 loses its function in the firmware.
 
 ## Why
 SW5 is the BOOT button and was never meant to be a control of the player. It is today the only key for the source picker, and the only way out of USB storage mode on the device itself.
@@ -18,7 +18,7 @@ SW5 is the BOOT button and was never meant to be a control of the player. It is 
 - **FR-3**: A release of MX1 whose press now playing did not get (the key went down on another screen) must send no play/pause.
 - **FR-4**: `AKA_KEY_SRC` and everything only it needs must be gone: its key map entry, pin setup, polling, debounce state and test fakes. The key name `src` is no longer accepted by `input inject` and `ui key`, and their help and error texts do not list it.
 - **FR-5**: SW5 must not wake the player from light sleep and must not count as a held control in `aka_pm_controls_held()`. Knob, knob push and the MX keys wake it as before.
-- **FR-6**: Every text on the display that names `SRC` must name the new way: on the USB storage and USB audio screens, `Hold MX1` for "go back" or "press SRC". No text may be cut off, in both looks.
+- **FR-6**: Texts on the display must name keys by function, never as `SRC` or `MX1` to `MX4`: `Pause`, `Prev`, `Next`, `Menu`. On the USB storage and USB audio screens, `Hold pause` replaces "SRC: go back" and "press SRC". Elsewhere for example `Menu: back`, `Menu: cancel`, `Menu: no`, `Prev -15s`, `Next +30s`. No text may be cut off, in both looks.
 - **FR-7**: `docs/features.md` section 6, the controls line of `README.md` and comments in the code must describe the new keys. The flashing instructions with SW5 and SW6 stay.
 
 ## Non-functional requirements
@@ -45,6 +45,7 @@ SW5 is the BOOT button and was never meant to be a control of the player. It is 
 - `firmware/aka_walkman/components/screens/aka_screen_now_playing/`: MX1 handling in `aka_np_screen.c`, host tests
 - `firmware/aka_walkman/components/screens/aka_screen_animation/`, `firmware/aka_walkman/components/screens/aka_screen_settings/`: comments and host tests that use `AKA_KEY_SRC`
 - `firmware/aka_walkman/components/aka_usb_msc/aka_msc_screen.c`, `firmware/aka_walkman/components/aka_usb_audio/aka_uac_screen.c`: texts and comments
+- `firmware/aka_walkman/components/aka_wifi/aka_wifi_ui.c`, `firmware/aka_walkman/components/screens/aka_screen_spoken/spoken_screens.c`, and any other screen that E-5 finds: key names in texts, and the host tests that compare them
 - `firmware/aka_walkman/main/board_pins.h`: comment only
 - `docs/features.md`, `README.md`
 
@@ -57,9 +58,11 @@ SW5 is the BOOT button and was never meant to be a control of the player. It is 
 
 ## Dependencies
 - 055 and 056 (they redraw the same screens), 057 (it changes the same docs)
+- 059 (the key layout: the same input code, and it settles which switch is play/pause)
 
 ## Decisions made
 - **Agreed with the user**: SW5 is no longer used by the firmware; holding MX1 opens Sources; play/pause moves to the release; "Sources" stays in the menu; holding MX1 is also the way out of USB storage
 - **Agreed with the user**: a long press and not a combination of keys, because the first key of a combination would already act
+- **Agreed with the user**: the display names keys by function, because the ids MX1 to MX4 do not follow the places of the keys (059)
 - **Decided by the ticket writer**: the enum entry is removed, not kept unused
-- **Decided by the ticket writer**: runs after 055 to 057, to avoid merge conflicts
+- **Decided by the ticket writer**: runs after 055 to 057 and 059, to avoid merge conflicts

@@ -44,14 +44,15 @@ All commands run from the project root.
 - **Type**: CLI
 - **Steps**:
   1. `git grep -nwE "SRC" -- firmware/aka_walkman/components/aka_usb_msc firmware/aka_walkman/components/aka_usb_audio firmware/aka_walkman/components/screens`
-  2. `git grep -n "Hold MX1" -- firmware/aka_walkman/components/aka_usb_msc firmware/aka_walkman/components/aka_usb_audio`
-- **Expected**: 1: no line. 2: at least one line in `aka_msc_screen.c`, for both the waiting and the connected text, and one in `aka_uac_screen.c`.
+  2. `git grep -niE "Hold pause" -- firmware/aka_walkman/components/aka_usb_msc firmware/aka_walkman/components/aka_usb_audio`
+  3. `git grep -nE '"[^"]*MX[1-4][^"]*"' -- firmware/aka_walkman/components ":!*host_tests*"`
+- **Expected**: 1: no line. 2: `aka_msc_screen.c` has it for both the waiting and the connected text, `aka_uac_screen.c` once. 3: only log messages (`ESP_LOG`), no text for the display.
 
 ### E-6: Docs (covers FR-7)
 - **Type**: CLI
 - **Steps**:
   1. `grep -nE "SW5|MX1|tactile" docs/features.md README.md`
-- **Expected**: Section 6 of `docs/features.md` says that holding MX1 (play/pause) opens the source picker, and SW5 is named only for flashing. `README.md` still has `hold BOOT (SW5), press reset (SW6), release BOOT`, and does not count the tactile buttons as controls.
+- **Expected**: Section 6 of `docs/features.md` says that holding play/pause opens the source picker, and SW5 is named only for flashing. `README.md` still has `hold BOOT (SW5), press reset (SW6), release BOOT`, and does not count the tactile buttons as controls.
 
 ### E-7: On the board (covers FR-1, FR-2)
 - **Type**: CLI
@@ -62,16 +63,16 @@ All commands run from the project root.
 ### E-8: Leaving USB storage (covers FR-1, FR-6)
 - **Type**: human
 - **Steps**:
-  1. Menu > USB storage > knob push. Read the screen, then hold MX1 for a second and choose Local SD
+  1. Menu > USB storage > knob push. Read the screen, then hold play/pause (bottom left) for a second and choose Local SD
   2. The same with a computer connected
-- **Expected**: The text says `Hold MX1` and is not cut off, in both looks; Sources opens; after Local SD the library is back.
+- **Expected**: The text says `Hold pause` and is not cut off, in both looks; Sources opens; after Local SD the library is back.
 
 ### E-9: Sleep and flashing (covers FR-5)
 - **Type**: human
 - **Steps**:
-  1. Pause and wait until the player sleeps. Press SW5. Then press MX1
+  1. Pause and wait until the player sleeps. Press SW5. Then press play/pause
   2. Hold SW5, tap SW6, release SW5, and flash
-- **Expected**: SW5 does nothing; MX1 wakes the player. Flashing works.
+- **Expected**: SW5 does nothing; play/pause wakes the player. Flashing works.
 
 ## Edge case checks
 
