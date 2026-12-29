@@ -1,0 +1,4 @@
+R-1 PASS
+Same command as A-2, final sources:
+100% tests passed out of 203
+Total Test time (real) =  44.45 sec

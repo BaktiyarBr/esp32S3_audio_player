@@ -3,6 +3,7 @@
 // screen.
 #include <stdatomic.h>
 
+#include "aka_ble.h"
 #include "aka_events.h"
 #include "aka_module.h"
 #include "aka_np_priv.h"
@@ -14,6 +15,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/idf_additions.h"
 #include "freertos/task.h"
+#include "sdkconfig.h"
 
 // A feature: after the player, and after the boot splash, which stays on top of
 // a screen that takes the first place while it is up.
@@ -59,6 +61,15 @@ void aka_np_port_visible(bool now_visible)
     if (ticker != NULL) {
         xTaskNotifyGive(ticker);
     }
+}
+
+bool aka_np_port_bluetooth_on(void)
+{
+#if CONFIG_AKA_BLE
+    return aka_ble_state() != AKA_BLE_OFF;
+#else
+    return false;
+#endif
 }
 
 // TEMPORARY (ticket 023), until aka_player either has a public call for the

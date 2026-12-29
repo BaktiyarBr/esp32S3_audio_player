@@ -1,0 +1,4 @@
+R-3 BLOCKED
+$ R-3: firmware/aka_walkman/tools/hwlog.sh 40 "play /sdcard/test.flac" "@wait 30" "session"
+NO_BOARD
+exit=3

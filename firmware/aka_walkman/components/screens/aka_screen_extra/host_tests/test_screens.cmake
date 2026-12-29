@@ -14,13 +14,16 @@ list(APPEND AKA_TEST_INCLUDES
     "${PROJECT_ROOT}/components/aka_input/include")
 set(AKA_COMPONENT_DIR "${AKA_EXTRA_DIR}")
 list(APPEND AKA_TEST_SOURCES
+    "${AKA_COMPONENT_DIR}/aka_extra_bands.c"
     "${AKA_COMPONENT_DIR}/aka_extra_battery.c"
     "${AKA_COMPONENT_DIR}/aka_extra_console.c"
-    "${AKA_COMPONENT_DIR}/aka_extra_draw.c"
+    "${AKA_COMPONENT_DIR}/aka_extra_keys.c"
     "${AKA_COMPONENT_DIR}/aka_extra_notices.c"
+    "${AKA_COMPONENT_DIR}/aka_extra_progress.c"
     "${AKA_COMPONENT_DIR}/aka_extra_sources.c"
     "${AKA_COMPONENT_DIR}/aka_extra_splash.c"
     "${AKA_COMPONENT_DIR}/aka_extra_state.c"
     "${AKA_COMPONENT_DIR}/aka_extra_visualizer.c"
+    "${AKA_COMPONENT_DIR}/aka_tape.c"
     "${AKA_COMPONENT_DIR}/host_tests/fake/fake_extra.c")
-list(APPEND AKA_TEST_INCLUDES "${AKA_COMPONENT_DIR}/host_tests/fake")
+list(APPEND AKA_TEST_INCLUDES "${AKA_COMPONENT_DIR}/host_tests/fake" "${AKA_COMPONENT_DIR}/include")

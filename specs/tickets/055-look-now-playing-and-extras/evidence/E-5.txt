@@ -1,0 +1,45 @@
+E-5 PASS
+Both looks: splash, charging, update progress, E01, battery warning, sources with Spotify not built (row selected, 0 pixels allowed: N/A).
+test_screens.c:956:splash_stays_a_second_then_gives_way_to_the_first_screen:PASS
+test_screens.c:957:splash_ignores_keys:PASS
+test_screens.c:958:splash_stays_over_a_screen_that_replaces_it:PASS
+test_screens.c:959:splash_uncovers_a_screen_shown_over_it:PASS
+test_screens.c:964:charging_screen_does_not_cover_an_update_or_an_error:PASS
+test_screens.c:965:charger_does_not_cover_an_update_under_the_battery_warning:PASS
+test_screens.c:966:charger_does_not_cover_an_error_under_the_lock_notice:PASS
+test_screens.c:967:charging_screen_opens_after_a_retried_update_is_left:PASS
+test_screens.c:969:closing_an_error_leaves_no_progress_screen_behind:PASS
+test_screens.c:975:charger_turns_the_critical_warning_into_the_charging_screen:PASS
+test_screens.c:977:splash_drawn_twice_before_it_goes_uncovers_only_once:PASS
+test_screens.c:978:known_and_unknown_codes_differ_on_screen:PASS
+test_screens.c:979:missing_card_opens_e01_and_its_return_closes_it:PASS
+test_screens.c:983:critical_battery_is_a_full_screen_until_charging_starts:PASS
+test_screens.c:984:critical_warning_closes_on_select:PASS
+test_screens.c:985:charging_screen_stays_until_the_charger_goes:PASS
+test_screens.c:986:charging_says_how_long_it_takes_if_that_is_known:PASS
+test_screens.c:987:key_closes_the_charging_screen_until_the_next_time:PASS
+test_screens.c:989:charging_screen_waits_until_nothing_plays:PASS
+test_screens.c:993:src_key_opens_the_source_picker:PASS
+test_screens.c:994:built_source_is_selected_and_posted:PASS
+test_screens.c:995:source_that_is_not_built_cannot_be_selected:PASS
+test_screens.c:997:client_that_is_not_built_cannot_be_selected:PASS
+test_screens.c:998:source_list_follows_the_knob:PASS
+test_screens.c:1005:system_pictures_as_the_mock_up:PASS
+test_screens.c:1006:splash_moves_only_if_pictures_may:PASS
+186: 54 Tests 0 Failures 0 Ignored 
+DIFF look/tape_toast.txt allowed=40 differ=0
+DIFF extra/tape_charging.txt allowed=40 differ=1
+DIFF extra/tape_low.txt allowed=40 differ=0
+DIFF extra/tape_splash.txt allowed=40 differ=1
+DIFF extra/tape_update.txt allowed=40 differ=1
+DIFF look/tape_nocard.txt allowed=40 differ=0
+DIFF extra/tape_sources.txt allowed=40 differ=0
+DIFF extra/tape_sources_na.txt allowed=0 differ=0
+DIFF extra/type_charging.txt allowed=40 differ=0
+DIFF extra/type_low.txt allowed=40 differ=0
+DIFF extra/type_splash.txt allowed=40 differ=0
+DIFF extra/type_update.txt allowed=40 differ=0
+DIFF look/type_nocard.txt allowed=40 differ=0
+DIFF extra/type_sources.txt allowed=40 differ=0
+DIFF extra/type_sources_na.txt allowed=0 differ=0
+On / Off / N/A: extra/*_sources.txt and *_sources_na.txt differ by 0 pixels, so every text in them is drawn.

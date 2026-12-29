@@ -1,0 +1,34 @@
+E-8 PASS
+$ git grep -nE "\b(sin|cos|sqrt)f?\(" -- ...aka_screen_now_playing ...aka_screen_extra ":!*host_tests*" ":!*aka_extra_meter.c"
+exit=1 (1 = no match)
+$ same with --untracked (new files of this ticket are not yet tracked)
+exit=1 (1 = no match)
+test_screens.c:1003:meter_as_the_mock_up:PASS
+test_screen.c:631:test_the_reels_at_every_angle_and_place:PASS
+DIFF extra/meter_0.txt allowed=40 differ=0
+DIFF extra/meter_5.txt allowed=40 differ=0
+DIFF extra/meter_1.txt allowed=40 differ=0
+DIFF np/tape_reel_0_0.txt allowed=80 differ=2
+DIFF np/tape_reel_0_1.txt allowed=80 differ=0
+DIFF np/tape_reel_0_2.txt allowed=80 differ=0
+DIFF np/tape_reel_0_3.txt allowed=80 differ=2
+DIFF np/tape_reel_0_4.txt allowed=80 differ=2
+DIFF np/tape_reel_0_5.txt allowed=80 differ=0
+DIFF np/tape_reel_0_6.txt allowed=80 differ=0
+DIFF np/tape_reel_0_7.txt allowed=80 differ=0
+DIFF np/tape_reel_50_0.txt allowed=80 differ=0
+DIFF np/tape_reel_50_1.txt allowed=80 differ=2
+DIFF np/tape_reel_50_2.txt allowed=80 differ=14
+DIFF np/tape_reel_50_3.txt allowed=80 differ=2
+DIFF np/tape_reel_50_4.txt allowed=80 differ=2
+DIFF np/tape_reel_50_5.txt allowed=80 differ=0
+DIFF np/tape_reel_50_6.txt allowed=80 differ=2
+DIFF np/tape_reel_50_7.txt allowed=80 differ=0
+DIFF np/tape_reel_100_0.txt allowed=80 differ=0
+DIFF np/tape_reel_100_1.txt allowed=80 differ=2
+DIFF np/tape_reel_100_2.txt allowed=80 differ=2
+DIFF np/tape_reel_100_3.txt allowed=80 differ=0
+DIFF np/tape_reel_100_4.txt allowed=80 differ=8
+DIFF np/tape_reel_100_5.txt allowed=80 differ=12
+DIFF np/tape_reel_100_6.txt allowed=80 differ=12
+DIFF np/tape_reel_100_7.txt allowed=80 differ=6

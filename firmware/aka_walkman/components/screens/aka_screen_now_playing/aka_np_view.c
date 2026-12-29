@@ -5,6 +5,7 @@
 #include "aka_dsp.h"
 #include "aka_np_priv.h"
 #include "aka_power.h"
+#include "aka_ui.h"
 
 #define LOCAL_SOURCE "local" // the session of the local player
 #define MS_PER_S 1000u
@@ -36,8 +37,9 @@ void aka_np_view_gather(aka_np_view_t *view)
     view->volume = aka_dsp_volume();
     const aka_power_status_t power = aka_power_status();
     view->battery_percent = power.soc_percent;
-    view->charging = power.state == AKA_CHARGE_CHARGING;
     view->queue_length = aka_queue_length();
+    view->locked = aka_ui_locked();
+    view->bluetooth = aka_np_port_bluetooth_on();
 }
 
 static uint32_t mix(uint32_t hash, const void *data, size_t size)
@@ -58,10 +60,14 @@ static uint32_t mix_text(uint32_t hash, const char *text)
 uint32_t aka_np_view_signature(const aka_np_view_t *view)
 {
     const uint32_t numbers[] = {
-        (uint32_t)view->session.state,        view->session.position_ms / MS_PER_S,
-        view->session.duration_ms / MS_PER_S, (uint32_t)view->volume,
-        (uint32_t)view->battery_percent,      view->charging ? 1u : 0u,
+        (uint32_t)view->session.state,
+        view->session.position_ms / MS_PER_S,
+        view->session.duration_ms / MS_PER_S,
+        (uint32_t)view->volume,
+        (uint32_t)view->battery_percent,
         (uint32_t)view->queue_length,
+        view->locked ? 1u : 0u,
+        view->bluetooth ? 1u : 0u,
     };
     uint32_t hash = mix(FNV_OFFSET, numbers, sizeof(numbers));
     hash = mix_text(hash, view->title);
