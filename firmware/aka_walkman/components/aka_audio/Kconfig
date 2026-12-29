@@ -1,0 +1,19 @@
+menu "aka_audio"
+
+    config AKA_AUDIO_BUFFER_KB
+        int "Size of the audio ring buffer in KB (PSRAM)"
+        range 3072 8192
+        default 4096
+        help
+            Allocated once at boot. 3072 KB is 2 s of 32-bit stereo at
+            192 kHz, the smallest the engine promises.
+
+    config AKA_AUDIO_TAP
+        bool "Log a CRC-32 of the audio when playback stops"
+        default n
+        help
+            For bit-exactness checks: logs "audio: tap_crc32=<hex> frames=<n>"
+            over every frame since the stream opened or changed format, before
+            the fades. Logged on close and on a change of format.
+
+endmenu

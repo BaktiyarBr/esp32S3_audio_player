@@ -1,0 +1,21 @@
+A-1 PASS (round 2)
+$ . ~/lib/esp-idf/export.sh && cd firmware/aka_walkman && idf.py build
+exit 0
+Project build complete. To flash, run:
+
+From-scratch build, to expose all compiler warnings:
+$ idf.py -B /tmp/claude-1000/s/585709054925/scratchpad/tester-008/fresh-build-r2 build
+exit 0
+lines matching 'warning:' (compiler warnings): 0
+(only CMake configure warnings from ESP-IDF's own components are present)
+[1075/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_aiff.c.obj
+[1076/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_codec_registry.c.obj
+[1077/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_pcm_chunks.c.obj
+[1079/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_codec.c.obj
+[1080/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_src.c.obj
+[1081/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_pcm_stream.c.obj
+[1082/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_codec_console.c.obj
+[1083/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_decode_run.c.obj
+[1084/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_pcm_convert.c.obj
+[1085/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_wav.c.obj
+[1086/1146] Building C object esp-idf/aka_codec/CMakeFiles/__idf_aka_codec.dir/aka_src_file.c.obj

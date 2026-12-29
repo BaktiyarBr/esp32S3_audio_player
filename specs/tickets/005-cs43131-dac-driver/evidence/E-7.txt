@@ -1,0 +1,4 @@
+# E-7: no DAC (round 4)
+HUMAN - not run by the tester.
+To do: hold DAC_RST low with a jumper (or use a board with no DAC) and boot.
+Expected: 'cs43131: init failed (no ack)' and 'aka_walkman: boot ok' still appears.

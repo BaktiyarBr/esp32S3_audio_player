@@ -1,0 +1,3 @@
+E-5: Type human. NOT RUN (round 3). The real "power off" command was not sent to the board; left to the user.
+Steps: run `power off` with only the battery connected.
+Expected: board powers off completely (no LED, no serial output); power key turns it on again.

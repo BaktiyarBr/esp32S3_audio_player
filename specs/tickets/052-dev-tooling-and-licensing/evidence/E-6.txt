@@ -1,0 +1,6 @@
+74a042f
+round 3
+$ for f in docs/*.md; do grep -q "$(basename $f)" docs/index.md || echo MISSING $f; done
+(loop finished; 12 documents in docs/)
+$ python3 -c "import json;json.load(open('web-flash/manifest.json'))"
+rc=0

@@ -1,0 +1,131 @@
+$ ctest --test-dir $TMPDIR/host-build -R console -V
+UpdateCTestConfiguration  from :/tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build/DartConfiguration.tcl
+Test project /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: aka_console.test_execute
+
+1: Test command: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build/aka_console__test_execute
+1: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+1: Test timeout computed to be: 30
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_execute.c:78:test_commands_are_sorted_by_name:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_execute.c:79:test_output_is_followed_by_ok:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_execute.c:80:test_failure_prints_its_reason:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_execute.c:81:test_failure_without_reason_prints_the_error_name:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_execute.c:82:test_unknown_command:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_execute.c:83:test_empty_line_prints_nothing:PASS
+1: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_execute.c:84:test_split_errors_are_results:PASS
+1: 
+1: -----------------------
+1: 7 Tests 0 Failures 0 Ignored 
+1: OK
+1/6 Test #1: aka_console.test_execute .........   Passed    0.00 sec
+test 2
+    Start 2: aka_console.test_files
+
+2: Test command: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build/aka_console__test_files
+2: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+2: Test timeout computed to be: 30
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:125:test_ls_prints_size_and_name_of_each_entry:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:126:test_ls_of_a_file_prints_that_file:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:127:test_cat_adds_the_missing_newline:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:128:test_cat_keeps_lines_as_they_are:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:129:test_cat_of_an_empty_file_prints_only_the_result:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:130:test_cat_stops_after_4096_bytes:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:131:test_cat_prints_a_file_of_many_pieces_unchanged:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:132:test_missing_path_is_not_found:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:133:test_cat_of_a_folder_is_not_a_file:PASS
+2: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_files.c:134:test_usage_without_a_path:PASS
+2: 
+2: -----------------------
+2: 10 Tests 0 Failures 0 Ignored 
+2: OK
+2/6 Test #2: aka_console.test_files ...........   Passed    0.00 sec
+test 3
+    Start 3: aka_console.test_line
+
+3: Test command: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build/aka_console__test_line
+3: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+3: Test timeout computed to be: 30
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_line.c:92:test_lf_cr_and_crlf_each_end_one_line:PASS
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_line.c:93:test_utf8_and_tab_are_text:PASS
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_line.c:94:test_backspace_removes_a_whole_character:PASS
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_line.c:95:test_256_bytes_fit:PASS
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_line.c:96:test_257_bytes_are_too_long:PASS
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_line.c:97:test_control_bytes_spoil_the_line_until_newline:PASS
+3: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_line.c:98:test_broken_utf8_is_bad:PASS
+3: 
+3: -----------------------
+3: 7 Tests 0 Failures 0 Ignored 
+3: OK
+3/6 Test #3: aka_console.test_line ............   Passed    0.00 sec
+test 4
+    Start 4: aka_console.test_log
+
+4: Test command: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build/aka_console__test_log
+4: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+4: Test timeout computed to be: 30
+4: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_log.c:98:test_a_whole_line_is_emitted_at_once:PASS
+4: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_log.c:99:test_pieces_are_joined_until_the_newline:PASS
+4: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_log.c:100:test_another_writer_never_joins_an_unfinished_line:PASS
+4: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_log.c:101:test_a_line_longer_than_the_buffer_is_emitted_intact:PASS
+4: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_log.c:102:test_a_full_buffer_is_emitted_before_the_next_piece:PASS
+4: 
+4: -----------------------
+4: 5 Tests 0 Failures 0 Ignored 
+4: OK
+4/6 Test #4: aka_console.test_log .............   Passed    0.00 sec
+test 5
+    Start 5: aka_console.test_split
+
+5: Test command: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build/aka_console__test_split
+5: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+5: Test timeout computed to be: 30
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:99:test_splits_at_spaces_and_tabs:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:100:test_quoted_argument_is_one_argument:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:101:test_quotes_inside_a_word_join_it:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:102:test_empty_quotes_are_an_empty_argument:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:103:test_apostrophe_is_an_ordinary_character:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:104:test_empty_line_has_no_arguments:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:105:test_unterminated_quote_is_rejected:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:106:test_eight_arguments_are_accepted:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:107:test_nine_arguments_are_rejected:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:108:test_256_characters_are_accepted:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_split.c:109:test_257_characters_are_rejected:PASS
+5: 
+5: -----------------------
+5: 11 Tests 0 Failures 0 Ignored 
+5: OK
+5/6 Test #5: aka_console.test_split ...........   Passed    0.00 sec
+test 6
+    Start 6: aka_console.test_task_config
+
+6: Test command: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build/aka_console__test_task_config
+6: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+6: Test timeout computed to be: 30
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_task_config.c:30:test_console_task_priority_is_low:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_task_config.c:31:test_console_task_is_pinned_to_core_0:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a679c66bae27a1485/firmware/aka_walkman/components/aka_console/host_tests/test_task_config.c:32:test_receive_buffer_queues_the_required_lines:PASS
+6: 
+6: -----------------------
+6: 3 Tests 0 Failures 0 Ignored 
+6: OK
+6/6 Test #6: aka_console.test_task_config .....   Passed    0.00 sec
+
+The following tests passed:
+	aka_console.test_execute
+	aka_console.test_files
+	aka_console.test_line
+	aka_console.test_log
+	aka_console.test_split
+	aka_console.test_task_config
+
+100% tests passed out of 6
+
+Total Test time (real) =   0.01 sec
+exit=0

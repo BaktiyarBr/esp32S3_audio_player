@@ -1,0 +1,27 @@
+E-5, image 984b8aa4d: aplay -D hw:<aka_walkman>, 48 kHz 16 bit, ten minutes. Full log: board-04-soak.log
+
+Playing WAVE '<root>/.job/tmp/tones/soak.wav' : Signed 16 bit Little Endian, Rate 48000 Hz, Stereo
+underrun!!! (at least 36.884 ms long)
+underrun!!! (at least 89.510 ms long)
+aplay took 600 s for a 600 s file
+
+I (3244) usb: uac ready
+I (4182) usb: uac rate=44100 bits=16
+I (9320) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (12046) usb: uac rate=48000 bits=16
+I (71981) usb: uac stats underruns=0 overflows=0 buffered_ms=28 latency_ms=45
+W (100782) audio: underruns=1
+W (104882) audio: underruns=2
+I (131981) usb: uac stats underruns=2 overflows=0 buffered_ms=27 latency_ms=44
+I (191981) usb: uac stats underruns=2 overflows=0 buffered_ms=28 latency_ms=45
+I (251981) usb: uac stats underruns=2 overflows=0 buffered_ms=28 latency_ms=45
+usb: uac stats underruns=2 overflows=0 buffered_ms=27 latency_ms=44
+I (311983) usb: uac stats underruns=2 overflows=0 buffered_ms=27 latency_ms=44
+I (371982) usb: uac stats underruns=2 overflows=0 buffered_ms=27 latency_ms=44
+I (431982) usb: uac stats underruns=2 overflows=0 buffered_ms=27 latency_ms=44
+I (491982) usb: uac stats underruns=2 overflows=0 buffered_ms=28 latency_ms=45
+I (551983) usb: uac stats underruns=2 overflows=0 buffered_ms=27 latency_ms=44
+I (611984) usb: uac stats underruns=2 overflows=0 buffered_ms=27 latency_ms=44
+I (612259) usb: uac stats underruns=2 overflows=0 buffered_ms=0 latency_ms=0
+usb: uac stats underruns=2 overflows=0 buffered_ms=0 latency_ms=0
+I (643119) usb: uac stopped

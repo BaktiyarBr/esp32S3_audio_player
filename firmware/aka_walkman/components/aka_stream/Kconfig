@@ -1,0 +1,12 @@
+menu "aka_stream"
+
+    config AKA_STREAM
+        bool "Network streams and internet radio"
+        depends on AKA_WIFI
+        default y
+        help
+            HTTP, HTTPS and Shoutcast/Icecast streams as byte sources for the
+            player (MP3, AAC, Ogg Vorbis/Opus, FLAC), the internet radio with
+            its station list on the card, and the Stations screen.
+
+endmenu

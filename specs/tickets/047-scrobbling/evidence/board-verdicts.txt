@@ -1,0 +1,22 @@
+# Turn 1: the built image (9217f30). Its board-bt-on, board-bluetooth and
+# settings-restore logs were written again by turn 2; its verdicts stay below.
+# X-lowmem: the check's assumption was wrong, not a fault: more memory was free
+# than the scrobbler's limit, so it rightly switched Wi-Fi on.
+E-2 | PASS | board-offline.log: queued ms=[16], entries in the file=1
+R-2 | PASS | board-offline.log: boot ok, no panic, underruns=[0, 0]
+E-3 | PASS | board-submit.log, server-submit.log: submitted=True, queue empty after=True, no token in either log=True
+X-while-up | PASS | board-submit.log: now playing sent=True, the next play submitted by itself=True, request free/largest/min=['83971/31744/51664', '52519/31744/39740', '52519/31744/39740']
+X-music | PASS | board-music.log: both submitted=True, underruns=[0, 0, 0, 0, 0], Wi-Fi off again=True, status free/largest=['88595/31744', '83367/31744', '83367/31744', '83235/31744', '83235/31744', '83235/31744', '114547/31744'], request free/largest/min=['52503/31744/39740', '52555/31744/39740']
+X-signature | PASS | server-music.log: Last.fm signature accepted=True, no token in either log=True
+X-tls | PASS | board-tls.log, server-tls.log: handshake reached=True, nothing received=True, entry kept=True, underruns=[0, 0, 0], request free/largest/min=['52519/31744/39740', '52563/31744/39740', '52519/31744/39740', '52563/31744/39740']
+X-lowmem | FAIL | board-bluetooth.log: Wi-Fi left off=False, underruns=[0, 0, 0], free/largest=['94851/31744', '63247/31744', '58067/23552']
+X-kept-then-sent | PASS | board-drain.log: the kept entries were sent and the queue is empty=True
+X-restore | PASS | board-after.log: settings different: []; queue 0 entries, had 0; network still saved=True
+# Turn 2: the throwaway test image (9217f30 + the test CA in the certificate
+# bundle + the rm-queue command; not committed).
+X-https | PASS | board-https.log, server-https.log: submitted twice over TLS to both=True, now playing=True, signature accepted=True, underruns=[0, 0, 0, 0, 0], status free/largest=['88571/31744', '41519/31744', '41207/31744', '82991/31744', '80267/31744', '41227/31744', '48999/31744', '114267/31744'], request free/largest/min=['49163/31744/39740', '49219/31744/39740', '49103/31744/39740', '49179/31744/39740', '49103/31744/39740', '49163/31744/39740']
+X-bluetooth | PASS | board-bluetooth.log, server-bt.log: submitted over TLS with Bluetooth on=True, low-memory guard seen=False, underruns=[0, 0, 0, 0, 0, 0], status free/largest=['94843/31744', '63239/31744', '16247/15872', '57847/23552', '57847/23552', '57815/23552', '57815/23552'], request free/largest/min=['24147/15872/23428', '24203/15872/23384', '24095/15872/23384', '24147/15872/23328']
+X-queue-file | PASS | board-remove.log: the queue file, which was not there before, is removed=True
+X-restore | PASS | board-after.log: settings different: []; queue 0 entries, had 0; network still saved=True
+# The 036 image put back.
+X-036-back | PASS | board-036.log: boot ok=True, settings different: [], saved networks=1, queue file absent=True, Wi-Fi off=True

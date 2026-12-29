@@ -1,0 +1,61 @@
+# Look at the card before E-5 and E-8 (commit 37c9c5d)
+I (1621) aka_walkman: fw=37c9c5d idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1621) aka_walkman: boot ok
+aka> ls /sdcard/.aka
+ls: 0 fav.txt
+ls: 2866 library.idx
+OK
+aka> cat /sdcard/.aka/fav.txt
+OK
+aka> ls /sdcard/Playlists
+OK
+aka> ls /sdcard
+ls: 0 System Volume Information
+ls: 0 test
+ls: 6308571 test.flac
+ls: 1070 test.lrc
+ls: 3117646 123.mp3
+ls: 5404 tag_cover_ref.jpg
+ls: 14274 manifest.json
+ls: 0 Podcasts
+ls: 0 .aka
+ls: 0 Playlists
+OK
+aka> ls /sdcard/test
+ls: 1764044 wav_44100_16.wav
+ls: 5760044 wav_96000_24.wav
+ls: 11520044 wav_192000_24.wav
+ls: 1764054 aiff_44100_16.aiff
+ls: 532792 flac_44100_16.flac
+ls: 2132875 flac_96000_24.flac
+ls: 2383472 flac_192000_24.flac
+ls: 160913 mp3_44100.mp3
+ls: 163011 aac_44100.m4a
+ls: 3264997 alac_96000_24.m4a
+ls: 43650 vorbis_44100.ogg
+ls: 274509 opus_48000.opus
+ls: 173244 wma_44100.wma
+ls: 316722 mka_flac.mka
+ls: 7061596 dsd64.dsf
+ls: 7056130 dsd64.dff
+ls: 14114908 dsd128.dsf
+ls: 16634638 flac_192000_24_long.flac
+ls: 475 autoeq_sample.txt
+ls: 738402 wv_44100_16.wv
+ls: 264393 gapless_a.flac
+ls: 264393 gapless_b.flac
+ls: 284338 gapless_c_48k.flac
+ls: 166551 tag_id3.mp3
+ls: 6314116 tag_vorbis.flac
+ls: 168574 tag_mp4.m4a
+ls: 149 list.m3u8
+ls: 211 list.pls
+ls: 1345638 album.flac
+ls: 243 album.cue
+ls: 213116 corrupt_truncated.flac
+ls: 0 empty.mp3
+ls: 532792 名前_ünï_ñ.flac
+ls: 532792 long_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+OK
+aka> 
+# (the long_xxx line is cut to 120 columns; the name is 255 bytes)

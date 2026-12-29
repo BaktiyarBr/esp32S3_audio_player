@@ -1,0 +1,182 @@
+$ export HWLOG_LOCK_TIMEOUT=1200; firmware/aka_walkman/tools/hwlog.sh -f 12
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1511) main_task: Calling app_main()
+I (1515) core: module events init rc=ESP_OK
+I (1521) core: assets mounted files=1
+I (1522) core: module assets init rc=ESP_OK
+I (1526) core: module aka_sd init rc=ESP_OK
+I (1530) SD_HOST: src_freq_hz: 160000000
+W (1575) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1576) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1578) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1582) core: module aka_sd_mount init rc=ESP_OK
+I (1599) core: module lcd init rc=ESP_OK
+I (1600) core: module power init rc=ESP_OK
+I (1601) core: module input init rc=ESP_OK
+I (1644) cs43131: id=0x43131 rev=A1
+I (1660) core: module cs43131 init rc=ESP_OK
+I (1660) core: module aka_library init rc=ESP_OK
+I (1663) lib: loaded tracks=33
+I (1663) core: module aka_library_load init rc=ESP_OK
+I (1665) audio: ring_kb=4096 psram=1 feed core=1
+I (1669) core: module audio init rc=ESP_OK
+I (1673) core: module ui init rc=ESP_OK
+I (1676) core: module aka_player init rc=ESP_OK
+I (1682) dsp: vol=30 db=-30.0
+I (1683) core: module aka_dsp init rc=ESP_OK
+I (1692) settings: restored volume=21
+I (1692) core: module aka_settings init rc=ESP_OK
+I (1695) core: module aka_screen_settings init rc=ESP_OK
+I (1748) play: start file=/sdcard/test/flac_192000_24.flac rate=192000 bits=24
+I (1748) play: event track changed
+I (1748) play: event started
+I (1926) play: event paused
+I (1933) play: seek ms=867
+I (2035) settings: resume file=/sdcard/test/flac_192000_24.flac pos_ms=867
+I (2035) settings: resume state=paused
+I (2035) settings: task stack free=3824
+I (2037) core: module aka_settings_resume init rc=ESP_OK
+I (2043) core: module power_monitor init rc=ESP_OK
+I (2047) core: module console init rc=ESP_OK
+I (2047) aka_walkman: fw=f894989 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2048) aka_walkman: boot ok
+I (2048) main_task: Returned from app_main()
+aka> 
+exit=0
+
+# repeated on f1b92b2: tools/hwlog.sh -f 30 (boot, then settings reset at the end of the board round, board left at defaults)
+I (1508) main_task: Calling app_main()
+I (1512) core: module events init rc=ESP_OK
+I (1518) core: assets mounted files=1
+I (1519) core: module assets init rc=ESP_OK
+I (1523) core: module aka_sd init rc=ESP_OK
+I (1527) SD_HOST: src_freq_hz: 160000000
+W (1572) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1573) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1576) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1579) core: module aka_sd_mount init rc=ESP_OK
+I (1596) core: module lcd init rc=ESP_OK
+I (1597) core: module power init rc=ESP_OK
+I (1598) core: module input init rc=ESP_OK
+I (1641) cs43131: id=0x43131 rev=A1
+I (1657) core: module cs43131 init rc=ESP_OK
+I (1657) core: module aka_library init rc=ESP_OK
+I (1660) lib: loaded tracks=33
+I (1660) core: module aka_library_load init rc=ESP_OK
+I (1662) audio: ring_kb=4096 psram=1 feed core=1
+I (1666) core: module audio init rc=ESP_OK
+I (1670) core: module ui init rc=ESP_OK
+I (1673) core: module aka_player init rc=ESP_OK
+I (1679) dsp: vol=30 db=-30.0
+I (1680) core: module aka_dsp init rc=ESP_OK
+I (1689) settings: restored volume=20
+I (1689) core: module aka_settings init rc=ESP_OK
+I (1692) core: module aka_screen_settings init rc=ESP_OK
+I (1701) play: next
+I (1721) play: start file=/sdcard/test/flac_44100_16.flac rate=44100 bits=16
+I (1721) play: event track changed
+I (1721) play: event started
+I (1833) play: event paused
+I (1840) play: seek ms=4000
+I (1888) settings: resume file=/sdcard/test/flac_44100_16.flac pos_ms=4000
+I (1888) settings: resume state=paused
+I (1888) settings: task stack free=3828
+I (1890) core: module aka_settings_resume init rc=ESP_OK
+I (1896) core: module power_monitor init rc=ESP_OK
+I (1901) core: module console init rc=ESP_OK
+I (1901) aka_walkman: fw=f1b92b2 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1901) aka_walkman: boot ok
+I (1901) main_task: Returned from app_main()
+aka> settings reset
+I (1949) settings: reset rc=ESP_OK
+aka> 
+I (2149) core: shutdown aka_settings rc=ESP_OK
+I (2156) core: shutdown aka_player rc=ESP_OK
+I (2157) core: shutdown audio rc=ESP_OK
+I (2157) sd: unmounted
+I (2157) core: shutdown aka_sd rc=ESP_OK
+I (2170) core: shutdown console rc=ESP_OK
+I (2171) core: shutdown cs43131 rc=ESP_OK
+Saved PC:0x403814d5
+I (44) boot.esp32s3: Boot SPI Speed : 80MHz
+I (47) boot.esp32s3: SPI Mode       : SLOW READ
+I (517) esp_psram: Found 16MB PSRAM device
+I (520) esp_psram: Speed: 80MHz
+I (545) mmu_psram: Read only data copied and mapped to SPIRAM
+I (592) mmu_psram: Instructions copied and mapped to SPIRAM
+I (1385) esp_psram: SPI SRAM memory test OK
+I (1395) app_init: Application information:
+I (1399) app_init: Project name:     aka_walkman
+I (1404) app_init: App version:      f1b92b2
+I (1408) app_init: Compile time:     Dec 27 2026 10:13:32
+I (1413) app_init: ELF file SHA256:  ec3d99f03...
+I (1417) app_init: ESP-IDF:          v6.1
+I (1421) efuse_init: Min chip rev:     v0.0
+I (1425) efuse_init: Max chip rev:     v0.99 
+I (1429) efuse_init: Chip rev:         v0.2
+I (1460) esp_psram: Adding pool of 15232K of PSRAM memory to heap allocator
+I (1467) esp_psram: Adding pool of 2K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1486) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1492) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1510) main_task: Started on CPU0
+I (1510) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1510) main_task: Calling app_main()
+I (1514) core: module events init rc=ESP_OK
+I (1520) core: assets mounted files=1
+I (1521) core: module assets init rc=ESP_OK
+I (1525) core: module aka_sd init rc=ESP_OK
+I (1529) SD_HOST: src_freq_hz: 160000000
+W (1574) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1575) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1578) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1581) core: module aka_sd_mount init rc=ESP_OK
+I (1598) core: module lcd init rc=ESP_OK
+I (1599) core: module power init rc=ESP_OK
+I (1600) core: module input init rc=ESP_OK
+I (1643) cs43131: id=0x43131 rev=A1
+I (1659) core: module cs43131 init rc=ESP_OK
+I (1659) core: module aka_library init rc=ESP_OK
+I (1662) lib: loaded tracks=33
+I (1662) core: module aka_library_load init rc=ESP_OK
+I (1664) audio: ring_kb=4096 psram=1 feed core=1
+I (1668) core: module audio init rc=ESP_OK
+I (1672) core: module ui init rc=ESP_OK
+I (1675) core: module aka_player init rc=ESP_OK
+I (1681) dsp: vol=30 db=-30.0
+I (1682) core: module aka_dsp init rc=ESP_OK
+I (1689) settings: restored volume=30
+I (1690) core: module aka_settings init rc=ESP_OK
+I (1694) core: module aka_screen_settings init rc=ESP_OK
+I (1702) settings: task stack free=4012
+I (1703) core: module aka_settings_resume init rc=ESP_OK
+I (1708) core: module power_monitor init rc=ESP_OK
+I (1713) core: module console init rc=ESP_OK
+I (1713) aka_walkman: fw=f1b92b2 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1713) aka_walkman: boot ok
+I (1713) main_task: Returned from app_main()
+aka> settings list
+settings: autooff=0
+settings: backlight=50
+settings: bl_timeout=10
+settings: contrast=60
+settings: cue=0
+settings: end_ms=0
+settings: eq_bands=
+settings: eq_on=1
+settings: eq_preset=0
+settings: gain=2
+settings: gapless=1
+settings: language=en
+settings: path=
+settings: pos_ms=0
+settings: repeat=0
+settings: resume=1
+settings: rg=0
+settings: shuffle=0
+settings: start_ms=0
+settings: track=-1
+settings: volume=30
+aka> queue list
+aka> status
+status: uptime_s=9 heap_int_free=151019 heap_psram_free=11295052 tasks=15
+aka> 

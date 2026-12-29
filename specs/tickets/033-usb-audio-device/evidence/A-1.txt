@@ -1,0 +1,6 @@
+commit 95cde20 (main 69e85d8 merged, with 027 and 051)
+cmd: cd firmware/aka_walkman && idf.py reconfigure && idf.py build
+exit: 0
+compiler warnings (grep 'warning:' in the build log): 0
+Project build complete. To flash, run:
+Clean build of every source, same code (cb0c2cb), USB audio with narrow formats: exit 0, 0 compiler warnings.

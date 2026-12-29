@@ -1,0 +1,3 @@
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
+exit 0
+100% tests passed out of 14

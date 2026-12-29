@@ -1,0 +1,10 @@
+# Static data goes to PSRAM: internal RAM is scarce, and the receiver is off
+# most of the time. Nothing here runs from an interrupt or while flash is
+# written. Spinlocks in PSRAM are fine on the ESP32-S3.
+[mapping:aka_airplay]
+archive: libaka_airplay.a
+entries:
+    if AKA_AIRPLAY = y:
+        * (extram_bss)
+    else:
+        * (default)

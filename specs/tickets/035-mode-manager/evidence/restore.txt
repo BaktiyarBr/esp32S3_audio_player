@@ -1,0 +1,10 @@
+bootloader: identical to before
+partitions: identical to before
+nvs: identical to before
+recovery: identical to before
+coredump: identical to before
+--- settings before (<) and after (>):
+3a4
+> settings: boot_mode=local
+12a14
+> settings: last_mode=local

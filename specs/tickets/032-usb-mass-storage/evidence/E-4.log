@@ -1,0 +1,14 @@
+E-4: ctest -V -R '^aka_usb_msc\.' (final code), test aka_usb_msc.test_msc_dirty (real FatFs, exFAT and FAT32 RAM images)
+clean images: asserts 0 writes and no 'dirty' log. dirty images: asserts the log line 'W sd: dirty bit cleared' and that the sectors return to their clean bytes
+127: firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_dirty.c:216:test_clean_images_are_not_written:PASS
+127: W sd: dirty bit cleared
+127: firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_dirty.c:217:test_exfat_volume_dirty_is_cleared:PASS
+127: W sd: dirty bit cleared
+127: firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_dirty.c:218:test_fat32_boot_sector_mark:PASS
+127: W sd: dirty bit cleared
+127: firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_dirty.c:219:test_fat32_fat_mark:PASS
+127: W sd: dirty bit cleared
+127: firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_dirty.c:220:test_fat32_both_marks:PASS
+127: firmware/aka_walkman/components/aka_usb_msc/host_tests/test_msc_dirty.c:221:test_card_is_not_mounted_while_owned:PASS
+127: 6 Tests 0 Failures 0 Ignored 
+127: OK

@@ -1,0 +1,8 @@
+menu "aka_wifi"
+
+    config AKA_WIFI
+        bool "Wi-Fi: saved networks, setup portal, mDNS and time"
+        depends on ESP_WIFI_ENABLED
+        default y
+
+endmenu

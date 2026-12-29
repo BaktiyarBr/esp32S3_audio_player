@@ -1,0 +1,69 @@
+101: components/aka_scrobble/host_tests/test_api.c:204:test_md5_matches_the_rfc:PASS
+101: components/aka_scrobble/host_tests/test_api.c:205:test_signature_of_the_documented_example:PASS
+101: components/aka_scrobble/host_tests/test_api.c:206:test_lastfm_form_is_signed_and_encoded:PASS
+101: components/aka_scrobble/host_tests/test_api.c:207:test_now_playing_has_no_index_and_no_time:PASS
+101: components/aka_scrobble/host_tests/test_api.c:208:test_listenbrainz_json:PASS
+101: components/aka_scrobble/host_tests/test_api.c:209:test_the_largest_batch_fits:PASS
+101: components/aka_scrobble/host_tests/test_api.c:210:test_configured_needs_all_of_lastfm:PASS
+101: components/aka_scrobble/host_tests/test_api.c:211:test_urls:PASS
+101: components/aka_scrobble/host_tests/test_api.c:212:test_answers:PASS
+101: 9 Tests 0 Failures 0 Ignored 
+102: components/aka_scrobble/host_tests/test_flush.c:389:test_one_entry_is_sent_and_removed_and_no_token_is_logged:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:390:test_batches_of_at_most_50:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:391:test_a_long_queue_takes_several_passes:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:392:test_back_off_of_1_5_and_30_minutes:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:393:test_the_back_off_stays_at_30_minutes:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:394:test_a_failure_is_forgotten_once_nothing_is_left:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:395:test_dropping_a_damaged_line_changes_the_generation:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:396:test_a_bad_token_keeps_the_entries:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:397:test_low_memory_keeps_the_queue:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:398:test_only_the_entry_at_fault_is_rejected:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:399:test_one_failing_service_does_not_stop_the_other:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:400:test_an_entry_stays_until_both_services_have_it:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:401:test_removing_a_token_lets_go_of_what_the_other_has:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:402:test_a_file_of_damaged_lines_is_emptied:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:403:test_without_a_clock_nothing_is_sent:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:404:test_the_time_is_stamped_once_the_clock_is_set:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:405:test_an_entry_of_an_earlier_start_is_marked_unknown:PASS
+102: components/aka_scrobble/host_tests/test_flush.c:406:test_now_playing_is_not_queued:PASS
+102: 18 Tests 0 Failures 0 Ignored 
+103: components/aka_scrobble/host_tests/test_mask.c:111:test_a_token_is_hidden_and_still_arrives:PASS
+103: components/aka_scrobble/host_tests/test_mask.c:112:test_quotes_and_backspace:PASS
+103: components/aka_scrobble/host_tests/test_mask.c:113:test_erasing_it_all_and_typing_again:PASS
+103: components/aka_scrobble/host_tests/test_mask.c:114:test_a_mistyped_key_is_hidden_too:PASS
+103: components/aka_scrobble/host_tests/test_mask.c:115:test_other_lines_are_left_alone:PASS
+103: components/aka_scrobble/host_tests/test_mask.c:116:test_the_next_line_does_not_get_the_last_secret:PASS
+103: 6 Tests 0 Failures 0 Ignored 
+104: components/aka_scrobble/host_tests/test_queue.c:200:test_a_line_survives_writing_and_reading:PASS
+104: components/aka_scrobble/host_tests/test_queue.c:201:test_the_longest_entry_fits_a_line:PASS
+104: components/aka_scrobble/host_tests/test_queue.c:202:test_damaged_lines_are_refused:PASS
+104: components/aka_scrobble/host_tests/test_queue.c:203:test_appending_makes_the_folder_and_keeps_order:PASS
+104: components/aka_scrobble/host_tests/test_queue.c:204:test_a_cut_off_line_does_not_spoil_the_next:PASS
+104: W scrobble: queue full dropped=1
+104: components/aka_scrobble/host_tests/test_queue.c:205:test_5001_entries_drop_the_oldest:PASS
+104: components/aka_scrobble/host_tests/test_queue.c:206:test_rewrite_keeps_what_the_edit_keeps:PASS
+104: components/aka_scrobble/host_tests/test_queue.c:207:test_a_finished_new_file_is_taken:PASS
+104: components/aka_scrobble/host_tests/test_queue.c:208:test_a_half_written_new_file_is_removed:PASS
+104: components/aka_scrobble/host_tests/test_queue.c:209:test_without_a_card_nothing_is_written:PASS
+104: 10 Tests 0 Failures 0 Ignored 
+105: components/aka_scrobble/host_tests/test_rule.c:279:test_a_20_s_track_never_counts:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:280:test_a_track_of_exactly_30_s_never_counts:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:281:test_a_3_min_track_counts_at_half:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:282:test_a_10_min_track_counts_at_4_min:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:283:test_paused_time_does_not_count:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:284:test_skipped_track_is_not_recorded:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:285:test_a_replay_counts_again:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:286:test_a_long_gap_between_steps_counts_little:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:287:test_start_is_when_first_heard:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:288:test_no_clock_gives_no_start_until_it_is_set:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:289:test_unknown_length_counts_at_4_min_and_no_tags_no_record:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:290:test_fast_mode_takes_5_s:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:291:test_missing_tags_come_from_the_file_name:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:292:test_wifi_up_submits_on_a_trigger:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:293:test_every_30_minutes_in_local_mode_wifi_is_asked_for:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:294:test_wifi_is_not_switched_on_when_it_may_not:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:295:test_nothing_without_a_queue_a_service_or_local_mode:PASS
+105: components/aka_scrobble/host_tests/test_rule.c:296:test_flush_ignores_the_back_off:PASS
+105: 18 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 5

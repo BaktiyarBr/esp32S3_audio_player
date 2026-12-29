@@ -1,0 +1,29 @@
+commit: ae6e023 fix: seeking into a damaged part of a FLAC file reports an error instead of playing the wrong audio (ticket 009)
+
+$ . ~/lib/esp-idf/export.sh && cd firmware/aka_walkman && idf.py build
+exit code: 0
+compiler warnings (': warning:' lines) in this incremental build: 0
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+aka_walkman.bin binary size 0xafea0 bytes. Smallest app partition is 0x100000 bytes. 0x50160 bytes (31%) free.
+Project build complete. To flash, run:
+
+$ idf.py -B $TMPDIR/build-clean build   (from-scratch build into a new folder, to see all compiler warnings)
+exit code: 0
+aka_*/main objects compiled: 109
+compiler warnings (': warning:' lines), whole project: 0
+other warning lines: ESP-IDF CMake component_validation warnings (esp_wifi / wpa_supplicant), CMake ExternalProject developer warning, partition tool notice on "recovery"; none from aka_* or main
+[1121/1214] Building C object esp-idf/aka_codec_flac/CMakeFiles/__idf_aka_codec_flac.dir/aka_flac_decoder.c.obj
+[1122/1214] Building C object esp-idf/aka_codec_flac/CMakeFiles/__idf_aka_codec_flac.dir/aka_flac_frames.c.obj
+[1206/1214] Building C object esp-idf/aka_codec_flac/CMakeFiles/__idf_aka_codec_flac.dir/aka_flac_core.c.obj
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+aka_walkman.bin binary size 0xafea0 bytes. Smallest app partition is 0x100000 bytes. 0x50160 bytes (31%) free.
+
+--- last 8 lines of the from-scratch build log ---
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dout --flash-size 32MB --flash-freq 80m 0x0 ../../.job/tmp/tester/build-clean/bootloader/bootloader.bin 0x8000 ../../.job/tmp/tester/build-clean/partition_table/partition-table.bin 0xf000 ../../.job/tmp/tester/build-clean/otadata_ota0.bin 0x120000 ../../.job/tmp/tester/build-clean/aka_walkman.bin 0xd20000 ../../.job/tmp/tester/build-clean/assets.bin
+or from the "/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a35266aabf1334ce1/.job/tmp/tester/build-clean" directory
+ python -m esptool --chip esp32s3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"

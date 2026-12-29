@@ -1,0 +1,25 @@
+# Internal RAM is scarce and DSD128 stutters without it: Wi-Fi's and lwIP's
+# buffers and data go to PSRAM, and its code stays out of IRAM.
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+CONFIG_ESP_WIFI_IRAM_OPT=n
+CONFIG_ESP_WIFI_RX_IRAM_OPT=n
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=8
+CONFIG_ESP_WIFI_RX_BA_WIN=8
+# Received data is copied out of the driver's buffer at once: turning Wi-Fi off
+# crashes otherwise while a socket still holds some (aka_wifi_driver.c).
+CONFIG_LWIP_L2_TO_L3_COPY=y
+# The SoftAP's portal: no TLS or enterprise login to carry.
+CONFIG_ESP_WIFI_ENTERPRISE_SUPPORT=n
+# mDNS's task and memory in PSRAM.
+CONFIG_MDNS_TASK_CREATE_FROM_SPIRAM=y
+CONFIG_MDNS_MEMORY_ALLOC_SPIRAM=y
+# Wi-Fi and Bluetooth share the one radio (aka_ble leaves this off, which is
+# right without Wi-Fi; this file is read after its defaults).
+CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
+# The clock is asked for as soon as there is an address, not up to 5 s later:
+# `wifi connect` waits for it, and there is one player, not a fleet.
+CONFIG_LWIP_SNTP_STARTUP_DELAY=n
+# The portal's address goes out with DHCP.
+CONFIG_LWIP_DHCPS=y

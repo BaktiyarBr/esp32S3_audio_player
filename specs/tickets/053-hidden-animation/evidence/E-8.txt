@@ -1,0 +1,28 @@
+README.md section 'Hidden animation' (HEAD 526d47f):
+## Hidden animation
+
+The firmware hides a small black and white animation on the player's display;
+finding it is up to you. It can be made from any GIF. Silhouettes and other
+high-contrast clips suit the 84 x 48 display best, Bad Apple for example.
+
+<!-- PICTURE: add a photo or GIF of the animation playing on the player here -->
+*(A picture of it playing goes here.)*
+
+To build the firmware with your own GIF, from the project root:
+
+```sh
+cd firmware/aka_walkman/components/screens/aka_screen_animation
+python3 tools/convert_gif.py /path/to/your.gif local/animation.1bpp   # needs Pillow
+cd ../../..                     # back to firmware/aka_walkman
+. ~/lib/esp-idf/export.sh       # after converting: ESP-IDF's Python has no Pillow
+idf.py reconfigure              # picks up local/
+idf.py build
+```
+
+Each second of animation takes about 5.3 KB of the app partition. Git ignores
+`local/`. Delete that folder and run `idf.py reconfigure` again to get the
+built-in animation back.
+
+## Status
+grep -niE 'konami|about screen|settings|MX[1-4]|knob|encoder|sequence' in that section:
+(no match)

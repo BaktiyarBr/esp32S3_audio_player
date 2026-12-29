@@ -1,0 +1,47 @@
+$ time timeout 2 $TMPDIR/host-build/aka_codec_mp3__test_mp3   (built from this worktree by the A-2 run)
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:317:test_header_lengths:PASS
+I codec: mp3 delay=0 padding=0
+I codec: mp3 delay=0 padding=0
+W codec: ext mismatch hint=bin decoder=mp3
+I codec: mp3 delay=0 padding=0
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:318:test_a_valid_file_is_recognised_by_extension_and_magic:PASS
+E codec: error empty
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:319:test_an_empty_file_is_an_error:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:320:test_random_bytes_are_unsupported:PASS
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:321:test_a_header_cut_in_half_is_an_error:PASS
+I codec: mp3 delay=0 padding=0
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:322:test_tags_around_the_audio_are_skipped:PASS
+I codec: mp3 delay=0 padding=0
+W codec: warn resync bytes=4
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:323:test_junk_between_frames_is_skipped:PASS
+I codec: mp3 delay=576 padding=1234
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:324:test_the_tag_frame_gives_delay_and_padding_and_no_sound:PASS
+I codec: mp3 delay=0 padding=0
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:325:test_mono_fills_both_channels:PASS
+I codec: mp3 delay=0 padding=0
+I codec: mp3 delay=0 padding=0
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:326:test_a_cut_stream_decodes_up_to_the_cut:PASS
+I codec: mp3 delay=0 padding=0
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:327:test_damaged_frames_end_in_an_error_that_a_seek_leaves_behind:PASS
+I codec: mp3 delay=0 padding=0
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:328:test_a_read_error_stays_after_a_forward_seek:PASS
+I codec: mp3 delay=576 padding=1000
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:329:test_seek_lands_on_the_codec_frame_before:PASS
+I codec: mp3 delay=0 padding=0
+/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/firmware/aka_walkman/components/aka_codec_mp3/host_tests/test_mp3.c:330:test_a_stream_that_cannot_seek_only_goes_forward:PASS
+
+-----------------------
+14 Tests 0 Failures 0 Ignored 
+OK
+exit=0
+elapsed_s=.023693105
+
+$ ctest --test-dir $TMPDIR/host-build -R aka_codec_mp3 --output-on-failure
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ab0f0479e75065964/.job/tmp/host-build
+    Start 5: aka_codec_mp3.test_mp3
+1/1 Test #5: aka_codec_mp3.test_mp3 ...........   Passed    0.03 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.03 sec
+exit=0

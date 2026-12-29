@@ -1,0 +1,16 @@
+boot | PASS | boot.log: boot ok, no panic, app 526d47f=True
+E-2 | PASS | E-2.log, E-2-lcd1.png: screens ['splash', 'now', 'splash', 'now', 'settings_about', 'animation']; row 45 is the floor=True; widest ball row 15 px
+toast | PASS | E-2.log, E-2-lcd2.png: a toast over the animation, which stays
+E-4a | PASS | E-4a.log, E-4a-lcd1.png: screens ['splash', 'now', 'splash', 'now', 'settings_about', 'animation', 'settings_about']; dump is About=True
+E-4b | PASS | E-4b.log, E-4b-lcd1.png: screens ['splash', 'now', 'splash', 'now', 'settings_about', 'animation', 'settings_about']; dump is About=True
+src | PASS | src.log: screens ['splash', 'now', 'splash', 'now', 'settings_about', 'animation', 'sources', 'settings_about']: ends on About and stays; the source picker was the top screen for 11 ms
+E-9 | PASS | E-9.log: audio before/during/after [('playing', '0'), ('playing', '0'), ('playing', '0'), ('playing', '0')], volume ['-46.7', '-46.7', '-46.7'] dB (the knob notch that left did not change it=True), started=True, slow draws 0
+frames | PASS | E-9.log: 11 dumps over 5.3 s (two loops are 4 s), 6 different pictures, at most 0 frame(s) from 10 a second; (s, off) [(2.68, 0), (3.19, 0), (3.71, 0), (4.27, 0), (4.79, 0), (5.31, 0), (5.88, 0), (6.39, 0), (6.92, 0), (7.43, 0), (7.95, 0)]
+real-keys | PASS | E-9.log: screens ['splash', 'now', 'splash', 'now', 'vu', 'settings_about', 'animation', 'settings_about', 'vu', 'settings', 'home']: the sequence as real keys with music playing, then a knob notch back to About
+meters | PASS | E-9-lcd*.png: VU bar widths (L, R) before [[63, 63], [63, 63]], after [[63, 63], [63, 63]]
+stack-animation | PASS | E-9.log: UI task stack never below [2296] bytes free of 6144
+power | PASS | power-*.log: s after the last key, never opened {'dim': 10.2, 'display_off': 60.2, 'idle_sleep': 60.2} sleeps=61; after leaving the animation {'dim': 10.1, 'display_off': 60.1, 'idle_sleep': 60.1} sleeps=57
+power-on-screen | PASS | power-left-on-screen.log: with the animation left on the screen {'dim': 10.0, 'display_off': 60.1, 'idle_sleep': 60.1} sleeps=58, still moving afterwards=True
+stack-baseline | PASS | UI task stack free: never opened [2296], after leaving [2296], left on screen [2296]
+restore | PASS | 61 key=value lines compared; path the same=True (empty=True), pos_ms the same=True, volume=30, autooff=0; saved networks 1; settings different after a reboot: none; lines too long to send: none; queue 0 entries, had 0, same=True; put back: ['path', 'pos_ms', 'volume']
+boot-restored | PASS | boot-restored.log: the image put back boots, app 45d55b7=True

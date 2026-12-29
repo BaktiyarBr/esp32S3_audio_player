@@ -1,0 +1,3 @@
+E-7 round 2: test_logic.c
+53: test_logic.c:609:test_second_reading_fails:PASS
+53: test_logic.c:610:test_failed_measure_on_plug_in:PASS

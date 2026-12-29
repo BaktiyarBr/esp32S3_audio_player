@@ -1,0 +1,45 @@
+E-1, the part a computer can prove (image of 87264c2, ELF 0ce563799, cable in J2). The display is not checked.
+Board:
+I (1733) app_init: App version:      87264c2
+I (1742) app_init: ELF file SHA256:  0ce563799...
+I (1971) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (2054) lib: loaded tracks=33
+I (2186) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (2186) play: event track changed
+I (2186) play: event started
+I (2308) play: event paused
+I (2318) play: seek ms=30824
+I (2553) play: event stopped
+I (3537) sd: unmounted
+I (3689) usb: msc ready size_mb=29007
+I (3691) mode: local -> usb_storage ok free_int=100083 free_psram=9836120 ms=1200
+I (96309) usb: msc ejected
+I (96330) usb: msc task stack free=2332
+I (96380) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (96383) usb: msc stopped
+I (96389) lib: loaded tracks=33
+I (96442) mode: usb_storage -> local ok free_int=119951 free_psram=9814952 ms=133
+I (96455) lib: scan read=0 unchanged=33 removed=0 failed=0
+I (96455) lib: scan done tracks=33 albums=2 artists=2 scan_ms=65
+mode: local
+I (129503) lib: query=stats results=1 ms=0
+Computer (Linux; the drive was never mounted and nothing was written to it):
+host: open /dev/sda: Permission denied; mounted: no
+host: held after 0.6 s
+NAME    SIZE TYPE RM RO PTTYPE FSTYPE MOUNTPOINTS
+sda    28.3G disk  1  0 dos
+└─sda1 28.3G part  1  0 dos    vfat
+host: mode=0o660 owner=root group=disk readable=True acl_or_xattr=[]
+host: drive /dev/sda usb=303a:4002 vendor=aka model=walkman SD bytes=30416044032 size_mib=29007
+host: mounted: no
+host: raw read rc=0 mb=83.9 seconds=89.4 mb_per_s=0.94
+host: bytes read=85405696 written=0 all runs=86925312
+host: released, mounted: no
+host: eject rc=0
+host: drive gone after eject: True
+
+For comparison, the same step on the image built before the fix (9717f83's parent) crashed
+the board (lines of that run):
+I (3480) usb: msc ready size_mb=29007
+aka> Guru Meditation Error: Core  0 panic'ed (Interrupt wdt timeout on CPU0).
+decoded: aka_msc_bot_done > next_read > usbd_edpt_xfer > dcd_edpt_xfer, then dcd_int_handler without end

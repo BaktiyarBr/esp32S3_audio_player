@@ -1,0 +1,6 @@
+# R-1: cmake -S ... && cmake --build ... && ctest --output-on-failure  (commit 37c9c5d)
+exit 0
+75/80 Test #75: aka_screen_library.test_browse ...   Passed    0.25 sec
+76/80 Test #76: aka_screen_library.test_store ....   Passed    0.07 sec
+100% tests passed out of 80
+Total Test time (real) =  38.84 sec

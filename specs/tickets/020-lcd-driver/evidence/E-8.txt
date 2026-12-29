@@ -1,0 +1,13 @@
+E-8 PASS
+$ ctest --test-dir $TMPDIR/host-build -V -R ^aka_lcd\.   (round 2; extract below)
+17: Test command: /tmp/claude-1000/s/536754707146/scratchpad/t020r2/tmp/host-build/aka_lcd__test_spi_error
+17: Working Directory: /tmp/claude-1000/s/536754707146/scratchpad/t020r2/tmp/host-build
+17: Test timeout computed to be: 30
+17: E lcd: spi error rc=ESP_ERR_TIMEOUT
+17: E lcd: spi error rc=ESP_ERR_TIMEOUT
+17: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5fa8cf12e2894e1c/firmware/aka_walkman/components/aka_lcd/host_tests/test_spi_error.c:54:test_one_line_per_second:PASS
+17: 
+17: -----------------------
+17: 1 Tests 0 Failures 0 Ignored 
+17: OK
+6/7 Test #17: aka_lcd.test_spi_error ...........   Passed    0.00 sec

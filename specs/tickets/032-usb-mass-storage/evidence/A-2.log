@@ -1,0 +1,25 @@
+A-2: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure (87264c2, -j 4, TMPDIR=<worktree>/.job/tmp)
+exit=0
+ 43/152 Test #127: aka_usb_msc.test_msc_dirty ............   Passed    0.06 sec
+ 80/152 Test #126: aka_usb_msc.test_msc_bot ..............   Passed    0.00 sec
+118/152 Test #131: aka_usb_msc.test_msc_write ............   Passed    0.01 sec
+120/152 Test #128: aka_usb_msc.test_msc_session ..........   Passed    0.00 sec
+131/152 Test #130: aka_usb_msc.test_msc_unavailable ......   Passed    0.00 sec
+147/152 Test #129: aka_usb_msc.test_msc_split ............   Passed    0.00 sec
+151/152 Test #132: aka_usb_msc.test_msc_writers ..........   Passed    0.00 sec
+100% tests passed out of 152
+Total Test time (real) =  31.60 sec
+
+The write test case by case (transfers as the board runs them, the card compared byte by byte):
+test_a_write_of_many_pieces_lands_byte_for_byte:PASS
+test_a_read_of_many_pieces_returns_the_card:PASS
+test_class_reset_in_the_second_piece:PASS
+test_class_reset_in_the_third_piece:PASS
+test_class_reset_before_the_first_byte_of_the_second_piece:PASS
+test_class_reset_while_a_command_is_awaited:PASS
+test_class_reset_without_clear_halt_in_the_second_piece:PASS
+test_class_reset_without_clear_halt_in_the_third_piece:PASS
+test_bus_reset_or_pulled_cable_in_the_second_piece:PASS
+test_a_short_packet_in_the_second_piece_writes_nothing:PASS
+test_a_computer_that_stops_between_pieces_writes_nothing:PASS
+11 Tests 0 Failures 0 Ignored 

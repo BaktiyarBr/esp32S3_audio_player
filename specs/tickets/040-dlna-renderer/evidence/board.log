@@ -1,0 +1,410 @@
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+W (2032) SD_HOST: input line delay not supported, fallback to 0 delay
+W (2033) SD_HOST: input line delay not supported, fallback to 0 delay
+I (2122) audio: ring_kb=4096 psram=1 feed core=1
+I (2147) dsp: vol=30 db=-30.0
+I (2279) aka_walkman: fw=9730fc6 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2279) aka_walkman: boot ok
+aka> wifi list
+aka> vol 20
+dsp: vol=20 db=-46.7
+aka> status
+status: uptime_s=4 heap_int_free=117151 heap_psram_free=9588744 tasks=25 heap_int_largest=43008
+aka> wifi connect
+I (6906) wifi: connecting
+aka> wifi status
+aka> status
+status: uptime_s=10 heap_int_free=77915 heap_psram_free=9516704 tasks=28 heap_int_largest=31744
+aka> mode set dlna
+I (12920) dlna: ready port=49152 free_int=78771 largest=31744
+I (12927) mode: local -> dlna ok free_int=78571 free_psram=9299896 ms=68
+aka> status
+status: uptime_s=14 heap_int_free=70907 heap_psram_free=9299916 tasks=31 heap_int_largest=31744
+aka> ui show dlna
+aka> lcd dump
+I (26061) play: start file=DLNA rate=44100 bits=24
+I (26061) play: event track changed
+I (26061) play: event started
+I (26063) dlna: play url=***/test.flac codec=flac
+aka> status
+status: uptime_s=28 heap_int_free=36075 heap_psram_free=8104908 tasks=32 heap_int_largest=31744
+aka> ui show now
+aka> lcd dump
+I (32666) play: event stopped
+I (34353) play: start file=DLNA rate=44100 bits=24
+I (34353) play: event track changed
+I (34353) play: event started
+I (34355) dlna: play url=***/test.flac codec=flac
+W (34455) ui: slow draw ms=101
+aka> audio
+audio: state=playing rate=44100 bits=24 underruns=0 buffered_ms=901
+aka> ui show vu
+W (34666) ui: slow draw ms=101
+aka> lcd dump
+aka> ui show now
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=3493
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=4495
+aka> status
+status: uptime_s=38 heap_int_free=36063 heap_psram_free=8104492 tasks=32 heap_int_largest=31744
+aka> status
+status: uptime_s=40 heap_int_free=36063 heap_psram_free=8099200 tasks=32 heap_int_largest=31744
+aka> status
+status: uptime_s=41 heap_int_free=36063 heap_psram_free=8104492 tasks=32 heap_int_largest=31744
+I (44362) play: pos_ms=10013 underruns=0
+aka> status
+status: uptime_s=43 heap_int_free=36063 heap_psram_free=8102728 tasks=32 heap_int_largest=31744
+aka> status
+status: uptime_s=44 heap_int_free=36063 heap_psram_free=8097436 tasks=32 heap_int_largest=31744
+aka> status
+status: uptime_s=46 heap_int_free=36063 heap_psram_free=8100964 tasks=32 heap_int_largest=31744
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=13605
+aka> audio
+audio: state=playing rate=44100 bits=24 underruns=0 buffered_ms=11821
+I (48447) play: event paused
+I (55432) play: start file=DLNA rate=44100 bits=24
+I (55433) play: event track changed
+I (55433) play: event started
+I (55562) play: event paused
+I (55570) play: seek ms=5000
+aka> vol
+dsp: vol=0 db=-80.0
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+aka> vol
+dsp: vol=0 db=-80.0
+I (83294) play: event started
+I (93296) play: pos_ms=15013 underruns=0
+aka> vol
+dsp: vol=20 db=-46.7
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=16080
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=19095
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+aka> status
+status: uptime_s=98 heap_int_free=39667 heap_psram_free=6268492 tasks=31 heap_int_largest=31744
+aka> vol
+dsp: vol=23 db=-41.7
+I (103298) play: pos_ms=25016 underruns=0
+aka> vol
+dsp: vol=28 db=-33.3
+I (105105) play: event stopped
+I (106928) play: start file=DLNA rate=44100 bits=24
+I (106929) play: event track changed
+I (106929) play: event started
+I (106958) dlna: play url=***/test.flac codec=flac
+W (107007) ui: slow draw ms=49
+W (107115) ui: slow draw ms=54
+aka> ui show now
+aka> lcd dump
+I (112839) play: start file=DLNA rate=44100 bits=24
+I (112839) play: event track changed
+I (112900) play: seek ms=30000
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+I (119251) play: event stopped
+I (121171) play: start file=DLNA rate=44100 bits=16
+I (121171) play: event track changed
+I (121172) play: event started
+I (121501) dlna: play url=***/test.mp3 codec=mp3
+W (121976) ui: slow draw ms=780
+aka> status
+status: uptime_s=123 heap_int_free=39283 heap_psram_free=8116736 tasks=31 heap_int_largest=31744
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+aka> audio
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11845
+I (129689) play: event stopped
+I (130929) play: start file=DLNA rate=44100 bits=16
+I (130931) play: event track changed
+I (130931) play: event started
+I (131201) dlna: play url=***/test.wav codec=wav
+W (132373) power: gauge read reg=0x02 rc=ESP_ERR_TIMEOUT
+W (132374) power: fuel gauge missing
+W (133733) ui: slow draw ms=2662
+W (135987) ui: slow draw ms=1958
+aka> status
+status: uptime_s=134 heap_int_free=33719 heap_psram_free=9226396 tasks=32 heap_int_largest=23552
+aka> ui show vu
+W (137817) ui: slow draw ms=24
+aka> lcd dump
+aka> ui show now
+aka> audio
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11861
+I (139537) play: event stopped
+I (139845) play: start file=DLNA rate=44100 bits=16
+I (139845) play: event track changed
+I (139845) play: event started
+I (139847) dlna: play url=***/test.m4a codec=mp4
+aka> status
+status: uptime_s=141 heap_int_free=33507 heap_psram_free=8970140 tasks=33 heap_int_largest=27648
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+aka> audio
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11821
+I (146505) play: event stopped
+I (146710) play: start file=DLNA rate=44100 bits=16
+I (146711) play: event track changed
+I (146711) play: event started
+I (146838) dlna: play url=***/test.l16 codec=wav
+W (147385) power: gauge read reg=0x02 rc=ESP_ERR_TIMEOUT
+W (147385) power: fuel gauge missing
+W (149260) ui: slow draw ms=2404
+aka> s
+W (151488) ui: slow draw ms=78
+aka> status
+status: uptime_s=149 heap_int_free=33667 heap_psram_free=9228072 tasks=32 heap_int_largest=27648
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+aka> audio
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11850
+I (155328) play: event stopped
+I (155525) play: start file=DLNA rate=44100 bits=24
+I (155526) play: event track changed
+I (155526) play: event started
+I (155601) dlna: play url=***/test.flac codec=flac
+W (155906) ui: slow draw ms=95
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=5551
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=7564
+I (163295) play: event stopped
+I (163546) play: start file=DLNA rate=44100 bits=16
+I (163546) play: event track changed
+I (163547) play: event started
+I (163582) dlna: play url=***/test.mp3 codec=mp3
+W (163901) ui: slow draw ms=319
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+aka> session
+session: src=DLNA title=test.mp3 state=playing pos_ms=5529
+aka> session
+session: src=DLNA title=test.mp3 state=playing pos_ms=7542
+I (172488) play: event stopped
+I (173548) play: start file=DLNA rate=44100 bits=24
+I (173548) play: event track changed
+I (173549) play: event started
+I (173617) dlna: play url=***/next.flac codec=flac
+W (173724) ui: slow draw ms=107
+W (174699) ui: slow draw ms=21
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=5551
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=7564
+I (181307) play: event stopped
+I (183124) play: start file=DLNA rate=44100 bits=24
+I (183124) play: event track changed
+I (183124) play: event started
+I (183143) dlna: play url=***/next.flac codec=flac
+W (183250) ui: slow draw ms=109
+W (184272) ui: slow draw ms=101
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=5496
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=7510
+I (190784) play: event stopped
+I (191128) play: start file=DLNA rate=44100 bits=24
+I (191128) play: event track changed
+I (191128) play: event started
+I (191129) dlna: play url=***/cut/test.flac codec=flac
+W (191233) ui: slow draw ms=103
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=3080
+aka> status
+status: uptime_s=192 heap_int_free=35943 heap_psram_free=8109564 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=6106
+aka> status
+status: uptime_s=195 heap_int_free=35943 heap_psram_free=8107800 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=9142
+aka> status
+status: uptime_s=198 heap_int_free=35943 heap_psram_free=8097216 tasks=32 heap_int_largest=27648
+I (201134) play: pos_ms=10013 underruns=0
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=12168
+aka> status
+status: uptime_s=201 heap_int_free=35943 heap_psram_free=8102528 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=15194
+aka> status
+status: uptime_s=204 heap_int_free=35943 heap_psram_free=8109584 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=18220
+aka> status
+status: uptime_s=207 heap_int_free=35943 heap_psram_free=8109584 tasks=32 heap_int_largest=27648
+I (211129) play: pos_ms=20005 underruns=0
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=21246
+aka> status
+status: uptime_s=210 heap_int_free=35943 heap_psram_free=8102528 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=24261
+aka> status
+status: uptime_s=213 heap_int_free=35943 heap_psram_free=8107820 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=27287
+aka> status
+status: uptime_s=216 heap_int_free=35943 heap_psram_free=8113112 tasks=32 heap_int_largest=27648
+I (221137) play: pos_ms=30019 underruns=0
+aka> session
+session: src=DLNA title=test.flac state=playing pos_ms=30323
+aka> status
+status: uptime_s=219 heap_int_free=39059 heap_psram_free=8120460 tasks=32 heap_int_largest=27648
+I (221656) play: event stopped
+W (221700) ui: slow draw ms=44
+I (221756) play: start file=DLNA rate=44100 bits=24
+I (221757) play: event track changed
+I (221760) play: event started
+I (221851) dlna: play url=***/stall/next.flac codec=flac
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=3200
+aka> status
+status: uptime_s=223 heap_int_free=35731 heap_psram_free=8119740 tasks=32 heap_int_largest=31744
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=6236
+aka> status
+status: uptime_s=226 heap_int_free=35731 heap_psram_free=8119740 tasks=32 heap_int_largest=31744
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=9251
+aka> status
+status: uptime_s=229 heap_int_free=39047 heap_psram_free=8119816 tasks=32 heap_int_largest=31744
+I (231762) play: pos_ms=10013 underruns=0
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=11874
+aka> status
+status: uptime_s=232 heap_int_free=35731 heap_psram_free=8119740 tasks=32 heap_int_largest=31744
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=11874
+aka> status
+status: uptime_s=235 heap_int_free=35731 heap_psram_free=8119740 tasks=32 heap_int_largest=31744
+E (238646) play: error file=DLNA
+I (238646) play: event error
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=18340
+aka> status
+status: uptime_s=238 heap_int_free=39047 heap_psram_free=8119700 tasks=32 heap_int_largest=31744
+I (241768) play: pos_ms=20016 underruns=0
+aka> session
+session: src=DLNA title=next.flac state=playing pos_ms=21365
+aka> status
+status: uptime_s=241 heap_int_free=35731 heap_psram_free=8119740 tasks=32 heap_int_largest=31744
+I (245743) play: event stopped
+aka> session
+session: src=DLNA title=next.flac state=stopped pos_ms=0
+aka> status
+status: uptime_s=244 heap_int_free=70751 heap_psram_free=9296764 tasks=31 heap_int_largest=31744
+I (247122) play: start file=DLNA rate=44100 bits=16
+I (247123) play: event track changed
+I (247123) play: event started
+I (247286) dlna: play url=***/stall/test.wav codec=wav
+W (247713) ui: slow draw ms=461
+W (250534) ui: slow draw ms=2455
+aka> session
+session: src=DLNA title=test.wav state=playing pos_ms=3417
+W (250608) ui: slow draw ms=73
+aka> status
+status: uptime_s=249 heap_int_free=33507 heap_psram_free=9245712 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.wav state=playing pos_ms=6944
+aka> status
+status: uptime_s=252 heap_int_free=33707 heap_psram_free=9224828 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.wav state=playing pos_ms=10002
+I (257122) play: pos_ms=10013 underruns=0
+aka> status
+status: uptime_s=255 heap_int_free=33699 heap_psram_free=9230132 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.wav state=playing pos_ms=12059
+aka> status
+status: uptime_s=258 heap_int_free=33535 heap_psram_free=9247772 tasks=32 heap_int_largest=27648
+aka> session
+session: src=DLNA title=test.wav state=playing pos_ms=12059
+aka> status
+status: uptime_s=261 heap_int_free=33535 heap_psram_free=9247984 tasks=32 heap_int_largest=27648
+E (263311) play: error file=DLNA
+I (263311) play: event error
+aka> session
+session: src=DLNA title=test.wav state=playing pos_ms=19080
+aka> status
+status: uptime_s=264 heap_int_free=39471 heap_psram_free=9296276 tasks=31 heap_int_largest=27648
+I (267133) play: pos_ms=20016 underruns=0
+aka> session
+session: src=DLNA title=test.wav state=playing pos_ms=22095
+aka> status
+status: uptime_s=267 heap_int_free=39471 heap_psram_free=9296276 tasks=31 heap_int_largest=27648
+I (271207) play: event stopped
+aka> session
+session: src=DLNA title=test.wav state=stopped pos_ms=0
+aka> status
+status: uptime_s=270 heap_int_free=70751 heap_psram_free=9296976 tasks=31 heap_int_largest=31744
+I (272624) play: start file=DLNA rate=44100 bits=16
+I (272627) play: event track changed
+I (272627) play: event started
+I (272643) dlna: play url=***/test.mp3 codec=mp3
+W (272902) ui: slow draw ms=259
+W (272950) ui: slow draw ms=48
+aka> ui show vu
+aka> lcd dump
+aka> ui show now
+I (282643) play: pos_ms=10024 underruns=0
+I (284345) play: event stopped
+W (285617) dlna: unsupported
+E (287267) esp-tls: [sock=51] delayed connect error: Connection reset by peer
+E (287268) esp-tls: Failed to open new connection
+W (287269) radio: connect failed rc=ESP_ERR_ESP_TLS_FAILED_CONNECT_TO_HOST
+W (287269) dlna: fetch failed -1 (connect failed)
+aka> status
+status: uptime_s=286 heap_int_free=70751 heap_psram_free=9294860 tasks=31 heap_int_largest=31744
+I (291427) play: start file=DLNA rate=44100 bits=16
+I (291428) play: event track changed
+I (291428) play: event started
+I (291482) dlna: play url=***/test.mp3 codec=mp3
+W (291999) ui: slow draw ms=516
+W (292111) ui: slow draw ms=112
+aka> vol
+dsp: vol=28 db=-33.3
+aka> mode set local
+I (295942) play: event paused
+I (295970) dlna: off
+I (296000) play: event stopped
+I (296106) mode: dlna -> local ok free_int=119399 free_psram=9573520 ms=296
+aka> vol
+dsp: vol=20 db=-46.7
+aka> status
+status: uptime_s=296 heap_int_free=111699 heap_psram_free=9573528 tasks=26 heap_int_largest=31744
+aka> mode set dlna
+I (298071) wifi: connecting
+I (298171) mode: local -> dlna ok free_int=79459 free_psram=9486388 ms=166
+I (299565) dlna: ready port=49152 free_int=78539 largest=31744
+aka> status
+status: uptime_s=300 heap_int_free=70667 heap_psram_free=9296320 tasks=31 heap_int_largest=31744
+aka> mode set local
+I (302611) dlna: off
+I (302754) mode: dlna -> local ok free_int=119399 free_psram=9573488 ms=158
+aka> status
+status: uptime_s=306 heap_int_free=111699 heap_psram_free=9573488 tasks=26 heap_int_largest=31744
+aka> stop
+aka> mode set local
+I (310615) mode: local -> local ok free_int=119399 free_psram=9573488 ms=0
+aka> wifi off

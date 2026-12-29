@@ -1,0 +1,2014 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 11:49:45
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c1e0020 size=9b498h (636056) map
+I (285) esp_image: segment 1: paddr=001bb4c0 vaddr=3fc9b200 size=04b58h ( 19288) load
+I (290) esp_image: segment 2: paddr=001c0020 vaddr=42000020 size=1dbf2ch (1949484) map
+I (777) esp_image: segment 3: paddr=0039bf54 vaddr=3fc9fd58 size=061e0h ( 25056) load
+I (784) esp_image: segment 4: paddr=003a213c vaddr=40374000 size=17164h ( 94564) load
+I (812) esp_image: segment 5: paddr=003b92a8 vaddr=50000128 size=00024h (    36) load
+I (812) esp_image: segment 6: paddr=003b92d4 vaddr=600fe000 size=00058h (    88) load
+I (827) boot: Loaded app from partition at offset 0x120000
+I (827) boot: Disabling RNG early entropy source...
+I (838) MSPI Timing: Enter flash timing tuning
+I (839) octal_psram: vendor id    : 0x0d (AP)
+I (839) octal_psram: dev id       : 0x03 (generation 4)
+I (840) octal_psram: density      : 0x05 (128 Mbit)
+I (845) octal_psram: good-die     : 0x01 (Pass)
+I (849) octal_psram: Latency      : 0x01 (Fixed)
+I (853) octal_psram: VCC          : 0x00 (1.8V)
+I (857) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (862) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (867) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (872) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (877) octal_psram: DriveStrength: 0x00 (1/1)
+I (881) MSPI Timing: Enter psram timing tuning
+I (886) esp_psram: Found 16MB PSRAM device
+I (889) esp_psram: Speed: 80MHz
+I (928) mmu_psram: Read only data copied and mapped to SPIRAM
+I (1046) mmu_psram: Instructions copied and mapped to SPIRAM
+I (1046) cpu_start: Multicore app
+I (1765) esp_psram: SPI SRAM memory test OK
+I (1774) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1774) cpu_start: Pro cpu start user code
+I (1774) cpu_start: cpu freq: 240000000 Hz
+I (1776) app_init: Application information:
+I (1780) app_init: Project name:     aka_walkman
+I (1784) app_init: App version:      98fb8c7
+I (1788) app_init: Compile time:     Dec 28 2026 05:18:53
+I (1794) app_init: ELF file SHA256:  6159f0eac...
+I (1798) app_init: ESP-IDF:          v6.1
+I (1802) efuse_init: Min chip rev:     v0.0
+I (1806) efuse_init: Max chip rev:     v0.99 
+I (1810) efuse_init: Chip rev:         v0.2
+I (1814) heap_init: Initializing. RAM available for dynamic allocation:
+I (1820) heap_init: At 3FCBA970 len 0002EDA0 (187 KiB): RAM
+I (1825) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1830) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1836) heap_init: At 600FE058 len 00001F90 (7 KiB): RTCRAM
+I (1841) esp_psram: Adding pool of 13795K of PSRAM memory to heap allocator
+I (1848) esp_psram: Adding pool of 18K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1859) spi_flash: detected chip: mxic (opi)
+I (1863) spi_flash: flash io: opi_dtr
+I (1868) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1873) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1879) esp_core_dump_flash: Init core dump to flash
+I (1884) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+I (1903) coexist: coex firmware version: a830d28
+I (1903) coexist: coexist rom version e7ae62f
+I (1903) main_task: Started on CPU0
+I (1903) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1911) main_task: Calling app_main()
+I (1955) core: module aka_ota_boot init rc=ESP_OK
+I (1955) core: module events init rc=ESP_OK
+I (1955) core: module aka_diag_record init rc=ESP_OK
+I (1959) core: assets mounted files=1
+I (1960) core: module assets init rc=ESP_OK
+I (1964) core: module screens_early init rc=ESP_OK
+I (1969) core: module aka_sd init rc=ESP_OK
+I (1973) SD_HOST: src_freq_hz: 160000000
+W (2018) SD_HOST: input line delay not supported, fallback to 0 delay
+W (2019) SD_HOST: input line delay not supported, fallback to 0 delay
+I (2023) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (2025) core: module aka_sd_mount init rc=ESP_OK
+I (2042) core: module lcd init rc=ESP_OK
+I (2043) core: module power init rc=ESP_OK
+I (2044) core: module input init rc=ESP_OK
+I (2087) cs43131: id=0x43131 rev=A1
+I (2103) core: module cs43131 init rc=ESP_OK
+I (2103) core: module aka_library init rc=ESP_OK
+I (2106) lib: loaded tracks=33
+I (2106) core: module aka_library_load init rc=ESP_OK
+I (2108) audio: ring_kb=4096 psram=1 feed core=1
+I (2112) core: module audio init rc=ESP_OK
+I (2116) core: module ui init rc=ESP_OK
+I (2122) ui: screen=splash
+I (2123) ui: splash shown
+I (2124) core: module screens init rc=ESP_OK
+I (2129) core: module aka_player init rc=ESP_OK
+I (2133) dsp: vol=30 db=-30.0
+I (2136) core: module aka_dsp init rc=ESP_OK
+I (2157) settings: restored volume=20
+I (2157) core: module aka_settings init rc=ESP_OK
+I (2157) hp: dac volume pcm=93 dsd=93 (half dB down)
+I (2158) core: module aka_headphones_safe init rc=ESP_OK
+I (2163) core: module aka_screen_bluetooth init rc=ESP_OK
+I (2168) core: module aka_screen_settings init rc=ESP_OK
+I (2174) ui: screen=now
+I (2176) core: module aka_screen_now_playing init rc=ESP_OK
+I (2179) ui: screen=splash
+I (2185) core: module aka_spoken init rc=ESP_OK
+I (2188) core: module aka_ams_ancs init rc=ESP_OK
+I (2192) core: module aka_lyrics init rc=ESP_OK
+I (2196) core: module aka_screen_library init rc=ESP_OK
+I (2202) core: module clock init rc=ESP_OK
+I (2205) core: module screen_alarm init rc=ESP_OK
+I (2209) core: module aka_ble init rc=ESP_OK
+I (2213) core: module pm init rc=ESP_OK
+I (2218) core: module aka_ota init rc=ESP_OK
+I (2221) core: module aka_wifi init rc=ESP_OK
+I (2249) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (2249) play: event track changed
+I (2250) play: event started
+I (2251) pm: state=active cpu_mhz=160
+I (2371) play: event paused
+I (2381) play: seek ms=61342
+I (2489) settings: resume file=/sdcard/test.flac pos_ms=61342
+I (2490) settings: resume state=paused
+I (2490) settings: task stack free=3792
+I (2491) core: module aka_settings_resume init rc=ESP_OK
+I (2497) core: module aka_headphones init rc=ESP_OK
+I (2501) core: module aka_mode init rc=ESP_OK
+I (2505) core: module aka_spoken_booted init rc=ESP_OK
+I (2512) lyrics: loaded src=lrc lines=60
+I (2513) lyrics: line=31/60 ms=60000 text=Line 30
+I (2518) core: module aka_usb_msc init rc=ESP_OK
+I (2522) core: module aka_usb_audio init rc=ESP_OK
+I (2527) core: module power_monitor init rc=ESP_OK
+I (2532) core: module console init rc=ESP_OK
+I (2533) core: module aka_diag init rc=ESP_OK
+I (2533) core: module aka_ota_confirm init rc=ESP_OK
+I (2533) aka_walkman: fw=98fb8c7 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2533) aka_walkman: boot ok
+I (2533) main_task: Returned from app_main()
+aka> settings set tz UTC0
+settings: tz=UTC0
+OK
+aka> 
+I (3066) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> 
+I (3287) ui: screen=now
+aka> vol 20
+dsp: vol=20 db=-46.7
+OK
+aka> wifi connect
+I (4605) pp: pp rom version: e7ae62f
+I (4605) net80211: net80211 rom version: e7ae62f
+I (4607) wifi:wifi driver task: 3fcbf1b4, prio:23, stack:6656, core=0
+I (4616) wifi:wifi firmware version: e12a754
+I (4617) wifi:wifi certification version: v7.0
+I (4617) wifi:config NVS flash: enabled
+I (4617) wifi:config nano formatting: disabled
+I (4618) wifi:Init data frame dynamic rx buffer num: 32
+I (4618) wifi:Init static rx mgmt buffer num: 5
+I (4619) wifi:Init management short buffer num: 32
+I (4619) wifi:Init static tx buffer num: 8
+I (4621) wifi:Init tx cache buffer num: 32
+I (4621) wifi:Init static tx FG buffer num: 2
+I (4622) wifi:Init static rx buffer size: 1600
+I (4622) wifi:Init static rx buffer num: 4
+I (4623) wifi:Init dynamic rx buffer num: 32
+I (4624) wifi_init: rx ba win: 8
+I (4625) wifi_init: accept mbox: 6
+I (4625) wifi_init: tcpip mbox: 32
+I (4625) wifi_init: udp mbox: 6
+I (4625) wifi_init: tcp mbox: 14
+I (4625) wifi_init: tcp tx win: 5760
+I (4625) wifi_init: tcp rx win: 17280
+I (4626) wifi_init: tcp mss: 1440
+I (4626) wifi_init: WiFi/LWIP prefer SPIRAM
+I (4626) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+I (4669) wifi:mode : sta (<mac>)
+I (4670) wifi:enable tsf
+I (4672) wifi: connecting
+I (4803) wifi:state: init -> auth (0xb0)
+I (4805) wifi:state: auth -> assoc (0x0)
+I (4808) wifi:state: assoc -> run (0x10)
+I (4825) wifi:connected with <ssid>, aid = 3, channel 1, BW20, bssid = <mac>
+I (4826) wifi:security: WPA2-PSK, phy: bgn, rssi: -51, cipher(pairwise:0x3, group:0x3), pmf:1
+I (4826) wifi:pm start, type: 1
+
+I (4827) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+I (4930) wifi:AP's beacon interval = 204800 us, DTIM period = 1
+I (6143) esp_netif_handlers: sta ip: <ip>, mask: 255.255.255.0, gw: <ip>
+I (6145) wifi:Set ps type: 1, coexist: 0
+
+I (6149) mdns_mem: mDNS task will be created from SPIRAM
+I (6153) wifi:<ba-add>idx:0 (ifx:0, <mac>), tid:0, ssn:2, winSize:64
+I (6155) wifi: task stack free=6084
+I (6157) wifi: state=up ssid=<ssid> ip=<ip> rssi=-51
+I (6160) wifi:<ba-add>idx:1 (ifx:0, <mac>), tid:7, ssn:2, winSize:64
+I (6481) wifi: time synced
+OK
+aka> 
+I (12329) pm: state=dim cpu_mhz=80
+aka> 
+I (17532) pm: state=active cpu_mhz=80
+aka> time
+time: 2026-12-28T00:24:57Z synced=1
+OK
+aka> radio add test http://<host>:8000/stream
+OK
+aka> alarm add 00:26 daily /sdcard/test.flac 30
+alarm: n=1 on 00:26 days=daily vol=30 source=/sdcard/test.flac
+alarm: next=Mon 00:26
+OK
+aka> alarm add 00:29 daily /sdcard/aka-nosuch.flac 30
+alarm: n=2 on 00:29 days=daily vol=30 source=/sdcard/aka-nosuch.flac
+alarm: next=Mon 00:29
+OK
+aka> alarm add 00:32 daily radio:test 30
+alarm: n=3 on 00:32 days=daily vol=30 source=radio:test
+alarm: next=Mon 00:32
+OK
+aka> alarm list
+alarm: n=1 on 00:26 days=daily vol=30 source=/sdcard/test.flac
+alarm: n=2 on 00:29 days=daily vol=30 source=/sdcard/aka-nosuch.flac
+alarm: n=3 on 00:32 days=daily vol=30 source=radio:test
+alarm: next=Mon 00:26 time_set=1
+alarm: needs power on
+OK
+aka> wifi off
+OK
+aka> 
+I (23595) wifi:state: run -> init (0x0)
+I (23596) wifi:pm stop, total sleep time: 17073743 us / 18768993 us
+
+I (23596) wifi:<ba-del>idx:0, tid:0
+I (23596) wifi:<ba-del>idx:1, tid:7
+I (23615) wifi:flush txq
+I (23615) wifi:stop sw txq
+I (23615) wifi:lmac stop hw txq
+I (23625) wifi:Deinit lldesc rx mblock:4
+I (23628) wifi: off
+aka> hp status
+hp: present=0 ohm=0 gain=low
+OK
+aka> 
+I (27534) pm: state=dim cpu_mhz=80
+aka> 
+I (32937) cs43131: power down
+aka> 
+I (77548) pm: state=display_off cpu_mhz=80
+I (77548) pm: state=idle_sleep cpu_mhz=80
+I (77549) pm: light sleep held off: console
+aka> 
+I (80202) alarm: fire n=1 time=00:26 source=/sdcard/test.flac
+I (80203) play: event stopped
+I (80204) pm: state=active cpu_mhz=80
+I (80205) ui: screen=charging
+aka> 
+I (80213) ui: screen=ringing
+I (80248) cs43131: id=0x43131 rev=A1
+I (80273) cs43131: power up
+I (80275) cs43131: power down
+W (80276) hp: gain not set rc=ESP_ERR_INVALID_STATE
+aka> 
+aka> 
+aka> dac regs
+I (84476) hp: wake: headphones may have changed, measuring before any sound
+W (84476) hp: gain not set rc=ESP_ERR_INVALID_STATE
+W (84477) hp: measure failed
+I (84477) hp: wake: ready after 4203 ms, volume=0
+W (84477) alarm: dac rc=ESP_ERR_INVALID_STATE
+I (84478) ui: toast Measure failed LOW
+I (84479) hp: task stack free=4688
+I (84535) cs43131: id=0x43131 rev=A1
+I (84547) hp: unmute after wake: gain=low vol=60 (half dB down)
+I (84555) cs43131: power up
+I (84807) hp: wake: no headphones
+I (84807) hp: unplugged
+I (84807) hp: wake: ready after 253 ms, volume=0
+I (84836) cs43131: format rate=44100 bits=16 clk=pll
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEF
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0xA0
+reg 0x90002=0xA0
+reg 0x90003=0xEF
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (84848) hp: unmute after wake: gain=low vol=160 (half dB down)
+I (84850) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (84850) play: event track changed
+I (84851) play: event started
+I (84851) alarm: start source=/sdcard/test.flac vol=0
+I (84852) alarm: sound source=/sdcard/test.flac
+I (84887) lyrics: loaded src=lrc lines=60
+I (84887) lyrics: line=1/60 ms=0 text=Line 0
+aka> 
+I (85059) ui: toast No headphones
+aka> 
+I (86202) alarm: fade step=1 vol=0
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0xA0
+reg 0x90002=0xA0
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (87087) lyrics: line=2/60 ms=2000 text=Line 1
+W (87202) alarm: no headphones, it cannot be heard
+I (87203) alarm: fade step=2 vol=1
+aka> 
+I (88202) alarm: fade step=3 vol=1
+aka> ui show vu
+I (88620) ui: screen=vu
+OK
+aka> 
+I (89087) lyrics: line=3/60 ms=4000 text=Line 2
+I (89203) alarm: fade step=4 vol=2
+aka> 
+I (90202) alarm: fade step=5 vol=2
+aka> 
+I (91088) lyrics: line=4/60 ms=6000 text=Line 3
+I (91203) alarm: fade step=6 vol=3
+aka> lcd dump
+lcd: dump begin
+...####.....#####...................................................................
+...####....##.#.#........................................................##..#..#...
+...#..#...###.#.#..........................................######.......#.#.#.#...#.
+...#..#...#######..........................................#######.......#...##..#..
+.###..#...#.....#..........................................#######......#.#...#.#...
+####.##...#.....#..........................................#######......##..##....#.
+.##.......#######..........................................######...................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+####......###############################################################...........
+..........###############################################################...........
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........###############################################################...........
+###.......###############################################################...........
+#..#......###############################################################...........
+#..#......###############################################################...........
+###.......###############################################################...........
+#..#......###############################################################...........
+#..#......###############################################################...........
+..........###############################################################...........
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> 
+I (92202) alarm: fade step=7 vol=3
+aka> 
+I (93088) lyrics: line=5/60 ms=8000 text=Line 4
+aka> 
+I (93203) alarm: fade step=8 vol=4
+aka> 
+I (94202) alarm: fade step=9 vol=4
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x93
+reg 0x90002=0x93
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (94860) play: pos_ms=10013 underruns=0
+aka> 
+I (95088) lyrics: line=6/60 ms=10000 text=Line 5
+aka> 
+I (95203) alarm: fade step=10 vol=5
+aka> 
+I (96202) alarm: fade step=11 vol=5
+aka> 
+I (97088) lyrics: line=7/60 ms=12000 text=Line 6
+aka> 
+I (97203) alarm: fade step=12 vol=6
+aka> 
+I (98202) alarm: fade step=13 vol=6
+aka> 
+I (99088) lyrics: line=8/60 ms=14000 text=Line 7
+aka> 
+I (99203) alarm: fade step=14 vol=7
+aka> 
+I (100202) alarm: fade step=15 vol=7
+aka> 
+I (101088) lyrics: line=9/60 ms=16000 text=Line 8
+aka> 
+I (101203) alarm: fade step=16 vol=8
+aka> 
+I (102202) alarm: fade step=17 vol=8
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x85
+reg 0x90002=0x85
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (103089) lyrics: line=10/60 ms=18000 text=Line 9
+I (103203) alarm: fade step=18 vol=9
+aka> 
+I (104202) alarm: fade step=19 vol=9
+aka> 
+I (104855) play: pos_ms=20016 underruns=0
+aka> 
+I (105089) lyrics: line=11/60 ms=20000 text=Line 10
+I (105203) alarm: fade step=20 vol=10
+aka> 
+I (106202) alarm: fade step=21 vol=10
+aka> 
+I (107089) lyrics: line=12/60 ms=22000 text=Line 11
+I (107203) alarm: fade step=22 vol=11
+aka> 
+I (108202) alarm: fade step=23 vol=11
+aka> 
+I (109089) lyrics: line=13/60 ms=24000 text=Line 12
+I (109203) alarm: fade step=24 vol=12
+aka> 
+I (110202) alarm: fade step=25 vol=12
+aka> 
+I (111089) lyrics: line=14/60 ms=26000 text=Line 13
+I (111203) alarm: fade step=26 vol=13
+aka> 
+I (112202) alarm: fade step=27 vol=13
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x75
+reg 0x90002=0x75
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (113089) lyrics: line=15/60 ms=28000 text=Line 14
+aka> 
+I (113203) alarm: fade step=28 vol=14
+aka> 
+I (114202) alarm: fade step=29 vol=14
+aka> lcd dump
+lcd: dump begin
+...####.....#####...............................................##..................
+...####....##.#.#............................................#.####......##..#..#...
+...#..#...###.#.#...........................................#..####.....#.#.#.#...#.
+...#..#...#######..........................................###.####......#...##..#..
+.###..#...#.....#...........................................#..####.....#.#...#.#...
+####.##...#.....#..........................................#...####.....##..##....#.
+.##.......#######..............................................####.................
+...............................................................####.................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+####......###############################################################...........
+..........###############################################################...........
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........###############################################################...........
+###.......###############################################################...........
+#..#......###############################################################...........
+#..#......###############################################################...........
+###.......###############################################################...........
+#..#......###############################################################...........
+#..#......###############################################################...........
+..........###############################################################...........
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+I (114860) play: pos_ms=30019 underruns=0
+OK
+aka> 
+I (115089) lyrics: line=16/60 ms=30000 text=Line 15
+aka> 
+I (115203) alarm: fade step=30 vol=15
+aka> 
+I (116202) alarm: fade step=31 vol=15
+aka> 
+I (117089) lyrics: line=17/60 ms=32000 text=Line 16
+aka> 
+I (117203) alarm: fade step=32 vol=16
+aka> 
+I (118202) alarm: fade step=33 vol=16
+aka> 
+I (119089) lyrics: line=18/60 ms=34000 text=Line 17
+aka> 
+I (119203) alarm: fade step=34 vol=17
+aka> 
+I (120202) alarm: fade step=35 vol=17
+aka> 
+I (121089) lyrics: line=19/60 ms=36000 text=Line 18
+aka> 
+I (121203) alarm: fade step=36 vol=18
+aka> 
+I (122202) alarm: fade step=37 vol=18
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x64
+reg 0x90002=0x64
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (123089) lyrics: line=20/60 ms=38000 text=Line 19
+I (123203) alarm: fade step=38 vol=19
+aka> 
+I (124202) alarm: fade step=39 vol=19
+aka> 
+I (124860) play: pos_ms=40021 underruns=0
+aka> 
+I (125089) lyrics: line=21/60 ms=40000 text=Line 20
+I (125203) alarm: fade step=40 vol=20
+aka> 
+I (126202) alarm: fade step=41 vol=20
+aka> 
+I (127089) lyrics: line=22/60 ms=42000 text=Line 21
+I (127203) alarm: fade step=42 vol=21
+aka> 
+I (128202) alarm: fade step=43 vol=21
+aka> 
+I (129090) lyrics: line=23/60 ms=44000 text=Line 22
+I (129203) alarm: fade step=44 vol=22
+aka> 
+I (130202) alarm: fade step=45 vol=22
+aka> 
+I (130890) lyrics: line=24/60 ms=46000 text=Line 23
+aka> 
+I (131203) alarm: fade step=46 vol=23
+aka> 
+I (132202) alarm: fade step=47 vol=23
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x53
+reg 0x90002=0x53
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (133090) lyrics: line=25/60 ms=48000 text=Line 24
+I (133203) alarm: fade step=48 vol=24
+aka> 
+I (134202) alarm: fade step=49 vol=24
+aka> 
+I (134853) play: pos_ms=50013 underruns=0
+aka> 
+I (135090) lyrics: line=26/60 ms=50000 text=Line 25
+I (135203) alarm: fade step=50 vol=25
+aka> 
+I (136202) alarm: fade step=51 vol=25
+aka> 
+I (137091) lyrics: line=27/60 ms=52000 text=Line 26
+I (137203) alarm: fade step=52 vol=26
+aka> 
+I (138202) alarm: fade step=53 vol=26
+aka> 
+I (139091) lyrics: line=28/60 ms=54000 text=Line 27
+I (139203) alarm: fade step=54 vol=27
+aka> 
+I (140202) alarm: fade step=55 vol=27
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x46
+reg 0x90002=0x46
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (141091) lyrics: line=29/60 ms=56000 text=Line 28
+aka> 
+I (141203) alarm: fade step=56 vol=28
+aka> 
+I (142202) alarm: fade step=57 vol=28
+aka> 
+I (143091) lyrics: line=30/60 ms=58000 text=Line 29
+aka> 
+I (143203) alarm: fade step=58 vol=29
+aka> 
+I (144202) alarm: fade step=59 vol=29
+aka> 
+I (144857) play: pos_ms=60016 underruns=0
+aka> 
+I (145091) lyrics: line=31/60 ms=60000 text=Line 30
+aka> 
+I (145203) alarm: fade step=60 vol=30
+aka> 
+I (146891) lyrics: line=32/60 ms=62000 text=Line 31
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x3C
+reg 0x90002=0x3C
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (148893) lyrics: line=33/60 ms=64000 text=Line 32
+aka> lcd dump
+lcd: dump begin
+...####.....#####...................................................................
+...####....##.#.#........................................................##..#..#...
+...#..#...###.#.#..........................................######.......#.#.#.#...#.
+...#..#...#######..........................................#######.......#...##..#..
+.###..#...#.....#..........................................#######......#.#...#.#...
+####.##...#.....#..........................................#######......##..##....#.
+.##.......#######..........................................######...................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+#.........###############################################################...........
+####......###############################################################...........
+..........###############################################################...........
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........###############################################################...........
+###.......###############################################################...........
+#..#......###############################################################...........
+#..#......###############################################################...........
+###.......###############################################################...........
+#..#......###############################################################...........
+#..#......###############################################################...........
+..........###############################################################...........
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> audio
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=11813
+OK
+aka> 
+I (151093) lyrics: line=34/60 ms=66000 text=Line 33
+aka> status
+status: uptime_s=149 heap_int_free=79571 heap_psram_free=9578208 tasks=27 heap_int_largest=31744
+OK
+aka> 
+I (153093) lyrics: line=35/60 ms=68000 text=Line 34
+aka> ui back
+I (153592) ui: screen=ringing
+OK
+aka> 
+I (154852) play: pos_ms=70008 underruns=0
+I (154893) lyrics: line=36/60 ms=70000 text=Line 35
+aka> lcd dump
+lcd: dump begin
+####################################################################################
+#..###.######..###...###.##.##########.#####.##########..####..#####################
+.##.##.#####.##.##.##.##....#########.#.###.#.###..###.##.##.#######################
+.##.##.#####.##.##.##.##....#########.#.###.#.###..######.##...#####################
+....##.#####....##...###.##.#########.#.###.#.#########..###.##.####################
+.##.##.#####.##.##.##.##.##.#########.#.###.#.###..###.#####.##.####################
+.##.##....##.##.##.##.##.##.##########.#####.####..###....###..#####################
+####################################################################################
+....................................................................................
+.##.....................#...........................................................
+#..#....................#..................##.......................................
+#..#..###...#..#........#..#...##...#..#...##.......................................
+####..#..#..#..#........###...#.##..#..#............................................
+#..#..#..#...###........#..#..##.....###...##.......................................
+#..#..#..#..#..#........#..#...##...#..#...##.......................................
+.............##......................##.............................................
+....................................................................................
+...........................................##.................#.....................
+..........................................#..#......................................
+..##..###....##....##...####...##.........#..#........##.#...##...###...............
+.##...#..#..#..#..#..#....#...#.##.........###........#.#.#...#...#..#..............
+...#..#..#..#..#..#..#...#....##.............#........#.#.#...#...#..#..............
+.##...#..#...##....##...####...##..........##.........#.#.#..###..#..#..............
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+#..#.........##......#........#.................#...................................
+#..#..........#......#........#.................#......##...........................
+####...##.....#....###........#..#..###....##...###....##...........................
+#..#..#..#....#...#..#........###...#..#..#..#..#..#................................
+#..#..#..#....#...#..#........#..#..#..#..#..#..#..#...##...........................
+#..#...##....###...###........#..#..#..#...##...###....##...........................
+....................................................................................
+....................................................................................
+.......#............................................................................
+.......#............................................................................
+..##..###....##...###...............................................................
+.##....#....#..#..#..#..............................................................
+...#...#.#..#..#..###...............................................................
+.##.....#....##...#.................................................................
+..................#.................................................................
+lcd: dump end
+OK
+aka> 
+I (157093) lyrics: line=37/60 ms=72000 text=Line 36
+aka> input inject enc push
+OK
+aka> 
+I (157739) play: event paused
+I (157740) alarm: snooze 9 min
+I (157749) ui: toast Snooze 9 min
+aka> lcd dump
+lcd: dump begin
+####################################################################################
+#..###.##.###..####..###....##....###########################..#########....###..###
+.##.##..#.##.##.##.##.#####.##.#############################.##.###..###.#####.##.##
+#.####....##.##.##.##.####.###...############################..####..###...###.##.##
+##.###.#..##.##.##.##.###.####.#############################.##.###########.###...##
+.##.##.#..##.##.##.##.##.#####.#############################.##.###..###.##.#####.##
+#..###.##.###..####..###....##....###########################..####..####..####..###
+####################################################################################
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+#..#.........##......#........#.................#...................................
+####################################################################################
+#..................................................................................#
+#..................................................................................#
+#......##........................................##.................#..............#
+#.....#..#......................................#..#...............................#
+#......#....###....##....##...####...##.........#..#........##.#...##...###........#
+#.......#...#..#..#..#..#..#....#...#.##.........###........#.#.#...#...#..#.......#
+#.....#..#..#..#..#..#..#..#...#....##.............#........#.#.#...#...#..#.......#
+#......##...#..#...##....##...####...##..........##.........#.#.#..###..#..#.......#
+#..................................................................................#
+#..................................................................................#
+####################################################################################
+.##.....#....##...#.................................................................
+..................#.................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> input inject enc long
+I (161618) alarm: stop: asked
+OK
+aka> 
+I (161628) ui: screen=charging
+I (161635) ui: toast Alarm stopped
+I (161640) ui: screen=now
+aka> stop
+I (163592) play: event stopped
+OK
+aka> settings set path /sdcard/aka-nosuch.flac
+settings: path=/sdcard/aka-nosuch.flac
+OK
+aka> audio
+audio: state=idle rate=44100 bits=16 underruns=0 buffered_ms=0
+OK
+aka> 
+I (171773) pm: state=dim cpu_mhz=80
+aka> 
+I (187782) cs43131: power down
+aka> 
+I (221788) pm: state=display_off cpu_mhz=80
+I (221788) pm: state=idle_sleep cpu_mhz=80
+I (221789) pm: light sleep held off: console
+aka> 
+I (229795) pm: light sleep
+aka> 
+I (230772) alarm: fire n=2 time=00:29 source=/sdcard/aka-nosuch.flac
+I (230776) pm: awake after 148 sleeps (timer)
+I (230776) pm: state=active cpu_mhz=80
+I (230777) ui: screen=ringing
+I (230817) cs43131: id=0x43131 rev=A1
+aka> 
+I (230842) cs43131: power up
+I (230845) cs43131: power down
+W (230846) hp: gain not set rc=ESP_ERR_INVALID_STATE
+aka> 
+aka> 
+aka> dac regs
+I (235046) hp: wake: headphones may have changed, measuring before any sound
+W (235046) hp: gain not set rc=ESP_ERR_INVALID_STATE
+W (235046) hp: measure failed
+I (235046) hp: wake: ready after 4201 ms, volume=0
+W (235047) alarm: dac rc=ESP_ERR_INVALID_STATE
+I (235047) ui: toast Measure failed LOW
+W (235049) alarm: /sdcard/aka-nosuch.flac: ESP_ERR_NOT_FOUND, now last
+I (235094) cs43131: id=0x43131 rev=A1
+I (235108) hp: unmute after wake: gain=low vol=60 (half dB down)
+I (235119) cs43131: power up
+I (235373) hp: wake: no headphones
+I (235373) hp: unplugged
+I (235374) hp: wake: ready after 253 ms, volume=0
+W (235377) alarm: last: ESP_ERR_NOT_FOUND, now tone
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x04
+reg 0x1000D=0x03
+reg 0x20000=0xF6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEF
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0xA0
+reg 0x90002=0xA0
+reg 0x90003=0xEF
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (235454) cs43131: format rate=48000 bits=16 clk=xtal
+I (235466) hp: unmute after wake: gain=low vol=160 (half dB down)
+I (235468) play: start file=stream rate=48000 bits=16
+I (235468) play: event track changed
+I (235469) play: event started
+I (235469) alarm: start source=tone vol=0
+I (235470) alarm: sound source=tone
+aka> 
+I (235632) ui: toast No headphones
+aka> 
+I (236772) alarm: fade step=1 vol=0
+aka> 
+W (237772) alarm: no headphones, it cannot be heard
+I (237773) alarm: fade step=2 vol=1
+aka> 
+I (238772) alarm: fade step=3 vol=1
+aka> 
+I (239773) alarm: fade step=4 vol=2
+aka> 
+I (240772) alarm: fade step=5 vol=2
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x99
+reg 0x90002=0x99
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (241773) alarm: fade step=6 vol=3
+aka> 
+I (242772) alarm: fade step=7 vol=3
+aka> 
+I (243773) alarm: fade step=8 vol=4
+aka> 
+I (244772) alarm: fade step=9 vol=4
+aka> 
+I (245468) play: pos_ms=10010 underruns=0
+aka> 
+I (245773) alarm: fade step=10 vol=5
+aka> 
+I (246772) alarm: fade step=11 vol=5
+aka> 
+I (247773) alarm: fade step=12 vol=6
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x8C
+reg 0x90002=0x8C
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (248772) alarm: fade step=13 vol=6
+aka> 
+I (249773) alarm: fade step=14 vol=7
+aka> 
+I (250772) alarm: fade step=15 vol=7
+aka> 
+I (251773) alarm: fade step=16 vol=8
+aka> 
+I (252772) alarm: fade step=17 vol=8
+aka> 
+I (253773) alarm: fade step=18 vol=9
+aka> 
+I (254772) alarm: fade step=19 vol=9
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x82
+reg 0x90002=0x82
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (255473) play: pos_ms=20010 underruns=0
+aka> 
+I (255773) alarm: fade step=20 vol=10
+aka> 
+I (256772) alarm: fade step=21 vol=10
+aka> ui show vu
+I (257153) ui: screen=vu
+OK
+aka> 
+I (257773) alarm: fade step=22 vol=11
+aka> 
+I (258772) alarm: fade step=23 vol=11
+aka> 
+I (259773) alarm: fade step=24 vol=12
+aka> 
+I (260772) alarm: fade step=25 vol=12
+aka> lcd dump
+lcd: dump begin
+...####.....#####...............................................##..................
+...####....##.#.#............................................#.####......##..#..#...
+...#..#...###.#.#...........................................#..####.....#.#.#.#...#.
+...#..#...#######..........................................###.####......#...##..#..
+.###..#...#.....#...........................................#..####.....#.#...#.#...
+####.##...#.....#..........................................#...####.....##..##....#.
+.##.......#######..............................................####.................
+...............................................................####.................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+................................................#...................................
+#...............................................#...................................
+#...............................................#...................................
+#...............................................#...................................
+#...............................................#...................................
+#...............................................#...................................
+####............................................#...................................
+................................................#...................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+................................................#...................................
+###.............................................#...................................
+#..#............................................#...................................
+#..#............................................#...................................
+###.............................................#...................................
+#..#............................................#...................................
+#..#............................................#...................................
+................................................#...................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> 
+I (261773) alarm: fade step=26 vol=13
+aka> 
+I (262772) alarm: fade step=27 vol=13
+aka> 
+I (263773) alarm: fade step=28 vol=14
+aka> 
+I (264772) alarm: fade step=29 vol=14
+aka> 
+I (265468) play: pos_ms=30010 underruns=0
+aka> 
+I (265773) alarm: fade step=30 vol=15
+aka> 
+I (266772) alarm: fade step=31 vol=15
+aka> 
+I (267773) alarm: fade step=32 vol=16
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x6B
+reg 0x90002=0x6B
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (268772) alarm: fade step=33 vol=16
+aka> 
+I (269773) alarm: fade step=34 vol=17
+aka> 
+I (270772) alarm: fade step=35 vol=17
+aka> 
+I (271773) alarm: fade step=36 vol=18
+aka> 
+I (272772) alarm: fade step=37 vol=18
+aka> 
+I (273773) alarm: fade step=38 vol=19
+aka> 
+I (274772) alarm: fade step=39 vol=19
+aka> 
+I (275473) play: pos_ms=40010 underruns=0
+aka> 
+I (275773) alarm: fade step=40 vol=20
+aka> 
+I (276772) alarm: fade step=41 vol=20
+aka> 
+I (277773) alarm: fade step=42 vol=21
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x5A
+reg 0x90002=0x5A
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (278772) alarm: fade step=43 vol=21
+aka> 
+I (279773) alarm: fade step=44 vol=22
+aka> 
+I (280772) alarm: fade step=45 vol=22
+aka> 
+I (281773) alarm: fade step=46 vol=23
+aka> 
+I (282772) alarm: fade step=47 vol=23
+aka> 
+I (283773) alarm: fade step=48 vol=24
+aka> 
+I (284772) alarm: fade step=49 vol=24
+aka> 
+I (285471) play: pos_ms=50010 underruns=0
+aka> 
+I (285773) alarm: fade step=50 vol=25
+aka> 
+I (286772) alarm: fade step=51 vol=25
+aka> 
+I (287773) alarm: fade step=52 vol=26
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x49
+reg 0x90002=0x49
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (288772) alarm: fade step=53 vol=26
+aka> 
+I (289773) alarm: fade step=54 vol=27
+aka> 
+I (290772) alarm: fade step=55 vol=27
+aka> 
+I (291773) alarm: fade step=56 vol=28
+aka> 
+I (292772) alarm: fade step=57 vol=28
+aka> 
+I (293773) alarm: fade step=58 vol=29
+aka> 
+I (294772) alarm: fade step=59 vol=29
+aka> 
+I (295545) play: end file=stream
+I (295546) play: event stopped
+aka> 
+I (295773) alarm: fade step=60 vol=30
+aka> 
+I (297825) cs43131: format rate=48000 bits=16 clk=xtal
+I (297839) play: start file=stream rate=48000 bits=16
+I (297840) play: event track changed
+I (297840) play: event started
+I (297840) alarm: start source=tone vol=30
+I (297841) alarm: sound source=tone
+I (297936) ui: toast No headphones
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x3C
+reg 0x90002=0x3C
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (307847) play: pos_ms=10020 underruns=0
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x3C
+reg 0x90002=0x3C
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> lcd dump
+lcd: dump begin
+...####.....#####...............................................##..................
+...####....##.#.#............................................#.####......##..#..#...
+...#..#...###.#.#...........................................#..####.....#.#.#.#...#.
+...#..#...#######..........................................###.####......#...##..#..
+.###..#...#.....#...........................................#..####.....#.#...#.#...
+####.##...#.....#..........................................#...####.....##..##....#.
+.##.......#######..............................................####.................
+...............................................................####.................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+.............................................................#......................
+#............................................................#......................
+#............................................................#......................
+#............................................................#......................
+#............................................................#......................
+#............................................................#......................
+####.........................................................#......................
+.............................................................#......................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+.............................................................#......................
+###..........................................................#......................
+#..#.........................................................#......................
+#..#.........................................................#......................
+###..........................................................#......................
+#..#.........................................................#......................
+#..#.........................................................#......................
+.............................................................#......................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x3C
+reg 0x90002=0x3C
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (317846) play: pos_ms=20020 underruns=0
+aka> audio
+audio: state=playing rate=48000 bits=16 underruns=0 buffered_ms=10892
+OK
+aka> status
+status: uptime_s=346 heap_int_free=79451 heap_psram_free=9668444 tasks=27 heap_int_largest=31744
+OK
+aka> ui back
+I (321158) ui: screen=ringing
+OK
+aka> input inject enc long
+OK
+aka> 
+I (323307) play: event stopped
+I (323308) alarm: stop: long push
+I (323312) ui: screen=now
+aka> stop
+OK
+aka> 
+I (326070) ui: screen=charging
+aka> settings set path /sdcard/test.flac
+settings: path=/sdcard/test.flac
+OK
+aka> 
+I (336069) pm: state=dim cpu_mhz=80
+aka> 
+I (353481) cs43131: power down
+aka> 
+I (366085) ui: screen=now
+aka> 
+I (376086) pm: state=active cpu_mhz=80
+I (376088) ui: screen=charging
+aka> 
+I (381090) ui: screen=now
+aka> 
+I (386088) pm: state=dim cpu_mhz=80
+aka> 
+I (391092) pm: state=active cpu_mhz=80
+I (391095) ui: screen=charging
+aka> 
+I (401093) pm: state=dim cpu_mhz=80
+I (401098) ui: screen=now
+aka> 
+I (410772) alarm: fire n=3 time=00:32 source=radio:test
+I (410773) ui: screen=ringing
+aka> 
+I (410817) cs43131: id=0x43131 rev=A1
+I (410842) cs43131: power up
+I (410898) pm: state=active cpu_mhz=80
+aka> 
+I (411096) hp: wake: no headphones
+I (411096) hp: wake: ready after 253 ms, volume=0
+I (411102) alarm: start source=radio:test vol=0
+I (411111) ui: screen=charging
+I (411170) mode: local -> netclient:radio ok free_int=105743 free_psram=9660860 ms=67
+I (411174) pp: pp rom version: e7ae62f
+I (411174) net80211: net80211 rom version: e7ae62f
+I (411177) wifi:wifi driver task: 3fcbe7b4, prio:23, stack:6656, core=0
+I (411188) wifi:wifi firmware version: e12a754
+I (411189) wifi:wifi certification version: v7.0
+I (411189) wifi:config NVS flash: enabled
+I (411189) wifi:config nano formatting: disabled
+I (411190) wifi:Init data frame dynamic rx buffer num: 32
+I (411190) wifi:Init static rx mgmt buffer num: 5
+I (411190) wifi:Init management short buffer num: 32
+I (411191) wifi:Init static tx buffer num: 8
+I (411193) wifi:Init tx cache buffer num: 32
+I (411193) wifi:Init static tx FG buffer num: 2
+I (411194) wifi:Init static rx buffer size: 1600
+I (411194) wifi:Init static rx buffer num: 4
+I (411194) wifi:Init dynamic rx buffer num: 32
+I (411197) radio: play n=0 name=test
+I (411197) wifi_init: rx ba win: 8
+I (411198) wifi_init: accept mbox: 6
+I (411198) wifi_init: tcpip mbox: 32
+I (411198) wifi_init: udp mbox: 6
+I (411198) wifi_init: tcp mbox: 14
+I (411198) wifi_init: tcp tx win: 5760
+I (411198) wifi_init: tcp rx win: 17280
+I (411199) wifi_init: tcp mss: 1440
+I (411199) wifi_init: WiFi/LWIP prefer SPIRAM
+I (411200) ui: screen=ringing
+I (411203) wifi:mode : sta (<mac>)
+I (411204) wifi:enable tsf
+I (411206) wifi: connecting
+I (411336) wifi:state: init -> auth (0xb0)
+I (411338) wifi:state: auth -> assoc (0x0)
+I (411341) wifi:state: assoc -> run (0x10)
+I (411360) wifi:connected with <ssid>, aid = 3, channel 1, BW20, bssid = <mac>
+I (411361) wifi:security: WPA2-PSK, phy: bgn, rssi: -52, cipher(pairwise:0x3, group:0x3), pmf:1
+I (411361) wifi:pm start, type: 1
+
+I (411362) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+aka> 
+W (411375) ui: slow draw ms=175
+I (411526) wifi:AP's beacon interval = 204800 us, DTIM period = 1
+aka> 
+I (412537) esp_netif_handlers: sta ip: <ip>, mask: 255.255.255.0, gw: <ip>
+I (412539) wifi:Set ps type: 1, coexist: 0
+
+I (412543) mdns_mem: mDNS task will be created from SPIRAM
+I (412549) wifi: task stack free=6024
+I (412550) wifi:<ba-add>idx:0 (ifx:0, <mac>), tid:0, ssn:2, winSize:64
+I (412549) wifi: state=up ssid=<ssid> ip=<ip> rssi=-51
+I (412556) wifi:<ba-add>idx:1 (ifx:0, <mac>), tid:7, ssn:2, winSize:64
+I (412568) wifi:Set ps type: 0, coexist: 0
+
+W (412572) ui: slow draw ms=21
+aka> 
+I (412972) wifi: time synced
+I (413099) radio: title=Test song 1
+aka> 
+I (413102) codec: mp3 delay=576 padding=720
+I (413203) cs43131: format rate=44100 bits=16 clk=pll
+I (413215) hp: unmute after wake: gain=low vol=160 (half dB down)
+I (413217) play: start file=radio rate=44100 bits=16
+I (413217) play: event track changed
+I (413218) play: event started
+I (413219) alarm: sound source=radio:test
+I (413220) radio: playing ms=2023
+aka> 
+aka> 
+W (413772) alarm: no headphones, it cannot be heard
+aka> 
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0xA0
+reg 0x90002=0xA0
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (414272) alarm: fade step=1 vol=0
+aka> 
+I (415273) alarm: fade step=2 vol=1
+aka> 
+I (416272) alarm: fade step=3 vol=1
+aka> 
+I (417273) alarm: fade step=4 vol=2
+aka> 
+I (418272) alarm: fade step=5 vol=2
+aka> 
+I (419273) alarm: fade step=6 vol=3
+aka> 
+I (420272) alarm: fade step=7 vol=3
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x96
+reg 0x90002=0x96
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (421273) alarm: fade step=8 vol=4
+aka> 
+I (422272) alarm: fade step=9 vol=4
+aka> 
+I (423233) play: pos_ms=10024 underruns=0
+I (423273) alarm: fade step=10 vol=5
+aka> 
+I (424272) alarm: fade step=11 vol=5
+aka> 
+I (425275) alarm: fade step=12 vol=6
+aka> 
+I (426272) alarm: fade step=13 vol=6
+aka> 
+I (427273) alarm: fade step=14 vol=7
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x89
+reg 0x90002=0x89
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (428272) alarm: fade step=15 vol=7
+aka> 
+I (428924) radio: title=Test song 2
+aka> 
+I (429273) alarm: fade step=16 vol=8
+aka> 
+I (430272) alarm: fade step=17 vol=8
+aka> 
+I (431273) alarm: fade step=18 vol=9
+aka> 
+I (432272) alarm: fade step=19 vol=9
+aka> 
+I (433273) alarm: fade step=20 vol=10
+aka> 
+I (433752) play: pos_ms=20538 underruns=0
+aka> 
+I (434272) alarm: fade step=21 vol=10
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x7F
+reg 0x90002=0x7F
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (435273) alarm: fade step=22 vol=11
+aka> 
+I (436272) alarm: fade step=23 vol=11
+aka> ui show vu
+I (437149) ui: screen=vu
+OK
+aka> 
+I (437273) alarm: fade step=24 vol=12
+aka> 
+I (438272) alarm: fade step=25 vol=12
+aka> 
+I (439273) alarm: fade step=26 vol=13
+aka> 
+I (440272) alarm: fade step=27 vol=13
+aka> lcd dump
+lcd: dump begin
+...####..............#####......................................##..................
+...####....#####....##.#.#...................................#.####......##..#..#...
+...#..#...#.....#..###.#.#..................................#..####.....#.#.#.#...#.
+...#..#.....###....#######.................................###.####......#...##..#..
+.###..#....#...#...#.....#..................................#..####.....#.#...#.#...
+####.##............#.....#.................................#...####.....##..##....#.
+.##..........#.....#######.....................................####.................
+...............................................................####.................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........########################################..................................
+#.........########################################..................................
+#.........########################################..................................
+#.........########################################..................................
+#.........########################################..................................
+#.........########################################..................................
+####......########################################..................................
+..........########################################..................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........########################################..................................
+###.......########################################..................................
+#..#......########################################..................................
+#..#......########################################..................................
+###.......########################################..................................
+#..#......########################################..................................
+#..#......########################################..................................
+..........########################################..................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+I (441276) alarm: fade step=28 vol=14
+OK
+aka> 
+I (442272) alarm: fade step=29 vol=14
+aka> 
+I (443273) alarm: fade step=30 vol=15
+aka> 
+I (443601) play: pos_ms=30389 underruns=0
+aka> 
+I (444030) radio: title=Test song 3
+aka> 
+I (444272) alarm: fade step=31 vol=15
+aka> 
+I (445273) alarm: fade step=32 vol=16
+aka> 
+I (446272) alarm: fade step=33 vol=16
+aka> 
+I (447273) alarm: fade step=34 vol=17
+aka> 
+I (448272) alarm: fade step=35 vol=17
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x67
+reg 0x90002=0x67
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (449273) alarm: fade step=36 vol=18
+aka> 
+I (450272) alarm: fade step=37 vol=18
+aka> 
+I (451273) alarm: fade step=38 vol=19
+aka> 
+I (452272) alarm: fade step=39 vol=19
+aka> 
+I (453273) alarm: fade step=40 vol=20
+aka> 
+I (453476) play: pos_ms=40272 underruns=0
+aka> 
+I (454272) alarm: fade step=41 vol=20
+aka> 
+I (455273) alarm: fade step=42 vol=21
+aka> 
+I (456272) alarm: fade step=43 vol=21
+aka> 
+I (457277) alarm: fade step=44 vol=22
+aka> 
+I (458272) alarm: fade step=45 vol=22
+aka> 
+I (459032) radio: title=Test song 4
+aka> 
+I (459273) alarm: fade step=46 vol=23
+aka> 
+I (460272) alarm: fade step=47 vol=23
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x53
+reg 0x90002=0x53
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (461273) alarm: fade step=48 vol=24
+aka> 
+I (462272) alarm: fade step=49 vol=24
+aka> 
+I (463273) alarm: fade step=50 vol=25
+I (463326) play: pos_ms=50122 underruns=0
+aka> 
+I (464272) alarm: fade step=51 vol=25
+aka> 
+I (465273) alarm: fade step=52 vol=26
+aka> 
+I (466272) alarm: fade step=53 vol=26
+aka> 
+I (467273) alarm: fade step=54 vol=27
+aka> 
+I (468272) alarm: fade step=55 vol=27
+aka> 
+I (469273) alarm: fade step=56 vol=28
+aka> 
+I (470272) alarm: fade step=57 vol=28
+aka> 
+I (471273) alarm: fade step=58 vol=29
+aka> 
+I (472272) alarm: fade step=59 vol=29
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x3F
+reg 0x90002=0x3F
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> 
+I (473273) alarm: fade step=60 vol=30
+I (473306) play: end file=radio
+I (473307) play: event stopped
+I (473337) radio: stopped: player
+aka> 
+I (473382) wifi:Set ps type: 1, coexist: 0
+
+aka> 
+I (475277) alarm: start source=radio:test vol=30
+I (475280) radio: play n=0 name=test
+I (475288) wifi:Set ps type: 0, coexist: 0
+
+aka> 
+I (475573) radio: title=Test song 1
+W (475575) ui: slow draw ms=141
+I (475575) codec: mp3 delay=576 padding=720
+aka> 
+I (475648) cs43131: format rate=44100 bits=16 clk=pll
+I (475662) play: start file=radio rate=44100 bits=16
+I (475662) play: event track changed
+I (475663) play: event started
+I (475664) alarm: sound source=radio:test
+I (475665) radio: playing ms=385
+aka> dac regs
+reg 0x10006=0x05
+reg 0x1000B=0x01
+reg 0x1000C=0x06
+reg 0x1000D=0x02
+reg 0x20000=0xA2
+reg 0x30001=0x01
+reg 0x40018=0x1C
+reg 0x70002=0xEC
+reg 0x70004=0x02
+reg 0x80000=0x00
+reg 0x90001=0x3C
+reg 0x90002=0x3C
+reg 0x90003=0xEC
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x20
+OK
+aka> lcd dump
+lcd: dump begin
+...####..............#####..........................................................
+...####....#####....##.#.#...............................................##..#..#...
+...#..#...#.....#..###.#.#.................................######.......#.#.#.#...#.
+...#..#.....###....#######.................................#######.......#...##..#..
+.###..#....#...#...#.....#.................................#######......#.#...#.#...
+####.##............#.....#.................................#######......##..##....#.
+.##..........#.....#######.................................######...................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........########################################..................................
+#.........########################################..................................
+#.........########################################..................................
+#.........########################################..................................
+#.........########################################..................................
+#.........########################################..................................
+####......########################################..................................
+..........########################################..................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+..........########################################..................................
+###.......########################################..................................
+#..#......########################################..................................
+#..#......########################################..................................
+###.......########################################..................................
+#..#......########################################..................................
+#..#......########################################..................................
+..........########################################..................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> audio
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=5002
+OK
+aka> status
+status: uptime_s=512 heap_int_free=35255 heap_psram_free=8397268 tasks=32 heap_int_largest=31744
+OK
+aka> 
+I (485662) play: pos_ms=10002 underruns=0
+aka> ui back
+I (487166) ui: screen=ringing
+OK
+aka> input inject enc long
+OK
+aka> 
+I (489152) wifi:Set ps type: 1, coexist: 0
+
+I (489298) play: event stopped
+I (489299) alarm: stop: long push
+I (489303) radio: stopped
+I (489306) ui: screen=now
+I (489311) wifi:state: run -> init (0x0)
+I (489312) wifi:pm stop, total sleep time: 2608378 us / 77950431 us
+
+I (489312) wifi:<ba-del>idx:0, tid:0
+I (489312) wifi:<ba-del>idx:1, tid:7
+I (489329) wifi:flush txq
+I (489329) wifi:stop sw txq
+I (489329) wifi:lmac stop hw txq
+I (489332) wifi:Deinit lldesc rx mblock:4
+I (489334) wifi: off
+aka> 
+I (489370) mode: netclient:radio -> local ok free_int=112083 free_psram=9668988 ms=222
+aka> stop
+OK
+aka> settings set alarm1 ""
+settings: alarm1=
+OK
+aka> settings set alarm2 ""
+settings: alarm2=
+OK
+aka> settings set alarm3 ""
+settings: alarm3=
+OK
+aka> alarm list
+alarm: none set
+alarm: next=none time_set=1
+alarm: needs power on
+OK
+aka> 
+I (499327) pm: state=dim cpu_mhz=80
+aka> 

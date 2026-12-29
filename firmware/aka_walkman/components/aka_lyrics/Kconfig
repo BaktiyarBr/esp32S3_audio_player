@@ -1,0 +1,10 @@
+menu "aka_lyrics"
+
+    config AKA_LYRICS
+        bool "Lyrics display"
+        default y
+        help
+            The Lyrics screen and the `lyrics` console command: embedded SYLT
+            and USLT, and .lrc files. Turn off to drop both from the image.
+
+endmenu

@@ -1,0 +1,4 @@
+play 200
+states: playing@3 playing@6 playing@10 playing@12 playing@12 playing@19 playing@22 stopped@0
+transport: STOPPED
+E (263311) play: error file=DLNA

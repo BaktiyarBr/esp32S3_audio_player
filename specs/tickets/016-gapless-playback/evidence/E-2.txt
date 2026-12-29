@@ -1,0 +1,21 @@
+$ firmware/aka_walkman/tools/hwlog.sh -f 40 "queue clear" "queue add /sdcard/test/gapless_b.flac" "queue add /sdcard/test/gapless_c_48k.flac" "play-queue"      (exit 0, commit f2e90b9, default build)
+I (1341) app_init: App version:      f2e90b9
+I (1350) app_init: ELF file SHA256:  2560f7e48...
+I (1612) aka_walkman: boot ok
+I (4735) cs43131: format rate=44100 bits=16 clk=pll
+I (4748) play: start file=/sdcard/test/gapless_b.flac rate=44100 bits=16
+I (4749) play: event track changed
+I (4749) play: event started
+I (14837) play: end file=/sdcard/test/gapless_b.flac
+I (14954) cs43131: format rate=48000 bits=16 clk=xtal
+I (14968) play: start file=/sdcard/test/gapless_c_48k.flac rate=48000 bits=16
+I (14968) play: event track changed
+I (14968) play: gap_ms=233
+I (24651) play: pos_ms=9690 underruns=0
+I (25046) play: end file=/sdcard/test/gapless_c_48k.flac
+I (25046) play: queue end
+I (25047) play: event stopped
+
+Result: play: gap_ms=233, expected 150 or less -> FAIL
+
+Later runs by the worker: gap_ms=240 (44100->48000) and 157 (192000->96000), with the dropped preload change.

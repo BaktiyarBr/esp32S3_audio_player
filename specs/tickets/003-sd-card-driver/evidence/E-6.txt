@@ -1,0 +1,5 @@
+$ firmware/aka_walkman/tools/hwlog.sh -f 12
+exit 0
+I (1271) core: module aka_sd init rc=ESP_OK
+I (1323) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+difference: 1323 - 1271 = 52 ms (< 2000 ms)

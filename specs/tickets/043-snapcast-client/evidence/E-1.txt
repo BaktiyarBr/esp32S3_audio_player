@@ -1,0 +1,9 @@
+commit tested: 7ad0423 (round 3)
+ctest -R aka_snapcast -V: exit 0, 3/3 tests
+test_play 9 Tests 0 Failures; test_proto 9 Tests 0 Failures; test_session 28 Tests 0 Failures
+hello: test_hello_names_the_player PASS
+stream start: test_a_stream_start_is_published PASS
+stop: test_a_stream_that_stops_is_played_out_without_an_underrun PASS
+volume: test_settings_do_not_raise_the_volume, test_a_lower_volume_is_taken_before_the_first_frame PASS
+PCM chunk: test_a_pcm_chunk_is_played_at_its_time PASS
+note: fixtures come from the stand-in server script, not from a real snapserver

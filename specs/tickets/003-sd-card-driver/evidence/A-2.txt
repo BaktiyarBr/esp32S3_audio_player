@@ -1,0 +1,8 @@
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
+exit 0
+ 6/14 Test  #6: aka_sd.test_exfat ................   Passed
+ 7/14 Test  #7: aka_sd.test_mount ................   Passed
+ 8/14 Test  #8: aka_sd.test_path .................   Passed
+ 9/14 Test  #9: aka_sd.test_read_retry ...........   Passed
+10/14 Test #10: aka_sd.test_shutdown_unmount .....   Passed
+100% tests passed out of 14

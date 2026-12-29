@@ -1,0 +1,10 @@
+# Name,     Type, SubType,  Offset,    Size
+# docs/features.md section 16. The space after coredump is left unallocated.
+nvs,        data, nvs,      0x9000,    0x6000,
+otadata,    data, ota,      0xf000,    0x2000,
+phy_init,   data, phy,      0x11000,   0x1000,
+recovery,   app,  factory,  0x20000,   1M,
+ota_0,      app,  ota_0,    0x120000,  6M,
+ota_1,      app,  ota_1,    0x720000,  6M,
+assets,     data, littlefs, 0xd20000,  4M,
+coredump,   data, coredump, 0x1120000, 512K,

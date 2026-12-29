@@ -1,0 +1,10 @@
+commit tested: 7ad0423 (round 3); extra line, stand-in server only, not a real snapserver
+proof.sh $TMPDIR/proof: exit 0, 23:30:16 - 23:32:33, ports 1704/1705 free before
+flac: client rc=0      opus: client rc=0
+flac clicks=28 worst_ms=0.380     opus clicks=70 worst_ms=6.254
+connect by address and by mDNS: snapcast: connected server=<addr>:1704
+volume 20 and 90 applied; mute/unmute and local play/pause mute seen
+server stopped: snapcast: server lost, connected again 10.0 s later
+snapcast: stats underruns=0 error_us=-950 ppm=-95
+unknown codec: snapcast: unsupported codec
+both runs stopped rc=0 underruns=0

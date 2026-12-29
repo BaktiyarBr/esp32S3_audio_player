@@ -1,0 +1,18 @@
+dry-run | PASS | boot.log: pm status reports dry_run=1 (checked before any sleep timer is set)
+E-5 | PASS | boot.log: ERR time not set
+E-7 | PASS | boot.log, boot-lcd1.png: the last row is the host picture's `needs power on`
+R-2 | PASS | boot.log: boot ok once, no Guru Meditation, abort() or panic
+E-2 | PASS | sleep.log: `sleep: stops at` 2 times, `play: event paused` 61428 ms after play: start
+sleep-fade | PASS | sleep.log: DAC volume [-46.5, -50.0, -58.5, -65.0, -73.5] dB over the last 30 s; VU bar [63] px
+sleep-poweroff | PASS | sleep.log: `sleep: power off (dry)` after the pause, nothing was cut
+audible-file | PASS | alarm.log: heard=True, VU bar [63, 63, 63] px of 72, DAC volume [-80.0, -73.5, -66.5, -58.5, -50.0, -41.5, -35.0, -30.0] dB, loudest -30.0 dB
+audible-tone | PASS | alarm.log: heard=True, VU bar [39, 52] px of 72, DAC volume [-76.5, -70.0, -65.0, -53.5, -45.0, -36.5, -30.0, -30.0, -30.0] dB, loudest -30.0 dB
+audible-radio | PASS | alarm.log: heard=True, VU bar [40, 40] px of 72, DAC volume [-80.0, -75.0, -68.5, -63.5, -51.5, -41.5, -31.5, -30.0] dB, loudest -30.0 dB
+E-4 | PASS | alarm.log: synced=1, fire at the set minute, play: start at vol=0, 60 fade steps rising to 30
+snooze-stop | PASS | alarm.log: an injected knob push snoozes, a held knob stops
+wake-from-sleep | PASS | alarm.log: `light sleep` logged 1 times before the second alarm fired
+no-alarm-left | PASS | alarm.log: alarm list says none set
+board-healthy | PASS | alarm.log: one boot, no panic
+cleanup | PASS | restore.log: settings different from before: []; alarms empty in NVS: True; sleep: off; test station removed
+restore | PASS | state-after.log against state-before.log: 41 settings, different: []; queue as before; saved networks 1
+boot-036 | PASS | state-after.log: the 036 image boots, no panic

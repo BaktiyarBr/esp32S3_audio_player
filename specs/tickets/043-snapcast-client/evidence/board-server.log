@@ -1,0 +1,23 @@
+[   0.100] listening port=1704 codec=flac rate=48000
+[   0.105] stream epoch=207122.573365
+[  31.022] client connected
+[  31.024] hello {"Arch": "xtensa", "ClientName": "aka_walkman", "HostName": "walkman", "ID": "<mac>", "Instance": 1, "MAC": "<mac>", "OS": "ESP-IDF", "SnapStreamProtocolVersion": 2, "Version": "871a9e0"}
+[  31.049] status asked
+[  91.342] client info volume=22 muted=False
+[ 630.101] command volume 20
+[ 636.103] command mute
+[ 652.102] command unmute
+[ 660.099] command codec opus
+[ 660.917] status asked
+[ 680.103] command codec pcm
+[ 680.445] status asked
+[ 696.099] command down
+[ 696.099] client gone
+[ 712.099] command up
+[ 712.101] listening port=1704 codec=pcm rate=48000
+[ 718.924] client connected
+[ 718.924] hello {"Arch": "xtensa", "ClientName": "aka_walkman", "HostName": "walkman", "ID": "<mac>", "Instance": 1, "MAC": "<mac>", "OS": "ESP-IDF", "SnapStreamProtocolVersion": 2, "Version": "871a9e0"}
+[ 718.950] status asked
+[ 740.102] command codec ogg
+[ 755.103] command quit
+[ 755.108] client gone

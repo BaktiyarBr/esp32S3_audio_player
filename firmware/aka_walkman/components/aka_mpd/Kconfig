@@ -1,0 +1,12 @@
+menu "aka_mpd"
+
+    config AKA_MPD
+        bool "Music Player Daemon client"
+        depends on AKA_STREAM
+        default y
+        help
+            The mode netclient:mpd: browses a Music Player Daemon's library,
+            controls its queue and plays its HTTP stream output, with the MPD
+            screen and the `mpd` console command.
+
+endmenu

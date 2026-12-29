@@ -1,0 +1,37 @@
+PASS
+Free stack of the UI task (6144 bytes), lowest value since boot (uxTaskGetStackHighWaterMark).
+Measured with a temporary probe in aka_extra_port.c, not committed, on d0873de; the drawing code is the same in the final commit.
+Every new screen was opened (sources, battery, charging, progress, error, locked, spectrum, vu) and the menu.
+Lowest: ui 2292 bytes free, reached when the source picker opened; no later screen went lower.
+Event task (sys_evt) lowest 1860 bytes free; this component's ticker task (screens) 2920 bytes free.
+
+I (1614) ui: screen=splash
+W (1911) screens: stack ui free_min=3236
+W (1912) screens: stack sys_evt free_min=1924
+W (1912) screens: stack screens free_min=3192
+I (2716) ui: screen=home
+W (2811) screens: stack ui free_min=3124
+I (9676) ui: screen=sources
+W (9711) screens: stack ui free_min=2292
+I (12708) ui: screen=home
+I (13675) ui: screen=battery
+I (16627) ui: screen=home
+I (16630) ui: screen=charging
+I (16681) ui: screen=home
+W (16911) screens: stack sys_evt free_min=1860
+I (18708) ui: screen=charging
+I (22690) ui: screen=home
+I (23706) ui: screen=progress
+I (26686) ui: screen=home
+I (27700) ui: screen=error
+I (30680) ui: screen=home
+I (36696) ui: screen=locked
+I (37897) ui: screen=home
+I (43676) ui: screen=spectrum
+W (43912) screens: stack screens free_min=3048
+W (44812) screens: stack screens free_min=2920
+I (50664) ui: screen=vu
+I (57698) ui: screen=spectrum
+I (59667) ui: screen=home
+I (61687) ui: screen=menu
+I (64708) ui: screen=home

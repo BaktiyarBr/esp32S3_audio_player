@@ -1,0 +1,20 @@
+A-1 (commit c82489c, round 3)
+$ ninja -C firmware/aka_walkman/build -j4   # job limit, then the exact command
+exit 0, 'warning:' lines: 0
+$ cd firmware/aka_walkman && idf.py build
+exit 0, 'warning:' lines: 0
+Project build complete. build/aka_walkman.bin 2515152 bytes, project_version c82489c
+
+Warning check: full build in an empty folder, sdkconfig copied
+$ idf.py -B $TMPDIR/build-full-r3 -D SDKCONFIG=$TMPDIR/sdkconfig.full-r3 reconfigure && ninja -C $TMPDIR/build-full-r3 -j4
+exit 0
+lines containing 'warning:' (compiler form): 0
+objects compiled from components/aka_*: 490
+objects compiled from main/: 2
+objects compiled from components/aka_lyrion: 13 (13 .c files)
+other lines containing 'warning' (build tool messages, not compiler warnings):
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+  "WARNING: this firmware accepts updates signed with a TEST KEY. Replace keys/update_pub.pem with your own key before you rely on it (docs/ota.md)."
+WARNING: this firmware accepts updates signed with a TEST KEY. Replace keys/update_pub.pem with your own key before you rely on it (docs/ota.md).
+Warning: 1/3 app partitions are too small for binary aka_walkman.bin size 0x2660d0:

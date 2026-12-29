@@ -1,0 +1,29 @@
+E-1, Linux computer on J2, image 984b8aa4d (commit cb0c2cb). Full output: board-03-host.txt
+
+Card (aplay -l):
+card 3: akawalkman [aka_walkman], device 0: USB Audio [USB Audio]
+
+Formats as Linux lists them (/proc/asound/<card>/stream0):
+    Altset 1
+    Format: S16_LE
+    Rates: 44100, 48000, 88200, 96000, 176400, 192000
+    Bits: 16
+    Altset 2
+    Format: S24_3LE
+    Rates: 44100, 48000, 88200, 96000, 176400, 192000
+    Bits: 24
+
+Endpoint sizes (lsusb -v):
+        bSubslotSize            2
+        bBitResolution         16
+        wMaxPacketSize     0x0304  1x 772 bytes
+        wMaxPacketSize     0x0004  1x 4 bytes
+        bSubslotSize            3
+        bBitResolution         24
+        wMaxPacketSize     0x0246  1x 582 bytes
+        wMaxPacketSize     0x0004  1x 4 bytes
+
+Result: card name and 16-bit rates as expected. The 24-bit format's packet (582 bytes) ends at 96 kHz,
+but Linux lists all six rates for it: both formats share one clock, and Linux takes the rates from the clock.
+Picking 24 bit 192 kHz (board-03-extra.txt, board-03-extra-board.log): aplay accepts it, the player stays
+silent (no 'usb: uac rate=' line), a 4 s file takes 8 s, no error, no panic; the next normal tone plays.

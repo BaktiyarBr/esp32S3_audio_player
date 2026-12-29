@@ -1,0 +1,6 @@
+manifest one-liner output:
+38
+True
+True
+generated files (excluding manifest.json):
+38

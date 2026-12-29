@@ -1,0 +1,29 @@
+UpdateCTestConfiguration  from :<worktree>/.job/tmp/host-build/DartConfiguration.tcl
+Test project <worktree>/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 45
+    Start 45: aka_dsp.test_volume
+
+45: Test command: <worktree>/.job/tmp/host-build/aka_dsp__test_volume
+45: Working Directory: <worktree>/.job/tmp/host-build
+45: Test timeout computed to be: 30
+45: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_volume.c:34:test_ends_and_default:PASS
+45: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_volume.c:35:test_monotonic_with_limited_steps:PASS
+45: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_volume.c:36:test_out_of_range_is_the_nearest_end:PASS
+45: 
+45: -----------------------
+45: 3 Tests 0 Failures 0 Ignored 
+45: OK
+1/1 Test #45: aka_dsp.test_volume ..............   Passed    0.00 sec
+
+The following tests passed:
+	aka_dsp.test_volume
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.00 sec

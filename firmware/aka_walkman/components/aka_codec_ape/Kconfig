@@ -1,0 +1,10 @@
+menu "aka_codec_ape"
+
+    config AKA_CODEC_APE
+        bool "Monkey's Audio (APE) decoder"
+        default y
+        help
+            Monkey's Audio files (.ape). Compression levels up to high decode in
+            real time. Turn off to drop the decoder from the image.
+
+endmenu

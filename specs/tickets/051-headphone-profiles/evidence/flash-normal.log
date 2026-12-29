@@ -1,0 +1,8 @@
+image: normal
+26de0b2985ecb14692e5803a1370c5c01074c93ef3dff6aa5647eccd2094bc3b  aka_walkman.bin
+Flash will be erased from 0x00120000 to 0x002e9fff...
+Wrote 1872560 bytes (1255457 compressed) at 0x00120000 in 17.2 seconds (872.3 kbit/s).
+Hash of data verified.
+Flash will be erased from 0x0000f000 to 0x00010fff...
+Wrote 8192 bytes (43 compressed) at 0x0000f000 in 0.1 seconds (1215.6 kbit/s).
+Hash of data verified.

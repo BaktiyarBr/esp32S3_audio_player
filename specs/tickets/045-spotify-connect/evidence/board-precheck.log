@@ -1,0 +1,11 @@
+I (2260) core: module aka_spotify init rc=ESP_OK
+I (2300) aka_walkman: boot ok
+aka> spotify status
+spotify: mode=off login=logged out stored_login=- app_key=-
+settings: spotify_blob=
+settings: spotify_blob2=
+settings: spotify_devid=
+settings: spotify_id=
+settings: spotify_secret=
+settings: spotify_user=
+settings: spotify_vol=-1

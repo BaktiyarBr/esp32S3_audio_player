@@ -1,0 +1,7 @@
+# Internal RAM is scarce: TLS takes its memory, record buffers included, from
+# PSRAM.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+# The standard window (5760 bytes) holds a FLAC stream back on a far server.
+# The buffers it fills are in PSRAM (aka_wifi's defaults).
+CONFIG_LWIP_TCP_WND_DEFAULT=17280
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=14

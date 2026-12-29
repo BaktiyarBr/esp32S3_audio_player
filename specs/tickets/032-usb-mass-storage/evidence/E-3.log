@@ -1,0 +1,38 @@
+E-3 (image of 87264c2, ELF 0ce563799, cable in J2). Run without -f, so that only the app is flashed, and with 15 s between the two
+mode commands, so that the computer had finished with the drive.
+hwlog.sh 75 'settings set volume 20' 'mode set usb_storage' '@wait 15' 'mode set local' '@wait 8'
+  'lib stats' 'status' 'play /sdcard/test.flac' '@wait 32' 'status' 'stop' 'queue clear' 'lib stats'
+I (1736) app_init: App version:      87264c2
+I (1745) app_init: ELF file SHA256:  0ce563799...
+I (1974) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (2057) lib: loaded tracks=33
+I (4278) sd: unmounted
+I (4428) usb: msc ready size_mb=29007
+I (4430) mode: local -> usb_storage ok free_int=100211 free_psram=9836120 ms=1183
+I (19270) usb: msc task stack free=2380
+I (19321) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (19324) usb: msc stopped
+I (19330) lib: loaded tracks=33
+I (19386) mode: usb_storage -> local ok free_int=126323 free_psram=9814952 ms=143
+I (19391) lib: scan read=0 unchanged=33 removed=0 failed=0
+I (19391) lib: scan done tracks=33 albums=2 artists=2 scan_ms=61
+I (28273) lib: query=stats results=1 ms=0
+I (30353) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (30353) play: event track changed
+I (30353) play: event started
+I (40354) play: pos_ms=10013 underruns=0
+I (50363) play: pos_ms=20016 underruns=0
+I (60359) play: pos_ms=30019 underruns=0
+I (64398) play: event stopped
+I (66272) lib: query=stats results=1 ms=0
+Computer:
+host: open /dev/sda: Permission denied; mounted: no
+host: held after 0.4 s
+NAME    SIZE TYPE RM RO PTTYPE FSTYPE MOUNTPOINTS
+sda    28.3G disk  1  0 dos
+└─sda1 28.3G part  1  0 dos    vfat
+host: mode=0o660 owner=root group=disk readable=True acl_or_xattr=[]
+host: drive /dev/sda usb=303a:4002 vendor=aka model=walkman SD bytes=30416044032 size_mib=29007
+host: mounted: no
+host: bytes read=1519616 written=0 all runs=1519616
+host: released, mounted: no

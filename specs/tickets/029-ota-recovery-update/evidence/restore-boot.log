@@ -1,0 +1,37 @@
+   0.31s version
+   0.31s version: fw=a4579f2 idf=v6.1
+   0.31s OK
+   1.33s aka> ota status
+   1.33s ota: running=ota_0 version=a4579f2 trial=0
+   1.33s OK
+   2.34s aka> settings list
+   2.34s settings: autooff=0
+   2.34s settings: backlight=50
+   2.35s settings: bl_timeout=10
+   2.35s settings: contrast=60
+   2.35s settings: cue=0
+   2.35s settings: end_ms=0
+   2.35s settings: eq_bands=
+   2.35s settings: eq_on=1
+   2.36s settings: eq_preset=0
+   2.36s settings: gain=2
+   2.36s settings: gapless=1
+   2.36s settings: language=en
+   2.36s settings: path=
+   2.36s settings: pos_ms=0
+   2.37s settings: repeat=0
+   2.37s settings: resume=1
+   2.37s settings: rg=0
+   2.37s settings: shuffle=0
+   2.38s settings: start_ms=0
+   2.38s settings: track=-1
+   2.38s settings: volume=30
+   2.38s OK
+   3.34s aka> crash list
+   3.35s crash: crash-1.txt Guru Meditation Error: LoadProhibited
+   3.35s crash: crash-2.txt wdt: task=ui
+   3.35s crash: files=2 dir=/sdcard/.aka
+   3.35s OK
+   4.37s aka> status
+   4.37s status: uptime_s=16 heap_int_free=88171 heap_psram_free=11098088 tasks=21
+   4.37s OK

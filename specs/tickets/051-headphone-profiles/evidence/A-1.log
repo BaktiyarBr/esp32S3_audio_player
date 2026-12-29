@@ -1,0 +1,3 @@
+A-1, fix branch head a7c594b (firmware as 918385c): clean build from an exported source tree (idf.py set-target esp32s3, then ninja -j 4) -> exit 0
+C/C++ objects compiled: 1658 (aka_headphones: 17); lines containing 'warning:': 0
+Not compiler warnings: the OTA test key notice and the known 'recovery partition too small' size note.

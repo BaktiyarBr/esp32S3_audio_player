@@ -1,0 +1,29 @@
+setup | PASS | dlna: ready port=49152 free_int=78771 largest=31744
+E-1 | PASS | E-1-ssdp.txt (mode dlna instead of airplay: ticket 038 is not merged); eval.md's own command answered: True
+E-2 | PASS | dlna: play url=***/test.flac codec=flac; Play to first audio 0.82 s (reply after 0.83 s)
+real-flac | PASS | meter 31 px; player position 3493 -> 4495 ms; underruns 0 -> 0
+real-pause-seek-resume | PASS | meter while paused 0 px, after Seek and resume 31 px; player position 16080 -> 19095 ms
+E-3 | PASS | paused=PAUSED_PLAYBACK, position after Seek 0:00:05 (server without Range), GetVolume 40 while muted=True (player 0/0), resume 200 PLAYING, unmuted to 20, then at 0:00:16
+memory-after-seek | PASS | no error line during the seek
+volume-up | PASS | SetVolume 28 from 20: 23 at once, 28 after 3 s
+FR-3-title | PASS | metadata.png shows the title and artist that were sent
+seek-range | PASS | Seek to 30 s with a server that gives parts: 200, then 0:00:32; meter 31 px
+format-mp3 | PASS | dlna: play url=***/test.mp3 codec=mp3; sound after 1.05 s, PLAYING at 0:00:04; meter 31 px, underruns 0
+format-wav | PASS | dlna: play url=***/test.wav codec=wav; sound after 0.36 s, PLAYING at 0:00:03; meter 31 px, underruns 0
+format-m4a | PASS | dlna: play url=***/test.m4a codec=mp4; sound after 0.42 s, PLAYING at 0:00:03; meter 31 px, underruns 0
+format-l16 | PASS | dlna: play url=***/test.l16 codec=wav; sound after 0.33 s, PLAYING at 0:00:03; meter 31 px, underruns 0
+real-next-address | PASS | first-flac: set 200, play 200, meter 31 px, moving True, state PLAYING; then-mp3: set 200, play 200, meter 31 px, moving True, state PLAYING; then-flac: set 200, play 200, meter 31 px, moving True, state PLAYING; again after Stop: play 200, meter 31 px
+server-cut-flac | PASS | no restart: True; states playing@3 playing@6 playing@9 playing@12 playing@15 playing@18 playing@21 playing@24 playing@27 playing@30; transport PLAYING
+server-stall-flac | PASS | no restart: True; states playing@3 playing@6 playing@9 playing@11 playing@11 playing@18 playing@21 stopped@0; transport STOPPED
+server-stall-wav | PASS | no restart: True; states playing@3 playing@6 playing@10 playing@12 playing@12 playing@19 playing@22 stopped@0; transport STOPPED
+plays-after-broken | PASS | play 200, meter 31 px
+E-4 | PASS | E-4-upnp-client.txt
+E-5-board | PASS | E-5-notify.txt: NOTIFY with LastChange and TransportState from the player
+unsupported | PASS | error 714 and 'dlna: unsupported'
+E-7 | PASS | dlna: fetch failed -1 (connect failed); state STOPPED; the board answers status; Play answered 500 with error 716: True
+hostile | PASS | other Host 403, callback to another host 412, 6 kB header 431, description with 8 silent connections 200
+volume-back | PASS | 28 while the app had it, 20 after leaving the mode
+restart | PASS | the mode comes up a second time
+R-2 | PASS | board.log: boot ok once, no panic
+restore | PASS | 41 settings compared, different: []; queue 0 entries, had 0; volume='30' autooff='0' path='' pos_ms='0' wifi_on='0' bluetooth='0'
+R-2-restored | PASS | 036 image: boot ok once, no panic

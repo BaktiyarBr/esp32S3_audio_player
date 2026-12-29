@@ -1,0 +1,8 @@
+I (2195) aka_walkman: boot ok
+mode: local
+dsp: vol=30 db=-30.0
+wifi: state=off ssid=<ssid> rssi=0
+status: uptime_s=9 heap_int_free=121099 heap_psram_free=9904496 tasks=25 heap_int_largest=47104
+mode: name=local active=1 wifi=0 usb_otg=0 ble_ok=1 psram_mb=0 internal_kb=0
+mode: name=setup active=0 wifi=1 usb_otg=0 ble_ok=1 psram_mb=0 internal_kb=50
+version: fw=45d55b7-dirty idf=v6.1

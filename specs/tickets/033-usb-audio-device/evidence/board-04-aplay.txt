@@ -1,0 +1,4 @@
+Playing WAVE '<root>/.job/tmp/tones/soak.wav' : Signed 16 bit Little Endian, Rate 48000 Hz, Stereo
+underrun!!! (at least 36.884 ms long)
+underrun!!! (at least 89.510 ms long)
+aplay took 600 s for a 600 s file

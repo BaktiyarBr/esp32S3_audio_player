@@ -1,0 +1,51 @@
+make_fixtures.py --out $TMPDIR/sd (exit 0)
+MISSING: test/ape_44100_16.ape
+wrote 38 files and manifest.json to /tmp/claude-1000/s/536754707146/scratchpad/t002-tester/sd
+
+real	0m9.349s
+user	0m8.369s
+sys	0m2.941s
+ls test.flac test | wc -l:
+37
+files:
+./manifest.json
+./Podcasts/test.flac
+./tag_cover_ref.jpg
+./test/aac_44100.m4a
+./test/aiff_44100_16.aiff
+./test/alac_96000_24.m4a
+./test/album.cue
+./test/album.flac
+./test/autoeq_sample.txt
+./test/corrupt_truncated.flac
+./test/dsd128.dsf
+./test/dsd64.dff
+./test/dsd64.dsf
+./test/empty.mp3
+./test.flac
+./test/flac_192000_24.flac
+./test/flac_192000_24_long.flac
+./test/flac_44100_16.flac
+./test/flac_96000_24.flac
+./test/gapless_a.flac
+./test/gapless_b.flac
+./test/gapless_c_48k.flac
+./test/list.m3u8
+./test/list.pls
+./test/long_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.flac
+./test.lrc
+./test/mka_flac.mka
+./test/mp3_44100.mp3
+./test/opus_48000.opus
+./test/tag_id3.mp3
+./test/tag_mp4.m4a
+./test/tag_vorbis.flac
+./test/vorbis_44100.ogg
+./test/wav_192000_24.wav
+./test/wav_44100_16.wav
+./test/wav_96000_24.wav
+./test/wma_44100.wma
+./test/wv_44100_16.wv
+./test/名前_ünï_ñ.flac
+manifest missing:
+['test/ape_44100_16.ape']

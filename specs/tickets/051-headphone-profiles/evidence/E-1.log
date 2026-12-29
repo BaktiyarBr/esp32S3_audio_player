@@ -1,0 +1,4 @@
+E-1 round 2: test_logic.c (gain, override) and test_profiles.c (second profile)
+53: test_logic.c:597:test_gain_for_load:PASS
+53: test_logic.c:598:test_manual_gain_wins:PASS
+54: test_profiles.c:269:test_second_profile_for_250_ohm:PASS

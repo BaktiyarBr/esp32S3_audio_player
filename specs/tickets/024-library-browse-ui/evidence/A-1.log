@@ -1,0 +1,21 @@
+$ idf.py fullclean && idf.py build   (firmware/aka_walkman, commit 37c9c5d)
+fullclean exit 0
+build exit 0
+compiler warning lines (file:line:col: warning): 0
+lines with 'warning:' that name main/ or components/aka_: 0
+aka_screen_library object lines compiled: 11
+--- all other warning lines (ESP-IDF CMake / partition / size):
+CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+  policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author to suppress it.
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+Warning: The smallest app partition is nearly full (1% free space left)!
+-- App "aka_walkman" version: 37c9c5d
+aka_walkman.bin binary size 0xfe460 bytes. Smallest app partition is 0x100000 bytes. 0x1ba0 bytes (1%) free.
+Project build complete. To flash, run:

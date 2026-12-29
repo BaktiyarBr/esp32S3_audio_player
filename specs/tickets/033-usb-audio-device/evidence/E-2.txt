@@ -1,0 +1,31 @@
+E-2, image 984b8aa4d. What the computer can prove; listening for the tone and for clicks is the user's.
+
+Board log (board-03-board.log), one tone per format and rate:
+I (4131) usb: uac rate=44100 bits=16
+I (9269) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (12665) usb: uac rate=44100 bits=16
+I (18808) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (18810) usb: uac rate=44100 bits=24
+I (24850) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (24851) usb: uac rate=48000 bits=16
+I (30892) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (30894) usb: uac rate=88200 bits=24
+usb: uac stats underruns=0 overflows=0 buffered_ms=28 latency_ms=45
+I (36901) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (36902) usb: uac rate=96000 bits=24
+I (42943) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (42945) usb: uac rate=176400 bits=16
+I (49003) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (49005) usb: uac rate=192000 bits=16
+I (55050) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (55065) usb: uac rate=96000 bits=24
+I (61153) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+I (101113) usb: uac rate=48000 bits=16
+I (107244) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+
+24 bit 48 kHz (board-03-extra-board.log):
+I (9268) usb: uac rate=48000 bits=24
+I (13412) usb: uac stats underruns=0 overflows=0 buffered_ms=0 latency_ms=0
+
+The first 44100 bits=16 stream of each run is the computer's sound server opening the new card.
+The line without a time stamp is the answer to 'usb stats' during playback (latency 45 ms).

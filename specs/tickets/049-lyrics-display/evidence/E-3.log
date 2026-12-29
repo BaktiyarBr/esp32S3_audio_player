@@ -1,0 +1,29 @@
+aka> play /sdcard/test.flac
+I (7847) cs43131: format rate=44100 bits=16 clk=pll
+I (7859) play: start file=/sdcard/test.flac rate=44100 bits=16
+I (7860) play: event track changed
+I (7860) play: event started
+OK
+aka> 
+I (7884) lyrics: loaded src=lrc lines=60
+I (7884) lyrics: line=1/60 ms=0 text=Line 0
+aka> seek 2000
+I (8826) play: seek ms=2000
+I (9029) cs43131: format rate=44100 bits=16 clk=pll
+OK
+aka> 
+I (9114) lyrics: line=2/60 ms=2000 text=Line 1
+aka> seek 8000
+I (9853) play: seek ms=8000
+I (10437) cs43131: format rate=44100 bits=16 clk=pll
+OK
+aka> 
+I (10459) lyrics: line=4/60 ms=6000 text=Line 3
+I (10521) lyrics: line=5/60 ms=8000 text=Line 4
+aka> lyrics
+lyrics: src=lrc lines=60
+lyrics: line=5 ms=8000 text=Line 4
+OK
+aka> stop
+I (11973) play: event stopped
+OK

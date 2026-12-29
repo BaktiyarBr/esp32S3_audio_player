@@ -1,0 +1,4 @@
+$ python3 firmware/aka_walkman/tools/make_fixtures.py --out $TMPDIR/sd
+MISSING: test/ape_44100_16.ape
+wrote 38 files and manifest.json to /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a5ed8cca86e29ce31/.job/tmp/tester/sd
+exit=0

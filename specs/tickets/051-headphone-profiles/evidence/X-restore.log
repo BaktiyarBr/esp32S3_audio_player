@@ -1,0 +1,28 @@
+aka_walkman.bin: OK
+otadata_ota0.bin: OK
+partition-table.bin: OK
+Wrote 8192 bytes (43 compressed) at 0x0000f000 in 0.1 seconds (1252.0 kbit/s).
+Hash of data verified.
+Wrote 2491776 bytes (1667668 compressed) at 0x00120000 in 24.5 seconds (814.1 kbit/s).
+Hash of data verified.
+  ok   otadata and ota_0 read back as written
+mode:SLOW_RD, clock div:1
+I (2479) aka_walkman: boot ok
+dsp: vol=30 db=-30.0
+version: fw=45d55b7-dirty idf=v6.1
+status: uptime_s=8 heap_int_free=120539 heap_psram_free=9807960 tasks=26 heap_int_largest=47104
+mode: local
+dsp: vol=30 db=-30.0
+hp: present=0 ohm=0 gain=low
+  FAIL settings differ
+saved networks: 1
+  ok   one saved network
+mode:SLOW_RD, clock div:1
+I (2192) aka_walkman: boot ok
+version: fw=45d55b7-dirty idf=v6.1
+mode: local
+dsp: vol=30 db=-30.0
+hp: present=0 ohm=0 gain=low
+  ok   every setting as before
+saved networks: 1
+  ok   one saved network

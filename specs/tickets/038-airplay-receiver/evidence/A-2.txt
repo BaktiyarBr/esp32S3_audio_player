@@ -1,0 +1,6 @@
+round 3: cmake configure + build (4 jobs) + ctest (4 jobs), TMPDIR=.job/tmp -> exit 0 (chain)
+100% tests passed out of 148
+Total Test time (real) =  35.00 sec
+ 87/148 Test   #2: aka_airplay.test_resample .............   Passed    0.12 sec
+146/148 Test   #3: aka_airplay.test_volume ...............   Passed    0.00 sec
+147/148 Test   #1: aka_airplay.test_decoder ..............   Passed    0.00 sec

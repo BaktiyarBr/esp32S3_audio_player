@@ -1,0 +1,1 @@
+E-4 | PASS | specs/tickets/029-ota-recovery-update/evidence/E-4.log (0.0.3 installed, `abort()` at start, `ota: rollback`, running 0.0.2 again)

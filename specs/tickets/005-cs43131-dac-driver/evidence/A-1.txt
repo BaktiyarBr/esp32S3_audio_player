@@ -1,0 +1,70 @@
+# A-1: build (round 4)
+$ . ~/lib/esp-idf/export.sh && cd firmware/aka_walkman && idf.py fullclean && idf.py build
+(fullclean first, so every file in main/ and components/aka_* was recompiled)
+fullclean exit code: 0
+idf.py build exit code: 0
+
+compiler warnings in the whole build log (lines matching ': warning:'): 0
+
+Every line containing "warning" (case-insensitive); all are CMake/partition-tool messages, none from the compiler:
+46:CMake Warning (author) at /usr/share/cmake/Modules/ExternalProject.cmake:2688 (message):
+50:  policy and suppress this warning.
+64:This warning is for project developers.  Use -Wno-author to suppress it.
+103:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+118:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+133:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+148:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+162:CMake Warning at /home/n2749/lib/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+196:WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+199:WARNING: Partition has name 'recovery' which is a partition subtype, but this partition has non-matching type 0x0 and subtype 0x0. Mistake in partition table?
+
+Objects compiled from main/ and components/aka_*:
+[926/1142] Building C object esp-idf/aka_core/aka_assets.c.obj
+[927/1142] Building C object esp-idf/aka_core/aka_events.c.obj
+[930/1142] Building C object esp-idf/aka_core/aka_core_modules.c.obj
+[932/1142] Building C object esp-idf/aka_core/aka_registry.c.obj
+[933/1142] Building C object esp-idf/aka_core/aka_shutdown.c.obj
+[934/1142] Building C object esp-idf/aka_core/aka_shutdown_port.c.obj
+[936/1142] Building C object esp-idf/aka_core/aka_i2c.c.obj
+[987/1142] Building C object esp-idf/aka_console/aka_console_exec.c.obj
+[988/1142] Building C object esp-idf/aka_console/aka_console_log.c.obj
+[990/1142] Building C object esp-idf/aka_console/aka_console_line.c.obj
+[991/1142] Building C object esp-idf/aka_console/aka_console_files.c.obj
+[992/1142] Building C object esp-idf/aka_console/aka_console_builtins.c.obj
+[993/1142] Building C object esp-idf/aka_console/aka_console_split.c.obj
+[994/1142] Building C object esp-idf/aka_console/aka_console_out.c.obj
+[999/1142] Building C object esp-idf/aka_console/aka_console_task.c.obj
+[1073/1142] Building C object esp-idf/aka_cs43131/aka_cs43131_console.c.obj
+[1074/1142] Building C object esp-idf/aka_cs43131/aka_cs43131.c.obj
+[1076/1142] Building C object esp-idf/aka_cs43131/aka_cs43131_format.c.obj
+[1079/1142] Building C object esp-idf/aka_cs43131/aka_cs43131_hp.c.obj
+[1080/1142] Building C object esp-idf/aka_cs43131/aka_cs43131_control.c.obj
+[1081/1142] Building C object esp-idf/aka_cs43131/aka_cs43131_regs.c.obj
+[1082/1142] Building C object esp-idf/aka_cs43131/aka_cs43131_port_idf.c.obj
+[1083/1142] Building C object esp-idf/aka_lcd/aka_lcd_font_data.c.obj
+[1084/1142] Building C object esp-idf/aka_lcd/aka_lcd_fb.c.obj
+[1085/1142] Building C object esp-idf/aka_lcd/aka_lcd.c.obj
+[1086/1142] Building C object esp-idf/aka_power/aka_power_gauge.c.obj
+[1088/1142] Building C object esp-idf/aka_power/aka_power_console.c.obj
+[1089/1142] Building C object esp-idf/aka_lcd/aka_lcd_console.c.obj
+[1090/1142] Building C object esp-idf/aka_power/aka_power_battery.c.obj
+[1092/1142] Building C object esp-idf/aka_lcd/aka_lcd_text.c.obj
+[1093/1142] Building C object esp-idf/aka_power/aka_power_off.c.obj
+[1094/1142] Building C object esp-idf/aka_lcd/aka_lcd_port.c.obj
+[1095/1142] Building C object esp-idf/aka_power/aka_power_key.c.obj
+[1096/1142] Building C object esp-idf/aka_power/aka_power_monitor.c.obj
+[1097/1142] Building C object esp-idf/aka_sd/aka_sd_module.c.obj
+[1098/1142] Building C object esp-idf/aka_power/aka_power_hw.c.obj
+[1100/1142] Building C object esp-idf/aka_sd/aka_sd.c.obj
+[1103/1142] Building C object esp-idf/aka_sd/aka_sd_events.c.obj
+[1104/1142] Building C object esp-idf/aka_sd/aka_sd_path.c.obj
+[1105/1142] Building C object esp-idf/aka_sd/aka_sd_bench.c.obj
+[1109/1142] Building C object esp-idf/aka_power/aka_power_task.c.obj
+[1110/1142] Building C object esp-idf/aka_sd/aka_sd_read.c.obj
+[1127/1142] Building C object esp-idf/aka_sd/aka_sd_idf.c.obj
+[1129/1142] Building C object esp-idf/main/app_main.c.obj
+[138/158] Building C object esp-idf/main/bootloader_start.c.obj
+
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+aka_walkman.bin binary size 0x668a0 bytes. Smallest app partition is 0x100000 bytes. 0x99760 bytes (60%) free.
+Project build complete. To flash, run:

@@ -1,0 +1,11 @@
+{
+  "name": "aka_walkman",
+  "version": "local build",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [{ "path": "aka_walkman_merged.bin", "offset": 0 }]
+    }
+  ]
+}

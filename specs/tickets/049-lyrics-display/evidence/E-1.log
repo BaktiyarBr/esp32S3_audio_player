@@ -1,0 +1,18 @@
+E-1: LRC parsing. Run: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure -> exit 0; case lines from: ctest -R lyrics -V (exit 0)
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:190:test_several_times_per_line_both_precisions_and_word_times:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:191:test_a_positive_offset_shows_lines_sooner_wherever_it_stands:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:192:test_a_negative_offset:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:193:test_utf16_with_a_byte_order_mark:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:194:test_utf16_big_endian_and_utf8_with_a_mark:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:195:test_out_of_order_times_are_sorted:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:196:test_a_long_line_is_cut_at_200_characters:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:197:test_id_tags_are_left_out_and_other_brackets_stay:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:198:test_a_file_without_times_is_unsynced:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:199:test_nothing_to_show:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:200:test_damaged_input:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:201:test_too_many_lines_are_dropped:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:202:test_the_current_line:PASS
+67: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a875c88b9fb3770e6/firmware/aka_walkman/components/aka_lyrics/host_tests/test_lrc.c:203:test_no_memory:PASS
+67: 14 Tests 0 Failures 0 Ignored 
+fixture long.lrc (chars bytes):
+277 527 firmware/aka_walkman/tests/fixtures/lrc/long.lrc

@@ -1,0 +1,89 @@
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/.job/tmp/host-build/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 5
+    Start 5: aka_codec_ape.test_ape
+
+5: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/.job/tmp/host-build/aka_codec_ape__test_ape
+5: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/.job/tmp/host-build
+5: Test timeout computed to be: 30
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:269:test_known_by_extension_and_magic:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:270:test_every_level_and_width:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:271:test_mono_plays_on_both_channels:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:272:test_seek_is_sample_exact:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:273:test_wrong_checksum_is_damage_at_every_level:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:274:test_cut_file_decodes_up_to_the_cut:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:275:test_too_many_channels_and_old_versions_are_unsupported:PASS
+5: E codec: error empty
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:276:test_empty_random_and_half_a_header_are_errors:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:277:test_damaged_bytes_never_crash:PASS
+5: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_ape/host_tests/test_ape.c:278:test_noise_in_an_old_file_never_crashes:PASS
+5: 
+5: -----------------------
+5: 10 Tests 0 Failures 0 Ignored 
+5: OK
+1/3 Test #5: aka_codec_ape.test_ape ...........   Passed    0.73 sec
+test 6
+    Start 6: aka_codec_wavpack.test_wavpack
+
+6: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/.job/tmp/host-build/aka_codec_wavpack__test_wavpack
+6: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/.job/tmp/host-build
+6: Test timeout computed to be: 30
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:297:test_known_by_extension_and_magic:PASS
+6: W codec: ext mismatch hint=bin decoder=wavpack
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:298:test_known_by_magic_under_another_name:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:299:test_mono_plays_on_both_channels:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:300:test_float_samples_are_scaled:PASS
+6: W codec: warn downmix
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:301:test_more_than_two_channels_play_the_first_pair:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:302:test_more_channels_than_the_blocks_hold_is_unsupported:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:303:test_block_buffer_is_reserved_for_the_whole_file:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:304:test_block_buffer_grows_to_the_reservation_after_metadata:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:305:test_seek_is_sample_exact:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:306:test_stream_that_cannot_seek_decodes:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:307:test_cut_file_decodes_up_to_the_cut:PASS
+6: E codec: error empty
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:308:test_empty_random_and_half_a_header_are_errors:PASS
+6: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wavpack/host_tests/test_wavpack.c:309:test_damaged_bytes_never_crash:PASS
+6: 
+6: -----------------------
+6: 13 Tests 0 Failures 0 Ignored 
+6: OK
+2/3 Test #6: aka_codec_wavpack.test_wavpack ...   Passed    0.78 sec
+test 7
+    Start 7: aka_codec_wma.test_wma
+
+7: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/.job/tmp/host-build/aka_codec_wma__test_wma
+7: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/.job/tmp/host-build
+7: Test timeout computed to be: 30
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:255:test_known_by_extension_and_magic_with_its_level_and_length:PASS
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:256:test_output_lines_up_with_the_signal:PASS
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:257:test_mono_plays_on_both_channels:PASS
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:258:test_seek_lands_within_a_codec_frame_and_matches:PASS
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:259:test_superframe_without_a_frame_end_is_skipped_after_a_seek:PASS
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:260:test_frame_that_starts_after_a_lost_one_is_kept:PASS
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:261:test_stream_that_cannot_seek_decodes:PASS
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:262:test_cut_file_decodes_up_to_the_cut:PASS
+7: E codec: error empty
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:263:test_empty_random_and_half_a_header_are_errors:PASS
+7: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-ae2e745af5aafdefc/firmware/aka_walkman/components/aka_codec_wma/host_tests/test_wma.c:264:test_damaged_bytes_never_crash:PASS
+7: 
+7: -----------------------
+7: 10 Tests 0 Failures 0 Ignored 
+7: OK
+3/3 Test #7: aka_codec_wma.test_wma ...........   Passed    1.04 sec
+
+The following tests passed:
+	aka_codec_ape.test_ape
+	aka_codec_wavpack.test_wavpack
+	aka_codec_wma.test_wma
+
+100% tests passed out of 3
+
+Total Test time (real) =   2.55 sec
+exit 0

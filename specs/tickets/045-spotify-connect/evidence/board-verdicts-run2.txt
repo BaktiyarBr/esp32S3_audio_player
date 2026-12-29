@@ -1,0 +1,16 @@
+R-boot | PASS | boot ok, one reset, no panic lines
+E-2 | PASS | avahi-browse lists [['aka_walkman port 8095'], ['aka_walkman port 8095'], ['aka_walkman port 8095']] for _spotify-connect._tcp in 3 mode entries, after [1.2, 1.2, 1.2] s; eval.md's command printed 4 lines with aka
+probe-cycle1-login-attempts | PASS | 6 attempts without credentials, answers [400]
+probe-cycle1-connections | PASS | 40 connections, 0 failed rounds
+probe-cycle1-probes | FAIL | TimeoutError
+probe-cycle2-login-attempts | PASS | 5 attempts without credentials, answers [400]
+probe-cycle2-connections | FAIL | 40 connections, 3 failed rounds
+probe-cycle2-left-while-connected | FAIL | 0 held connections until the listener was gone
+probe-cycle3-login-attempts | PASS | 5 attempts without credentials, answers [400]
+probe-cycle3-connections | PASS | 40 connections, 0 failed rounds
+probe-cycle3-left-while-connected | PASS | 3 held connections until the listener was gone
+E-4 | PASS | mode on, nothing playing: internal used 50544 (from Wi-Fi off; 7140 from Wi-Fi on), PSRAM used 381928; lowest internal 63719, largest block 31744
+cycles-no-leak | PASS | internal free after leaving, cycles 1..3: [108751, 108611, 108611]; PSRAM [9507264, 9507488, 9507256]; before the mode 70859
+aes-192-on-the-chip | PASS | 0 error lines from the software AES-192 of the probe logins
+bluetooth-refusal | PASS | mode refused with Bluetooth on
+board-put-back | PASS | 50 settings read; changed: none; mode=local wifi=off version=fw=45d55b7-dirty idf=v6.1 settings_read=50 path_empty=True {'volume': '30', 'pos_ms': '0', 'boot_mode': 'local', 'autooff': '0', 'bluetooth': '0'} boot_ok=True

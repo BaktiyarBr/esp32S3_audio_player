@@ -1,0 +1,25 @@
+# E-8: hwlog.sh -f 30 "pl create ticket24" ... "pl delete t24b" "pl list"  (commit 37c9c5d)
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1626) aka_walkman: fw=37c9c5d idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1626) aka_walkman: boot ok
+aka> pl create ticket24
+OK
+aka> pl add ticket24 /sdcard/test.flac
+OK
+aka> pl add ticket24 /sdcard/test/flac_44100_16.flac
+OK
+aka> pl remove ticket24 0
+OK
+aka> cat /sdcard/Playlists/ticket24.m3u8
+../test/flac_44100_16.flac
+OK
+aka> pl rename ticket24 t24b
+OK
+aka> pl list
+pl: t24b
+OK
+aka> pl delete t24b
+OK
+aka> pl list
+OK
+aka> 

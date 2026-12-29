@@ -1,0 +1,18 @@
+round 3: .job/tmp/host-build/aka_airplay__test_resample
+firmware/aka_walkman/components/aka_airplay/host_tests/test_resample.c:142:test_the_output_is_at_48000:PASS
+THD+N at 1 kHz: -92.1 dB
+firmware/aka_walkman/components/aka_airplay/host_tests/test_resample.c:143:test_a_1_khz_sine_keeps_its_pitch_and_is_clean:PASS
+firmware/aka_walkman/components/aka_airplay/host_tests/test_resample.c:144:test_the_channels_stay_apart:PASS
+firmware/aka_walkman/components/aka_airplay/host_tests/test_resample.c:145:test_reset_forgets_what_it_held:PASS
+
+-----------------------
+4 Tests 0 Failures 0 Ignored 
+OK
+exit 0
+--- asserts in test_resample.c
+9:#define IN_RATE 44100
+10:#define OUT_RATE 48000
+15:#define LEFT_HZ 1000.0
+106:    TEST_ASSERT_INT_WITHIN(128, OUT_RATE * SECONDS, (int)made);
+112:    TEST_ASSERT_FLOAT_WITHIN(LEFT_HZ * 0.005, LEFT_HZ, frequency(0, made));
+116:    TEST_ASSERT_TRUE(noise < -80.0);

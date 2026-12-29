@@ -1,0 +1,7 @@
+$ firmware/aka_walkman/tools/hwlog.sh -f 12   (default build, bench flag not set)
+exit 0
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)     (power-on reset banner after flashing, the only rst: line)
+I (1170) app_init: ELF file SHA256:  cd09073e8...
+I (1323) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1338) aka_walkman: boot ok
+no "Guru Meditation" and no "abort()" lines

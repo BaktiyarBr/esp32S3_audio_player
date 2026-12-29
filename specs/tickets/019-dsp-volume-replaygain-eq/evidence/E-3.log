@@ -1,0 +1,37 @@
+UpdateCTestConfiguration  from :<worktree>/.job/tmp/host-build/DartConfiguration.tcl
+Test project <worktree>/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 44
+    Start 44: aka_dsp.test_rg
+
+44: Test command: <worktree>/.job/tmp/host-build/aka_dsp__test_rg
+44: Working Directory: <worktree>/.job/tmp/host-build
+44: Test timeout computed to be: 30
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:171:test_negative_gain_is_applied:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:172:test_gain_that_would_clip_is_reduced:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:173:test_preamp_is_added:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:174:test_album_mode_prefers_the_album_and_falls_back:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:175:test_no_tag_is_zero_db:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:176:test_malformed_tags_count_as_none:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:177:test_no_boost_without_a_usable_peak:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:178:test_off_ignores_the_tags:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:179:test_unity_gain_copies_every_bit:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:180:test_output_keeps_the_bit_depth:PASS
+44: <worktree>/firmware/aka_walkman/components/aka_dsp/host_tests/test_rg.c:181:test_a_new_gain_ramps:PASS
+44: 
+44: -----------------------
+44: 11 Tests 0 Failures 0 Ignored 
+44: OK
+1/1 Test #44: aka_dsp.test_rg ..................   Passed    0.00 sec
+
+The following tests passed:
+	aka_dsp.test_rg
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec

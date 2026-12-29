@@ -1,0 +1,37 @@
+$ cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure
+exit=0
+--- compiler warnings (lines matching "warning:"):
+0
+Test project /tmp/claude-1000/s/536754707146/scratchpad/eval004r4/host-build
+      Start  1: aka_console.test_execute
+ 1/14 Test  #1: aka_console.test_execute .........   Passed    0.00 sec
+      Start  2: aka_console.test_files
+ 2/14 Test  #2: aka_console.test_files ...........   Passed    0.00 sec
+      Start  3: aka_console.test_line
+ 3/14 Test  #3: aka_console.test_line ............   Passed    0.00 sec
+      Start  4: aka_console.test_log
+ 4/14 Test  #4: aka_console.test_log .............   Passed    0.00 sec
+      Start  5: aka_console.test_split
+ 5/14 Test  #5: aka_console.test_split ...........   Passed    0.00 sec
+      Start  6: aka_console.test_task_config
+ 6/14 Test  #6: aka_console.test_task_config .....   Passed    0.00 sec
+      Start  7: aka_core.test_events
+ 7/14 Test  #7: aka_core.test_events .............   Passed    0.00 sec
+      Start  8: aka_core.test_module_failure
+ 8/14 Test  #8: aka_core.test_module_failure .....   Passed    0.00 sec
+      Start  9: aka_core.test_module_order
+ 9/14 Test  #9: aka_core.test_module_order .......   Passed    0.00 sec
+      Start 10: aka_core.test_shutdown
+10/14 Test #10: aka_core.test_shutdown ...........   Passed    0.20 sec
+      Start 11: aka_core.test_shutdown_overlap
+11/14 Test #11: aka_core.test_shutdown_overlap ...   Passed    0.20 sec
+      Start 12: check_pins.board_pins
+12/14 Test #12: check_pins.board_pins ............   Passed    0.05 sec
+      Start 13: check_pins.bad_pins
+13/14 Test #13: check_pins.bad_pins ..............   Passed    0.03 sec
+      Start 14: check_pins.alias_pins
+14/14 Test #14: check_pins.alias_pins ............   Passed    0.03 sec
+
+100% tests passed out of 14
+
+Total Test time (real) =   0.54 sec

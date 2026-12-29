@@ -1,0 +1,19 @@
+Step 1
+$ ctest --test-dir $TMPDIR/host-build -V -R 'aka_sd\.(test_path|test_read_retry|test_exfat|test_shutdown_unmount)'
+test_exfat.c:57:test_utf8_file_on_exfat:PASS
+1 Tests 0 Failures 0 Ignored
+$ ctest --test-dir $TMPDIR/host-build -R aka_sd.test_exfat --repeat until-fail:200 --output-on-failure
+exit 0, 200 of 200 runs Passed, no segfault or failure
+100% tests passed out of 1
+
+Step 2
+$ diff -r ~/lib/esp-idf/components/fatfs firmware/aka_walkman/components/fatfs | grep -c "^[<>]"
+2
+
+Step 3
+I sd: mounted fs=FAT size_mb=30436 bus=4bit khz=40000
+I sd: unmounted
+I core: shutdown aka_sd rc=ESP_OK
+I core: shutdown aka_sd rc=ESP_OK     (second run; test asserts 1 flush and 1 close)
+test_shutdown_unmount.c:35:test_shutdown_unmounts_once:PASS
+1 Tests 0 Failures 0 Ignored

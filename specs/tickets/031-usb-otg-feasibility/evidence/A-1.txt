@@ -1,0 +1,20 @@
+round 2
+cmd: cd firmware/aka_walkman && idf.py build -> exit 0 (incremental, nothing recompiled)
+aka_walkman.bin binary size 0x36770 bytes. Smallest app partition is 0x100000 bytes. 0xc9890 bytes (79%) free.
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
+Project build complete. To flash, run:
+full compile: idf.py -B <scratch>/fullbuild build -> exit 0
+compiler warning lines (': warning:'): 0
+[20/1101] Building C object esp-idf/esp_http_server/CMakeFiles/__idf_esp_http_server.dir/src/httpd_main.c.obj
+[151/1101] Building C object esp-idf/wpa_supplicant/CMakeFiles/__idf_wpa_supplicant.dir/esp_supplicant/src/esp_wpa_main.c.obj
+[1053/1101] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_events.c.obj
+[1055/1101] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_core_modules.c.obj
+[1056/1101] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_assets.c.obj
+[1057/1101] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_registry.c.obj
+[1059/1101] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_i2c.c.obj
+[1062/1101] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_shutdown.c.obj
+[1067/1101] Building C object esp-idf/aka_core/CMakeFiles/__idf_aka_core.dir/aka_shutdown_port.c.obj
+[1087/1101] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/app_main.c.obj
+[138/158] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj
+[1097/1101] Building C object CMakeFiles/aka_walkman.elf.dir/project_elf_src_esp32s3.c.obj
+aka_walkman.bin binary size 0x36770 bytes. Smallest app partition is 0x100000 bytes. 0xc9890 bytes (79%) free.

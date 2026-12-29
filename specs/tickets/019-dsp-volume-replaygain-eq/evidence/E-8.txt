@@ -1,0 +1,39 @@
+E-8 (HUMAN): no clicks or zipper noise while volume and EQ gains change.
+
+From a checkout that has ticket 019, headphones plugged in:
+
+    . ~/lib/esp-idf/export.sh
+    cd firmware/aka_walkman
+    idf.py -p /dev/ttyUSB0 build flash monitor      (Ctrl+] leaves the monitor)
+
+Type at the aka> prompt, one line at a time, while listening. Volume 30 is
+-30 dB; do not go much above it (100 is 0 dB and loud).
+
+    vol 10
+    play /sdcard/test.flac          (or any music file on the card)
+    vol 14
+    vol 18
+    vol 22
+    vol 26
+    vol 30
+    vol 15
+    vol 30
+    vol 20
+    eq on
+    eq preset Flat
+    eq band 5 1000 6 1
+    eq band 5 1000 -6 1
+    eq band 5 1000 0 1
+    eq band 1 63 6 1
+    eq band 1 63 0 1
+    eq preset Bass+
+    eq preset Vocal
+    eq preset Warm
+    eq off
+    eq on
+    stop
+
+Pass: every change is heard as a smooth level or tone change, with no click,
+pop or zipper noise. A boost on a track mastered near full scale can clip
+(there is no automatic EQ headroom); that is distortion, not a change click,
+so note it separately.

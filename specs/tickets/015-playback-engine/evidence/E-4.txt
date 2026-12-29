@@ -1,0 +1,44 @@
+UpdateCTestConfiguration  from :/home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build/DartConfiguration.tcl
+Test project /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 50
+    Start 50: aka_player.test_queue
+
+50: Test command: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build/aka_player__test_queue
+50: Working Directory: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/.job/tmp/host-build
+50: Test timeout computed to be: 30
+50: I play: shuffle seed=7
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:229:test_same_seed_gives_the_same_order:PASS
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:230:test_every_entry_plays_once_per_round:PASS
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:231:test_shuffle_while_playing_keeps_the_current_entry_first:PASS
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:232:test_shuffle_off_goes_on_in_list_order:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:233:test_repeat_one_repeats_until_next_is_asked_for:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:234:test_repeat_all_wraps_both_ways:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:235:test_insert_next_and_remove:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:236:test_removing_the_current_entry_goes_on_with_the_following:PASS
+50: I play: shuffle seed=7
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:237:test_insert_next_under_shuffle_plays_next:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:238:test_the_queue_is_bounded:PASS
+50: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a223ade8ac45c9671/firmware/aka_walkman/components/aka_player/host_tests/test_queue.c:239:test_clear_and_label:PASS
+50: 
+50: -----------------------
+50: 11 Tests 0 Failures 0 Ignored 
+50: OK
+1/1 Test #50: aka_player.test_queue ............   Passed    0.00 sec
+
+The following tests passed:
+	aka_player.test_queue
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec
+exit code: 0

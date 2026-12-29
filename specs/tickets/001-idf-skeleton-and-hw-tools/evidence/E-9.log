@@ -1,0 +1,13 @@
+=== step 1: hwlog.sh 8 "help" "@wait 2" | tail -5
+I (1255) core: assets mounted files=1
+I (1255) core: module assets init rc=ESP_OK
+I (1257) aka_walkman: fw=ce89da3 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1265) aka_walkman: boot ok
+I (1267) main_task: Returned from app_main()
+rc=0
+=== step 2: hwlog.sh
+usage: hwlog.sh [-f] <seconds> ["console line" ...]
+  -f          flash this project first
+  <seconds>   print the board output for this long after the reset
+  "@wait N"   as a console line: send nothing, pause N seconds
+rc=2

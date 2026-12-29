@@ -1,0 +1,4 @@
+clean build (ninja -t clean, ninja -j4) of 7729ad9: exit 0
+compiler warnings in the whole build: 0
+│ DIRAM               │       206659 │    60.47 │         135101 │        341760 │
+Total image size: 2722442 bytes (.bin may be padded larger)

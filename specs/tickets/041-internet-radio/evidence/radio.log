@@ -1,0 +1,509 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+Octal Flash Mode Enabled
+For OPI Flash, Use Default Flash Boot Mode
+mode:SLOW_RD, clock div:1
+load:0x3fce2820,len:0x1520
+load:0x403c8700,len:0xee8
+load:0x403cb700,len:0x2ff0
+entry 0x403c8924
+I (33) boot: ESP-IDF v6.1 2nd stage bootloader
+I (33) boot: compile time Dec 27 2026 11:49:45
+I (33) boot: Multicore bootloader
+I (33) boot: chip revision: v0.2
+I (36) boot: efuse block revision: v1.4
+I (39) boot.esp32s3: Boot SPI Speed : 80MHz
+I (43) boot.esp32s3: SPI Mode       : SLOW READ
+I (47) boot.esp32s3: SPI Flash Size : 32MB
+I (51) boot: Enabling RNG early entropy source...
+I (56) boot: Partition Table:
+I (58) boot: ## Label            Usage          Type ST Offset   Length
+I (65) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (71) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (78) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (84) boot:  3 recovery         factory app      00 00 00020000 00100000
+I (91) boot:  4 ota_0            OTA app          00 10 00120000 00600000
+I (97) boot:  5 ota_1            OTA app          00 11 00720000 00600000
+I (104) boot:  6 assets           Unknown data     01 83 00d20000 00400000
+I (110) boot:  7 coredump         Unknown data     01 03 01120000 00080000
+I (117) boot: End of partition table
+I (120) esp_image: segment 0: paddr=00120020 vaddr=3c1d0020 size=99388h (627592) map
+I (283) esp_image: segment 1: paddr=001b93b0 vaddr=3fc9b200 size=06c68h ( 27752) load
+I (296) esp_image: segment 2: paddr=001c0020 vaddr=42000020 size=1cdb60h (1891168) map
+I (763) esp_image: segment 3: paddr=0038db88 vaddr=3fca1e68 size=03d90h ( 15760) load
+I (767) esp_image: segment 4: paddr=00391920 vaddr=40374000 size=17164h ( 94564) load
+I (795) esp_image: segment 5: paddr=003a8a8c vaddr=50000128 size=00024h (    36) load
+I (796) esp_image: segment 6: paddr=003a8ab8 vaddr=600fe000 size=00058h (    88) load
+I (810) boot: Loaded app from partition at offset 0x120000
+I (810) boot: Disabling RNG early entropy source...
+I (821) MSPI Timing: Enter flash timing tuning
+I (822) octal_psram: vendor id    : 0x0d (AP)
+I (822) octal_psram: dev id       : 0x03 (generation 4)
+I (823) octal_psram: density      : 0x05 (128 Mbit)
+I (828) octal_psram: good-die     : 0x01 (Pass)
+I (832) octal_psram: Latency      : 0x01 (Fixed)
+I (836) octal_psram: VCC          : 0x00 (1.8V)
+I (841) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (846) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (850) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (855) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (860) octal_psram: DriveStrength: 0x00 (1/1)
+I (864) MSPI Timing: Enter psram timing tuning
+I (869) esp_psram: Found 16MB PSRAM device
+I (872) esp_psram: Speed: 80MHz
+I (911) mmu_psram: Read only data copied and mapped to SPIRAM
+I (1025) mmu_psram: Instructions copied and mapped to SPIRAM
+I (1025) cpu_start: Multicore app
+I (1748) esp_psram: SPI SRAM memory test OK
+I (1756) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (1757) cpu_start: Pro cpu start user code
+I (1757) cpu_start: cpu freq: 240000000 Hz
+I (1759) app_init: Application information:
+I (1763) app_init: Project name:     aka_walkman
+I (1767) app_init: App version:      6889401
+I (1771) app_init: Compile time:     Dec 27 2026 22:00:07
+I (1776) app_init: ELF file SHA256:  c57d64064...
+I (1781) app_init: ESP-IDF:          v6.1
+I (1784) efuse_init: Min chip rev:     v0.0
+I (1788) efuse_init: Max chip rev:     v0.99 
+I (1792) efuse_init: Chip rev:         v0.2
+I (1796) heap_init: Initializing. RAM available for dynamic allocation:
+I (1803) heap_init: At 3FCB9A60 len 0002FCB0 (191 KiB): RAM
+I (1808) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1813) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1818) heap_init: At 600FE058 len 00001F90 (7 KiB): RTCRAM
+I (1824) esp_psram: Adding pool of 13862K of PSRAM memory to heap allocator
+I (1830) esp_psram: Adding pool of 27K of PSRAM memory gap generated due to end address alignment of drom to the heap allocator
+I (1842) spi_flash: detected chip: mxic (opi)
+I (1846) spi_flash: flash io: opi_dtr
+I (1851) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1855) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1862) esp_core_dump_flash: Init core dump to flash
+I (1867) esp_core_dump_flash: Found partition 'coredump' @ 1120000 524288 bytes
+I (1885) coexist: coex firmware version: a830d28
+I (1885) coexist: coexist rom version e7ae62f
+I (1886) main_task: Started on CPU0
+I (1886) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1894) main_task: Calling app_main()
+I (1938) core: module aka_ota_boot init rc=ESP_OK
+I (1938) core: module events init rc=ESP_OK
+I (1938) core: module aka_diag_record init rc=ESP_OK
+I (1942) core: assets mounted files=1
+I (1943) core: module assets init rc=ESP_OK
+I (1947) core: module screens_early init rc=ESP_OK
+I (1952) core: module aka_sd init rc=ESP_OK
+I (1955) SD_HOST: src_freq_hz: 160000000
+W (2001) SD_HOST: input line delay not supported, fallback to 0 delay
+W (2003) SD_HOST: input line delay not supported, fallback to 0 delay
+I (2005) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (2008) core: module aka_sd_mount init rc=ESP_OK
+I (2025) core: module lcd init rc=ESP_OK
+I (2026) core: module power init rc=ESP_OK
+I (2027) core: module input init rc=ESP_OK
+I (2070) cs43131: id=0x43131 rev=A1
+I (2086) core: module cs43131 init rc=ESP_OK
+I (2086) core: module aka_library init rc=ESP_OK
+I (2089) lib: loaded tracks=33
+I (2089) core: module aka_library_load init rc=ESP_OK
+I (2091) audio: ring_kb=4096 psram=1 feed core=1
+I (2095) core: module audio init rc=ESP_OK
+I (2099) core: module ui init rc=ESP_OK
+I (2105) ui: screen=splash
+I (2106) ui: splash shown
+I (2107) core: module screens init rc=ESP_OK
+I (2112) core: module aka_player init rc=ESP_OK
+I (2116) dsp: vol=30 db=-30.0
+I (2119) core: module aka_dsp init rc=ESP_OK
+I (2136) settings: restored volume=30
+I (2136) core: module aka_settings init rc=ESP_OK
+I (2137) hp: dac volume pcm=60 dsd=60 (half dB down)
+I (2138) core: module aka_headphones_safe init rc=ESP_OK
+I (2143) core: module aka_screen_bluetooth init rc=ESP_OK
+I (2148) core: module aka_screen_settings init rc=ESP_OK
+I (2154) ui: screen=now
+I (2156) core: module aka_screen_now_playing init rc=ESP_OK
+I (2159) ui: screen=splash
+I (2164) core: module aka_spoken init rc=ESP_OK
+I (2168) core: module aka_ams_ancs init rc=ESP_OK
+I (2172) core: module aka_lyrics init rc=ESP_OK
+I (2176) core: module aka_screen_library init rc=ESP_OK
+I (2181) core: module aka_ble init rc=ESP_OK
+I (2185) core: module pm init rc=ESP_OK
+I (2190) core: module aka_ota init rc=ESP_OK
+I (2193) core: module aka_wifi init rc=ESP_OK
+I (2199) settings: task stack free=3980
+I (2200) core: module aka_settings_resume init rc=ESP_OK
+I (2205) core: module aka_headphones init rc=ESP_OK
+I (2210) core: module aka_mode init rc=ESP_OK
+I (2214) core: module aka_spoken_booted init rc=ESP_OK
+I (2219) core: module power_monitor init rc=ESP_OK
+I (2220) pm: state=active cpu_mhz=80
+I (2231) core: module console init rc=ESP_OK
+I (2232) core: module aka_diag init rc=ESP_OK
+I (2232) core: module aka_ota_confirm init rc=ESP_OK
+I (2232) aka_walkman: fw=6889401 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (2233) aka_walkman: boot ok
+I (2233) main_task: Returned from app_main()
+aka> vol 20
+dsp: vol=20 db=-46.7
+OK
+aka> 
+I (2841) selftest: sd=ok dac=ok gauge=ok charger=ok lcd=ok psram=ok
+aka> 
+I (3267) ui: screen=now
+aka> wifi connect
+I (3286) pp: pp rom version: e7ae62f
+I (3286) net80211: net80211 rom version: e7ae62f
+I (3288) wifi:wifi driver task: 3fcbe2b4, prio:23, stack:6656, core=0
+I (3297) wifi:wifi firmware version: e12a754
+I (3297) wifi:wifi certification version: v7.0
+I (3297) wifi:config NVS flash: enabled
+I (3298) wifi:config nano formatting: disabled
+I (3298) wifi:Init data frame dynamic rx buffer num: 32
+I (3299) wifi:Init static rx mgmt buffer num: 5
+I (3299) wifi:Init management short buffer num: 32
+I (3300) wifi:Init static tx buffer num: 8
+I (3301) wifi:Init tx cache buffer num: 32
+I (3302) wifi:Init static tx FG buffer num: 2
+I (3302) wifi:Init static rx buffer size: 1600
+I (3303) wifi:Init static rx buffer num: 4
+I (3303) wifi:Init dynamic rx buffer num: 32
+I (3305) wifi_init: rx ba win: 8
+I (3305) wifi_init: accept mbox: 6
+I (3305) wifi_init: tcpip mbox: 32
+I (3305) wifi_init: udp mbox: 6
+I (3305) wifi_init: tcp mbox: 14
+I (3305) wifi_init: tcp tx win: 5760
+I (3306) wifi_init: tcp rx win: 17280
+I (3306) wifi_init: tcp mss: 1440
+I (3306) wifi_init: WiFi/LWIP prefer SPIRAM
+I (3307) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+I (3351) wifi:mode : sta (<mac>)
+I (3351) wifi:enable tsf
+I (3354) wifi: connecting
+I (3483) wifi:state: init -> auth (0xb0)
+I (3485) wifi:state: auth -> assoc (0x0)
+I (3489) wifi:state: assoc -> run (0x10)
+I (3506) wifi:connected with <ssid>, aid = 3, channel 1, BW20, bssid = <mac>
+I (3507) wifi:security: WPA2-PSK, phy: bgn, rssi: -46, cipher(pairwise:0x3, group:0x3), pmf:1
+I (3507) wifi:pm start, type: 1
+
+I (3508) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000
+I (3625) wifi:AP's beacon interval = 204800 us, DTIM period = 1
+I (4838) esp_netif_handlers: sta ip: <ip>, mask: 255.255.255.0, gw: <ip>
+I (4840) wifi:Set ps type: 1, coexist: 0
+
+I (4844) mdns_mem: mDNS task will be created from SPIRAM
+I (4850) wifi:<ba-add>idx:0 (ifx:0, <mac>), tid:0, ssn:2, winSize:64
+I (4850) wifi: task stack free=6080
+I (4853) wifi: state=up ssid=<ssid> ip=<ip> rssi=-47
+I (4855) wifi:<ba-add>idx:1 (ifx:0, <mac>), tid:7, ssn:2, winSize:64
+I (5176) wifi: time synced
+OK
+aka> radio add test http://<host>:8000/stream
+OK
+aka> status
+status: uptime_s=8 heap_int_free=81627 heap_psram_free=9682152 tasks=28 heap_int_largest=31744
+OK
+aka> radio play 0
+OK
+aka> 
+I (11339) radio: play n=0 name=test
+I (11357) wifi:Set ps type: 0, coexist: 0
+
+W (11360) ui: slow draw ms=21
+I (11363) mode: local -> netclient:radio ok free_int=73051 free_psram=8506628 ms=80
+aka> 
+I (11802) radio: title=Test song 1
+aka> 
+I (11805) codec: mp3 delay=576 padding=720
+I (11907) cs43131: format rate=44100 bits=16 clk=pll
+I (11921) play: start file=radio rate=44100 bits=16
+I (11921) play: event track changed
+I (11921) play: event started
+I (11923) radio: playing ms=584
+aka> 
+I (12222) pm: state=dim cpu_mhz=160
+aka> status
+status: uptime_s=10 heap_int_free=40275 heap_psram_free=8481424 tasks=31 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=11 heap_int_free=40275 heap_psram_free=8481428 tasks=31 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=12 heap_int_free=40275 heap_psram_free=8481428 tasks=31 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=13 heap_int_free=40275 heap_psram_free=8481428 tasks=31 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=14 heap_int_free=40275 heap_psram_free=8481428 tasks=31 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=15 heap_int_free=40275 heap_psram_free=8481428 tasks=31 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=16 heap_int_free=40275 heap_psram_free=8481428 tasks=31 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=17 heap_int_free=40275 heap_psram_free=8481428 tasks=31 heap_int_largest=31744
+OK
+aka> audio
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=5165
+OK
+aka> 
+I (21939) play: pos_ms=10024 underruns=0
+aka> status
+status: uptime_s=23 heap_int_free=40275 heap_psram_free=8481428 tasks=31 heap_int_largest=31744
+OK
+aka> 
+I (27630) radio: title=Test song 2
+aka> status
+status: uptime_s=28 heap_int_free=40275 heap_psram_free=8481452 tasks=31 heap_int_largest=31744
+OK
+aka> 
+I (32458) play: pos_ms=20549 underruns=0
+aka> status
+status: uptime_s=33 heap_int_free=40275 heap_psram_free=8481452 tasks=31 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=38 heap_int_free=40275 heap_psram_free=8481452 tasks=31 heap_int_largest=31744
+OK
+aka> 
+I (42301) play: pos_ms=30389 underruns=0
+aka> 
+I (42730) radio: title=Test song 3
+aka> status
+status: uptime_s=43 heap_int_free=40275 heap_psram_free=8481452 tasks=31 heap_int_largest=31744
+OK
+aka> status
+status: uptime_s=48 heap_int_free=40275 heap_psram_free=8481452 tasks=31 heap_int_largest=31744
+OK
+aka> audio
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=5166
+OK
+aka> 
+I (52160) play: pos_ms=40250 underruns=0
+aka> status
+status: uptime_s=50 heap_int_free=40275 heap_psram_free=8481452 tasks=31 heap_int_largest=31744
+OK
+aka> radio list
+radio: n=0 name=test url=http://<host>:8000/stream
+OK
+aka> ui show stations
+I (54309) ui: screen=stations
+OK
+aka> lcd dump
+lcd: dump begin
+####################################################################################
+...####..###...####...###..#########################################################
+.##.##.##.##.##.####.###.##.########################################################
+.##.##.##.##.##.####.###.##.########################################################
+...###....##.##.####.###.##.########################################################
+.##.##.##.##.##.####.###.##.########################################################
+.##.##.##.##...####...###..#########################################################
+####################################################################################
+####################################################################################
+#.#################.################################################################
+#.#################.################################################################
+...####..#####..##...###############################################################
+#.####.#..###..####.################################################################
+#.#.##..#######.###.#.##############################################################
+##.####..####..#####.###############################################################
+####################################################################################
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+....................................................................................
+lcd: dump end
+OK
+aka> 
+I (57733) radio: title=Test song 4
+aka> ui show now
+I (58294) ui: screen=now
+OK
+aka> lcd dump
+lcd: dump begin
+....................................................................................
+#..#..###...####..........#....##....##...#............##....##....#................
+####..#..#....#..........##...#..#..#..#..#...........#..#..#..#...#.#..............
+####..#..#...##...........#......#...##...#..#.........##....##.....#...............
+#..#..###......#..........#....##...#..#..###.........#..#..#..#...#.#..............
+#..#..#.....#..#..........#...#.....#..#..#..#........#..#..#..#.....#..............
+#..#..#......##..........###..####...##...#..#.........##....##.....................
+....................................................................................
+....................................................................................
+.###...............#..........................................#.....................
+..#................#.........................................##.....................
+..#....##.....##..###...........##...##...###....##.........#.#.....................
+..#...#.##...##....#...........##...#..#..#..#..#..#........####....................
+..#...##.......#...#.#...........#..#..#..#..#...###..........#.....................
+..#....##....##.....#..........##....##...#..#.....#..........#.....................
+.................................................##.................................
+....................................................................................
+.#.................#................................................................
+.#.................#................................................................
+###....##.....##..###...............................................................
+.#....#.##...##....#................................................................
+.#.#..##.......#...#.#..............................................................
+..#....##....##.....#...............................................................
+....................................................................................
+....................................................................................
+.###.....................................................................###........
+.#.........................................................................#........
+.#.........................................................................#........
+.#....####..####..####..####..####..####..####..####..####..####..####.....#........
+.#.........................................................................#........
+.###.....................................................................###........
+....................................................................................
+....................................................................................
+..#...........#....##...............................................................
+.#.#...##....##...#..#.............................................##...............
+.#.#...##...#.#...#..#.............................................##...............
+.#.#........####...###................................####..####........####..####..
+.#.#...##.....#......#.............................................##...............
+..#....##.....#....##..............................................##...............
+....................................................................................
+....................................................................................
+..#......#................#.....#................#......#.........#..#...##.....#...
+..#.....#.................#.....#.................#.....#.........#..#..#..#...#.#..
+..#....#..................#.....#..................#....#.........#..#.....#...#.#..
+..#....#..................#.....#..................#....#.........#..#...##....#.#..
+..#.....#.................#.....#.................#.....#..........##...#......#.#..
+..#......#................#.....#................#......#..........##...####....#...
+....................................................................................
+lcd: dump end
+OK
+aka> 
+I (62021) play: pos_ms=50111 underruns=0
+aka> 
+I (62232) pm: state=display_off cpu_mhz=160
+aka> version
+version: fw=6889401 idf=v6.1
+OK
+aka> 
+I (64291) radio: reconnect n=1
+aka> 
+E (65295) esp-tls: [sock=54] delayed connect error: Connection reset by peer
+E (65295) esp-tls: Failed to open new connection
+W (65295) radio: connect failed rc=ESP_ERR_ESP_TLS_FAILED_CONNECT_TO_HOST
+I (65296) radio: reconnect n=2
+aka> 
+E (67299) esp-tls: [sock=54] delayed connect error: Connection reset by peer
+E (67300) esp-tls: Failed to open new connection
+W (67300) radio: connect failed rc=ESP_ERR_ESP_TLS_FAILED_CONNECT_TO_HOST
+I (67300) radio: reconnect n=3
+aka> 
+I (70574) play: end file=radio
+I (70575) play: event stopped
+aka> 
+I (71396) codec: mp3 delay=576 padding=720
+I (71436) cs43131: format rate=44100 bits=16 clk=pll
+I (71450) play: start file=radio rate=44100 bits=16
+I (71450) play: event track changed
+I (71450) play: event started
+I (71455) radio: title=Test song 1
+aka> 
+I (81464) play: pos_ms=10024 underruns=0
+aka> 
+I (87258) radio: title=Test song 2
+aka> 
+I (91464) play: pos_ms=20027 underruns=0
+aka> 
+aka> 
+aka> audio
+audio: state=playing rate=44100 bits=16 underruns=0 buffered_ms=5322
+OK
+aka> status
+status: uptime_s=92 heap_int_free=40267 heap_psram_free=8481432 tasks=31 heap_int_largest=31744
+OK
+aka> radio stop
+OK
+aka> 
+I (95303) wifi:Set ps type: 1, coexist: 0
+
+I (95426) play: event stopped
+I (95428) radio: stopped
+aka> status
+status: uptime_s=97 heap_int_free=75243 heap_psram_free=9673832 tasks=30 heap_int_largest=31744
+OK
+aka> radio add x http://<host>:8000/index.html
+OK
+aka> radio play 1
+OK
+aka> 
+I (101325) radio: play n=1 name=x
+I (101343) wifi:Set ps type: 0, coexist: 0
+
+I (101354) wifi:Set ps type: 1, coexist: 0
+
+W (101357) ui: slow draw ms=31
+E (101443) radio: unsupported
+I (101443) ui: toast Radio: unsupported
+aka> radio add tls https://<host>:8443/stream
+OK
+aka> radio play 2
+OK
+aka> 
+I (111327) radio: play n=2 name=tls
+I (111349) wifi:Set ps type: 0, coexist: 0
+
+W (111355) ui: slow draw ms=26
+E (111364) esp-tls-mbedtls: mbedtls_ssl_handshake returned -0x2700
+E (111366) esp-tls: Failed to open new connection
+W (111367) radio: tls rc=ESP_ERR_MBEDTLS_SSL_HANDSHAKE_FAILED code=-0xffffd900 flags=0x0
+I (111371) wifi:Set ps type: 1, coexist: 0
+
+E (111449) radio: tls error
+I (111450) ui: toast Radio: tls error
+aka> status
+status: uptime_s=120 heap_int_free=75079 heap_psram_free=9673832 tasks=30 heap_int_largest=31744
+OK
+aka> radio stop
+OK
+aka> wifi off
+OK
+aka> 
+I (124276) wifi:state: run -> init (0x0)
+I (124277) wifi:pm stop, total sleep time: 33520362 us / 120769070 us
+
+I (124277) wifi:<ba-del>idx:0, tid:0
+I (124277) wifi:<ba-del>idx:1, tid:7
+I (124295) wifi:flush txq
+I (124295) wifi:stop sw txq
+I (124295) wifi:lmac stop hw txq
+I (124303) wifi:Deinit lldesc rx mblock:4
+I (124307) wifi: off
+aka> 
+I (125497) cs43131: power down
+aka> 

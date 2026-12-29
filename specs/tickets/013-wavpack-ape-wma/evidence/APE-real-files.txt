@@ -1,0 +1,29 @@
+APE on the board with real coded files (supplement to E-6; not one of eval.md's checks).
+
+The fixture test/ape_44100_16.ape is missing (no `mac` encoder), so the worker put
+three files of unknown origin, left by the previous worker, into assets/ for one
+flash. They are not committed.
+  n.ape  real "normal" file (version 3990, 16 bit stereo, 10 s)
+  h.ape  n.ape with only the level field changed to "high": not a real "high" file
+  i.ape  real "insane" file (24 bit stereo, 1.45 s)
+
+Build: before the review fixes (none of them touches the path for version 3990
+files), with the frame checksum test switched off for level 3000 only, so that
+h.ape runs to its end. That switch was removed afterwards.
+
+Board log:
+aka> decode /assets/n.ape
+codec: file=n.ape rate=44100 bits=16 ch=2 frames=442368 decode_ms=2647 crc32=c4ce219a rms_l=-17.48 rms_r=-17.42
+aka> decode /assets/h.ape
+codec: file=h.ape rate=44100 bits=16 ch=2 frames=442368 decode_ms=4658 crc32=67bd804f rms_l=-4.85 rms_r=-4.86
+aka> decode /assets/i.ape
+codec: file=i.ape rate=44100 bits=24 ch=2 frames=63945 decode_ms=6616 crc32=0b7d8172 rms_l=-5.72 rms_r=-5.98
+aka> decode /assets/n.ape seek 220500
+I (19577) codec: seek req=220500 got=220500
+codec: file=n.ape rate=44100 bits=16 ch=2 frames=221868 decode_ms=1787 crc32=0edc115e rms_l=-17.15 rms_r=-16.53
+
+FFmpeg's decoder on the host, crc32 of its s32le output:
+  n.ape  c4ce219a  442368 frames   same as the board: bit exact
+  h.ape  67bd804f  442368 frames   same as the board: the "high" filters give FFmpeg's result
+  i.ape  not comparable: FFmpeg reports a CRC mismatch on this 24 bit file; the
+         board decoder's own per-frame checksums pass

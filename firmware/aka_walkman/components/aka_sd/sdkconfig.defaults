@@ -1,0 +1,6 @@
+# Long UTF-8 file names on FAT32 and exFAT (docs/fatfs-patch.md enables exFAT).
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+CONFIG_FATFS_API_ENCODING_UTF_8=y
+# Not used for itself: with exFAT on, ff.c does not compile without it.
+CONFIG_FATFS_USE_LABEL=y

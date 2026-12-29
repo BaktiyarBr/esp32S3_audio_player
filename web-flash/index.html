@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flash aka_walkman</title>
+  <!-- esp-web-tools (Apache-2.0), pinned; loaded from unpkg.com when the page opens. -->
+  <script type="module"
+          src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    .warning { border: 3px solid #b00020; border-radius: 8px; padding: 0 1rem; }
+    .warning h2 { color: #b00020; }
+    code { background: #eee; padding: 0 0.2em; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #121212; color: #eee; }
+      code { background: #333; }
+      .warning { border-color: #ff6b6b; }
+      .warning h2 { color: #ff6b6b; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Flash aka_walkman from the browser</h1>
+
+  <p>For the aka_walkman board (ESP32-S3-WROOM-2 N32R16V) only. Do not flash
+  another board with this: its pins drive power rails and a power-off line.</p>
+
+  <div class="warning">
+    <h2>This replaces everything in the player's flash</h2>
+    <p>The image starts at address 0 and covers the settings, so they are lost
+    <strong>also when you answer "no" to erasing</strong>:</p>
+    <ul>
+      <li><strong>Settings and secrets on the player:</strong> saved Wi-Fi
+        networks and passwords, Bluetooth pairings, service sign-ins and tokens,
+        resume positions.</li>
+      <li><strong>The firmware and the recovery app</strong> that are there now.
+        An image made with <code>--no-recovery</code> leaves the player without
+        a recovery app.</li>
+      <li><strong>The update key.</strong> Afterwards the player installs only
+        updates from the SD card that are signed with the key of whoever built
+        this image. If that was a test key, only that checkout can sign them.</li>
+    </ul>
+    <p>Music and other files on the SD card are not touched.</p>
+    <p><strong>To keep your settings</strong>, do not use this page: flash with
+    <code>idf.py flash</code> as <code>docs/building.md</code> says.</p>
+  </div>
+
+  <h2>Flash</h2>
+  <ol>
+    <li>Build the apps and run <code>web-flash/make_image.sh</code>
+      (<code>docs/building.md</code>).</li>
+    <li>Connect the board's serial port (USB J5) and close any serial monitor.</li>
+    <li>Use Chrome or Edge on a computer; other browsers cannot reach the port.</li>
+  </ol>
+
+  <p><label><input type="checkbox" id="understood"> I understand that my settings,
+    the recovery app and the update key on the player are replaced.</label></p>
+
+  <div id="install" hidden>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Connect and flash</button>
+      <span slot="unsupported">This browser cannot reach serial ports.</span>
+      <span slot="not-allowed">Open this page from https or from localhost.</span>
+    </esp-web-install-button>
+  </div>
+
+  <p>This way of flashing has not been tried on the board yet. If it fails,
+  flash with <code>idf.py</code>.</p>
+
+  <p>The firmware is GPL-3.0. Before you give an image to anyone, read
+  <code>docs/licensing.md</code>: you have to offer the source, and part of the
+  AirPlay receiver is covered by no licence.</p>
+
+  <script>
+    const understood = document.getElementById("understood");
+    const install = document.getElementById("install");
+    understood.checked = false;
+    understood.addEventListener("change", () => { install.hidden = !understood.checked; });
+  </script>
+</body>
+</html>

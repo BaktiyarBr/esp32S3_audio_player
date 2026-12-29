@@ -1,0 +1,24 @@
+$ hwlog.sh -f (see eval.md R-2) -> exit 0; flash hashes verified; reset banner and lines from app_main on
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1191) app_init: App version:      8a0fa99
+I (1195) app_init: Compile time:     Dec 26 2026 18:19:07
+I (1200) app_init: ELF file SHA256:  b9a8ab2eb...
+I (1286) main_task: Calling app_main()
+I (1289) core: module events init rc=ESP_OK
+I (1298) core: assets mounted files=1
+I (1298) core: module assets init rc=ESP_OK
+I (1301) core: module aka_sd init rc=ESP_OK
+I (1305) SD_HOST: src_freq_hz: 160000000
+W (1350) SD_HOST: input line delay not supported, fallback to 0 delay
+W (1351) SD_HOST: input line delay not supported, fallback to 0 delay
+I (1353) sd: mounted fs=FAT size_mb=29007 bus=4bit khz=40000
+I (1357) core: module aka_sd_mount init rc=ESP_OK
+I (1374) core: module lcd init rc=ESP_OK
+I (1375) core: module power init rc=ESP_OK
+I (1376) core: module input init rc=ESP_OK
+I (1376) core: module power_monitor init rc=ESP_OK
+I (1379) core: module console init rc=ESP_OK
+I (1380) aka_walkman: fw=8a0fa99 idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1380) aka_walkman: boot ok
+I (1380) main_task: Returned from app_main()
+aka> 

@@ -1,0 +1,132 @@
+$ ctest --test-dir $TMPDIR/host-build -V -R aka_settings   (f1b92b2)
+75: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_builtin.c:180:test_the_saved_volume_is_applied_at_boot:PASS
+75: E settings: nvs error
+75: E settings: nvs error
+75: E settings: read key=eq_bands rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=gain rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=volume rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=eq_on rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=eq_preset rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=rg rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=shuffle rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=repeat rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=gapless rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=backlight rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: read key=contrast rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: E settings: nvs error
+75: E settings: open key=- rc=ESP_FAIL
+75: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_builtin.c:181:test_a_missing_damaged_or_wild_volume_is_30:PASS
+75: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_builtin.c:182:test_a_volume_the_dac_did_not_take_is_kept_and_tried_again:PASS
+75: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_builtin.c:183:test_changes_made_elsewhere_are_saved:PASS
+75: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_builtin.c:184:test_custom_bands_come_back_and_the_chosen_preset_stays:PASS
+75: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_builtin.c:185:test_bands_that_are_not_ten_bands_are_ignored:PASS
+75: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_builtin.c:186:test_bands_that_cannot_be_set_are_refused_and_change_nothing:PASS
+75: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_builtin.c:187:test_set_applies_at_once:PASS
+75: 8 Tests 0 Failures 0 Ignored 
+75: OK
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:401:test_saves_while_playing_every_10_s_and_on_pause:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:402:test_a_stopped_player_keeps_what_was_saved:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:403:test_another_source_and_a_stream_are_not_saved:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:404:test_resume_of_a_file_is_paused_silent_and_at_the_position:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:405:test_resume_restores_the_queue_and_the_entry:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:406:test_resume_with_shuffle_keeps_the_current_entry:PASS
+76: I settings: resume skipped
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:407:test_a_missing_file_skips_resume:PASS
+76: I settings: resume skipped
+76: D settings: resume rc=ESP_FAIL
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:408:test_a_file_that_does_not_play_is_left_stopped:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:409:test_resume_off_does_nothing:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:410:test_a_long_queue_is_saved_around_the_current_entry:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:411:test_the_queue_file_keeps_cue_entries_and_at_most_200:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:412:test_a_damaged_queue_file_gives_the_lines_that_are_whole:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:413:test_an_empty_queue_at_boot_does_not_replace_the_saved_one:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:414:test_the_longest_path_the_queue_takes_is_saved_whole:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:415:test_a_path_too_long_leaves_the_last_save_whole:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:416:test_a_track_the_player_has_not_opened_yet_is_not_saved:PASS
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:417:test_a_save_that_left_no_track_still_brings_the_queue_back:PASS
+76: E settings: nvs error
+76: E settings: write key=path rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=path rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=path rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=path rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=cue rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=cue rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=start_ms rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=start_ms rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=end_ms rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=end_ms rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=track rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=track rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=pos_ms rc=ESP_FAIL
+76: E settings: nvs error
+76: E settings: write key=pos_ms rc=ESP_FAIL
+76: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_state.c:418:test_a_failed_save_never_pairs_an_old_path_with_a_new_position:PASS
+76: 18 Tests 0 Failures 0 Ignored 
+76: OK
+77: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_store.c:205:test_out_of_range_is_rejected_and_changes_nothing:PASS
+77: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_store.c:206:test_secret_is_write_only_and_listed_as_stars:PASS
+77: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_store.c:207:test_get_set_and_unknown_key:PASS
+77: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_store.c:208:test_values_survive_a_restart:PASS
+77: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_store.c:209:test_reset_erases_all_and_the_queue_file:PASS
+77: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_store.c:210:test_a_reset_that_cannot_erase_says_so_and_saving_goes_on:PASS
+77: E settings: nvs error
+77: E settings: open key=- rc=ESP_FAIL
+77: E settings: nvs error
+77: E settings: open key=- rc=ESP_FAIL
+77: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_store.c:211:test_nvs_that_does_not_open_gives_defaults:PASS
+77: E settings: nvs error
+77: E settings: read key=volume rc=ESP_FAIL
+77: E settings: nvs error
+77: E settings: read key=language rc=ESP_FAIL
+77: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_store.c:212:test_nvs_that_cannot_be_read_or_written_gives_defaults:PASS
+77: 8 Tests 0 Failures 0 Ignored 
+77: OK
+78: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_str.c:47:test_a_key_gives_its_text:PASS
+78: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_str.c:48:test_a_missing_key_gives_its_own_name:PASS
+78: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-a6bc55f12a6b9fca3/firmware/aka_walkman/components/aka_settings/host_tests/test_str.c:49:test_a_language_file_replaces_the_texts_it_has:PASS
+78: 3 Tests 0 Failures 0 Ignored 
+78: OK
+The following tests passed:
+100% tests passed out of 4

@@ -1,0 +1,71 @@
+PASS
+hwlog.sh -f 125, lines: "ui show sources" "@wait 5" "lcd dump" "ui back" "status" then 3x [spectrum, vu, sources, batt_critical, discharging+charging, progress 40, error E01, lock overlay] each with ui back / unlock, "@wait 3" "status" after each cycle, "@wait 8" "status"
+heap_int_free: baseline 189707, after cycle 1 189707, after cycle 2 189707, after cycle 3 189707, +9 s 189707 (no drift); heap_psram_free 12539140 and tasks 14 all five times
+every screen opened in every cycle (ui: screen= lines below); no slow draw / stack / panic lines
+sources sent right after boot (screen=sources 1662 ms): dump ~6 s later still shows the picker, no splash came back
+
+I (1659) ui: screen=home
+I (1662) ui: screen=sources
+I (8666) ui: screen=home
+status: uptime_s=8 heap_int_free=189707 heap_psram_free=12539140 tasks=14
+I (10697) ui: screen=spectrum
+I (11659) ui: screen=home
+I (12671) ui: screen=vu
+I (13667) ui: screen=home
+I (14680) ui: screen=sources
+I (15696) ui: screen=home
+I (16709) ui: screen=battery
+I (17670) ui: screen=home
+I (19696) ui: screen=charging
+I (20661) ui: screen=home
+I (21677) ui: screen=progress
+I (22693) ui: screen=home
+W (23709) ui: error E01
+I (23709) ui: screen=error
+I (24673) ui: screen=home
+I (25687) input: lock=1
+I (26702) ui: screen=locked
+I (27903) ui: screen=home
+I (29697) input: lock=0
+status: uptime_s=32 heap_int_free=189707 heap_psram_free=12539140 tasks=14
+I (34684) ui: screen=spectrum
+I (35696) ui: screen=home
+I (36707) ui: screen=vu
+I (37668) ui: screen=home
+I (38680) ui: screen=sources
+I (39698) ui: screen=home
+I (40661) ui: screen=battery
+I (41674) ui: screen=home
+I (43697) ui: screen=charging
+I (44659) ui: screen=home
+I (45673) ui: screen=progress
+I (46685) ui: screen=home
+W (47698) ui: error E01
+I (47698) ui: screen=error
+I (48661) ui: screen=home
+I (49675) input: lock=1
+I (50688) ui: screen=locked
+I (51889) ui: screen=home
+I (53701) input: lock=0
+status: uptime_s=56 heap_int_free=189707 heap_psram_free=12539140 tasks=14
+I (58688) ui: screen=spectrum
+I (59700) ui: screen=home
+I (60661) ui: screen=vu
+I (61672) ui: screen=home
+I (62685) ui: screen=sources
+I (63701) ui: screen=home
+I (64664) ui: screen=battery
+I (65676) ui: screen=home
+I (67700) ui: screen=charging
+I (68662) ui: screen=home
+I (69675) ui: screen=progress
+I (70687) ui: screen=home
+W (71698) ui: error E01
+I (71698) ui: screen=error
+I (72662) ui: screen=home
+I (73675) input: lock=1
+I (74689) ui: screen=locked
+I (75890) ui: screen=home
+I (77702) input: lock=0
+status: uptime_s=80 heap_int_free=189707 heap_psram_free=12539140 tasks=14
+status: uptime_s=89 heap_int_free=189707 heap_psram_free=12539140 tasks=14

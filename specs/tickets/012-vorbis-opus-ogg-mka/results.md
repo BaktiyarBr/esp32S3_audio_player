@@ -1,0 +1,12 @@
+# 012-vorbis-opus-ogg-mka results
+A-1 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/A-1.txt (build exit 0; clean compile with 0 warnings in A-1-clean.txt)
+A-2 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/A-2.txt (79/79 host tests)
+E-1 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/E-1.txt (rms -8.95/-8.97 dB, 441000 frames)
+E-2 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/E-2.txt (rms -9.01/-8.99 dB, 480312 frames)
+E-3 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/E-3.txt (decode_ms=2497)
+E-4 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/E-4.txt (seek req=220500 got=220500)
+E-5 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/E-5.txt (both heaps unchanged)
+E-6 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/E-6.txt (crc32=bb31c410, as in the manifest)
+E-7 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/E-7.txt (test_decoder, 0.42 s)
+R-1 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/R-1.txt (79/79 host tests)
+R-2 | PASS | specs/tickets/012-vorbis-opus-ogg-mka/evidence/R-2.txt (aka_walkman: boot ok, no panic)

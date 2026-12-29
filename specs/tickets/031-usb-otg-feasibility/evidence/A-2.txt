@@ -1,0 +1,23 @@
+round 2
+cmd: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure -> exit 0
+Test project /tmp/claude-1000/s/536754707146/scratchpad/t.XnRvVf/host/host-build
+    Start 1: aka_core.test_events
+1/8 Test #1: aka_core.test_events .............   Passed    0.00 sec
+    Start 2: aka_core.test_module_failure
+2/8 Test #2: aka_core.test_module_failure .....   Passed    0.00 sec
+    Start 3: aka_core.test_module_order
+3/8 Test #3: aka_core.test_module_order .......   Passed    0.00 sec
+    Start 4: aka_core.test_shutdown
+4/8 Test #4: aka_core.test_shutdown ...........   Passed    0.20 sec
+    Start 5: aka_core.test_shutdown_overlap
+5/8 Test #5: aka_core.test_shutdown_overlap ...   Passed    0.20 sec
+    Start 6: check_pins.board_pins
+6/8 Test #6: check_pins.board_pins ............   Passed    0.10 sec
+    Start 7: check_pins.bad_pins
+7/8 Test #7: check_pins.bad_pins ..............   Passed    0.10 sec
+    Start 8: check_pins.alias_pins
+8/8 Test #8: check_pins.alias_pins ............   Passed    0.08 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   0.71 sec

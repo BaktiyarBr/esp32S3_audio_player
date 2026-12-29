@@ -1,0 +1,37 @@
+--- a/main/rtsp/rtsp_handlers.c
++++ b/main/rtsp/rtsp_handlers.c
+@@ -50,6 +50,10 @@
+ // ============================================================================
+ // To add a new codec, add an entry to codec_registry[] below.
+ 
++// Added for aka_walkman (ticket 038): where the player takes over.
++void aka_airplay_artwork(const uint8_t *data, size_t len);
++void aka_airplay_unsupported(const char *what);
++
+ static void configure_codec(audio_format_t *fmt, const char *name, int64_t sr,
+                             int64_t spf) {
+   strlcpy(fmt->codec, name, sizeof(fmt->codec));
+@@ -79,6 +83,7 @@
+       return true;
+     }
+   }
++  aka_airplay_unsupported("codec");
+   // Default to ALAC if unknown codec type
+   ESP_LOGW(TAG, "Unknown codec type %lld, defaulting to ALAC",
+            (long long)type_id);
+@@ -1153,6 +1158,7 @@
+       ESP_LOGW(TAG, "SETUP: stream has no key (shk); its audio cannot be "
+                     "decrypted. Pick this speaker from Control Center instead "
+                     "of the app.");
++      aka_airplay_unsupported("encryption, no key");
+     }
+ 
+     audio_encrypt_t audio_encrypt = {0};
+@@ -1657,6 +1663,7 @@
+              body_len);
+     event_data.metadata.has_artwork = true;
+     has_metadata = true;
++    aka_airplay_artwork(body, body_len);
+ #else
+     // Artwork reception disabled — ignore it.  The md txt record already asks
+     // senders not to transmit cover art, but some send it regardless.

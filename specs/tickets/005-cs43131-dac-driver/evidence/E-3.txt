@@ -1,0 +1,49 @@
+# E-3: volume and mute (round 4)
+$ HWLOG_LOCK_TIMEOUT=600 firmware/aka_walkman/tools/hwlog.sh -f 14 "dac vol -20" "dac vol -200" "dac mute 1" "dac regs"
+exit code: 0
+
+--- mute bits as documented in include/aka_cs43131.h ---
+// Mute bits, as `dac regs` shows them:
+//   PCM  register 0x90003, bit 1 (channel A) and bit 0 (channel B)
+//        0xEF muted, 0xEC not muted
+//   DSD  register 0x70002, the same two bits (used in DoP mode)
+Observed: reg 0x90003=0xEF (bits 1 and 0 set = muted).
+
+--- serial log ---
+rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)
+I (1189) app_init: App version:      98be549-dirty
+I (1193) app_init: Compile time:     Dec 26 2026 18:37:35
+I (1198) app_init: ELF file SHA256:  c24064260...
+I (1416) cs43131: id=0x43131 rev=A1
+I (1431) core: module cs43131 init rc=ESP_OK
+I (1431) core: module power_monitor init rc=ESP_OK
+I (1432) core: module console init rc=ESP_OK
+I (1432) aka_walkman: fw=98be549-dirty idf=v6.1 chip=ESP32-S3 flash=32 MB psram=16384 KB
+I (1432) aka_walkman: boot ok
+I (1432) main_task: Returned from app_main()
+aka> dac vol -20
+OK
+aka> dac vol -200
+W (2473) cs43131: volume -200.0 dB clamped to -80.0 dB
+OK
+aka> dac mute 1
+OK
+aka> dac regs
+reg 0x10006=0x00
+reg 0x1000B=0x02
+reg 0x1000C=0x04
+reg 0x1000D=0x03
+reg 0x20000=0xF6
+reg 0x30001=0x00
+reg 0x40018=0x1C
+reg 0x70002=0xEF
+reg 0x70004=0x02
+reg 0x80000=0x20
+reg 0x90001=0xA0
+reg 0x90002=0xA0
+reg 0x90003=0xEF
+reg 0xB0000=0x1C
+reg 0xD0000=0xEA
+reg 0xD0001=0x40
+OK
+aka> 

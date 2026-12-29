@@ -1,0 +1,61 @@
+--- a/main/dacp_client.c
++++ b/main/dacp_client.c
+@@ -200,12 +200,18 @@
+ // Worker task: drains the command queue and executes HTTP requests.
+ // A sentinel command (CMD_DISCOVER) triggers mDNS discovery inline,
+ // serialising discovery with HTTP commands and avoiding extra tasks.
++// Added for aka_walkman (ticket 038): a message that ends the worker.
++#define CMD_QUIT "\x02"
++
+ static void dacp_worker_task(void *pvParameters) {
+   (void)pvParameters;
+   char path[CMD_PATH_MAX];
+   while (1) {
+     if (xQueueReceive(s_cmd_queue, path, portMAX_DELAY) == pdTRUE) {
+-      if (path[0] == CMD_DISCOVER[0]) {
++      if (path[0] == CMD_QUIT[0]) {
++        s_worker_handle = NULL;
++        vTaskDelete(NULL);
++      } else if (path[0] == CMD_DISCOVER[0]) {
+         discover_dacp_port();
+       } else {
+         execute_dacp_request(path);
+@@ -377,3 +383,38 @@
+   mdns_query_results_free(results);
+   return found;
+ }
++
++// Added for aka_walkman (ticket 038). No other task may call into this file
++// while it runs. A request under way is waited for; a worker that does not end
++// keeps its queue.
++void dacp_deinit(void) {
++  if (!s_initialized) {
++    return;
++  }
++  dacp_clear_session();
++  s_initialized = false;
++  char quit[CMD_PATH_MAX] = {CMD_QUIT[0]};
++  (void)xQueueSendToFront(s_cmd_queue, quit, pdMS_TO_TICKS(1000));
++  for (int i = 0; i < 80 && s_worker_handle != NULL; i++) {
++    vTaskDelay(pdMS_TO_TICKS(50));
++  }
++  if (s_worker_handle != NULL) {
++    ESP_LOGW(TAG, "DACP worker still busy");
++    return;
++  }
++  vQueueDelete(s_cmd_queue);
++  s_cmd_queue = NULL;
++  vSemaphoreDelete(s_mutex);
++  s_mutex = NULL;
++}
++
++// Added for aka_walkman (ticket 038): whether a command would reach the sender.
++// A sender may name a remote and never be found to listen.
++bool dacp_can_send(void) {
++  if (!s_initialized || xSemaphoreTake(s_mutex, pdMS_TO_TICKS(50)) != pdTRUE) {
++    return false;
++  }
++  const bool can = s_session_valid && s_dacp_port != 0;
++  xSemaphoreGive(s_mutex);
++  return can;
++}

@@ -1,0 +1,3 @@
+R-1: host tests still pass. Same run as A-2: cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/host-build && cmake --build $TMPDIR/host-build && ctest --test-dir $TMPDIR/host-build --output-on-failure -> exit 0
+100% tests passed out of 110
+Total Test time (real) =  66.51 sec

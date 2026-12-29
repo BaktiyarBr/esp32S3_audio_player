@@ -1,0 +1,9 @@
+A-2, fix branch head a7c594b (firmware as 918385c): the Tests command on an exported source tree -> exit 0
+ 59/141 Test  #60: aka_headphones.test_dsd ...............   Passed    0.00 sec
+ 61/141 Test  #62: aka_headphones.test_logic .............   Passed    0.00 sec
+ 62/141 Test  #63: aka_headphones.test_profiles ..........   Passed    0.00 sec
+ 63/141 Test  #64: aka_headphones.test_sound .............   Passed    0.00 sec
+ 64/141 Test  #65: aka_headphones.test_standby ...........   Passed    0.00 sec
+ 86/141 Test  #61: aka_headphones.test_gate ..............   Passed    0.80 sec
+100% tests passed out of 141
+Total Test time (real) =  42.42 sec

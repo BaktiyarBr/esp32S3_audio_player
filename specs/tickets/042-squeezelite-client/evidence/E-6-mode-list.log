@@ -1,0 +1,2 @@
+mode: name=local active=1 wifi=0 usb_otg=0 ble_ok=1 psram_mb=0 internal_kb=0
+mode: name=setup active=0 wifi=1 usb_otg=0 ble_ok=1 psram_mb=0 internal_kb=50

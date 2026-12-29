@@ -1,0 +1,3 @@
+# The renderer holds a listening socket, SSDP, up to four requests and two
+# event connections beside the stream (the same number as AirPlay asks for).
+CONFIG_LWIP_MAX_SOCKETS=16
