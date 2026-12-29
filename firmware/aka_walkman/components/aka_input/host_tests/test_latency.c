@@ -52,9 +52,14 @@ static void press_mx1(void)
     fake.ladder[0] = 520;
 }
 
-static void press_mx4(void)
+static void press_mx3(void)
 {
     fake.ladder[1] = 640;
+}
+
+static void press_mx4(void)
+{
+    fake.ladder[0] = 640;
 }
 
 static void press_tactile(void)
@@ -72,6 +77,7 @@ static void check(const char *name, void (*change_pin)(void))
 static void test_mx_keys(void)
 {
     check("mx1", press_mx1);
+    check("mx3", press_mx3);
     check("mx4", press_mx4);
 }
 

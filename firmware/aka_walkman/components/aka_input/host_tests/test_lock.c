@@ -5,8 +5,12 @@
 #include "host_log.h"
 #include "unity.h"
 
-#define MX4_DOWN 640
+// Ladder voltages, permille. MX1 and MX4 share ladder 0, MX2 and MX3 ladder 1.
 #define MX1_DOWN 520
+#define MX4_DOWN 640
+#define MX1_MX4_DOWN 410
+#define MX2_DOWN 520
+#define MX3_DOWN 640
 
 void setUp(void)
 {
@@ -65,9 +69,9 @@ static void test_locked_drops_rotation_and_push(void)
 
 static void test_holding_mx4_locks_and_drops_its_release(void)
 {
-    fake.ladder[1] = MX4_DOWN;
-    fake_run(900);
-    fake.ladder[1] = FAKE_RELEASED;
+    fake.ladder[0] = MX4_DOWN;
+    fake_run(800);
+    fake.ladder[0] = FAKE_RELEASED;
     fake_run(20);
 
     TEST_ASSERT_EQUAL_INT(4, fake_event_count());
@@ -75,6 +79,31 @@ static void test_holding_mx4_locks_and_drops_its_release(void)
     fake_expect_key(1, AKA_EVENT_KEY, AKA_KEY_MX4, AKA_KEY_LONG);
     expect_lock_changed(2, true);
     fake_expect_key(3, AKA_EVENT_LOCKED_KEY, AKA_KEY_MX4, AKA_KEY_RELEASE);
+}
+
+static void test_holding_a_top_key_repeats_and_never_locks(void)
+{
+    static const struct {
+        int permille;
+        aka_key_id_t key;
+    } TOP[] = {{MX2_DOWN, AKA_KEY_MX2}, {MX3_DOWN, AKA_KEY_MX3}};
+
+    for (size_t i = 0; i < sizeof(TOP) / sizeof(TOP[0]); i++) {
+        fake_clear_events();
+        fake.ladder[1] = TOP[i].permille;
+        fake_run(800);
+        fake.ladder[1] = FAKE_RELEASED;
+        fake_run(20);
+
+        // press, repeat at 500 ms, long, repeat at 650 ms, release
+        TEST_ASSERT_EQUAL_INT(5, fake_event_count());
+        fake_expect_key(0, AKA_EVENT_KEY, TOP[i].key, AKA_KEY_PRESS);
+        fake_expect_key(1, AKA_EVENT_KEY, TOP[i].key, AKA_KEY_REPEAT);
+        fake_expect_key(2, AKA_EVENT_KEY, TOP[i].key, AKA_KEY_REPEAT);
+        fake_expect_key(3, AKA_EVENT_KEY, TOP[i].key, AKA_KEY_LONG);
+        fake_expect_key(4, AKA_EVENT_KEY, TOP[i].key, AKA_KEY_RELEASE);
+        TEST_ASSERT_FALSE(logged("input: lock="));
+    }
 }
 
 static void test_a_key_held_through_the_lock_is_dropped_from_then_on(void)
@@ -99,11 +128,10 @@ static void test_presses_from_the_locked_time_stay_silent_after_unlock(void)
     fake_inject(AKA_KEY_MX4, AKA_KEY_LONG, 0);
     fake.ladder[0] = MX1_DOWN;
     fake_run(20);
-    fake.ladder[1] = MX4_DOWN;
+    fake.ladder[0] = MX1_MX4_DOWN;
     fake_run(900); // unlocks
     fake_clear_events();
     fake.ladder[0] = FAKE_RELEASED;
-    fake.ladder[1] = FAKE_RELEASED;
     fake_run(20);
     TEST_ASSERT_EQUAL_INT(0, fake_event_count());
 
@@ -134,6 +162,7 @@ int main(void)
     RUN_TEST(test_injected_lock_drops_until_unlocked);
     RUN_TEST(test_locked_drops_rotation_and_push);
     RUN_TEST(test_holding_mx4_locks_and_drops_its_release);
+    RUN_TEST(test_holding_a_top_key_repeats_and_never_locks);
     RUN_TEST(test_a_key_held_through_the_lock_is_dropped_from_then_on);
     RUN_TEST(test_presses_from_the_locked_time_stay_silent_after_unlock);
     RUN_TEST(test_injected_events_pass_after_unlock);

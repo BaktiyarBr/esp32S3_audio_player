@@ -4,7 +4,7 @@
 
 // Ladder voltages, permille.
 #define MX1_DOWN 520
-#define MX3_DOWN 520
+#define MX3_DOWN 640
 // Debounce delays press and release alike, by two samples.
 #define SETTLE_MS 20
 

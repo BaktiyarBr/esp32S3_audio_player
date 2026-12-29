@@ -4,8 +4,9 @@
 //
 // - The encoder push switch goes to the LTC2954 power controller and is seen
 //   only on PIN_PWR_INT.
-// - The four MX keys are two resistor ladders read by ADC: MX1 and MX2 on
-//   PIN_KEYS_12_ADC, MX3 and MX4 on PIN_KEYS_34_ADC.
+// - The four MX keys are two resistor ladders read by ADC: SW1 and SW2 on
+//   PIN_KEYS_12_ADC (key ids MX1 and MX4), SW3 and SW4 on PIN_KEYS_34_ADC (MX2
+//   and MX3).
 // - SW6 is the chip reset and has no GPIO.
 // - IO47 high turns the LCD backlight off.
 // - PIN_KILL cuts the board power when driven low.

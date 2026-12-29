@@ -69,6 +69,8 @@ typedef struct {
     int8_t soc_percent; // or AKA_SOC_UNKNOWN
 } aka_event_charge_t;
 
+// MX1 to MX4 stand for functions (play/pause, previous, next, menu/back), not
+// for the switch numbers SW1 to SW4: aka_input maps each switch to its id.
 typedef enum {
     AKA_KEY_MX1,
     AKA_KEY_MX2,
