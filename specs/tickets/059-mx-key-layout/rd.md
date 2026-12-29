@@ -1,6 +1,6 @@
 # 059: MX key layout: previous, next, play/pause, menu
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 The four MX keys get the functions that fit their places: previous and next on top, play/pause and menu below.
