@@ -1,6 +1,6 @@
 # 055: Now playing, visualizer and system pictures in both looks
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 The main screen, the track card, the volume picture, the visualizer, and the pictures that appear on their own: start-up, charging, update progress, errors, battery warning, sources.
