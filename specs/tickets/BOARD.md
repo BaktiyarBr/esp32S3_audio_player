@@ -56,3 +56,4 @@
 | 055 | Now playing, visualizer and system pictures in both looks | ready | solo | waits for 054: needs the kit and both looks |
 | 056 | All other screens in both looks | ready | solo | waits for 054: needs the kit and both looks |
 | 057 | Jump by letter, and removal of the old text look | ready | solo | waits for 055, 056: every screen must be on the kit first |
+| 058 | Hold MX1 for the source picker, SW5 no longer used | ready | solo | waits for 055, 056, 057: change the same screens and docs |
