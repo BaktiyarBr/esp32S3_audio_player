@@ -33,6 +33,17 @@ All commands start from the project root and need ESP-IDF loaded first: `. ~/lib
 - **One dev server per folder:** n/a (no server).
 - **Build and dev server can run together in one folder:** n/a.
 
+## Finding code
+
+Use `trail` through Bash before grep or reading whole files (`graft` is the same tool, but its command does not run here):
+
+- `trail ask "<task>" --source`: find and read the code for a task
+- `trail grep "<literal>"`: every occurrence
+- `trail skeleton <file>`: a file's functions without the bodies
+- `trail callers <symbol> --depth all`: run before changing a shared function
+
+If a symbol has no indexed callers, confirm with `git grep`: the graph can miss some.
+
 ## Hardware
 
 - **Board:** one physical board, ESP32-S3-WROOM-2 N32R16V, on serial port `/dev/ttyUSB0` (CP2102N), 115200 baud console. Only one agent may use it at a time: run every flash or serial command through `firmware/aka_walkman/tools/hwlog.sh` (ticket 001), which locks `aka_walkman_ttyUSB0.lock` in the shared git directory (`/tmp` is read-only in the agent sandbox). If `/dev/ttyUSB0` does not exist or is not accessible, the check is `blocked`, not `FAIL`: say so in results.md.
