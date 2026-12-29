@@ -1,0 +1,78 @@
+A-4 PASS (a rule about the helper, not a command; checked by reading the tests)
+Helper: fake_ui_assert_close (components/aka_ui/host_tests/fake/fake_ui.c). Limits in the ticket's tests:
+firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_screen.c:15:#define ALLOWED 40      // pixels that may differ from a mock-up picture
+firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_screen.c:16:#define REEL_ALLOWED 80 // with the reels turned
+firmware/aka_walkman/components/screens/aka_screen_extra/host_tests/test_screens.c:14:#define ALLOWED 40 // pixels that may differ from a mock-up picture
+80 only for the turned reels; 0 for the N/A source pictures.
+Reference pictures re-rendered from design/lcd with the two make.sh scripts into a scratch copy (.job/tmp): identical to tests/golden/np and tests/golden/extra.
+Measured differences of all 67 ticket-picture comparisons:
+$ gdb breakpoint at fake_ui.c:155 (differ of each picture test; scratch build with -g)
+DIFF look/tape_toast.txt allowed=40 differ=0
+DIFF extra/meter_0.txt allowed=40 differ=0
+DIFF extra/meter_5.txt allowed=40 differ=0
+DIFF extra/meter_1.txt allowed=40 differ=0
+DIFF extra/bars_0.txt allowed=40 differ=0
+DIFF extra/bars_5.txt allowed=40 differ=0
+DIFF extra/bars_1.txt allowed=40 differ=0
+DIFF extra/tape_charging.txt allowed=40 differ=1
+DIFF extra/tape_low.txt allowed=40 differ=0
+DIFF extra/tape_splash.txt allowed=40 differ=1
+DIFF extra/tape_update.txt allowed=40 differ=1
+DIFF look/tape_nocard.txt allowed=40 differ=0
+DIFF extra/tape_sources.txt allowed=40 differ=0
+DIFF extra/tape_sources_na.txt allowed=0 differ=0
+DIFF extra/type_charging.txt allowed=40 differ=0
+DIFF extra/type_low.txt allowed=40 differ=0
+DIFF extra/type_splash.txt allowed=40 differ=0
+DIFF extra/type_update.txt allowed=40 differ=0
+DIFF look/type_nocard.txt allowed=40 differ=0
+DIFF extra/type_sources.txt allowed=40 differ=0
+DIFF extra/type_sources_na.txt allowed=0 differ=0
+54 Tests 0 Failures 0 Ignored 
+DIFF np/tape_0_playing.txt allowed=40 differ=1
+DIFF np/tape_2_playing.txt allowed=40 differ=1
+DIFF np/tape_3_playing.txt allowed=40 differ=1
+DIFF np/tape_0_paused.txt allowed=40 differ=1
+DIFF np/tape_2_paused.txt allowed=40 differ=1
+DIFF np/tape_3_paused.txt allowed=40 differ=1
+DIFF np/tape_0_locked.txt allowed=40 differ=1
+DIFF np/tape_2_locked.txt allowed=40 differ=1
+DIFF np/tape_3_locked.txt allowed=40 differ=1
+DIFF np/type_0_playing.txt allowed=40 differ=0
+DIFF np/type_2_playing.txt allowed=40 differ=0
+DIFF np/type_3_playing.txt allowed=40 differ=0
+DIFF np/type_0_paused.txt allowed=40 differ=0
+DIFF np/type_2_paused.txt allowed=40 differ=0
+DIFF np/type_3_paused.txt allowed=40 differ=0
+DIFF np/type_0_locked.txt allowed=40 differ=0
+DIFF np/type_2_locked.txt allowed=40 differ=0
+DIFF np/type_3_locked.txt allowed=40 differ=0
+DIFF np/tape_card.txt allowed=40 differ=0
+DIFF np/type_card.txt allowed=40 differ=0
+DIFF np/tape_volume.txt allowed=40 differ=0
+DIFF np/type_volume.txt allowed=40 differ=0
+DIFF np/tape_reel_0_0.txt allowed=80 differ=2
+DIFF np/tape_reel_0_1.txt allowed=80 differ=0
+DIFF np/tape_reel_0_2.txt allowed=80 differ=0
+DIFF np/tape_reel_0_3.txt allowed=80 differ=2
+DIFF np/tape_reel_0_4.txt allowed=80 differ=2
+DIFF np/tape_reel_0_5.txt allowed=80 differ=0
+DIFF np/tape_reel_0_6.txt allowed=80 differ=0
+DIFF np/tape_reel_0_7.txt allowed=80 differ=0
+DIFF np/tape_reel_50_0.txt allowed=80 differ=0
+DIFF np/tape_reel_50_1.txt allowed=80 differ=2
+DIFF np/tape_reel_50_2.txt allowed=80 differ=14
+DIFF np/tape_reel_50_3.txt allowed=80 differ=2
+DIFF np/tape_reel_50_4.txt allowed=80 differ=2
+DIFF np/tape_reel_50_5.txt allowed=80 differ=0
+DIFF np/tape_reel_50_6.txt allowed=80 differ=2
+DIFF np/tape_reel_50_7.txt allowed=80 differ=0
+DIFF np/tape_reel_100_0.txt allowed=80 differ=0
+DIFF np/tape_reel_100_1.txt allowed=80 differ=2
+DIFF np/tape_reel_100_2.txt allowed=80 differ=2
+DIFF np/tape_reel_100_3.txt allowed=80 differ=0
+DIFF np/tape_reel_100_4.txt allowed=80 differ=8
+DIFF np/tape_reel_100_5.txt allowed=80 differ=12
+DIFF np/tape_reel_100_6.txt allowed=80 differ=12
+DIFF np/tape_reel_100_7.txt allowed=80 differ=6
+25 Tests 0 Failures 0 Ignored 

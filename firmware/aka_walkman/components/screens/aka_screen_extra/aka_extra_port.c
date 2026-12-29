@@ -9,6 +9,7 @@
 #include "aka_audio.h"
 #include "aka_events.h"
 #include "aka_extra_priv.h"
+#include "aka_mode.h"
 #include "aka_module.h"
 #include "aka_power.h"
 #include "aka_sd.h"
@@ -32,6 +33,8 @@
 #define TASK_STACK_BYTES 4096
 #define POST_TIMEOUT_MS 20
 #define US_PER_MS 1000
+// Percent an hour: below this the gauge's rate says nothing about the time left.
+#define MIN_CHARGE_RATE 5.0f
 
 static const char *TAG = "screens";
 
@@ -95,6 +98,20 @@ bool aka_extra_port_sd_mounted(void)
 int aka_extra_port_battery_percent(void)
 {
     return aka_power_status().soc_percent;
+}
+
+int aka_extra_port_minutes_to_full(void)
+{
+    const aka_power_status_t power = aka_power_status();
+    if (power.soc_percent == AKA_SOC_UNKNOWN || power.rate_percent_per_h < MIN_CHARGE_RATE) {
+        return -1;
+    }
+    return (int)((float)(100 - power.soc_percent) * 60.0f / power.rate_percent_per_h + 0.5f);
+}
+
+const char *aka_extra_port_mode(void)
+{
+    return aka_mode_current();
 }
 
 // Later components turn their sources on with their own Kconfig options.
@@ -200,10 +217,13 @@ static void animate_task(void *arg)
                 continue;
             }
         }
-        if (period == AKA_EXTRA_METER_PERIOD_MS) {
+        if (aka_extra_listening()) {
             measure();
         }
-        aka_ui_redraw();
+        // A screen that only listens to the levels draws in its own time.
+        if (aka_extra_tick_draws()) {
+            aka_ui_redraw();
+        }
         next_ms += period;
         // After a stall, carry on from now instead of catching up in a burst.
         if ((int32_t)(next_ms - aka_extra_port_now_ms()) < 0) {

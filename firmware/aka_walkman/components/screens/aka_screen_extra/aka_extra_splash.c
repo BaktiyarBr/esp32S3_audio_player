@@ -1,6 +1,6 @@
-// The boot splash: the logo and the firmware version for at least a second,
-// drawn by the UI task while the other modules start. Plain C, tested on the
-// host.
+// The boot splash, as `splash` in design/lcd/looks.js: a tape that winds or a
+// word that stands up, and the firmware version, for at least a second, drawn by
+// the UI task while the other modules start. Plain C, tested on the host.
 //
 // Screens that start later may replace or cover the first screen. The splash
 // then puts itself back on top, and uncovers them when its time is over. A
@@ -9,27 +9,19 @@
 #include <string.h>
 
 #include "aka_extra_priv.h"
+#include "aka_look.h"
+#include "aka_tape.h"
 #include "esp_log.h"
 
-#define LOGO_WIDTH 64
-#define LOGO_HEIGHT 32
-#define LOGO_ROW_BYTES (LOGO_WIDTH / 8)
-#define LOGO_X ((AKA_LCD_WIDTH - LOGO_WIDTH) / 2)
-#define LOGO_Y 2
-#define VERSION_Y 38
 #define VERSION_BYTES 40
-
-// The logo is the text "aka" in the 5 x 7 shapes of the large font, each pixel
-// SCALE_X wide and SCALE_Y high.
-#define GLYPH_WIDTH 5
-#define GLYPH_HEIGHT 7
-#define GLYPH_PITCH 6
-#define SCALE_X 3
-#define SCALE_Y 4
-#define TEXT_GLYPHS 3
-#define TEXT_WIDTH ((TEXT_GLYPHS * GLYPH_PITCH - 1) * SCALE_X)
-#define TEXT_LEFT ((LOGO_WIDTH - TEXT_WIDTH) / 2)
-#define TEXT_TOP ((LOGO_HEIGHT - GLYPH_HEIGHT * SCALE_Y) / 2)
+#define TAPE_MS 3000 // the tape runs from one reel to the other
+#define WORD_MS 4000 // Loud type's word stands up again
+#define GROW_MS 1200 // and takes this long
+#define VERSION_Y 41
+#define VERSION_BOX_X 2
+#define VERSION_BOX 80
+#define LOUD_VERSION_RIGHT 82
+#define LOUD_VERSION_BOX 50
 
 static const char *TAG = "ui";
 
@@ -45,46 +37,70 @@ static struct {
     uint32_t left_ms; // when it last asked to go
 } splash;
 
-// Rows of a glyph, the leftmost pixel in bit 4.
-static const uint8_t GLYPH_A[GLYPH_HEIGHT] = {0x00, 0x00, 0x0E, 0x01, 0x0F, 0x11, 0x0F};
-static const uint8_t GLYPH_K[GLYPH_HEIGHT] = {0x10, 0x10, 0x12, 0x14, 0x18, 0x14, 0x12};
-
-// Sets one pixel of the text, scaled up, in the logo.
-static void set_block(uint8_t *bits, int left, int top)
+// "v1.4.0" from "1.4.0"; a version that does not start with a digit as it is.
+static void version_text(char out[VERSION_BYTES])
 {
-    for (int y = top; y < top + SCALE_Y; y++) {
-        for (int x = left; x < left + SCALE_X; x++) {
-            bits[y * LOGO_ROW_BYTES + x / 8] |= (uint8_t)(0x80u >> (x % 8));
-        }
-    }
+    const char *version = aka_extra_port_version();
+    const bool number = version[0] >= '0' && version[0] <= '9';
+    snprintf(out, VERSION_BYTES, "%s%s", number ? "v" : "", version);
 }
 
-static void build_logo(uint8_t bits[LOGO_HEIGHT * LOGO_ROW_BYTES])
+// In a box `box` wide from `x`: centred, or cut at the right if it is too long.
+static void version_in(int x, int box, aka_ink_t ink)
 {
-    static const uint8_t *const TEXT[TEXT_GLYPHS] = {GLYPH_A, GLYPH_K, GLYPH_A};
-    memset(bits, 0, LOGO_HEIGHT * LOGO_ROW_BYTES);
-    for (int i = 0; i < TEXT_GLYPHS; i++) {
-        for (int row = 0; row < GLYPH_HEIGHT; row++) {
-            for (int column = 0; column < GLYPH_WIDTH; column++) {
-                if (TEXT[i][row] & (1u << (GLYPH_WIDTH - 1 - column))) {
-                    set_block(bits, TEXT_LEFT + (i * GLYPH_PITCH + column) * SCALE_X,
-                              TEXT_TOP + row * SCALE_Y);
-                }
-            }
-        }
-    }
-}
-
-static void draw_picture(void)
-{
-    uint8_t logo[LOGO_HEIGHT * LOGO_ROW_BYTES];
-    build_logo(logo);
-    aka_lcd_bitmap(LOGO_X, LOGO_Y, LOGO_WIDTH, LOGO_HEIGHT, logo);
-
     char version[VERSION_BYTES];
-    snprintf(version, sizeof(version), "fw %s", aka_extra_port_version());
-    const bool fits = strlen(version) * 6 <= AKA_LCD_WIDTH;
-    aka_extra_center(VERSION_Y, fits ? AKA_LCD_FONT_6X8 : AKA_LCD_FONT_4X6, version);
+    version_text(version);
+    const int width = aka_type_mini_width(version);
+    const aka_area_t before = aka_type_clip((aka_area_t){x, VERSION_Y, box, AKA_TYPE_MINI_HEIGHT});
+    aka_type_mini(version, width < box ? x + (box - width + 1) / 2 : x, VERSION_Y, ink);
+    (void)aka_type_clip(before);
+}
+
+// A cassette being wound, `ms` after the start.
+static void draw_cassette(uint32_t ms)
+{
+    aka_tape_draw((int)(ms % TAPE_MS * AKA_TAPE_WHOLE / TAPE_MS), ms);
+    aka_type_bold("aka walkman", AKA_TAPE_LABEL_X, AKA_TAPE_TITLE_Y, AKA_INK_DARK);
+    aka_type_mini("Starting", AKA_TAPE_LABEL_X, AKA_TAPE_HINT_Y, AKA_INK_DARK);
+    version_in(VERSION_BOX_X, VERSION_BOX, AKA_INK_CLEAR);
+}
+
+// One letter after the other stands up; `ctx` points at how far that is, 0..1.
+static float grow_of(int index, int count, void *ctx)
+{
+    (void)count;
+    const float grow = *(const float *)ctx * 2.0f - (float)index * 0.4f;
+    return grow < 0.2f ? 0.2f : (grow > 1.0f ? 1.0f : grow);
+}
+
+static void draw_loud(uint32_t ms, bool moves)
+{
+    const uint32_t at = ms % WORD_MS;
+    float grown = !moves || at >= GROW_MS ? 1.0f : (float)at / (float)GROW_MS;
+    const aka_stretch_t how = {.max = 6, .grow = grow_of, .ctx = &grown};
+    aka_type_rect(0, 0, AKA_LCD_WIDTH, AKA_LCD_HEIGHT, AKA_INK_CLEAR);
+    aka_type_stretch("aka", 2, 2, 80, 36, AKA_INK_DARK, &how);
+    aka_type_mini("Walkman", 2, VERSION_Y, AKA_INK_DARK);
+    char version[VERSION_BYTES];
+    version_text(version);
+    const int width = aka_type_mini_width(version);
+    const int box = width < LOUD_VERSION_BOX ? width : LOUD_VERSION_BOX;
+    version_in(LOUD_VERSION_RIGHT - box, box, AKA_INK_DARK);
+}
+
+// The picture `ms` after the first one; still if nothing may move.
+static void draw_picture(uint32_t ms)
+{
+    const bool moves = aka_ui_may_move();
+    if (moves) {
+        aka_ui_redraw_in(AKA_EXTRA_FRAME_MS);
+    }
+    aka_type_no_clip();
+    if (aka_look() == AKA_LOOK_LOUD) {
+        draw_loud(ms, moves);
+    } else {
+        draw_cassette(moves ? ms : 0);
+    }
 }
 
 // Gives the display to whatever comes after the splash.
@@ -130,8 +146,8 @@ static bool on_event(const aka_event_key_t *key)
 
 static void draw(void)
 {
-    draw_picture();
     const uint32_t now = aka_extra_port_now_ms();
+    draw_picture(splash.drawn ? now - splash.since_ms : 0);
     if (!splash.drawn) {
         splash.drawn = true;
         splash.since_ms = now;

@@ -1,0 +1,22 @@
+E-1 PASS
+Tracks 0, 2, 3; playing, paused, locked; both looks; bands full (limit 40 used for both looks, stricter than 80 for Cassette).
+test_screen.c:627:test_cassette_as_the_mock_up:PASS
+test_screen.c:628:test_loud_type_as_the_mock_up:PASS
+DIFF np/tape_0_playing.txt allowed=40 differ=1
+DIFF np/tape_2_playing.txt allowed=40 differ=1
+DIFF np/tape_3_playing.txt allowed=40 differ=1
+DIFF np/tape_0_paused.txt allowed=40 differ=1
+DIFF np/tape_2_paused.txt allowed=40 differ=1
+DIFF np/tape_3_paused.txt allowed=40 differ=1
+DIFF np/tape_0_locked.txt allowed=40 differ=1
+DIFF np/tape_2_locked.txt allowed=40 differ=1
+DIFF np/tape_3_locked.txt allowed=40 differ=1
+DIFF np/type_0_playing.txt allowed=40 differ=0
+DIFF np/type_2_playing.txt allowed=40 differ=0
+DIFF np/type_3_playing.txt allowed=40 differ=0
+DIFF np/type_0_paused.txt allowed=40 differ=0
+DIFF np/type_2_paused.txt allowed=40 differ=0
+DIFF np/type_3_paused.txt allowed=40 differ=0
+DIFF np/type_0_locked.txt allowed=40 differ=0
+DIFF np/type_2_locked.txt allowed=40 differ=0
+DIFF np/type_3_locked.txt allowed=40 differ=0

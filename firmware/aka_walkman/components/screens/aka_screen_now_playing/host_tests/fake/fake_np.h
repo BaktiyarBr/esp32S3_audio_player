@@ -1,5 +1,5 @@
 // What the now-playing screen reaches on the host: the session, the volume, the
-// battery, the queue, the tags of a file and its own port.
+// battery, the queue, the tags of a file, the band levels and its own port.
 #pragma once
 
 #include "aka_np_priv.h"
@@ -24,12 +24,17 @@ typedef struct {
     void (*during_tags)(void); // once, while the tags are read
     bool visible;
     int wakes;
-    int locked;
+    int locked; // the port's lock is held
+    bool bluetooth;
+    bool listening; // for the band levels
+    uint8_t levels[AKA_BANDS_COUNT];
+    int pictures; // views gathered
 } fake_np_t;
 
 extern fake_np_t fake_np;
 
-// Stopped, volume 30, battery 76 %, no tags; also forgets the media.
+// Stopped, volume 30, battery 76 %, Bluetooth on, full levels, no tags; also
+// forgets the media.
 void fake_np_reset(void);
 // A local session that plays at `position_ms`.
 void fake_np_playing(const char *title, const char *format, uint32_t position_ms,

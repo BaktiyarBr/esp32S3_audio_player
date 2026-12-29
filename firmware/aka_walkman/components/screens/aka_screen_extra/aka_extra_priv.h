@@ -19,10 +19,11 @@
 #define AKA_EXTRA_LOCK_MS 1200         // still there when read 1 s after the key
 #define AKA_EXTRA_METER_PERIOD_MS 66   // 15 pictures a second
 #define AKA_EXTRA_ANIMATION_MS 100     // the other screens that change by time
+#define AKA_EXTRA_FRAME_MS 66          // of the splash, which moves
 #define AKA_EXTRA_CLOSE_RETRY_MS 500   // a close or open not done is asked again
 #define AKA_EXTRA_ERROR_SETTLE_MS 100  // an asked for error screen is up by then
 #define AKA_EXTRA_PROGRESS_BYTES 64    // of the progress text, with terminator
-#define AKA_EXTRA_CODE_BYTES 11        // "E?? " and a code fill one row
+#define AKA_EXTRA_CODE_BYTES 11        // of an error code, with terminator
 
 // Which of the screens is the visible one.
 typedef enum {
@@ -69,8 +70,11 @@ bool aka_extra_progress_over(void);
 // The last error was reported long enough ago for its screen to be up. Before
 // that, a progress screen must not close: its pop could take the error.
 bool aka_extra_error_settled(void);
-// How often the visible screen needs a new picture; 0: only when told.
+// How often the animation task has work: a new picture for the visible screen,
+// or new levels for whoever listens; 0: none.
 uint32_t aka_extra_tick_period_ms(void);
+// Whether that work includes a new picture.
+bool aka_extra_tick_draws(void);
 // One event of the firmware; `data` is its payload (aka_events.h).
 void aka_extra_event(aka_event_id_t id, const void *data);
 // `ui event <name>`: acts as the event would, without telling anyone else.
@@ -87,13 +91,22 @@ bool aka_extra_error_cleared(void);
 // The buttons are locked and the last refused key is still fresh.
 bool aka_extra_lock_notice_due(void);
 
-// Drawing and keys shared by the screens (aka_extra_draw.c).
+// Who listens to the sound (aka_extra_bands.c, with aka_bands.h), UI task only.
 
-// Text in the middle of a row.
-void aka_extra_center(int y, aka_lcd_font_t font, const char *text);
-// Up to `rows` centred 6x8 rows of 14 characters from `y` down, broken at
-// spaces.
-void aka_extra_wrap(int y, int rows, const char *text);
+// The visualizer became visible, or stopped being it.
+void aka_extra_meter_seen(bool seen);
+// Whether anybody does; any task.
+bool aka_extra_listening(void);
+// Forgets who does, without telling the port; for the host tests.
+void aka_extra_bands_reset(void);
+
+// ---------------- what runs (aka_extra_progress.c), UI task only ----------------
+
+// The charge or the update, `percent` done; `since_ms`: when the screen came up.
+void aka_extra_progress_draw(const char *title, const char *hint, int percent, uint32_t since_ms);
+
+// Keys shared by the screens (aka_extra_keys.c).
+
 // Closes the message screen `screen` on the knob push that the framework calls
 // "select".
 bool aka_extra_close_on_select(const aka_event_key_t *key, aka_extra_screen_t screen);
@@ -115,6 +128,8 @@ const char *aka_extra_port_version(void);
 bool aka_extra_port_idle(void); // nothing is loaded in the active session
 bool aka_extra_port_sd_mounted(void);
 int aka_extra_port_battery_percent(void); // or AKA_SOC_UNKNOWN
+int aka_extra_port_minutes_to_full(void); // of the charging battery; -1: not known
+const char *aka_extra_port_mode(void);    // the mode manager's name of what is on
 unsigned aka_extra_port_sources(void);    // bit n: source n is built in
 void aka_extra_port_post_source(const char *mode);
 void aka_extra_port_meter(bool on); // listen to the audio, or stop

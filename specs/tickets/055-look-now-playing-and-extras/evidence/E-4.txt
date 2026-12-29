@@ -1,0 +1,6 @@
+E-4 BLOCKED
+$ ls -l /dev/ttyUSB*
+ls: cannot access '/dev/ttyUSB*': No such file or directory
+$ E-4: hwlog.sh 80 ... (exact command)
+NO_BOARD
+exit=3

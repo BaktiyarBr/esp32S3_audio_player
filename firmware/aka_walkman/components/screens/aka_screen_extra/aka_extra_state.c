@@ -44,6 +44,7 @@ void aka_extra_state_reset(void)
     memset(&state, 0, sizeof(state));
     aka_extra_port_unlock();
     atomic_store(&visible, 0);
+    aka_extra_bands_reset();
 }
 
 void aka_extra_shown(aka_extra_screen_t screen, bool shown)
@@ -89,16 +90,29 @@ static void close_if_visible(aka_extra_screen_t screen)
     }
 }
 
+static unsigned meters_visible(void)
+{
+    return atomic_load(&visible) & (1u << AKA_EXTRA_SPECTRUM | 1u << AKA_EXTRA_VU);
+}
+
+static unsigned animated_visible(void)
+{
+    return atomic_load(&visible)
+           & (1u << AKA_EXTRA_SPLASH | 1u << AKA_EXTRA_CHARGING | 1u << AKA_EXTRA_LOCKED
+              | 1u << AKA_EXTRA_PROGRESS);
+}
+
 uint32_t aka_extra_tick_period_ms(void)
 {
-    const unsigned meters = 1u << AKA_EXTRA_SPECTRUM | 1u << AKA_EXTRA_VU;
-    const unsigned animated = 1u << AKA_EXTRA_SPLASH | 1u << AKA_EXTRA_CHARGING
-                              | 1u << AKA_EXTRA_LOCKED | 1u << AKA_EXTRA_PROGRESS;
-    const unsigned now = atomic_load(&visible);
-    if (now & meters) {
+    if (meters_visible() != 0 || aka_extra_listening()) {
         return AKA_EXTRA_METER_PERIOD_MS;
     }
-    return now & animated ? AKA_EXTRA_ANIMATION_MS : 0;
+    return animated_visible() != 0 ? AKA_EXTRA_ANIMATION_MS : 0;
+}
+
+bool aka_extra_tick_draws(void)
+{
+    return meters_visible() != 0 || animated_visible() != 0;
 }
 
 // A lost message is logged by the UI.

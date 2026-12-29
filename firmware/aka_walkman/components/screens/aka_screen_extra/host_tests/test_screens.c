@@ -2,13 +2,18 @@
 // and charging, the lock notice, the source picker, the meters and the console.
 #include <string.h>
 
+#include "aka_bands.h"
 #include "aka_console_priv.h"
+#include "aka_look.h"
 #include "fake_extra.h"
 #include "fake_port.h"
 #include "host_log.h"
 #include "unity.h"
 
 #define TICK_MS 100
+#define ALLOWED 40 // pixels that may differ from a mock-up picture
+
+static const char *const LOOKS[] = {[AKA_LOOK_CASSETTE] = "tape", [AKA_LOOK_LOUD] = "type"};
 
 static bool logged(const char *text)
 {
@@ -83,6 +88,9 @@ static void push_knob(void)
 void setUp(void)
 {
     fake_extra_reset();
+    aka_look_set(AKA_LOOK_CASSETTE);
+    aka_look_motion_set(AKA_MOTION_AUTO);
+    aka_ui_backlight_set(true);
     aka_extra_state_reset();
     fake_ui_start();
     // The status icons live on between tests.
@@ -102,8 +110,6 @@ static void splash_stays_a_second_then_gives_way_to_the_first_screen(void)
     fake_ui_pump();
     TEST_ASSERT_EQUAL_STRING("splash", top());
     TEST_ASSERT_TRUE(logged("splash shown"));
-    TEST_ASSERT_GREATER_THAN_INT(200, fake_ui_pixels(10, 2, 74, 34)); // logo
-    TEST_ASSERT_GREATER_THAN_INT(30, fake_ui_pixels(0, 38, 84, 46));  // version
 
     run(1000);
     TEST_ASSERT_EQUAL_STRING("splash", top());
@@ -264,20 +270,6 @@ static void charging_screen_opens_after_a_retried_update_is_left(void)
     TEST_ASSERT_EQUAL_STRING("charging", top());
 }
 
-static void progress_bar_is_filled_to_the_percentage(void)
-{
-    console("ui progress 40 Updating");
-
-    TEST_ASSERT_EQUAL_STRING("progress", top());
-    TEST_ASSERT_EQUAL_INT(30 * 3, fake_ui_pixels(4, 36, 80, 39));
-    TEST_ASSERT_GREATER_THAN_INT(30, fake_ui_pixels(0, 17, 84, 25));
-
-    console("ui progress 100 Updating");
-    TEST_ASSERT_EQUAL_INT(76 * 3, fake_ui_pixels(4, 36, 80, 39));
-    console("ui progress 0 Updating");
-    TEST_ASSERT_EQUAL_INT(0, fake_ui_pixels(4, 36, 80, 39));
-}
-
 static void progress_outside_0_to_100_is_refused(void)
 {
     console("ui progress 101 x");
@@ -297,9 +289,6 @@ static void closing_an_error_leaves_no_progress_screen_behind(void)
     console("ui error E03");
 
     TEST_ASSERT_EQUAL_STRING("error", top());
-    // Too long for one row: the code and the message.
-    TEST_ASSERT_GREATER_THAN_INT(20, fake_ui_pixels(0, 22, 84, 30));
-    TEST_ASSERT_GREATER_THAN_INT(40, fake_ui_pixels(0, 32, 84, 40));
 
     push_knob();
     run(300);
@@ -367,6 +356,10 @@ static void progress_reports_do_not_close_a_covered_battery_warning(void)
 
 static void progress_reports_leave_the_battery_warning_up(void)
 {
+    char half[FAKE_DUMP_BYTES];
+    char after[FAKE_DUMP_BYTES];
+    console("ui progress 50 Updating");
+    fake_ui_dump(half);
     console("ui progress 40 Updating");
     inject("batt_critical");
 
@@ -375,7 +368,8 @@ static void progress_reports_leave_the_battery_warning_up(void)
 
     push_knob();
     TEST_ASSERT_EQUAL_STRING("progress", top());
-    TEST_ASSERT_EQUAL_INT(38 * 3, fake_ui_pixels(4, 36, 80, 39));
+    fake_ui_dump(after);
+    TEST_ASSERT_EQUAL_STRING(half, after);
 }
 
 static void known_and_unknown_codes_differ_on_screen(void)
@@ -501,24 +495,37 @@ static void critical_warning_closes_on_select(void)
     TEST_ASSERT_EQUAL_STRING("home", top());
 }
 
-static void charging_screen_fills_while_idle(void)
+static void charging_screen_stays_until_the_charger_goes(void)
 {
     inject("charging");
     TEST_ASSERT_EQUAL_STRING("charging", top());
-
-    int least = 10000;
-    int most = 0;
-    for (int i = 0; i < 25; i++) {
-        run(TICK_MS);
-        const int lit = fake_ui_pixels(14, 16, 66, 31);
-        least = lit < least ? lit : least;
-        most = lit > most ? lit : most;
-    }
-    TEST_ASSERT_EQUAL_INT(0, least);
-    TEST_ASSERT_EQUAL_INT(4 * 12 * 15, most);
+    run(2500);
+    TEST_ASSERT_EQUAL_STRING("charging", top());
 
     inject("discharging");
     TEST_ASSERT_EQUAL_STRING("home", top());
+}
+
+static void charging_says_how_long_it_takes_if_that_is_known(void)
+{
+    char unknown_time[FAKE_DUMP_BYTES];
+    char known_time[FAKE_DUMP_BYTES];
+    char unknown_charge[FAKE_DUMP_BYTES];
+    inject("charging");
+    fake_ui_dump(unknown_time);
+
+    fake_extra.minutes_to_full = 50;
+    aka_ui_redraw();
+    fake_ui_pump();
+    fake_ui_dump(known_time);
+    TEST_ASSERT_TRUE(strcmp(unknown_time, known_time) != 0);
+
+    fake_extra.battery_percent = -1;
+    aka_ui_redraw();
+    fake_ui_pump();
+    fake_ui_dump(unknown_charge);
+    TEST_ASSERT_TRUE(strcmp(known_time, unknown_charge) != 0);
+    TEST_ASSERT_EQUAL_STRING("charging", top());
 }
 
 static void key_closes_the_charging_screen_until_the_next_time(void)
@@ -569,7 +576,7 @@ static void refused_key_shows_locked_for_about_a_second(void)
 
     locked_press(AKA_KEY_MX1, AKA_KEY_PRESS);
     TEST_ASSERT_EQUAL_STRING("locked", top());
-    TEST_ASSERT_GREATER_THAN_INT(100, fake_ui_pixels(14, 20, 70, 36));
+    fake_ui_assert_close("look/tape_toast.txt", ALLOWED);
 
     run(1000);
     TEST_ASSERT_EQUAL_STRING("locked", top());
@@ -624,10 +631,9 @@ static void built_source_is_selected_and_posted(void)
     TEST_ASSERT_EQUAL_STRING("home", top());
 }
 
-static void source_that_is_not_built_is_grey_and_cannot_be_selected(void)
+static void source_that_is_not_built_cannot_be_selected(void)
 {
     show("sources");
-    const int grey = fake_ui_pixels(11, 24, 84, 32); // the AirPlay row
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 1);
     push_knob();
     TEST_ASSERT_EQUAL(0, fake_extra.posts);
@@ -635,11 +641,9 @@ static void source_that_is_not_built_is_grey_and_cannot_be_selected(void)
 
     fake_extra.sources = 1u << AKA_EXTRA_SOURCE_LOCAL | 1u << AKA_EXTRA_SOURCE_AIRPLAY;
     fake_ui_advance(AKA_UI_TOAST_MS + 100);
-    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -1); // off the AirPlay row
-    TEST_ASSERT_GREATER_THAN_INT(grey, fake_ui_pixels(11, 24, 84, 32));
-    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 1);
     push_knob();
     TEST_ASSERT_EQUAL_STRING("airplay", fake_extra.posted);
+    show("sources");
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -5);
 }
 
@@ -667,7 +671,7 @@ static void every_network_client_has_a_row_of_its_own(void)
     TEST_ASSERT_EQUAL_STRING("netclient:spotify", fake_extra.posted);
 }
 
-static void client_that_is_not_built_is_grey_and_cannot_be_selected(void)
+static void client_that_is_not_built_cannot_be_selected(void)
 {
     fake_extra.sources = 1u << AKA_EXTRA_SOURCE_LOCAL | 1u << AKA_EXTRA_SOURCE_SNAPCAST;
 
@@ -680,61 +684,253 @@ static void client_that_is_not_built_is_grey_and_cannot_be_selected(void)
     TEST_ASSERT_EQUAL_STRING("netclient:snapcast", fake_extra.posted);
 }
 
-// Four rows under the header; the thumb of the scrollbar is 21 of their 32 px.
-static void source_list_scrolls_and_shows_where_it_is(void)
+static void source_list_follows_the_knob(void)
 {
+    char first[FAKE_DUMP_BYTES];
+    char last[FAKE_DUMP_BYTES];
     fake_extra.sources = ~0u;
     show("sources");
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -10);
-    TEST_ASSERT_EQUAL_INT(21, fake_ui_pixels(83, 16, 84, 48));
-    TEST_ASSERT_EQUAL_INT(21, fake_ui_pixels(83, 16, 84, 37));
-    TEST_ASSERT_EQUAL_INT(0, fake_ui_pixels(82, 16, 83, 48));
-    TEST_ASSERT_GREATER_THAN_INT(400, fake_ui_pixels(0, 16, 82, 24)); // selected
+    fake_ui_advance(1000); // the rows have slid into place
+    fake_ui_dump(first);
 
     fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 10);
-    TEST_ASSERT_EQUAL_INT(21, fake_ui_pixels(83, 27, 84, 48));
-    TEST_ASSERT_EQUAL_INT(21, fake_ui_pixels(83, 16, 84, 48));
-    TEST_ASSERT_GREATER_THAN_INT(400, fake_ui_pixels(0, 40, 82, 48));
+    fake_ui_advance(1000);
+    fake_ui_dump(last);
+
+    TEST_ASSERT_TRUE(strcmp(first, last) != 0);
+    fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -10);
 }
 
 static void meters_listen_only_while_they_are_seen(void)
 {
+    char needles[FAKE_DUMP_BYTES];
+    char bars[FAKE_DUMP_BYTES];
     console("ui show spectrum");
     TEST_ASSERT_EQUAL(1, fake_extra.listening);
     TEST_ASSERT_EQUAL_UINT32(AKA_EXTRA_METER_PERIOD_MS, aka_extra_tick_period_ms());
+    fake_ui_dump(needles);
 
-    push_knob();
-    TEST_ASSERT_EQUAL_STRING("vu", top());
-    TEST_ASSERT_EQUAL(1, fake_extra.listening);
-    push_knob();
+    push_knob(); // the other picture of the same screen
     TEST_ASSERT_EQUAL_STRING("spectrum", top());
+    TEST_ASSERT_EQUAL(1, fake_extra.listening);
+    fake_ui_dump(bars);
+    TEST_ASSERT_TRUE(strcmp(needles, bars) != 0);
+    push_knob();
+    fake_ui_dump(bars);
+    TEST_ASSERT_EQUAL_STRING(needles, bars);
 
     short_press(AKA_KEY_MX4);
     TEST_ASSERT_EQUAL(0, fake_extra.listening);
     TEST_ASSERT_EQUAL_UINT32(0, aka_extra_tick_period_ms());
 }
 
+// The meter has a picture to draw even where pictures may not move.
+static void meter_is_drawn_again_in_the_dark(void)
+{
+    aka_ui_backlight_set(false);
+    show("spectrum");
+
+    TEST_ASSERT_TRUE(aka_extra_tick_draws());
+}
+
+static void band_levels_listen_only_when_asked(void)
+{
+    uint8_t levels[AKA_BANDS_COUNT];
+    fake_extra.levels.bars[0] = AKA_EXTRA_SPECTRUM_PIXELS;
+    fake_extra.levels.bars[11] = AKA_EXTRA_SPECTRUM_PIXELS / 2;
+    aka_bands_levels(levels);
+    TEST_ASSERT_EQUAL(0, levels[0]);
+
+    aka_bands_listen(true);
+    aka_bands_listen(true);
+    TEST_ASSERT_EQUAL(1, fake_extra.listening);
+    TEST_ASSERT_FALSE(aka_extra_tick_draws()); // who asked draws itself
+    aka_bands_levels(levels);
+    TEST_ASSERT_EQUAL(AKA_BANDS_FULL, levels[0]);
+    TEST_ASSERT_EQUAL(AKA_BANDS_FULL / 2, levels[11]);
+
+    // The meter keeps the analysis going when the letters stop asking.
+    show("spectrum");
+    aka_bands_listen(false);
+    TEST_ASSERT_EQUAL(1, fake_extra.listening);
+    short_press(AKA_KEY_MX4);
+    TEST_ASSERT_EQUAL(0, fake_extra.listening);
+}
+
+// Loud type's bars: 6 pixels for a band, 7 apart, and a peak of 2 rows.
 static void spectrum_draws_a_bar_and_its_peak_per_band(void)
 {
+    aka_look_set(AKA_LOOK_LOUD);
     fake_extra.levels.bars[6] = 30;
     fake_extra.levels.peaks[6] = 34;
 
     show("spectrum");
 
-    TEST_ASSERT_EQUAL_INT(6 * 30 + 6, fake_ui_pixels(6 * 7, 9, 7 * 7, 48));
-    TEST_ASSERT_EQUAL_INT(0, fake_ui_pixels(0, 9, 6 * 7, 48));
+    TEST_ASSERT_EQUAL_INT(6 * 30 + 6 * 2, fake_ui_pixels(6 * 7, 0, 7 * 7, 48));
+    TEST_ASSERT_EQUAL_INT(6 * 6 * 2, fake_ui_pixels(0, 0, 6 * 7, 48));
 }
 
-static void vu_draws_one_bar_per_channel(void)
+static void meter_as_the_mock_up(void)
 {
-    fake_extra.levels.vu[0] = 40;
-    fake_extra.levels.vu[1] = 20;
-    fake_extra.levels.vu_peaks[1] = 72;
+    static const struct {
+        uint8_t level;
+        const char *picture;
+    } CASES[] = {{0, "0"}, {AKA_EXTRA_VU_PIXELS / 2, "5"}, {AKA_EXTRA_VU_PIXELS, "1"}};
+    char name[64];
+    for (size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); i++) {
+        fake_extra.levels.vu[0] = CASES[i].level;
+        fake_extra.levels.vu[1] = CASES[i].level;
+        show("vu");
+        snprintf(name, sizeof(name), "extra/meter_%s.txt", CASES[i].picture);
+        fake_ui_assert_close(name, ALLOWED);
+        console("ui back");
+    }
+}
 
-    show("vu");
+static void bars_as_the_mock_up(void)
+{
+    static const struct {
+        uint8_t level;
+        const char *picture;
+    } CASES[] = {{0, "0"}, {AKA_EXTRA_SPECTRUM_PIXELS / 2, "5"}, {AKA_EXTRA_SPECTRUM_PIXELS, "1"}};
+    char name[64];
+    aka_look_set(AKA_LOOK_LOUD);
+    for (size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); i++) {
+        for (int band = 0; band < AKA_EXTRA_BANDS; band++) {
+            fake_extra.levels.bars[band] = CASES[i].level;
+            fake_extra.levels.peaks[band] = CASES[i].level;
+        }
+        show("spectrum");
+        snprintf(name, sizeof(name), "extra/bars_%s.txt", CASES[i].picture);
+        fake_ui_assert_close(name, ALLOWED);
+        console("ui back");
+    }
+}
 
-    TEST_ASSERT_EQUAL_INT(40 * 8, fake_ui_pixels(10, 18, 84, 26));
-    TEST_ASSERT_EQUAL_INT(20 * 8 + 8, fake_ui_pixels(10, 34, 84, 42));
+// Splash, charging, update progress, E01, the battery warning and the sources.
+static void system_pictures_as_the_mock_up(void)
+{
+    static const char *const EVENTS[][2] = {{"charging", "charging"}, {"batt_critical", "low"}};
+    char name[64];
+    for (int look = 0; look <= AKA_LOOK_LOUD; look++) {
+        for (size_t i = 0; i < sizeof(EVENTS) / sizeof(EVENTS[0]); i++) {
+            setUp();
+            aka_look_set((aka_look_t)look);
+            fake_extra.battery_percent = i == 0 ? 62 : 3;
+            fake_extra.minutes_to_full = 50;
+            fake_extra.idle = i == 0;
+            inject(EVENTS[i][0]);
+            snprintf(name, sizeof(name), "extra/%s_%s.txt", LOOKS[look], EVENTS[i][1]);
+            fake_ui_assert_close(name, ALLOWED);
+        }
+
+        setUp();
+        aka_look_set((aka_look_t)look);
+        aka_extra_splash_start();
+        fake_ui_pump();
+        snprintf(name, sizeof(name), "extra/%s_splash.txt", LOOKS[look]);
+        fake_ui_assert_close(name, ALLOWED);
+
+        setUp();
+        aka_look_set((aka_look_t)look);
+        console("ui progress 0 Updating");
+        snprintf(name, sizeof(name), "extra/%s_update.txt", LOOKS[look]);
+        fake_ui_assert_close(name, ALLOWED);
+
+        setUp();
+        aka_look_set((aka_look_t)look);
+        console("ui error E01");
+        snprintf(name, sizeof(name), "look/%s_nocard.txt", LOOKS[look]);
+        fake_ui_assert_close(name, ALLOWED);
+
+        setUp();
+        aka_look_set((aka_look_t)look);
+        fake_extra.sources = ~0u & ~(1u << AKA_EXTRA_SOURCE_SPOTIFY);
+        fake_extra.mode = "airplay";
+        show("sources");
+        fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -10);
+        fake_ui_advance(1000);
+        snprintf(name, sizeof(name), "extra/%s_sources.txt", LOOKS[look]);
+        fake_ui_assert_close(name, ALLOWED);
+        // To the pixel: "N/A" differs from "On" by less than other pictures may.
+        fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, 10);
+        fake_ui_advance(1000);
+        snprintf(name, sizeof(name), "extra/%s_sources_na.txt", LOOKS[look]);
+        fake_ui_assert_close(name, 0);
+        fake_ui_key(AKA_KEY_ENC, AKA_KEY_ROTATE, -10);
+    }
+}
+
+// Charging and the update are a tape that turns in Cassette.
+static void tape_turns_only_if_pictures_may(void)
+{
+    static const char *const WHAT[] = {"ui progress 40 Updating", "ui event charging"};
+    for (size_t i = 0; i < sizeof(WHAT) / sizeof(WHAT[0]); i++) {
+        for (int still = 0; still < 2; still++) {
+            setUp();
+            aka_look_motion_set(still ? AKA_MOTION_OFF : AKA_MOTION_ON);
+            char first[FAKE_DUMP_BYTES];
+            char later[FAKE_DUMP_BYTES];
+            console(WHAT[i]);
+            fake_ui_dump(first);
+            fake_ui_advance(600);
+            fake_ui_dump(later);
+            TEST_ASSERT_EQUAL(!still, strcmp(first, later) != 0);
+        }
+    }
+}
+
+// A lock notice or another screen on top does not undo what the knob chose;
+// going back does.
+static void meter_keeps_the_picture_the_knob_chose(void)
+{
+    char own[FAKE_DUMP_BYTES];
+    char chosen[FAKE_DUMP_BYTES];
+    char after[FAKE_DUMP_BYTES];
+    show("spectrum");
+    fake_ui_dump(own);
+    push_knob();
+    fake_ui_dump(chosen);
+
+    set_lock(true);
+    locked_press(AKA_KEY_MX1, AKA_KEY_PRESS);
+    TEST_ASSERT_EQUAL_STRING("locked", top());
+    run(1500);
+    set_lock(false);
+    TEST_ASSERT_EQUAL_STRING("spectrum", top());
+    fake_ui_dump(after);
+    TEST_ASSERT_EQUAL_STRING_LEN(chosen + 9 * (AKA_LCD_WIDTH + 1), after + 9 * (AKA_LCD_WIDTH + 1),
+                                 39 * (AKA_LCD_WIDTH + 1));
+
+    short_press(AKA_KEY_MX4);
+    show("spectrum");
+    fake_ui_dump(after);
+    TEST_ASSERT_EQUAL_STRING_LEN(own + 9 * (AKA_LCD_WIDTH + 1), after + 9 * (AKA_LCD_WIDTH + 1),
+                                 39 * (AKA_LCD_WIDTH + 1));
+    TEST_ASSERT_TRUE(strcmp(chosen + 9 * (AKA_LCD_WIDTH + 1), after + 9 * (AKA_LCD_WIDTH + 1))
+                     != 0);
+}
+
+static void splash_moves_only_if_pictures_may(void)
+{
+    for (int look = 0; look <= AKA_LOOK_LOUD; look++) {
+        for (int still = 0; still < 2; still++) {
+            setUp();
+            aka_look_set((aka_look_t)look);
+            aka_look_motion_set(still ? AKA_MOTION_OFF : AKA_MOTION_ON);
+            char first[FAKE_DUMP_BYTES];
+            char later[FAKE_DUMP_BYTES];
+            aka_extra_splash_start();
+            fake_ui_pump();
+            fake_ui_dump(first);
+            fake_ui_advance(600);
+            aka_ui_redraw();
+            fake_ui_pump();
+            fake_ui_dump(later);
+            TEST_ASSERT_EQUAL(!still, strcmp(first, later) != 0);
+        }
+    }
 }
 
 static void console_hands_other_ui_commands_on(void)
@@ -769,7 +965,6 @@ int main(void)
     RUN_TEST(charger_does_not_cover_an_update_under_the_battery_warning);
     RUN_TEST(charger_does_not_cover_an_error_under_the_lock_notice);
     RUN_TEST(charging_screen_opens_after_a_retried_update_is_left);
-    RUN_TEST(progress_bar_is_filled_to_the_percentage);
     RUN_TEST(progress_outside_0_to_100_is_refused);
     RUN_TEST(closing_an_error_leaves_no_progress_screen_behind);
     RUN_TEST(covered_progress_screen_does_not_come_back_after_an_error);
@@ -787,7 +982,8 @@ int main(void)
     RUN_TEST(low_battery_is_a_toast);
     RUN_TEST(critical_battery_is_a_full_screen_until_charging_starts);
     RUN_TEST(critical_warning_closes_on_select);
-    RUN_TEST(charging_screen_fills_while_idle);
+    RUN_TEST(charging_screen_stays_until_the_charger_goes);
+    RUN_TEST(charging_says_how_long_it_takes_if_that_is_known);
     RUN_TEST(key_closes_the_charging_screen_until_the_next_time);
     RUN_TEST(lock_gesture_leaves_the_charging_screen_up);
     RUN_TEST(charging_screen_waits_until_nothing_plays);
@@ -796,13 +992,20 @@ int main(void)
     RUN_TEST(unlocking_ends_the_notice_and_the_lock_icon_follows);
     RUN_TEST(src_key_opens_the_source_picker);
     RUN_TEST(built_source_is_selected_and_posted);
-    RUN_TEST(source_that_is_not_built_is_grey_and_cannot_be_selected);
+    RUN_TEST(source_that_is_not_built_cannot_be_selected);
     RUN_TEST(every_network_client_has_a_row_of_its_own);
-    RUN_TEST(client_that_is_not_built_is_grey_and_cannot_be_selected);
-    RUN_TEST(source_list_scrolls_and_shows_where_it_is);
+    RUN_TEST(client_that_is_not_built_cannot_be_selected);
+    RUN_TEST(source_list_follows_the_knob);
     RUN_TEST(meters_listen_only_while_they_are_seen);
     RUN_TEST(spectrum_draws_a_bar_and_its_peak_per_band);
-    RUN_TEST(vu_draws_one_bar_per_channel);
+    RUN_TEST(meter_is_drawn_again_in_the_dark);
+    RUN_TEST(band_levels_listen_only_when_asked);
+    RUN_TEST(meter_as_the_mock_up);
+    RUN_TEST(bars_as_the_mock_up);
+    RUN_TEST(system_pictures_as_the_mock_up);
+    RUN_TEST(splash_moves_only_if_pictures_may);
+    RUN_TEST(tape_turns_only_if_pictures_may);
+    RUN_TEST(meter_keeps_the_picture_the_knob_chose);
     RUN_TEST(console_hands_other_ui_commands_on);
     return UNITY_END();
 }

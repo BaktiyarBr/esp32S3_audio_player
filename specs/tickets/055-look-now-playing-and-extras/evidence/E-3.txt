@@ -1,0 +1,8 @@
+E-3 PASS
+test_pictures_while_things_may_move_and_while_not (both looks, fake clock, 2 s): 31+-5 moving, <=3 playing with motion off, <=6 paused.
+test_screen.c:638:test_pictures_while_things_may_move_and_while_not:PASS
+test_screen.c:639:test_long_texts_do_not_hurry_a_screen_that_may_not_move:PASS
+test_screen.c:640:test_a_fixed_position_does_not_freeze_a_screen_that_may_not_move:PASS
+test_screen.c:641:test_the_dark_backlight_stops_the_movement:PASS
+test_screen.c:642:test_the_reels_turn_only_while_playing:PASS
+test_screen.c:643:test_the_times_of_a_paused_track_blink:PASS
