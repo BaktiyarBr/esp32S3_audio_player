@@ -1,0 +1,4 @@
+24 True
+python exit 0
+$ git diff main -- firmware/aka_walkman/sdkconfig.defaults
+git diff exit 0

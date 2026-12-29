@@ -1,1 +1,3 @@
-R-1: covered by the host test run (A-2): 100% tests passed out of 202, exit 0
+100% tests passed out of 203
+Total Test time (real) =  43.21 sec
+cmake configure, build -j4 and ctest -j4 exit 0 (203/203); lines matching 'warning:': 0

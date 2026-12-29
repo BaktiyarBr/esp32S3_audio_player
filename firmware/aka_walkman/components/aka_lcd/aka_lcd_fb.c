@@ -73,14 +73,28 @@ void aka_fb_line(aka_lcd_fb_t *fb, int x0, int y0, int x1, int y1, bool on)
     }
 }
 
+aka_rows_t aka_fb_rows(int y, int height)
+{
+    const span_t rows = clip(y, height, AKA_LCD_HEIGHT);
+    return ((aka_rows_t)1 << rows.to) - ((aka_rows_t)1 << rows.from);
+}
+
+void aka_fb_column(aka_lcd_fb_t *fb, int x, aka_rows_t clear, aka_rows_t flip)
+{
+    if (x < 0 || x >= AKA_LCD_WIDTH) {
+        return;
+    }
+    for (int i = x; (clear | flip) != 0; i += AKA_LCD_WIDTH, clear >>= 8, flip >>= 8) {
+        fb->bytes[i] = (uint8_t)((fb->bytes[i] & ~(uint8_t)clear) ^ (uint8_t)flip);
+    }
+}
+
 static void fill(aka_lcd_fb_t *fb, int x, int y, int width, int height, bool on)
 {
     const span_t columns = clip(x, width, AKA_LCD_WIDTH);
-    const span_t rows = clip(y, height, AKA_LCD_HEIGHT);
-    for (int row = rows.from; row < rows.to; row++) {
-        for (int column = columns.from; column < columns.to; column++) {
-            aka_fb_pixel(fb, column, row, on);
-        }
+    const aka_rows_t rows = aka_fb_rows(y, height);
+    for (int column = columns.from; column < columns.to; column++) {
+        aka_fb_column(fb, column, rows, on ? rows : 0);
     }
 }
 
@@ -110,11 +124,9 @@ void aka_fb_rect(aka_lcd_fb_t *fb, int x, int y, int width, int height, aka_lcd_
 void aka_fb_invert_rect(aka_lcd_fb_t *fb, int x, int y, int width, int height)
 {
     const span_t columns = clip(x, width, AKA_LCD_WIDTH);
-    const span_t rows = clip(y, height, AKA_LCD_HEIGHT);
-    for (int row = rows.from; row < rows.to; row++) {
-        for (int column = columns.from; column < columns.to; column++) {
-            aka_fb_pixel(fb, column, row, !aka_fb_get(fb, column, row));
-        }
+    const aka_rows_t rows = aka_fb_rows(y, height);
+    for (int column = columns.from; column < columns.to; column++) {
+        aka_fb_column(fb, column, 0, rows);
     }
 }
 

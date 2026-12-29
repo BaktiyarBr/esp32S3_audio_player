@@ -13,4 +13,4 @@ idf_component_register(SRCS
 
 # The screens of the looks are drawn at the clock aka_pm leaves an idle player
 # (80 MHz), within 20 ms: -Og is too slow for that.
-set_source_files_properties(aka_lcd_type.c PROPERTIES COMPILE_OPTIONS -O2)
+target_compile_options(${COMPONENT_LIB} PRIVATE -O2)

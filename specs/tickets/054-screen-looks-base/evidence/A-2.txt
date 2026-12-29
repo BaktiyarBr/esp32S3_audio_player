@@ -1,7 +1,7 @@
-ESP-IDF loaded (setup step 1); cmake, build, ctest exit=0
-3135:        Start 158: aka_ui.test_look
-3136:155/202 Test #158: aka_ui.test_look ...........................   Passed    0.06 sec
-3207:        Start 194: aka_screen_settings.test_menu
-3208:191/202 Test #194: aka_screen_settings.test_menu ..............   Passed    0.01 sec
-3229:100% tests passed out of 202
-3231:Total Test time (real) =  43.38 sec
+host tests on the final code: cmake configure, build -j4 and ctest -j4 exit 0, no 'warning:' lines
+203/203 Test #200: fixtures.tools .............................   Passed   32.66 sec
+
+100% tests passed out of 203
+
+Total Test time (real) =  43.21 sec
+cmake configure, build -j4 and ctest -j4 exit 0 (203/203); lines matching 'warning:': 0

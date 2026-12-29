@@ -1,5 +1,5 @@
-aka_ui__test_look (limit 40 of 4032 pixels)
-test_look.c:479:test_type_matches_the_mock_up:PASS
-test_look.c:484:test_cassette_matches_the_mock_up:PASS
-test_look.c:485:test_loud_type_matches_the_mock_up:PASS
-tape_* and type_* goldens for library 2, settings 0, nocard, confirm, search 6, sleep, menu, toast Locked: byte-identical to fresh node design/lcd/render.js output
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:484:test_cassette_matches_the_mock_up:PASS
+159: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_ui/host_tests/test_look.c:485:test_loud_type_matches_the_mock_up:PASS
+159: 17 Tests 0 Failures 0 Ignored 
+1/1 Test #159: aka_ui.test_look .................   Passed    0.04 sec
+golden pictures in tests/golden/look/ (tape_* and type_*: library 2, settings 0, nocard, confirm, search 6, sleep, menu, toast Locked) are identical to fresh design/lcd/render.js output (diff empty); test limit 40 pixels

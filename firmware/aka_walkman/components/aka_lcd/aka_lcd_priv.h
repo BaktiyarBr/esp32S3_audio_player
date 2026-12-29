@@ -23,6 +23,21 @@ void aka_fb_rect(aka_lcd_fb_t *fb, int x, int y, int width, int height, aka_lcd_
 void aka_fb_invert_rect(aka_lcd_fb_t *fb, int x, int y, int width, int height);
 void aka_fb_bitmap(aka_lcd_fb_t *fb, int x, int y, int width, int height, const uint8_t *bits);
 void aka_fb_text(aka_lcd_fb_t *fb, int x, int y, aka_lcd_font_t font, const char *text);
+// aka_fb_text() that draws only the columns in [from, to). Returns the column
+// after the last one the text covers there; `from` if it covers none.
+int aka_fb_text_within(aka_lcd_fb_t *fb, int x, int y, aka_lcd_font_t font, const char *text,
+                       int from, int to);
+
+// Writing a column at a time: a byte of the framebuffer holds 8 rows of one, so
+// each byte is changed once.
+
+// Rows of a column, row y in bit y.
+typedef uint64_t aka_rows_t;
+// The rows from y to below y + height that are on the screen.
+aka_rows_t aka_fb_rows(int y, int height);
+// Changes column x: the rows in `clear` are cleared, then those in `flip` are
+// inverted. Both hold rows of the screen only, as aka_fb_rows() gives them.
+void aka_fb_column(aka_lcd_fb_t *fb, int x, aka_rows_t clear, aka_rows_t flip);
 
 // Reads one character of UTF-8 and moves past it. A byte that does not start a
 // complete, shortest-form sequence counts as one invalid character. Never reads

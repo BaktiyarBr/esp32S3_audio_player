@@ -1,0 +1,169 @@
+UpdateCTestConfiguration  from :/tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/DartConfiguration.tcl
+Test project /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 84
+    Start 84: aka_lcd.test_bytewise
+
+84: Test command: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/aka_lcd__test_bytewise
+84: Working Directory: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/run/aka_lcd__test_bytewise
+84: Test timeout computed to be: 30
+84: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_bytewise.c:454:test_byte_writes_equal_pixel_writes:PASS
+84: 
+84: -----------------------
+84: 1 Tests 0 Failures 0 Ignored 
+84: OK
+1/8 Test #84: aka_lcd.test_bytewise ............   Passed    0.02 sec
+test 85
+    Start 85: aka_lcd.test_clip
+
+85: Test command: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/aka_lcd__test_clip
+85: Working Directory: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/run/aka_lcd__test_clip
+85: Test timeout computed to be: 30
+85: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:122:test_text_at_the_right_edge_does_not_wrap:PASS
+85: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:123:test_text_beyond_every_edge:PASS
+85: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:124:test_rect_left_of_the_screen:PASS
+85: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:125:test_huge_rects:PASS
+85: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:126:test_bitmap_beyond_the_bottom:PASS
+85: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_clip.c:127:test_pixels_and_lines_outside:PASS
+85: 
+85: -----------------------
+85: 6 Tests 0 Failures 0 Ignored 
+85: OK
+2/8 Test #85: aka_lcd.test_clip ................   Passed    0.00 sec
+test 86
+    Start 86: aka_lcd.test_console
+
+86: Test command: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/aka_lcd__test_console
+86: Working Directory: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/run/aka_lcd__test_console
+86: Test timeout computed to be: 30
+86: OK
+86: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_console.c:134:test_dump_is_48_lines_of_84_characters:PASS
+86: OK
+86: OK
+86: OK
+86: OK
+86: OK
+86: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_console.c:135:test_text_lands_in_its_cells:PASS
+86: OK
+86: I lcd: flush bytes=504 ms=0
+86: OK
+86: I lcd: flush bytes=0 ms=0
+86: OK
+86: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_console.c:136:test_flush_logs_bytes_and_time:PASS
+86: OK
+86: OK
+86: OK
+86: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_console.c:137:test_backlight_and_contrast:PASS
+86: ERR usage: lcd test|text|clear|flush|dump|bl|contrast
+86: ERR usage: lcd test|text|clear|flush|dump|bl|contrast
+86: ERR usage: lcd clear
+86: ERR usage: lcd bl <0-100>
+86: ERR brightness must be 0..100
+86: ERR brightness must be 0..100
+86: ERR brightness must be 0..100
+86: ERR brightness must be 0..100
+86: ERR brightness must be 0..100
+86: ERR contrast must be 0..127
+86: ERR contrast must be 0..127
+86: ERR col must be 0..13
+86: ERR row must be 0..5
+86: ERR usage: lcd text <col> <row> <string> (quote spaces)
+86: ERR usage: lcd text <col> <row> <string> (quote spaces)
+86: OK
+86: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_console.c:138:test_bad_arguments_change_nothing:PASS
+86: 
+86: -----------------------
+86: 5 Tests 0 Failures 0 Ignored 
+86: OK
+3/8 Test #86: aka_lcd.test_console .............   Passed    0.00 sec
+test 87
+    Start 87: aka_lcd.test_flush
+
+87: Test command: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/aka_lcd__test_flush
+87: Working Directory: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/run/aka_lcd__test_flush
+87: Test timeout computed to be: 30
+87: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_flush.c:124:test_start_sets_up_and_clears_the_display:PASS
+87: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_flush.c:125:test_an_unchanged_frame_sends_nothing:PASS
+87: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_flush.c:126:test_one_pixel_sends_one_byte:PASS
+87: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_flush.c:127:test_changes_are_sent_as_one_rectangle:PASS
+87: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_flush.c:128:test_contrast_goes_out_at_once:PASS
+87: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_flush.c:129:test_backlight_pin_is_inverted:PASS
+87: E lcd: spi error rc=ESP_FAIL
+87: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_flush.c:130:test_a_failed_flush_is_sent_again_in_full:PASS
+87: 
+87: -----------------------
+87: 7 Tests 0 Failures 0 Ignored 
+87: OK
+4/8 Test #87: aka_lcd.test_flush ...............   Passed    0.00 sec
+test 88
+    Start 88: aka_lcd.test_nonblocking
+
+88: Test command: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/aka_lcd__test_nonblocking
+88: Working Directory: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/run/aka_lcd__test_nonblocking
+88: Test timeout computed to be: 30
+88: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_nonblocking.c:68:test_flush_returns_after_the_transfer:PASS
+88: 
+88: -----------------------
+88: 1 Tests 0 Failures 0 Ignored 
+88: OK
+5/8 Test #88: aka_lcd.test_nonblocking .........   Passed    0.01 sec
+test 89
+    Start 89: aka_lcd.test_primitives
+
+89: Test command: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/aka_lcd__test_primitives
+89: Working Directory: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/run/aka_lcd__test_primitives
+89: Test timeout computed to be: 30
+89: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_primitives.c:65:test_scene_equals_the_golden_file:PASS
+89: 
+89: -----------------------
+89: 1 Tests 0 Failures 0 Ignored 
+89: OK
+6/8 Test #89: aka_lcd.test_primitives ..........   Passed    0.00 sec
+test 90
+    Start 90: aka_lcd.test_spi_error
+
+90: Test command: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/aka_lcd__test_spi_error
+90: Working Directory: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/run/aka_lcd__test_spi_error
+90: Test timeout computed to be: 30
+90: E lcd: spi error rc=ESP_ERR_TIMEOUT
+90: E lcd: spi error rc=ESP_ERR_TIMEOUT
+90: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_spi_error.c:54:test_one_line_per_second:PASS
+90: 
+90: -----------------------
+90: 1 Tests 0 Failures 0 Ignored 
+90: OK
+7/8 Test #90: aka_lcd.test_spi_error ...........   Passed    0.00 sec
+test 91
+    Start 91: aka_lcd.test_text
+
+91: Test command: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/aka_lcd__test_text
+91: Working Directory: /tmp/claude-1000/s/247174679215/scratchpad/tester/host-build/run/aka_lcd__test_text
+91: Test timeout computed to be: 30
+91: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_text.c:105:test_both_fonts_have_every_promised_character:PASS
+91: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_text.c:106:test_unknown_and_broken_input_is_a_box:PASS
+91: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_text.c:107:test_text_after_a_cut_sequence_survives:PASS
+91: /home/n2749/projects/esp32S3_audio_player/.claude/worktrees/agent-add485cd64c935981/firmware/aka_walkman/components/aka_lcd/host_tests/test_text.c:108:test_a_character_replaces_its_whole_cell_and_no_more:PASS
+91: 
+91: -----------------------
+91: 4 Tests 0 Failures 0 Ignored 
+91: OK
+8/8 Test #91: aka_lcd.test_text ................   Passed    0.00 sec
+
+The following tests passed:
+	aka_lcd.test_bytewise
+	aka_lcd.test_clip
+	aka_lcd.test_console
+	aka_lcd.test_flush
+	aka_lcd.test_nonblocking
+	aka_lcd.test_primitives
+	aka_lcd.test_spi_error
+	aka_lcd.test_text
+
+100% tests passed out of 8
+
+Total Test time (real) =   0.04 sec

@@ -89,6 +89,16 @@ static void fill(aka_lcd_fb_t *fb, int x, int y, int width, int height, aka_ink_
     paint(fb, x, y, width, height, SOLID, ink);
 }
 
+// Changes the pixels of column x that `rows` picks, inside the clip area.
+static void ink_column(aka_lcd_fb_t *fb, int x, aka_rows_t rows, aka_ink_t ink)
+{
+    if (x < clip_area.x || x >= clip_area.x + clip_area.width) {
+        return;
+    }
+    rows &= aka_fb_rows(clip_area.y, clip_area.height);
+    aka_fb_column(fb, x, ink == AKA_INK_FLIP ? 0 : rows, ink == AKA_INK_CLEAR ? 0 : rows);
+}
+
 // ---------------- clip and shapes ----------------
 
 aka_area_t aka_type_clip(aka_area_t area)
@@ -165,12 +175,15 @@ void aka_type_disc(float cx, float cy, float radius, aka_ink_t ink)
     aka_lcd_fb_t *fb = aka_lcd_frame_lock();
     const int bottom = smaller(nearest(cy + radius + 1), AKA_LCD_HEIGHT);
     const int right = smaller(nearest(cx + radius + 1), AKA_LCD_WIDTH);
-    for (int y = larger(nearest(cy - radius - 1), 0); y <= bottom; y++) {
-        for (int x = larger(nearest(cx - radius - 1), 0); x <= right; x++) {
+    const int top = larger(nearest(cy - radius - 1), 0);
+    for (int x = larger(nearest(cx - radius - 1), 0); x <= right; x++) {
+        aka_rows_t rows = 0;
+        for (int y = top; y <= bottom; y++) {
             if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= radius * radius) {
-                put(fb, x, y, ink);
+                rows |= aka_fb_rows(y, 1);
             }
         }
+        ink_column(fb, x, rows, ink);
     }
     aka_lcd_frame_unlock();
 }
@@ -290,11 +303,15 @@ static bool lit(const aka_type_glyph_t *glyph, int column, int row)
 static void draw_glyph(aka_lcd_fb_t *fb, const aka_type_glyph_t *glyph, int rows, int x, int y,
                        int scale, aka_ink_t ink)
 {
-    for (int row = 0; row < rows; row++) {
-        for (int column = 0; column < glyph->width; column++) {
+    for (int column = 0; column < glyph->width; column++) {
+        aka_rows_t pixels = 0;
+        for (int row = 0; row < rows; row++) {
             if (lit(glyph, column, row)) {
-                fill(fb, x + column * scale, y + row * scale, scale, scale, ink);
+                pixels |= aka_fb_rows(y + row * scale, scale);
             }
+        }
+        for (int i = 0; i < scale; i++) {
+            ink_column(fb, x + column * scale + i, pixels, ink);
         }
     }
 }
@@ -419,11 +436,15 @@ static int stretch_letter(aka_lcd_fb_t *fb, uint8_t index, fit_t *fit,
                    - fit->extra * fit->used / fit->slots;
             fit->used++;
         }
+        aka_rows_t pixels = 0;
         int top = y;
         for (int row = 0; row < AKA_TYPE_ROWS; top += rows[row], row++) {
             if (lit(glyph, column, row)) {
-                fill(fb, at, top, wide, rows[row], ink);
+                pixels |= aka_fb_rows(top, rows[row]);
             }
+        }
+        for (int i = 0; i < wide; i++) {
+            ink_column(fb, at + i, pixels, ink);
         }
         at += wide;
     }
