@@ -7,6 +7,7 @@
 #include "aka_screen_bluetooth_priv.h"
 #include "aka_settings.h"
 #include "fake_ui.h"
+#include "look_spy.h"
 #include "unity.h"
 
 static struct {
@@ -218,6 +219,49 @@ static void test_holding_back_for_the_lock_refuses_nothing(void)
     TEST_ASSERT_EQUAL(0, ble.rejects);
 }
 
+// ticket 056, E-3
+static void test_the_rows_and_notices(void)
+{
+    ble.enabled = true;
+    two_devices();
+    show("bluetooth");
+    TEST_ASSERT_EQUAL_INT(3, look_spy.count);
+    TEST_ASSERT_EQUAL_STRING("aka walkman", look_spy_row(0));
+    TEST_ASSERT_EQUAL_STRING("Bluetooth=visible", look_spy_row(1));
+    TEST_ASSERT_EQUAL_STRING("Paired=2", look_spy_row(2));
+    // The name stands above the chosen row, where both looks show it.
+    TEST_ASSERT_EQUAL_INT(1, look_spy.selected);
+    turn(-5);
+    TEST_ASSERT_EQUAL_INT(1, look_spy.selected); // the name is only to read
+    turn(5);
+    TEST_ASSERT_EQUAL_INT(2, look_spy.selected);
+    push_knob();
+    TEST_ASSERT_EQUAL_STRING("C0:00:00:00:00:01", look_spy_row(0));
+    TEST_ASSERT_EQUAL_STRING("C0:00:00:00:00:02", look_spy_row(1));
+    TEST_ASSERT_EQUAL_STRING("Forget all", look_spy_row(2));
+    ble.count = 0;
+    show("bt_paired");
+    aka_ui_redraw();
+    fake_ui_pump();
+    TEST_ASSERT_EQUAL(LOOK_SPY_NOTICE, look_spy.kind);
+    TEST_ASSERT_EQUAL_STRING("No devices", look_spy.text);
+}
+
+static void test_the_passkey_is_a_poster_with_what_to_do(void)
+{
+    ble.passkey = 4217;
+    for (int look = AKA_LOOK_CASSETTE; look <= AKA_LOOK_LOUD; look++) {
+        aka_look_set((aka_look_t)look);
+        show("bt_pair");
+        aka_ui_redraw();
+        fake_ui_pump();
+        TEST_ASSERT_TRUE(look_spy_drew("004 217"));
+        TEST_ASSERT_TRUE(look_spy_drew("the other device"));
+        TEST_ASSERT_TRUE(look_spy_drew("Back: cancel"));
+    }
+    aka_look_set(AKA_LOOK_CASSETTE);
+}
+
 static void test_a_passkey_screen_without_a_pairing_goes_away(void)
 {
     show("bluetooth");
@@ -239,6 +283,8 @@ int main(void)
     RUN_TEST(test_an_empty_list_has_nothing_to_push);
     RUN_TEST(test_the_passkey_screen_refuses_with_back);
     RUN_TEST(test_holding_back_for_the_lock_refuses_nothing);
+    RUN_TEST(test_the_rows_and_notices);
+    RUN_TEST(test_the_passkey_is_a_poster_with_what_to_do);
     RUN_TEST(test_a_passkey_screen_without_a_pairing_goes_away);
     return UNITY_END();
 }

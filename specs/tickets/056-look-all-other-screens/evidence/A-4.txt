@@ -1,0 +1,7 @@
+A-4 PASS
+Helper: fake_ui_assert_close(name, allowed) in aka_ui/host_tests/fake/fake_ui.c fails if more than 'allowed' pixels differ.
+This ticket's picture tests all pass 40:
+firmware/aka_walkman/components/screens/aka_screen_library/host_tests/browse_cases.h:47:#define PICTURE_ALLOWED 40 // of the 4032 pixels
+firmware/aka_walkman/components/screens/aka_screen_library/host_tests/browse_cases.h:83:        fake_ui_assert_close(path, PICTURE_ALLOWED);
+firmware/aka_walkman/components/screens/aka_screen_stations/host_tests/test_stations_screen.c:149:        fake_ui_assert_close(path, 40);
+firmware/aka_walkman/components/screens/aka_screen_lyrics/host_tests/test_screen.c:176:        fake_ui_assert_close(path, 40);

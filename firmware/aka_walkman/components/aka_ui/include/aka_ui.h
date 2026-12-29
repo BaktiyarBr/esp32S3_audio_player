@@ -103,6 +103,11 @@ esp_err_t aka_ui_pop(void);
 // scroll to its end. The text is UTF-8 and copied.
 esp_err_t aka_ui_toast(const char *text);
 
+// For a draw callback only: no toast covers the picture it is drawing. The
+// toast is not dropped: it shows on a later picture if its time is not up. Only
+// for what nothing may cover, a ringing alarm.
+void aka_ui_no_toast(void);
+
 // `selected`: true for select (knob push), false for back (MX4).
 typedef void (*aka_popup_done_fn)(bool selected, void *ctx);
 

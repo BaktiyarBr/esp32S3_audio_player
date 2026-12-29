@@ -1,0 +1,4 @@
+E-4 PASS
+All host tests pass (210/210). Read the diff of the existing tests against 1433ac9: assertions moved from
+framebuffer text to the texts handed to the kit and to mock-up pictures, setUp sets the look, new cases
+were added; no existing test case was removed.

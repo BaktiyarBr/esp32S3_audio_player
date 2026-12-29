@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "aka_look.h"
 #include "aka_mpd.h"
 #include "aka_screen_mpd_priv.h"
 #include "aka_ui.h"
@@ -14,14 +15,12 @@
 #include "esp_log.h"
 
 #define MENU_ORDER 26 // after the radio
-#define ROWS 5
-#define ROW(n) (AKA_UI_ROW_PIXELS * (n))
 #define LEVELS 3 // artists, albums, tracks
 #define ITEMS_MAX (AKA_MPD_PAGE + 2) // and the rows to the pages around
-#define BEFORE_ROW "< previous"
-#define AFTER_ROW "more >"
+#define BEFORE_ROW "Previous" // the type has no angle brackets
+#define AFTER_ROW "More..."
 #define NAMELESS "(unknown)"
-#define PAGE_TEXT_BYTES 12
+#define PAGE_TEXT_BYTES 16
 
 static const char *TAG = "mpd_screen";
 
@@ -63,7 +62,7 @@ static int lead(void)
 static void request(void)
 {
     shown->state = WAITING;
-    list = aka_list_init(NULL, 0, ROWS, AKA_LCD_FONT_6X8);
+    list = aka_list_init(NULL, 0, 1, AKA_LCD_FONT_6X8);
     const esp_err_t err = aka_mpd_browse(&level()->query, &shown->ticket);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "browse rc=%s", esp_err_to_name(err));
@@ -86,7 +85,7 @@ static void build_rows(void)
     if (page->more) {
         shown->items[count++] = AFTER_ROW;
     }
-    list = aka_list_init(shown->items, count, ROWS, AKA_LCD_FONT_6X8);
+    list = aka_list_init(shown->items, count, 1, AKA_LCD_FONT_6X8);
     list = aka_list_scroll(list, level()->row);
 }
 
@@ -244,37 +243,44 @@ static bool on_event(const aka_event_key_t *key)
     return key->key == AKA_KEY_ENC && row >= 0 && knob(key, row - lead());
 }
 
-static const char *heading(void)
+// The rows to the pages around say which page this is.
+static aka_look_row_t mpd_row(int index, void *ctx)
 {
-    if (place == NULL) {
-        return "MPD";
-    }
-    static const char *const NAMES[LEVELS] = {"MPD ARTISTS", "MPD ALBUMS", "MPD TRACKS"};
-    return NAMES[place->depth];
+    const char *number = ctx;
+    const bool around = (index < lead()) || (shown->page.more && index == list.count - 1);
+    return (aka_look_row_t){.label = shown->items[index], .value = around ? number : ""};
+}
+
+static void notice(const char *title, const char *text)
+{
+    aka_look_notice(AKA_LOOK_ICON_MPD, title, text);
 }
 
 static void draw(void)
 {
+    static const char *const NAMES[LEVELS] = {"MPD artists", "MPD albums", "MPD tracks"};
     if (shown == NULL) {
-        aka_ui_header(0, "MPD", NULL);
-        aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "No memory");
+        notice("MPD", "No memory");
         return;
     }
     take_answer();
-    char number[PAGE_TEXT_BYTES] = "";
-    if (level()->query.offset > 0) {
-        snprintf(number, sizeof(number), "%u", level()->query.offset / AKA_MPD_PAGE + 1);
-    }
-    aka_ui_header(0, heading(), number[0] != '\0' ? number : NULL);
+    const char *name = NAMES[place->depth];
     if (shown->state == WAITING) {
-        aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "Loading...");
+        notice(name, "Loading...");
     } else if (shown->state == FAILED) {
-        aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "No answer");
-        aka_lcd_text(0, ROW(4), AKA_LCD_FONT_4X6, "push: retry");
+        notice(name, "No answer - push: retry");
     } else if (list.count == 0) {
-        aka_lcd_text(0, ROW(2), AKA_LCD_FONT_6X8, "Nothing here");
+        notice(name, "Nothing here");
     } else {
-        aka_list_draw(list, ROW(1));
+        char number[PAGE_TEXT_BYTES] = "";
+        if (level()->query.offset > 0) {
+            snprintf(number, sizeof(number), "Page %u", level()->query.offset / AKA_MPD_PAGE + 1);
+        }
+        aka_look_rows(&(aka_look_list_t){.count = list.count,
+                                         .selected = aka_list_selected(list),
+                                         .row = mpd_row,
+                                         .ctx = number,
+                                         .values = true});
     }
 }
 

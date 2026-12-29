@@ -1,0 +1,23 @@
+A-2 PASS
+cmake -S firmware/aka_walkman/tests/host -B $TMPDIR/r4f-host (fresh) && cmake --build -j4 -> exit 0, 0 warnings
+ctest -j4 --output-on-failure -> exit 0
+100% tests passed out of 210
+Total Test time (real) =  44.17 sec
+Screen tests of this ticket (verbose run):
+ 1/17 Test   #7: aka_ams_ancs.test_screens ..................   Passed    0.05 sec
+ 2/17 Test  #59: aka_dlna.test_dlna_screen ..................   Passed    0.00 sec
+ 3/17 Test  #74: aka_headphones.test_hp_screen ..............   Passed    0.00 sec
+ 4/17 Test #111: aka_ota.test_update_screen .................   Passed    0.00 sec
+ 5/17 Test #165: aka_ui.test_overlay ........................   Passed    0.01 sec
+ 6/17 Test #168: aka_usb_audio.test_uac_screen ..............   Passed    0.00 sec
+ 7/17 Test #172: aka_usb_msc.test_msc_screen ................   Passed    0.00 sec
+ 8/17 Test #179: aka_web.test_password_screen ...............   Passed    0.00 sec
+ 9/17 Test #187: aka_wifi.test_ui ...........................   Passed    0.00 sec
+10/17 Test #188: aka_screen_alarm.test_alarm_screens ........   Passed    0.01 sec
+11/17 Test #190: aka_screen_bluetooth.test_bluetooth ........   Passed    0.00 sec
+12/17 Test #193: aka_screen_library.test_browse .............   Passed    0.14 sec
+13/17 Test #195: aka_screen_lyrics.test_screen ..............   Passed    0.00 sec
+14/17 Test #196: aka_screen_mpd.test_mpd_screen .............   Passed    0.00 sec
+15/17 Test #202: aka_screen_spoken.test_screens .............   Passed    0.00 sec
+16/17 Test #203: aka_screen_stations.test_stations_screen ...   Passed    0.00 sec
+17/17 Test #204: aka_screen_sysinfo.test_sysinfo_screen .....   Passed    0.00 sec

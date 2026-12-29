@@ -2,20 +2,20 @@
 // which hands the now-playing screen and the keys to the phone. Plain C, tested
 // on the host.
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
+#include "aka_look.h"
 #include "aka_phone_alert.h"
 #include "aka_phone_priv.h"
 #include "aka_ui.h"
-#include "aka_ui_widgets.h"
 #include "esp_log.h"
 
 #define ALERT_SCREEN "phone_alert"
 #define NOW_SCREEN "now"
 #define MENU_ORDER 65
-#define HEADING_Y 14
-#define BODY_Y 28
-#define OFF_Y 20
+// The heading, " - " and the body.
+#define TEXT_BYTES (AKA_PHONE_ALERT_HEADING_BYTES + AKA_PHONE_ALERT_BODY_BYTES + 3)
 
 static const char *TAG = "ams";
 
@@ -30,6 +30,7 @@ typedef struct {
     texts_t pending;  // behind the port's lock
     texts_t deferred; // behind the lock: follows the urgent one that is up
     texts_t shown;    // the UI task's: too large for its stack
+    char text[TEXT_BYTES];   // the UI task's
 } store_t;
 
 static store_t *store;
@@ -44,7 +45,6 @@ static bool expired;
 
 // The UI task's.
 static uint32_t shown_version;
-static aka_marquee_t heading_marquee, body_marquee;
 
 // No formatted printing here: the lock keeps interrupts off.
 static void copy(texts_t *out, const char *app, const char *heading, const char *body)
@@ -124,7 +124,7 @@ static void alert_enter(void)
     visible = true;
     requested = false;
     const bool stale = expired;
-    shown_version = version - 1; // start the scrolling again
+    shown_version = version - 1; // take the texts again
     aka_phone_alert_port_unlock();
     if (stale) { // it was under another screen until its time was up
         (void)aka_ui_pop();
@@ -151,6 +151,24 @@ static bool alert_event(const aka_event_key_t *key)
     return true;
 }
 
+// `text` with every control character, such as a line break, as a space.
+static void flatten(char *text)
+{
+    for (char *at = text; *at != '\0'; at++) {
+        *at = (unsigned char)*at < ' ' ? ' ' : *at;
+    }
+}
+
+// The app is the title, so that it shows at once. The heading comes first in the
+// text: who it is from can be read before anything has scrolled.
+static void show_message(const texts_t *shown, char *text, size_t size)
+{
+    const bool both = shown->heading[0] != '\0' && shown->body[0] != '\0';
+    snprintf(text, size, "%s%s%s", shown->heading, both ? " - " : "", shown->body);
+    flatten(text);
+    aka_look_notice(AKA_LOOK_ICON_PHONE, shown->app[0] != '\0' ? shown->app : "Phone", text);
+}
+
 static void alert_draw(void)
 {
     if (store == NULL) {
@@ -158,20 +176,12 @@ static void alert_draw(void)
     }
     texts_t *shown = &store->shown;
     aka_phone_alert_port_lock();
-    const bool changed = shown_version != version;
-    if (changed) {
+    if (shown_version != version) {
         *shown = store->pending;
         shown_version = version;
     }
     aka_phone_alert_port_unlock();
-    if (changed) {
-        heading_marquee = aka_marquee_start();
-        body_marquee = aka_marquee_start();
-    }
-    aka_ui_header(0, shown->app[0] != '\0' ? shown->app : "PHONE", NULL);
-    aka_marquee_draw(heading_marquee, 0, HEADING_Y, AKA_LCD_WIDTH, AKA_LCD_FONT_6X8,
-                     shown->heading);
-    aka_marquee_draw(body_marquee, 0, BODY_Y, AKA_LCD_WIDTH, AKA_LCD_FONT_6X8, shown->body);
+    show_message(shown, store->text, sizeof(store->text));
 }
 
 static void phone_enter(void)
@@ -190,8 +200,7 @@ static void phone_enter(void)
 
 static void phone_draw(void)
 {
-    aka_ui_header(0, "PHONE", NULL);
-    aka_lcd_text(0, OFF_Y, AKA_LCD_FONT_6X8, "Phone is off");
+    aka_look_notice(AKA_LOOK_ICON_PHONE, "Phone", "Phone is off");
 }
 
 static const aka_screen_ops_t ALERT_OPS = {

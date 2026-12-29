@@ -1,0 +1,7 @@
+A-1 PASS
+cd firmware/aka_walkman && idf.py build -> exit 0 (incremental)
+Clean build in a temp dir (idf.py -B <tmp> build) -> exit 0, so every file was compiled
+lines with 'warning:' (compiler) in clean log: 0
+aka_walkman.bin: 3215280 bytes; app partitions ota_0/ota_1: 6M (6291456)
+Other notices (not compiler warnings): CMake component warnings from ESP-IDF, the OTA TEST KEY message,
+and 'too small' for the 1M recovery partition only.

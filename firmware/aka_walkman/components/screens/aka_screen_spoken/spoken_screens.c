@@ -6,23 +6,21 @@
 // chapters: the knob picks, a push goes there; MX2/MX3 short is back 15 s and
 // forward 30 s, long the previous and next chapter.
 #include <stdio.h>
+#include <string.h>
 
-#include "aka_lcd.h"
+#include "aka_look.h"
 #include "aka_spoken.h"
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
 #include "esp_log.h"
 
-#define ROW_PIXELS 6 // of the 4x6 font
-#define ROWS 6       // below the header
-#define COLUMNS 21
-#define NAME_COLUMNS 12 // beside a bar of 8
+#define CHAPTER_BYTES (AKA_SPOKEN_NAME_BYTES + 16) // with its start time before it
 #define MENU_ORDER 15
 #define MS_PER_S 1000
 
 static const char *TAG = "spoken";
 
-// The list widget wants items; these lists draw their rows themselves.
+// The list values hold the selection only; the kit draws the rows.
 static const char *const NO_ITEMS[] = {""};
 
 // Only the UI task uses these.
@@ -31,6 +29,7 @@ static aka_list_t chapters;
 static int shown_chapter = -1; // the one the selection last followed
 static bool mx2_long;
 static bool mx3_long;
+static bool speed_due; // to be said, once a spoken file is there
 
 static void report(const char *what, esp_err_t err)
 {
@@ -56,76 +55,50 @@ static void next_speed(void)
 // The list again, for `count` entries, where it was.
 static aka_list_t sized(aka_list_t list, size_t count)
 {
-    if (list.count == (int)count && list.rows == ROWS) {
+    if (list.count == (int)count && list.rows == 1) {
         return list;
     }
-    const aka_list_t fresh = aka_list_init(NO_ITEMS, (int)count, ROWS, AKA_LCD_FONT_4X6);
+    const aka_list_t fresh = aka_list_init(NO_ITEMS, (int)count, 1, AKA_LCD_FONT_6X8);
     return aka_list_scroll(fresh, list.selected);
 }
 
-// Cuts to `columns` characters, not inside one.
-static void clip(char *text, int columns)
+static void show_speed(void)
 {
-    int shown = 0;
-    for (char *at = text; *at != '\0'; at++) {
-        if ((*at & 0xc0) != 0x80 && shown++ == columns) {
-            *at = '\0';
-            return;
-        }
-    }
-}
-
-// Characters, not bytes.
-static int width_of(const char *text)
-{
-    int width = 0;
-    for (; *text != '\0'; text++) {
-        width += (*text & 0xc0) != 0x80;
-    }
-    return width;
-}
-
-static void row(int y, const char *text, bool selected)
-{
-    aka_lcd_text(0, y, AKA_LCD_FONT_4X6, text);
-    if (selected) {
-        aka_lcd_invert_rect(0, y, AKA_LCD_WIDTH, ROW_PIXELS);
-    }
-}
-
-static void message(const char *first, const char *second)
-{
-    aka_lcd_text(0, 2 * AKA_UI_ROW_PIXELS, AKA_LCD_FONT_4X6, first);
-    aka_lcd_text(0, 3 * AKA_UI_ROW_PIXELS, AKA_LCD_FONT_4X6, second);
+    char text[24];
+    snprintf(text, sizeof(text), "Speed %gx", (double)aka_spoken_speed());
+    (void)aka_ui_toast(text);
 }
 
 // ---------------- the files ----------------
 
+// The name, and how far it was listened to: "###---", or "new".
+static aka_look_row_t file_row(int index, void *ctx)
+{
+    static aka_spoken_item_t item; // a whole path: not on the stack
+    static char value[AKA_SPOKEN_CELLS + 3];
+    (void)ctx;
+    if (!aka_spoken_item((size_t)index, &item)) {
+        return (aka_look_row_t){.label = ""};
+    }
+    aka_spoken_bar(&item, value, sizeof(value));
+    const size_t length = strlen(value);
+    if (length >= 2 && value[0] == '[') { // the type has no brackets
+        value[length - 1] = '\0';
+        return (aka_look_row_t){.label = item.name, .value = value + 1};
+    }
+    return (aka_look_row_t){.label = item.name, .value = value};
+}
+
 static void files_draw(void)
 {
     files = sized(files, aka_spoken_items());
-    char counter[24] = "";
-    if (files.count > 0) {
-        snprintf(counter, sizeof(counter), "%d/%d", files.selected + 1, files.count);
-    }
-    aka_ui_header(0, "SPOKEN", counter);
     if (files.count == 0) {
-        message(aka_spoken_scanning() ? "Reading..." : "No spoken files", "");
+        aka_look_notice(AKA_LOOK_ICON_SPOKEN, "Spoken",
+                        aka_spoken_scanning() ? "Reading..." : "No spoken files");
         return;
     }
-    for (int i = 0; i < ROWS && files.first + i < files.count; i++) {
-        static aka_spoken_item_t item; // a whole path: not on the stack
-        if (!aka_spoken_item((size_t)(files.first + i), &item)) {
-            break;
-        }
-        char bar[AKA_SPOKEN_CELLS + 3];
-        aka_spoken_bar(&item, bar, sizeof(bar));
-        const int room = item.is_new ? COLUMNS - 4 : NAME_COLUMNS;
-        clip(item.name, room);
-        char text[AKA_SPOKEN_NAME_BYTES + COLUMNS];
-        snprintf(text, sizeof(text), "%s%*s %s", item.name, room - width_of(item.name), "", bar);
-        row(AKA_UI_ROW_PIXELS + i * ROW_PIXELS, text, files.first + i == files.selected);
-    }
+    aka_look_rows(
+        &(aka_look_list_t){.count = files.count, .selected = files.selected, .row = file_row});
 }
 
 static void files_enter(void)
@@ -162,38 +135,42 @@ static bool files_event(const aka_event_key_t *key)
 
 // ---------------- the chapters ----------------
 
+// The start time and title; "NOW" at the one that plays.
+static aka_look_row_t chapter_row(int index, void *ctx)
+{
+    static char label[CHAPTER_BYTES];
+    const int *now = ctx;
+    aka_spoken_chapter_t chapter;
+    if (!aka_spoken_chapter_get((size_t)index, &chapter)) {
+        return (aka_look_row_t){.label = ""};
+    }
+    const unsigned s = chapter.start_ms / MS_PER_S;
+    snprintf(label, sizeof(label), "%u:%02u %s", s / 60, s % 60, chapter.title);
+    return (aka_look_row_t){.label = label, .value = index == *now ? "NOW" : ""};
+}
+
 static void chapters_draw(void)
 {
-    char speed[24];
-    snprintf(speed, sizeof(speed), "%gx", (double)aka_spoken_speed());
-    aka_ui_header(0, "CHAPTERS", speed);
     if (!aka_spoken_active()) {
-        message("No spoken file", "is playing");
+        aka_look_notice(AKA_LOOK_ICON_SPOKEN, "Chapters", "No spoken file is playing");
         return;
     }
+    if (speed_due) {
+        speed_due = false;
+        show_speed();
+    }
     chapters = sized(chapters, aka_spoken_chapters());
-    const int now = aka_spoken_chapter_now();
+    int now = aka_spoken_chapter_now();
     if (now != shown_chapter && now >= 0) { // the selection follows the playing
         chapters = aka_list_scroll(chapters, now - chapters.selected);
     }
     shown_chapter = now;
     if (chapters.count == 0) {
-        message("No chapters", "MX2 -15s  MX3 +30s");
+        aka_look_notice(AKA_LOOK_ICON_SPOKEN, "Chapters", "No chapters. MX2 -15s  MX3 +30s");
         return;
     }
-    for (int i = 0; i < ROWS && chapters.first + i < chapters.count; i++) {
-        const int at = chapters.first + i;
-        aka_spoken_chapter_t chapter;
-        if (!aka_spoken_chapter_get((size_t)at, &chapter)) {
-            break;
-        }
-        const unsigned s = chapter.start_ms / MS_PER_S;
-        char text[AKA_SPOKEN_NAME_BYTES + COLUMNS];
-        snprintf(text, sizeof(text), "%c%u:%02u %s", at == now ? '>' : ' ', s / 60, s % 60,
-                 chapter.title);
-        clip(text, COLUMNS);
-        row(AKA_UI_ROW_PIXELS + i * ROW_PIXELS, text, at == chapters.selected);
-    }
+    aka_look_rows(&(aka_look_list_t){
+        .count = chapters.count, .selected = chapters.selected, .row = chapter_row, .ctx = &now});
 }
 
 static void chapters_enter(void)
@@ -202,6 +179,7 @@ static void chapters_enter(void)
     shown_chapter = -1;
     mx2_long = false;
     mx3_long = false;
+    speed_due = true;
 }
 
 // A short press skips on its release, a long one steps once.

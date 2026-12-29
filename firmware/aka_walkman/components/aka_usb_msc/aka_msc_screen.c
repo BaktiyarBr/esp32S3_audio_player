@@ -2,46 +2,75 @@
 // that starts it. Every key is taken while the card is away: there is nothing
 // to browse or to play. The button of the source picker still works, which is
 // how one gets back without the computer.
+#include <stdio.h>
+#include <string.h>
+
+#include "aka_ble.h"
 #include "aka_extra_priv.h"
+#include "aka_look.h"
 #include "aka_mode.h"
 #include "aka_msc_screen.h"
 #include "aka_msc_session.h"
 #include "aka_msc_usb.h"
+#include "aka_power.h"
+#include "aka_sd.h"
 #include "aka_ui.h"
 #include "aka_ui_widgets.h"
+#include "aka_wifi.h"
 #include "esp_log.h"
 #include "sdkconfig.h"
 
 #define SCREEN "usb_storage"
 #define MODE_NAME "usb_storage"
-#define TITLE "USB STORAGE"
+#define DAC_MODE "usb_dac" // aka_usb_audio's
+#define TITLE "USB storage"
 #define MENU_TITLE "USB storage"
 #define MENU_ORDER 55 // below "Sources"
-#define HEADER_Y 8
-#define FIRST_ROW_Y 16
-#define ROWS 4
+#define TEXT_BYTES 192
+#define BATTERY_BYTES 32
+#define STATUS_BYTES 96
 
 static const char *TAG = AKA_MSC_TAG;
 
 static bool closing; // the UI task's: a pop is on its way
 
-static void draw_lines(const char *const lines[ROWS])
+// What the status bar showed, as far as it holds:
+// " - USB - Wi-Fi - Bluetooth - SD card - Battery 80% charging - Locked".
+static void status_text(char *out, size_t size)
 {
-    aka_ui_status_bar();
-    aka_ui_header(HEADER_Y, TITLE, NULL);
-    for (int i = 0; i < ROWS; i++) {
-        aka_lcd_text(0, FIRST_ROW_Y + i * AKA_UI_ROW_PIXELS, AKA_LCD_FONT_6X8, lines[i]);
+    // The status bar's source and card icons, for the question before the card
+    // goes: the sound card mode, and the card while it is the player's.
+    const bool usb = strcmp(aka_mode_current(), DAC_MODE) == 0;
+    const bool card = aka_sd_is_mounted() && !aka_msc_session_owns_card();
+    bool wifi = false;
+    bool bluetooth = false;
+#if CONFIG_AKA_WIFI
+    wifi = aka_wifi_is_up();
+#endif
+#if CONFIG_AKA_BLE
+    bluetooth = aka_ble_state() != AKA_BLE_OFF;
+#endif
+    const aka_power_status_t power = aka_power_status();
+    char battery[BATTERY_BYTES] = "";
+    if (power.soc_percent >= 0) {
+        snprintf(battery, sizeof(battery), " - Battery %d%%%s", power.soc_percent,
+                 power.state == AKA_CHARGE_CHARGING ? " charging" : "");
     }
+    snprintf(out, size, "%s%s%s%s%s%s", usb ? " - USB" : "", wifi ? " - Wi-Fi" : "",
+             bluetooth ? " - Bluetooth" : "", card ? " - SD card" : "", battery,
+             aka_ui_locked() ? " - Locked" : "");
 }
 
 static void draw(void)
 {
-    // 14 characters a row.
-    static const char *const WAITING[ROWS] = {"Plug charge", "port into a", "computer.",
-                                              "SRC: go back"};
-    static const char *const CONNECTED[ROWS] = {"Eject it on", "the computer,", "or press SRC",
-                                                "and Local SD."};
-    draw_lines(aka_msc_usb_connected() ? CONNECTED : WAITING);
+    const char *what = aka_msc_usb_connected()
+                           ? "Eject it on the computer, or press SRC and Local SD."
+                           : "Plug charge port into a computer. SRC: go back";
+    char status[STATUS_BYTES];
+    status_text(status, sizeof(status));
+    char text[TEXT_BYTES];
+    snprintf(text, sizeof(text), "%s%s", what, status);
+    aka_look_notice(AKA_LOOK_ICON_USB, TITLE, text);
     // The mode is over. Closed from here only, so that it is popped once.
     if (!aka_msc_session_owns_card() && !closing) {
         closing = aka_ui_pop() == ESP_OK;
@@ -72,9 +101,11 @@ AKA_SCREEN(usb_storage, STORAGE_OPS);
 
 static void draw_share(void)
 {
-    static const char *const ASK[ROWS] = {"Let a computer", "use the card?", "Knob: yes",
-                                          "MX4: back"};
-    draw_lines(ASK);
+    char status[STATUS_BYTES];
+    status_text(status, sizeof(status));
+    char text[TEXT_BYTES];
+    snprintf(text, sizeof(text), "use the card?%s", status);
+    aka_look_confirm("Let a computer", text); // the knob: yes, MX4: back
 }
 
 static bool share_event(const aka_event_key_t *key)

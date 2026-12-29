@@ -4,7 +4,7 @@ include("${tests_dir}/support/sources.cmake")
 set(AKA_COMPONENT_DIR "${components_dir}/aka_ui")
 include("${AKA_COMPONENT_DIR}/host_tests/fake/sources.cmake")
 set(AKA_COMPONENT_DIR "${screen_dir}")
-foreach(name actions data picker play screens view)
+foreach(name actions data draw picker play screens view)
     list(APPEND AKA_TEST_SOURCES "${screen_dir}/browse_${name}.c")
 endforeach()
 set(library_dir "${components_dir}/aka_library")
@@ -27,3 +27,5 @@ list(APPEND AKA_TEST_INCLUDES
     "${components_dir}/aka_ui/include"
     "${components_dir}/aka_console"
     "${components_dir}/aka_input/include")
+
+include("${screen_dir}/host_tests/support/look_spy.cmake")

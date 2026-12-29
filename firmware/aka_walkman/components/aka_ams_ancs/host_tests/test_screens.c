@@ -7,6 +7,7 @@
 #include "aka_phone_priv.h"
 #include "aka_ui.h"
 #include "fake_ui.h"
+#include "look_spy.h"
 #include "unity.h"
 
 static bool enabled;
@@ -70,6 +71,7 @@ void setUp(void)
     enabled = true;
     shown = timers = 0;
     fake_ui_start();
+    aka_look_set(AKA_LOOK_CASSETTE);
     TEST_ASSERT_EQUAL(ESP_OK, aka_ui_replace("now"));
     fake_ui_pump();
 }
@@ -85,7 +87,8 @@ static void test_a_notice_shows_for_five_seconds(void)
     notice("call from Ann");
     TEST_ASSERT_EQUAL_STRING("phone_alert", top());
     TEST_ASSERT_EQUAL_UINT(5000, last_ms);
-    TEST_ASSERT_TRUE(fake_ui_pixels(0, 14, 84, 22) > 0); // the heading
+    TEST_ASSERT_EQUAL_STRING("Phone", look_spy.title);
+    TEST_ASSERT_EQUAL_STRING("call from Ann", look_spy.text);
     time_up();
     TEST_ASSERT_EQUAL_STRING("now", top());
 }
@@ -144,7 +147,49 @@ static void test_long_text_scrolls(void)
     fake_ui_dump(later);
     TEST_ASSERT_TRUE(strcmp(first, later) != 0);
     TEST_ASSERT_EQUAL_STRING("phone_alert", top());
-    TEST_ASSERT_TRUE(fake_ui_pixels(0, 28, 84, 36) > 0);
+}
+
+// ticket 056, E-3 and E-6
+static void test_the_last_word_of_a_long_message_comes_into_view(void)
+{
+    static const char heading[] = "Ann from the office downstairs";
+    static char body[AKA_PHONE_ALERT_BODY_BYTES];
+    while (strlen(body) < 170) { // with the last word, it just fits
+        strcat(body, "some words ");
+    }
+    strcat(body, "zebra");
+    TEST_ASSERT_TRUE(strlen(heading) + strlen(body) >= 200);
+    aka_phone_alert_show("Messages", heading, body, false);
+    fake_ui_pump();
+    TEST_ASSERT_EQUAL_STRING("Messages", look_spy.title);
+    TEST_ASSERT_EQUAL_STRING_LEN(heading, look_spy.text, strlen(heading));
+    TEST_ASSERT_NOT_NULL(strstr(look_spy.text, body));
+    // The text waits, moves a pixel each 100 ms and waits at its end, where the
+    // last word stands at the right of the box.
+    const int to_move = aka_type_mini_width(look_spy.text) - 72;
+    for (int ms = 0; ms < 1000 + to_move * 100 + 500; ms += 100) {
+        fake_ui_advance(100);
+    }
+    aka_lcd_fb_t end;
+    aka_lcd_snapshot(&end);
+    aka_lcd_clear();
+    const int width = aka_type_mini_width("zebra");
+    aka_type_mini("zebra", 78 - width, 37, AKA_INK_DARK);
+    aka_lcd_fb_t word;
+    aka_lcd_snapshot(&word);
+    for (int y = 37; y < 42; y++) {
+        for (int x = 78 - width; x < 78; x++) {
+            TEST_ASSERT_EQUAL(aka_fb_get(&word, x, y), aka_fb_get(&end, x, y));
+        }
+    }
+}
+
+static void test_a_message_without_a_heading_is_its_body(void)
+{
+    aka_phone_alert_show("Mail", "", "two\nlines", false);
+    fake_ui_pump();
+    TEST_ASSERT_EQUAL_STRING("Mail", look_spy.title);
+    TEST_ASSERT_EQUAL_STRING("two lines", look_spy.text);
 }
 
 static void test_a_key_closes_it(void)
@@ -201,7 +246,7 @@ static void test_phone_switched_off_says_so(void)
     fake_ui_pump();
     TEST_ASSERT_EQUAL(0, shown);
     TEST_ASSERT_EQUAL_STRING("phone", top());
-    TEST_ASSERT_TRUE(fake_ui_pixels(0, 20, 84, 28) > 0);
+    TEST_ASSERT_EQUAL_STRING("Phone is off", look_spy.text);
 }
 
 int main(void)
@@ -213,6 +258,8 @@ int main(void)
     RUN_TEST(test_a_call_keeps_its_time_and_a_message_follows);
     RUN_TEST(test_a_call_takes_the_place_of_a_message);
     RUN_TEST(test_long_text_scrolls);
+    RUN_TEST(test_the_last_word_of_a_long_message_comes_into_view);
+    RUN_TEST(test_a_message_without_a_heading_is_its_body);
     RUN_TEST(test_a_key_closes_it);
     RUN_TEST(test_the_next_notice_shows_after_one_that_was_replaced_is_closed);
     RUN_TEST(test_covered_until_its_time_was_up_it_goes_at_once);

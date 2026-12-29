@@ -1,11 +1,9 @@
 // The screens: the library menu and one per list. "ui show <name>" opens any of
 // them; the main menu has the library and the queue.
-#include <stdio.h>
-
+#include "aka_look.h"
 #include "browse_view.h"
 #include "esp_log.h"
 
-#define ROWS 5 // below the header
 #define LIBRARY_ORDER 10
 #define QUEUE_ORDER 20
 
@@ -25,7 +23,7 @@ static aka_list_t menu;
 static void library_enter(void)
 {
     if (menu.count == 0) { // coming back keeps the selection
-        menu = aka_list_init(ENTRIES, ENTRY_COUNT, ROWS, AKA_LCD_FONT_6X8);
+        menu = aka_list_init(ENTRIES, ENTRY_COUNT, 1, AKA_LCD_FONT_6X8); // the selection
     }
 }
 
@@ -46,12 +44,16 @@ static bool library_event(const aka_event_key_t *key)
     return true;
 }
 
+static aka_look_row_t library_row(int index, void *ctx)
+{
+    (void)ctx;
+    return (aka_look_row_t){.label = ENTRIES[index]};
+}
+
 static void library_draw(void)
 {
-    char counter[24];
-    snprintf(counter, sizeof(counter), "%d/%d", menu.selected + 1, menu.count);
-    aka_ui_header(0, "LIBRARY", counter);
-    aka_list_draw(menu, AKA_UI_ROW_PIXELS);
+    aka_look_rows(
+        &(aka_look_list_t){.count = menu.count, .selected = menu.selected, .row = library_row});
 }
 
 static const aka_screen_ops_t LIBRARY_OPS = {

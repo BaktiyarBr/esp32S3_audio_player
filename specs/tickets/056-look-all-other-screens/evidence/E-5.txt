@@ -1,0 +1,7 @@
+E-5 BLOCKED
+Command run as written -> exit 1, 'build or flash failed':
+  esptool: could not open /dev/ttyUSB0 ([Errno 16] Device or resource busy). Nothing was written to the board.
+/dev/ttyUSB0 appeared at 14:16, during this run; 'screen /dev/ttyUSB0 115200' (pid 264809) holds it.
+That session was not touched.
+Later in this run the screen session had ended. I did not flash then: the task said these checks are BLOCKED,
+and the board is the user's. They can be run now that the port is free.

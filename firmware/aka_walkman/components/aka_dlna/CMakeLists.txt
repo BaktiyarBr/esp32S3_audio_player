@@ -8,6 +8,6 @@ endif()
 
 idf_component_register(SRCS ${srcs}
     PRIV_INCLUDE_DIRS .
-    PRIV_REQUIRES aka_codec aka_core aka_dsp aka_lcd aka_mode aka_player aka_settings
+    PRIV_REQUIRES aka_ble aka_codec aka_core aka_dsp aka_lcd aka_mode aka_player aka_power aka_sd aka_settings
                   aka_stream aka_ui aka_wifi esp_event esp_http_client esp_hw_support
                   esp_netif esp_system esp_timer lwip mbedtls)

@@ -4,16 +4,17 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "aka_look.h"
 #include "aka_mode.h"
 #include "aka_settings.h"
 #include "aka_ui.h"
-#include "aka_ui_widgets.h"
 #include "aka_wifi_priv.h"
 #include "esp_log.h"
 
 #define TAG AKA_WIFI_TAG
 #define ROW_ORDER 46 // below the Wi-Fi switch
 #define SETUP_SCREEN "wifi_setup"
+#define TEXT_BYTES 128
 
 AKA_SETTING_ITEM(wifi_forget, "Forget nets", ROW_ORDER);
 
@@ -50,16 +51,26 @@ static void setup_draw(void)
     memcpy(name, ap_name, sizeof(name));
     memcpy(pass, ap_pass, sizeof(pass));
     aka_wifi_port_unlock();
-    aka_ui_header(0, "WI-FI SETUP", NULL);
     if (name[0] == '\0') {
-        aka_lcd_text(0, 16, AKA_LCD_FONT_6X8, "Setup is off");
+        aka_look_notice(AKA_LOOK_ICON_WIFI, "Wi-Fi setup", "Setup is off");
         return;
     }
-    aka_lcd_text(0, 9, AKA_LCD_FONT_6X8, "Join network:");
-    aka_lcd_text(0, 18, AKA_LCD_FONT_4X6, name); // 16 characters: the small font
-    aka_lcd_text(0, 25, AKA_LCD_FONT_6X8, "Password:");
-    aka_lcd_text(0, 33, AKA_LCD_FONT_6X8, pass);
-    aka_lcd_text(0, 42, AKA_LCD_FONT_4X6, "MX4: cancel");
+    for (char *at = name; *at != '\0'; at++) {
+        *at = *at == '_' ? ' ' : *at; // the type cannot write it
+    }
+    // The password is what has to be typed, so it stands still: the large title
+    // of Loud type holds it whole. In Cassette the line below does, and the
+    // network's name starts the title, to be seen at once.
+    char text[TEXT_BYTES];
+    if (aka_look() == AKA_LOOK_LOUD) {
+        snprintf(text, sizeof(text), "Password. Join network: %s - MX4: cancel", name);
+        aka_look_notice(AKA_LOOK_ICON_WIFI, pass, text);
+        return;
+    }
+    char title[TEXT_BYTES];
+    snprintf(title, sizeof(title), "%s - join it - MX4: cancel", name);
+    snprintf(text, sizeof(text), "Password %s", pass);
+    aka_look_notice(AKA_LOOK_ICON_WIFI, title, text);
 }
 
 static bool access_point_up(void)
@@ -128,11 +139,7 @@ AKA_SCREEN(wifi_setup, SETUP_OPS);
 
 static void forget_draw(void)
 {
-    aka_ui_header(0, "FORGET WI-FI", NULL);
-    aka_lcd_text(0, 12, AKA_LCD_FONT_6X8, "Forget all");
-    aka_lcd_text(0, 20, AKA_LCD_FONT_6X8, "networks?");
-    aka_lcd_text(0, 34, AKA_LCD_FONT_4X6, "Push: yes");
-    aka_lcd_text(0, 42, AKA_LCD_FONT_4X6, "MX4:  no");
+    aka_look_confirm("Forget all?", "Wi-Fi networks"); // the knob: yes, MX4: no
 }
 
 static bool forget_event(const aka_event_key_t *key)
