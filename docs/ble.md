@@ -184,7 +184,7 @@ whether the player may receive its notifications.
 - `Phone` in the main menu pauses the player and shows what the iPhone plays on
   the now-playing screen. The keys control the iPhone: play/pause, previous,
   next, and the knob for its volume. The volume number on the screen stays the
-  player's own. Starting a file on the player, or `Sources`, `Local SD`, gives
+  player's own. Starting a file on the player, or `Sources`, `SD card`, gives
   the keys back.
 - `Phone idle` means that the iPhone plays nothing, or none is connected.
 - Calls and messages show for 5 s with the app's name; any key closes the

@@ -98,20 +98,20 @@ static void test_says_what_to_do_with_the_cable(void)
     battery = 55;
     aka_ui_redraw();
     fake_ui_pump();
-    TEST_ASSERT_EQUAL_STRING("Eject it on the computer, or hold pause and Local SD. - Battery 55%",
+    TEST_ASSERT_EQUAL_STRING("Eject it on the computer, or hold pause and SD card. - Battery 55%",
                              look_spy.text);
     charge = AKA_CHARGE_CHARGING;
     aka_ui_lock_set(true);
     aka_ui_redraw();
     fake_ui_pump();
-    TEST_ASSERT_EQUAL_STRING("Eject it on the computer, or hold pause and Local SD."
+    TEST_ASSERT_EQUAL_STRING("Eject it on the computer, or hold pause and SD card."
                              " - Battery 55% charging - Locked",
                              look_spy.text);
     wifi_up = true;
     bluetooth_on = true;
     aka_ui_redraw();
     fake_ui_pump();
-    TEST_ASSERT_EQUAL_STRING("Eject it on the computer, or hold pause and Local SD."
+    TEST_ASSERT_EQUAL_STRING("Eject it on the computer, or hold pause and SD card."
                              " - Wi-Fi - Bluetooth - Battery 55% charging - Locked",
                              look_spy.text);
     aka_ui_lock_set(false);
