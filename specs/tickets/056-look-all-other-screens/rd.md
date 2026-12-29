@@ -1,6 +1,6 @@
 # 056: All other screens in both looks
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Library, queue, playlists, search, radio, spoken, lyrics, MPD, DLNA, Wi-Fi, web password, Bluetooth, phone, USB, update, headphone profiles, system info, alarm and sleep move to the kit of ticket 054.
