@@ -64,7 +64,7 @@ static void status_text(char *out, size_t size)
 static void draw(void)
 {
     const char *what = aka_msc_usb_connected()
-                           ? "Eject it on the computer, or hold pause and Local SD."
+                           ? "Eject it on the computer, or hold pause and SD card."
                            : "Plug charge port into a computer. Hold pause: go back";
     char status[STATUS_BYTES];
     status_text(status, sizeof(status));
