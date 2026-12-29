@@ -1,6 +1,6 @@
 # 058: Hold MX1 for the source picker, SW5 no longer used
 
-**Status:** ready
+**Status:** done
 
 ## Summary
 Holding the play/pause key (`AKA_KEY_MX1`, called MX1 here) for 0.7 s opens the source picker on every screen. The tactile button SW5 loses its function in the firmware.
