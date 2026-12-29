@@ -1,0 +1,8 @@
+firmware/aka_walkman/components/aka_input/host_tests/test_lock.c:183:test_holding_mx1_while_locked_is_only_refused:PASS
+8 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 1
+firmware/aka_walkman/components/screens/aka_screen_extra/host_tests/test_screens.c:1027:holding_mx1_twice_opens_the_source_picker_once:PASS
+56 Tests 0 Failures 0 Ignored 
+firmware/aka_walkman/components/screens/aka_screen_animation/host_tests/test_animation.c:126:test_holding_mx1_opens_the_source_picker_over_about:PASS
+6 Tests 0 Failures 0 Ignored 

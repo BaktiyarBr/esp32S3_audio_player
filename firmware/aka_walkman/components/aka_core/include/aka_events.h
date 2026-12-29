@@ -76,7 +76,6 @@ typedef enum {
     AKA_KEY_MX2,
     AKA_KEY_MX3,
     AKA_KEY_MX4,
-    AKA_KEY_SRC, // tactile button SW5
     AKA_KEY_ENC, // encoder rotation and push
 } aka_key_id_t;
 

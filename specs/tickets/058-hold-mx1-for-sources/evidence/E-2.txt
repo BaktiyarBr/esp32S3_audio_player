@@ -1,0 +1,8 @@
+firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_screen.c:686:test_keys_go_to_the_session:PASS
+firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_screen.c:687:test_mx1_plays_or_pauses_on_its_release:PASS
+firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_screen.c:688:test_a_held_mx1_does_not_play_or_pause:PASS
+firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_screen.c:689:test_a_release_of_mx1_alone_does_nothing:PASS
+firmware/aka_walkman/components/screens/aka_screen_now_playing/host_tests/test_screen.c:690:test_a_press_of_mx1_is_forgotten_with_the_screen:PASS
+29 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 1

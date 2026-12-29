@@ -21,8 +21,9 @@ static void on_enter(void)
     start_ms = aka_ui_now_ms();
 }
 
-// Shows About instead of going one screen back: SRC also opens the source picker,
-// and two keys can be waiting before the first has had its effect.
+// Shows About instead of going one screen back: two keys can be waiting before
+// the first has had its effect. Holding play/pause then opens the source picker
+// on top of About.
 static void leave(void)
 {
     if (aka_ui_show(ABOUT_SCREEN) == ESP_ERR_NOT_FOUND) {

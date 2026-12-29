@@ -1,0 +1,8 @@
+firmware/aka_walkman/components/aka_input/host_tests/test_console.c:74:test_log_on_and_off:PASS
+firmware/aka_walkman/components/aka_input/host_tests/test_console.c:75:test_inject:PASS
+firmware/aka_walkman/components/aka_input/host_tests/test_console.c:76:test_bad_lines_send_nothing:PASS
+3 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 1
+$ git grep -n "mx4|src" -- components
+(exit 1)

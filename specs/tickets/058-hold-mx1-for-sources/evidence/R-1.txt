@@ -1,0 +1,12 @@
+Host tests of MX2, MX3, MX4 and the knob, in the full run of A-2:
+3 Tests 0 Failures 0 Ignored 
+9 Tests 0 Failures 0 Ignored 
+1 Tests 0 Failures 0 Ignored 
+7 Tests 0 Failures 0 Ignored 
+2 Tests 0 Failures 0 Ignored 
+8 Tests 0 Failures 0 Ignored 
+9 Tests 0 Failures 0 Ignored 
+4 Tests 0 Failures 0 Ignored 
+7 Tests 0 Failures 0 Ignored 
+The following tests passed:
+100% tests passed out of 9

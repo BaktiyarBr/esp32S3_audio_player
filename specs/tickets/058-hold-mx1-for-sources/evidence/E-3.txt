@@ -1,0 +1,5 @@
+$ git grep -nE "AKA_KEY_SRC|AKA_ACTION_SOURCE_PICKER|tactile" -- components main
+(exit 1)
+$ git grep -n "PIN_BOOT_KEY" -- components main
+firmware/aka_walkman/components/aka_pm/aka_pm_sleep.c:54:    PIN_BOOT_KEY,    PIN_PWR_INT,  PIN_ENC_A,    PIN_ENC_B,   PIN_KEYS_12_ADC,
+firmware/aka_walkman/main/board_pins.h:16:#define PIN_BOOT_KEY 0 // SW5 (BOOT): only for flashing, not a control

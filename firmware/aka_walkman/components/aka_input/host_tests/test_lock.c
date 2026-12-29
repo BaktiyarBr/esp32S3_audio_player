@@ -121,6 +121,22 @@ static void test_a_key_held_through_the_lock_is_dropped_from_then_on(void)
     fake_expect_key(1, AKA_EVENT_LOCKED_KEY, AKA_KEY_MX1, AKA_KEY_RELEASE);
 }
 
+// Holding play/pause opens the source picker, but not while locked.
+static void test_holding_mx1_while_locked_is_only_refused(void)
+{
+    fake_inject(AKA_KEY_MX4, AKA_KEY_LONG, 0);
+    fake_clear_events();
+    fake.ladder[0] = MX1_DOWN;
+    fake_run(800);
+    fake.ladder[0] = FAKE_RELEASED;
+    fake_run(20);
+
+    TEST_ASSERT_EQUAL_INT(3, fake_event_count());
+    fake_expect_key(0, AKA_EVENT_LOCKED_KEY, AKA_KEY_MX1, AKA_KEY_PRESS);
+    fake_expect_key(1, AKA_EVENT_LOCKED_KEY, AKA_KEY_MX1, AKA_KEY_LONG);
+    fake_expect_key(2, AKA_EVENT_LOCKED_KEY, AKA_KEY_MX1, AKA_KEY_RELEASE);
+}
+
 // Unlocking must not act as "back" when MX4 is let go, and the same goes for a
 // key that was pressed while locked.
 static void test_presses_from_the_locked_time_stay_silent_after_unlock(void)
@@ -164,6 +180,7 @@ int main(void)
     RUN_TEST(test_holding_mx4_locks_and_drops_its_release);
     RUN_TEST(test_holding_a_top_key_repeats_and_never_locks);
     RUN_TEST(test_a_key_held_through_the_lock_is_dropped_from_then_on);
+    RUN_TEST(test_holding_mx1_while_locked_is_only_refused);
     RUN_TEST(test_presses_from_the_locked_time_stay_silent_after_unlock);
     RUN_TEST(test_injected_events_pass_after_unlock);
     return UNITY_END();

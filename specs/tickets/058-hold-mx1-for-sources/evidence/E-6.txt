@@ -1,0 +1,40 @@
+$ grep -nE "SW5|MX1|tactile" docs/features.md README.md
+docs/features.md:82:- The two tactile buttons are not controls: SW5 (BOOT) is only for flashing and does nothing in use, SW6 is the chip reset
+README.md:111:- **The chip does not connect:** hold BOOT (SW5), press reset (SW6), release BOOT
+$ git diff docs/features.md README.md
+diff --git a/README.md b/README.md
+index 04f683c..9677b43 100644
+--- a/README.md
++++ b/README.md
+@@ -16,7 +16,7 @@ The firmware is written in C with ESP-IDF v6.1 and its own drivers.
+ - **Web interface:** file upload, WebDAV share, settings and updates; scrobbling to Last.fm and ListenBrainz
+ - **Updates:** signed images, two firmware slots with rollback, and a recovery app
+ - **Power:** single-cell (1S) Li-ion battery with USB-C charging, a fuel gauge, and a hard power cut when off (LTC2954)
+-- **Controls:** Nokia 5110 LCD, rotary encoder with push switch, 4× Cherry MX keys, 2 tactile buttons
++- **Controls:** Nokia 5110 LCD, rotary encoder with push switch, 4× Cherry MX keys (hold play/pause to pick the source)
+ 
+ Network sources run one at a time, as modes you switch between. Some have only
+ been tested against stand-in servers and senders; see [Status](#status).
+diff --git a/docs/features.md b/docs/features.md
+index c262c59..d62513c 100644
+--- a/docs/features.md
++++ b/docs/features.md
+@@ -78,7 +78,8 @@ These affect what "supported" can mean:
+ - Nokia 5110 (PCD8544) LCD UI with backlight control and timeout
+ - Rotary encoder: volume / scroll, push = select
+ - 4× Cherry MX keys: play/pause, next, previous, menu/back (configurable), laid out as below
+-- 1× usable tactile button (SW5, BOOT): source picker. SW6 is the chip reset
++- Source picker: hold the bottom left key (play/pause) for 0.7 s, on every screen; this is also the way out of USB storage and USB audio. "Sources" in the menu opens it too
++- The two tactile buttons are not controls: SW5 (BOOT) is only for flashing and does nothing in use, SW6 is the chip reset
+ - Button lock: hold the bottom right key (menu/back)
+ - Long-press and double-press actions
+ - Menu system: settings, library, sources, bluetooth, system info
+@@ -91,7 +92,7 @@ The MX keys, with the display upright:
+ |---|---|---|---|
+ | top left | SW3 | previous | repeats (scrolls up in lists); previous chapter in a spoken file |
+ | top right | SW4 | next | repeats (scrolls down in lists); next chapter in a spoken file |
+-| bottom left | SW1 | play/pause | held while switching on: starts the recovery app |
++| bottom left | SW1 | play/pause (on release) | opens the source picker; held while switching on: starts the recovery app |
+ | bottom right | SW2 | menu/back | locks and unlocks the buttons |
+ 
+ ## 7. Power and battery

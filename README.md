@@ -16,7 +16,7 @@ The firmware is written in C with ESP-IDF v6.1 and its own drivers.
 - **Web interface:** file upload, WebDAV share, settings and updates; scrobbling to Last.fm and ListenBrainz
 - **Updates:** signed images, two firmware slots with rollback, and a recovery app
 - **Power:** single-cell (1S) Li-ion battery with USB-C charging, a fuel gauge, and a hard power cut when off (LTC2954)
-- **Controls:** Nokia 5110 LCD, rotary encoder with push switch, 4× Cherry MX keys, 2 tactile buttons
+- **Controls:** Nokia 5110 LCD, rotary encoder with push switch, 4× Cherry MX keys (hold play/pause to pick the source)
 
 Network sources run one at a time, as modes you switch between. Some have only
 been tested against stand-in servers and senders; see [Status](#status).

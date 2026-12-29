@@ -384,7 +384,8 @@ int aka_extra_progress_now(char text[AKA_EXTRA_PROGRESS_BYTES])
 
 static void key_event(const aka_event_key_t *key)
 {
-    if (key->key == AKA_KEY_SRC && key->action == AKA_KEY_PRESS) {
+    // Play/pause held: from every screen. A short press is the screen's.
+    if (key->key == AKA_KEY_MX1 && key->action == AKA_KEY_LONG) {
         show("sources");
     }
 }

@@ -64,7 +64,7 @@ static void test_any_key_leaves(void)
 {
     static const aka_event_key_t keys[] = {
         {.key = AKA_KEY_MX1, .action = AKA_KEY_PRESS},
-        {.key = AKA_KEY_SRC, .action = AKA_KEY_PRESS},
+        {.key = AKA_KEY_MX3, .action = AKA_KEY_PRESS},
         {.key = AKA_KEY_ENC, .action = AKA_KEY_PUSH},
         {.key = AKA_KEY_ENC, .action = AKA_KEY_ROTATE, .value = -1},
     };
@@ -90,12 +90,21 @@ static void test_two_keys_at_once_leave_one_screen(void)
     TEST_ASSERT_EQUAL_STRING("settings_about", top());
 }
 
-// On the board SRC also opens the source picker, before the key is handled here.
-static void test_src_ends_on_about_despite_the_source_picker(void)
+// Holding MX1: the press goes to About, then the long press opens the source
+// picker on top of it, and MX4 goes back to About.
+static void test_holding_mx1_opens_the_source_picker_over_about(void)
 {
-    queue_press(AKA_KEY_SRC);
-    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("sources"));
+    fake_ui_key(AKA_KEY_MX1, AKA_KEY_PRESS, 0);
+    TEST_ASSERT_EQUAL_STRING("settings_about", top());
+
+    fake_ui_key(AKA_KEY_MX1, AKA_KEY_LONG, 0);
+    TEST_ASSERT_EQUAL(ESP_OK, aka_ui_show("sources")); // what the long press does
     fake_ui_pump();
+    TEST_ASSERT_EQUAL_STRING("sources", top());
+
+    fake_ui_key(AKA_KEY_MX4, AKA_KEY_PRESS, 0);
+    fake_ui_key(AKA_KEY_MX4, AKA_KEY_RELEASE, 0);
+
     TEST_ASSERT_EQUAL_STRING("settings_about", top());
 }
 
@@ -114,6 +123,6 @@ int main(void)
     RUN_TEST(test_any_key_leaves);
     RUN_TEST(test_back_leaves_one_screen_only);
     RUN_TEST(test_two_keys_at_once_leave_one_screen);
-    RUN_TEST(test_src_ends_on_about_despite_the_source_picker);
+    RUN_TEST(test_holding_mx1_opens_the_source_picker_over_about);
     return UNITY_END();
 }

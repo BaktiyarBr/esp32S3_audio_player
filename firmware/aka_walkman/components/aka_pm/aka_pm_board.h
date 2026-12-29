@@ -13,9 +13,8 @@ typedef enum {
 } aka_pm_wake_t;
 
 // Light sleep until a control is used, the console receives something or
-// `keep_sleeping` returns false. The encoder, its push and the tactile button
-// wake at once; the MX keys are sampled every 200 ms. `cycles` counts the
-// sleeps that took place.
+// `keep_sleeping` returns false. The encoder and its push wake at once; the MX
+// keys are sampled every 200 ms. `cycles` counts the sleeps that took place.
 aka_pm_wake_t aka_pm_sleep_run(bool (*keep_sleeping)(void), uint32_t *cycles);
 // Keeps every pin of the board as it is during a light sleep.
 void aka_pm_sleep_setup(void);

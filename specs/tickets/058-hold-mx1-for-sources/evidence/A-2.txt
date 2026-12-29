@@ -1,0 +1,4 @@
+ctest -j2, host tests configured with ESP-IDF loaded: exit 0
+100% tests passed out of 210
+Total Test time (real) =  41.78 sec
+Earlier runs at -j4, while another worktree was building (load about 9): aka_spoken.test_spoken and test_store hit the 30 s limit; each passes alone in under 3 s. The tester's own -j4 run passed 210/210.

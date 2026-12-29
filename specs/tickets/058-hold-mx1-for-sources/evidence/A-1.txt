@@ -1,0 +1,3 @@
+idf.py build: exit 0
+compiler warnings in main/ or components/: 0
+Bootloader binary size 0x5450 bytes. 0x2bb0 bytes (34%) free.
