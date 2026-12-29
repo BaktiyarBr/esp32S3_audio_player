@@ -387,7 +387,7 @@ bool aka_browse_on_event(const aka_event_key_t *key)
         if (!aka_browse_letter_step(level, steps)) {
             turn(level, steps);
         }
-    } else if (knob && aka_browse_letter_end()) {
+    } else if (knob && aka_browse_letter_end(key->action == AKA_KEY_LONG)) {
         // The push ends letter mode and does not open the row.
     } else if (knob && key->action == AKA_KEY_PUSH) {
         push_knob(level);

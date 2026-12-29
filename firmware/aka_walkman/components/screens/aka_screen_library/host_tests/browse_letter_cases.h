@@ -115,6 +115,34 @@ static void test_a_held_push_ends_letter_mode_and_opens_no_menu(void)
     ASSERT_AT(ROW_OF('B') + 1, 200);
 }
 
+// The knob's push comes when it is let go, after the letter may have left.
+static void test_a_push_let_go_just_after_the_letter_left_opens_nothing(void)
+{
+    many_artists();
+    spin(6, 1, FAST_MS);
+    fake_ui_advance(END_MS + 100);
+    push();
+    ASSERT_AT(ROW_OF('C') + 1, 200);
+
+    spin(4, 1, SLOW_MS);
+    spin(4, 1, FAST_MS);
+    fake_ui_advance(END_MS + 600);
+    hold(); // held 0.7 s or more: it began while the letter was there
+    TEST_ASSERT_EQUAL(LOOK_SPY_ROWS, look_spy.kind);
+    TEST_ASSERT_EQUAL_INT(200, look_spy.count);
+}
+
+static void test_a_later_push_opens_the_row(void)
+{
+    many_artists();
+    spin(6, 1, FAST_MS);
+    fake_ui_advance(END_MS + 300);
+    push();
+
+    ASSERT_AT(1, 1);
+    ASSERT_ROW(0, "C-band 0");
+}
+
 static void test_accents_are_the_base_letter_and_digits_a_hash(void)
 {
     many_artists();
@@ -346,6 +374,8 @@ static void test_a_letter_step_with_5000_tracks_reads_the_index_twice(void)
         RUN_TEST(test_a_push_ends_letter_mode_and_opens_nothing);         \
         RUN_TEST(test_a_held_push_ends_letter_mode_and_opens_no_menu);    \
         RUN_TEST(test_ending_at_once_chooses_the_first_of_the_letter);    \
+        RUN_TEST(test_a_push_let_go_just_after_the_letter_left_opens_nothing); \
+        RUN_TEST(test_a_later_push_opens_the_row);                        \
         RUN_TEST(test_accents_are_the_base_letter_and_digits_a_hash);     \
         RUN_TEST(test_slow_steps_move_by_rows);                           \
         RUN_TEST(test_a_turn_back_starts_the_count_again);                \

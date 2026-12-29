@@ -103,8 +103,9 @@ bool aka_browse_letter_step(aka_browse_level_t *level, int steps);
 // The letter that fills the screen now, or NULL; `left_ms`: how long it stays
 // without another step.
 const char *aka_browse_letter_shown(uint32_t *left_ms);
-// Ends letter mode with the chosen row chosen; true if it was on.
-bool aka_browse_letter_end(void);
+// A push of the knob, `held` a long one: ends letter mode with the chosen row
+// chosen. True if the push began while the mode was on, so it does nothing more.
+bool aka_browse_letter_end(bool held);
 // Forgets the steps and the mode: the list on top is another one.
 void aka_browse_letter_reset(void);
 

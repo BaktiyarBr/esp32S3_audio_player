@@ -10,6 +10,10 @@
 #define START_MS 250      // within this long
 #define END_MS 600        // without a step
 #define ENTRIES_MIN 12    // of a list with letters
+// The knob sends its push when it is let go. One that began while the letter was
+// still there can arrive after it, and must not open the row.
+#define PUSH_LATE_MS 250 // a click: shorter than it takes to see the list and push
+#define HOLD_MS 700      // a long push is held at least this long (aka_input)
 
 static struct {
     uint32_t times[START_STEPS - 1]; // of the last steps one way, the oldest first
@@ -105,9 +109,10 @@ const char *aka_browse_letter_shown(uint32_t *left_ms)
     return jump.letter;
 }
 
-bool aka_browse_letter_end(void)
+bool aka_browse_letter_end(bool held)
 {
-    const bool was = running(aka_ui_now_ms());
+    const uint32_t late_ms = held ? HOLD_MS : PUSH_LATE_MS;
+    const bool was = jump.on && aka_ui_now_ms() - jump.step_ms < END_MS + late_ms;
     aka_browse_letter_reset();
     return was;
 }
